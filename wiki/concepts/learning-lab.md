@@ -1,7 +1,7 @@
 ---
 title: Learning Lab
 type: Active Subsystem
-updated: 2026-11-16
+updated: 2026-12-14
 ---
 
 # Learning Lab
@@ -281,6 +281,18 @@ already-correct initial parameters take zero passes. Interactive convergence
 is bounded at 5000 passes. The worked convergence example fixes bias to zero
 and converges in two stochastic passes or three batch passes. Authored exercises
 do not need a TorchViz Workspace entry point.
+
+Decision Tree Splitting (`decision-tree-splitting` and `decision-tree-splitting-quiz`)
+in the `decision-trees-ensembles` track uses `DecisionTreeVisuals.tsx` under the
+lazy `fundamentals` adapter (`DtParametricVsNonParametric`, `DtSimpleStructure`,
+and `DtId3Workbench`). The eleven authored Vietnamese pages progress from
+parametric-vs-non-parametric comparison and staged Fraud Detection / House Price
+diagrams (intro, annotated statement/decision, Classification Tree, Regression Tree)
+into a synchronized ID3 workbench (`Play Badminton` and `Driver Accept` from
+Midterm 2026) covering frequency/probability tables, Entropy, Conditional Entropy,
+Information Gain, the high-cardinality `Order ID` trap, and `max_depth` overfitting
+with Validation Selection Bias. The paired eight-question quiz aligns 1-to-1 with
+the lesson's `conceptIds`.
 
 Learning Lab has no catalog practice contract, practice filter/query, or
 Review-specific content list. The Review surface is only a derived catalog view

@@ -1,0 +1,54 @@
+export const lessonMetadata = {
+  domainId: 'fundamentals',
+  id: 'decision-tree-root-intuition-practice',
+  locale: 'vi',
+  title: 'Bài tập 1 — Đoán Root Node không tính Gini / Entropy',
+  headings: [
+    'Tình huống 1 — Nhận diện nhánh thuần khiết 100%',
+    'Tình huống 2 — Loại đặc trưng 50/50 và chọn nhánh lệch mạnh',
+    'Tình huống 3 — Tránh bẫy cột định danh (Order ID)',
+  ],
+  keywords: [
+    'Machine Learning',
+    'Decision Tree',
+    'Root Node',
+    'Pure Leaf',
+    'High Cardinality',
+    'Bài tập',
+  ],
+  conceptIds: [
+    'dt-root-from-counts',
+    'dt-high-cardinality-trap',
+  ],
+  pageCount: 3,
+};
+
+<MdxPage page={0}>
+
+## Tình huống 1 — Nhận diện nhánh thuần khiết 100%
+
+Khi nhìn bảng đếm tần suất, ta thường chọn ngay được **Root Node** bằng mắt mà chưa cần bấm máy tính **Gini** hay **Entropy**: loại ngay đặc trưng chia đúng `50/50` và ưu tiên đặc trưng tạo nhánh thuần nhất 100%.
+
+<DtRootIntuitionPractice caseId="pure-branch" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tình huống 2 — Loại đặc trưng 50/50 và chọn nhánh lệch mạnh
+
+Khi chưa có nhánh nào thuần nhất 100%, đặc trưng nào tạo tỷ lệ `Yes / No` chênh lệch rõ rệt nhất ở cả hai nhánh sẽ làm giảm độ hỗn loạn nhiều nhất.
+
+<DtRootIntuitionPractice caseId="imbalance" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Tình huống 3 — Tránh bẫy cột định danh (Order ID)
+
+Cẩn thận với các cột định danh **High-Cardinality** như `Order ID`: mọi nhánh đều thuần `1/0` hoặc `0/1` chỉ vì mỗi nhánh chứa đúng 1 mẫu — đó là **ghi nhớ dữ liệu (overfitting)** chứ không học được quy luật tổng quát.
+
+<DtRootIntuitionPractice caseId="id-trap" />
+
+</MdxPage>

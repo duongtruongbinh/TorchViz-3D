@@ -1,0 +1,123 @@
+export const lessonMetadata = {
+  domainId: 'fundamentals',
+  id: 'decision-tree-badminton-practice',
+  locale: 'vi',
+  title: 'Bài tập 2 — ID3 trên Play Badminton',
+  headings: [
+    'Dữ liệu bảng Play Badminton (Lecture 02)',
+    'Bước 1 — Lập bảng đếm tần suất',
+    'Bước 2.1 — Công thức Entropy và Root Node',
+    'Bước 2.2 — Entropy từng Feature Node',
+    'Bước 3 — Information Gain, chọn Root và bẫy Order ID',
+    'Overfitting, Pruning và Validation Selection Bias',
+  ],
+  keywords: [
+    'Machine Learning',
+    'Decision Tree',
+    'ID3',
+    'Play Badminton',
+    'Entropy',
+    'Information Gain',
+    'Bài tập',
+  ],
+  conceptIds: [
+    'dt-root-from-counts',
+    'dt-entropy-purity',
+    'dt-information-gain-calc',
+    'dt-high-cardinality-trap',
+    'dt-overfitting-val-bias',
+  ],
+  pageCount: 6,
+};
+
+<MdxPage page={0}>
+
+## Dữ liệu bảng Play Badminton (Lecture 02)
+
+Trong bài tập này, ta áp dụng thuật toán **ID3** lên tập dữ liệu **Play Badminton** (14 ngày quan sát thời tiết) để dự đoán cột nhãn nhị phân `Play` (`Yes` / `No`).
+
+<DtId3Workbench mode="data" dataset="badminton" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bước 1 — Lập bảng đếm tần suất
+
+Trước khi tính bất kỳ công thức nào, ta thống kê số mẫu `Yes` / `No`, xác suất biên <InlineMath formula="P(v)" /> và xác suất có điều kiện <InlineMath formula="P(\text{Yes} \mid v)" />, <InlineMath formula="P(\text{No} \mid v)" /> theo từng giá trị đặc trưng (`crosstab`).
+
+Khi đọc trực tiếp bảng tần suất để chọn nhanh **Root Node**, loại các feature có nhánh rơi đúng tỷ lệ `50/50` (<InlineMath formula="IG \approx 0" />) và ưu tiên feature tạo nhánh lệch mạnh hoặc thuần nhất về một lớp nhất.
+
+<DtId3Workbench mode="frequency" dataset="badminton" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Bước 2.1 — Công thức Entropy và Root Node
+
+**Entropy** <InlineMath formula="H(S)" /> đo mức độ hỗn loạn của phân bố nhãn trong tập dữ liệu <InlineMath formula="S" /> (đơn vị bit). Công thức tổng quát cho <InlineMath formula="C" /> lớp được định nghĩa như sau.
+
+<BlockMath formula="H(S) = -\sum_{c=1}^{C} p_c \log_2(p_c)" />
+
+Với bài toán phân loại nhị phân gồm hai lớp (`Yes` / `No`), công thức rút gọn thành dạng hai số hạng.
+
+<BlockMath formula="H(S) = -p_+ \log_2(p_+) - p_- \log_2(p_-)" />
+
+Hai trường hợp biên quan trọng cần nhớ khi đọc nhanh nút cây.
+
+- **Thuần nhất 1 lớp** (trở thành **Leaf Node**, dừng chia nhánh)
+
+<BlockMath formula="H(S) = -\frac{14}{14}\log_2\frac{14}{14} - \frac{0}{14}\log_2\frac{0}{14} = 0\text{ bit}" />
+
+- **Phân bố đều 2 lớp** (độ hỗn loạn cực đại cho phân loại nhị phân)
+
+<BlockMath formula="H(S) = -\frac{7}{14}\log_2\frac{7}{14} - \frac{7}{14}\log_2\frac{7}{14} = 1\text{ bit}" />
+
+<DtId3Workbench mode="entropy-root" dataset="badminton" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Bước 2.2 — Entropy từng Feature Node
+
+Sau khi chia tập <InlineMath formula="S" /> theo đặc trưng <InlineMath formula="A" />, độ hỗn loạn còn lại được đo bằng **Conditional Entropy** <InlineMath formula="H(S \mid A)" />, là trung bình có trọng số của Entropy tại từng nhánh con <InlineMath formula="S_v" />.
+
+<BlockMath formula="H(S \mid A) = \sum_{v \in \text{Values}(A)} \frac{|S_v|}{|S|} H(S_v)" />
+
+Nhánh con nào đã thuần nhất 100% có <InlineMath formula="H(S_v) = 0" /> và lập tức trở thành **Leaf Node** không cần chia tiếp.
+
+<DtId3Workbench mode="entropy-feature" dataset="badminton" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Bước 3 — Information Gain, chọn Root và bẫy Order ID
+
+**Information Gain** đo mức giảm Entropy đạt được sau khi chia dữ liệu theo đặc trưng <InlineMath formula="A" />.
+
+<BlockMath formula="IG(S, A) = H(S) - H(S \mid A)" />
+
+Thuật toán **ID3** tìm kiếm tham lam (**Greedy Search**), chọn đặc trưng tối đa hóa <InlineMath formula="IG(S, A)" /> làm nút chia, rồi lặp đệ quy Bước 1 đến Bước 3 trên các nhánh chưa thuần (<InlineMath formula="H > 0" />). Vì là mô hình phi tham số, cây đủ sâu biểu diễn được mọi hàm Boolean rời rạc, kể cả hàm phi tuyến **XOR** với độ sâu tối thiểu bằng 2.
+
+<DtId3Workbench mode="ig" dataset="badminton" />
+
+Một sai lầm thực tế phổ biến là đưa cột định danh **High-Cardinality** như `Order ID` hay `User ID` vào tập đặc trưng. Khi mỗi nhánh chỉ chứa đúng 1 mẫu, mọi nút con đều có <InlineMath formula="H(S_v) = 0" />, kéo <InlineMath formula="H(S \mid \text{ID}) = 0" /> và khiến <InlineMath formula="IG(\text{ID}) = H(S)" /> đạt cực đại. ID3 lập tức chọn cột ID để ghi nhớ tập train (train error bằng 0) nhưng hoàn toàn vô dụng với mẫu mới. Cách khắc phục là loại bỏ các cột dạng ID hoặc dùng **Gain Ratio**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Overfitting, Pruning và Validation Selection Bias
+
+Do số nút và lá tăng theo kích thước dữ liệu, Decision Tree không bị ràng buộc độ sâu sẽ tiếp tục chia nhỏ cho đến khi bao trọn từng điểm nhiễu nhãn trên tập train (**Overfitting**).
+
+- **Inductive Bias (Occam's Razor):** ID3 ưu tiên các cây ngắn gọn phù hợp với dữ liệu thay vì vét cạn toàn bộ không gian giả thuyết.
+- **Kiểm soát độ phức tạp:** giới hạn `max_depth`, `min_samples_split`, `min_samples_leaf` hoặc cắt tỉa nhánh (**Pruning**).
+- **Validation Selection Bias:** khi dùng Validation Set để chọn hyperparameter như `max_depth`, sai số nhỏ nhất trên Validation Set bị chệch theo hướng lạc quan. Để ước lượng không chệch cho generalization error, bắt buộc phải đánh giá một lần cuối trên **Test Set** niêm phong.
+
+<DtId3Workbench mode="overfitting" dataset="badminton" />
+
+</MdxPage>

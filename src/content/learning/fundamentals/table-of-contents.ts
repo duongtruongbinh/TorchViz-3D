@@ -380,12 +380,38 @@ const perceptronConvergencePracticeLesson = {
   tags: ['exercise'],
 } satisfies Exclude<LearningTocLessonSeed, string>;
 
+const decisionTreeRootIntuitionPracticeLesson = {
+  id: 'decision-tree-root-intuition-practice',
+  title: { en: 'Exercise 1 — Guess Root Node Without Gini / Entropy', vi: 'Bài tập 1 — Đoán Root Node không tính Gini / Entropy' },
+  status: 'available',
+  contentStatus: 'published',
+  tags: ['exercise'],
+} satisfies Exclude<LearningTocLessonSeed, string>;
+
+const decisionTreeBadmintonPracticeLesson = {
+  id: 'decision-tree-badminton-practice',
+  title: { en: 'Exercise 2 — ID3 on Play Badminton', vi: 'Bài tập 2 — ID3 trên Play Badminton' },
+  status: 'available',
+  contentStatus: 'published',
+  tags: ['exercise'],
+} satisfies Exclude<LearningTocLessonSeed, string>;
+
+const decisionTreeDriverPracticeLesson = {
+  id: 'decision-tree-driver-practice',
+  title: { en: 'Exercise 3 — ID3 on Driver Accept', vi: 'Bài tập 3 — ID3 trên Driver Accept' },
+  status: 'available',
+  contentStatus: 'published',
+  tags: ['exercise'],
+} satisfies Exclude<LearningTocLessonSeed, string>;
+
 function lessonIdsForTrack(trackId: string): LearningTocLessonSeed[] {
   return machineLearningLessonPair
     .filter((pair) => pair.trackId === trackId)
     .flatMap((pair) => pair.theory.id === 'support-vector-machines-2'
       ? [pair.theory, pair.quiz, perceptronPracticeLesson, perceptronConvergencePracticeLesson]
-      : [pair.theory, pair.quiz]);
+      : pair.theory.id === 'decision-tree-splitting'
+        ? [pair.theory, pair.quiz, decisionTreeRootIntuitionPracticeLesson, decisionTreeBadmintonPracticeLesson, decisionTreeDriverPracticeLesson]
+        : [pair.theory, pair.quiz]);
 }
 
 const chapters: LearningTocTrackSeed[] = [

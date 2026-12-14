@@ -42,7 +42,7 @@ test('typed catalog materializes domain metadata and content lifecycle counts', 
   assert.equal(learningTableOfContents.length, 18);
   assert.equal(learningCatalog.domains.length, 18);
   assert.equal(learningCatalog.tracks.length, 120);
-  assert.equal(learningCatalog.lessons.length, 987);
+  assert.equal(learningCatalog.lessons.length, 990);
   assert.equal(learningCatalog.routeAliases?.length, 15);
   const lifecycleCounts = Object.fromEntries(['available', 'next', 'locked'].map((status) => [
     status,
@@ -388,7 +388,9 @@ test('Machine Learning integrates core concepts into regression and ends each mo
       assert.deepEqual(getLearningTrack(catalog, 'fundamentals', trackId)?.lessonIds,
         ids.flatMap((id) => id === 'support-vector-machines-2'
           ? [id, `${id}-quiz`, 'perceptron-practice', 'perceptron-convergence-practice']
-          : [id, `${id}-quiz`]));
+          : id === 'decision-tree-splitting'
+            ? [id, `${id}-quiz`, 'decision-tree-root-intuition-practice', 'decision-tree-badminton-practice', 'decision-tree-driver-practice']
+            : [id, `${id}-quiz`]));
     }
     for (const [trackId, lessonId, newTrackId, newLessonId] of [
       ['core-ml-concepts', 'train-validation-test', 'linear-regression-foundations', 'train-validation-test'],
@@ -469,7 +471,7 @@ test('only active authored domains and tagged CV exercise lessons carry authored
     assert.deepEqual(getLearningLessonText(getStrings('vi').learningLab, lesson, 'vi').theory, ['Nội dung đang hoàn thiện.']);
   }
   const publishedLessons = learningCatalog.lessons.filter((lesson) => lesson.contentStatus === 'published');
-  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'fundamentals').length, 88);
+  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'fundamentals').length, 91);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-ai-engineering').length, 49);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'ai-projects').length, 8);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'cv').length, 14);
@@ -488,6 +490,9 @@ test('only active authored domains and tagged CV exercise lessons carry authored
   assert.deepEqual(getReviewableLearningLessons(learningCatalog).map((lesson) => lesson.id), [
     'perceptron-practice',
     'perceptron-convergence-practice',
+    'decision-tree-root-intuition-practice',
+    'decision-tree-badminton-practice',
+    'decision-tree-driver-practice',
     'conv2d-shape-exercise',
     'conv2d-value-exercise',
     'pooling-shape-exercise',

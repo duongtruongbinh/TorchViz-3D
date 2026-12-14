@@ -1,0 +1,101 @@
+export const lessonMetadata = {
+  domainId: 'fundamentals',
+  id: 'decision-tree-driver-practice',
+  locale: 'vi',
+  title: 'Bài tập 3 — ID3 trên Driver Accept',
+  headings: [
+    'Dữ liệu bảng Driver Accept (Midterm 2026)',
+    'Bước 1 — Lập bảng đếm tần suất',
+    'Bước 2.1 — Công thức Entropy và Root Node',
+    'Bước 2.2 — Entropy từng Feature Node',
+    'Bước 3 — Information Gain và chọn Root Node',
+    'Overfitting, Pruning và Validation Selection Bias',
+  ],
+  keywords: [
+    'Machine Learning',
+    'Decision Tree',
+    'ID3',
+    'Driver Accept',
+    'Entropy',
+    'Information Gain',
+    'Bài tập',
+  ],
+  conceptIds: [
+    'dt-root-from-counts',
+    'dt-entropy-purity',
+    'dt-information-gain-calc',
+    'dt-high-cardinality-trap',
+    'dt-overfitting-val-bias',
+  ],
+  pageCount: 6,
+};
+
+<MdxPage page={0}>
+
+## Dữ liệu bảng Driver Accept (Midterm 2026)
+
+Trong bài tập này, ta thực hành thuật toán **ID3** trên đề **Driver Accept** (Midterm 2026): dự đoán tài xế có nhận chuyến hay không dựa trên các đặc trưng phân loại.
+
+<DtId3Workbench mode="data" dataset="driver" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bước 1 — Lập bảng đếm tần suất
+
+Thống kê số mẫu `Yes` / `No`, xác suất biên <InlineMath formula="P(v)" /> và xác suất có điều kiện <InlineMath formula="P(\text{Yes} \mid v)" />, <InlineMath formula="P(\text{No} \mid v)" /> theo từng giá trị đặc trưng của tập **Driver Accept**.
+
+Khi đọc nhanh bảng tần suất, loại các feature có nhánh rơi đúng tỷ lệ `50/50` (<InlineMath formula="IG \approx 0" />) và ưu tiên feature tạo nhánh lệch mạnh hoặc thuần nhất về một lớp nhất.
+
+<DtId3Workbench mode="frequency" dataset="driver" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Bước 2.1 — Công thức Entropy và Root Node
+
+Tính **Entropy** gốc <InlineMath formula="H(S)" /> của tập **Driver Accept** trước khi chia nhánh bằng công thức:
+
+<BlockMath formula="H(S) = -\sum_{c=1}^{C} p_c \log_2(p_c) = -p_+ \log_2(p_+) - p_- \log_2(p_-)" />
+
+<DtId3Workbench mode="entropy-root" dataset="driver" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Bước 2.2 — Entropy từng Feature Node
+
+Tính **Conditional Entropy** <InlineMath formula="H(S \mid A)" /> cho từng đặc trưng của tập **Driver Accept**:
+
+<BlockMath formula="H(S \mid A) = \sum_{v \in \text{Values}(A)} \frac{|S_v|}{|S|} H(S_v)" />
+
+Nhánh con nào đã thuần nhất 100% có <InlineMath formula="H(S_v) = 0" /> và lập tức trở thành **Leaf Node** không cần chia tiếp.
+
+<DtId3Workbench mode="entropy-feature" dataset="driver" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Bước 3 — Information Gain và chọn Root Node
+
+Tính **Information Gain** <InlineMath formula="IG(S, A) = H(S) - H(S \mid A)" /> để chọn **Root Node** cho tập **Driver Accept**, rồi lặp đệ quy Bước 1 đến Bước 3 trên các nhánh chưa thuần (<InlineMath formula="H > 0" />).
+
+<DtId3Workbench mode="ig" dataset="driver" />
+
+Lưu ý tránh đưa các cột định danh **High-Cardinality** như `Order ID` hay `Driver ID` vào tập đặc trưng vì mỗi nhánh chỉ chứa 1 mẫu khiến <InlineMath formula="H(S \mid \text{ID}) = 0" /> giả tạo.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Overfitting, Pruning và Validation Selection Bias
+
+Kiểm tra khả năng tổng quát hóa và dự đoán mẫu mới trên cây **Driver Accept**, đồng thời kiểm soát độ sâu (`max_depth`, `min_samples_split`, `Pruning`) để tránh **Overfitting**.
+
+<DtId3Workbench mode="overfitting" dataset="driver" />
+
+</MdxPage>

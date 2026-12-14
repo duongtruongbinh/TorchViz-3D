@@ -52,7 +52,7 @@
 
   .learning-mdx-content ul,
   .learning-mdx-content ol {
-    @apply grid pl-5;
+    @apply grid pl-9;
   }
 
   .learning-mdx-content ul {

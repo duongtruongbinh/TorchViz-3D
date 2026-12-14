@@ -612,8 +612,8 @@ export function JournalLetter({
   children: ReactNode;
 }) {
   return (
-    <div className="my-4 grid gap-4 rounded-lg border border-[#B8C8DA]/60 bg-[#EFF3F8]/35 px-6 py-5">
-      {date ? <p className="font-semibold italic text-slate-600">{date}</p> : null}
+    <div className="my-4 grid gap-4 rounded-lg border border-[#B8C8DA] border-l-4 border-l-[#205089] bg-white px-6 py-5 text-slate-800 shadow-xs">
+      {date ? <p className="font-semibold italic text-[#205089]">{date}</p> : null}
       <div className="grid gap-4 pl-6 [&_p]:leading-7">{children}</div>
       {signature ? <p className="text-right font-semibold text-[#123B68]">{signature}</p> : null}
     </div>

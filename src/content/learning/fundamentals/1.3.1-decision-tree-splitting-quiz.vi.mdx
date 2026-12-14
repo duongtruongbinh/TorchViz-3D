@@ -4,116 +4,264 @@ export const lessonMetadata = {
   "locale": "vi",
   "title": "Quiz",
   "headings": [
-    "Cách Decision Tree chia dữ liệu",
-    "Xây một node của cây",
-    "Kiểm soát độ phức tạp của cây"
+    "Mô hình phi tham số",
+    "Classification và Regression Tree",
+    "Chọn Root từ bảng tần suất (Midterm 2026 P1)",
+    "Entropy khi nút thuần nhất",
+    "Biểu diễn hàm Boolean XOR",
+    "Tính Information Gain (Midterm 2026 P19)",
+    "Bẫy thuộc tính Order ID (Midterm 2026 P20)",
+    "Validation Selection Bias (Midterm 2026 P9)"
   ],
   "keywords": [
     "Machine Learning",
+    "Decision Tree",
+    "Entropy",
+    "Information Gain",
     "Quiz"
   ],
   "conceptIds": [
-    "decision-tree",
-    "tree-split",
-    "gini-entropy",
-    "variance-reduction",
-    "leaf-prediction",
-    "tree-regularization"
+    "dt-structure-nonparametric",
+    "dt-classification-vs-regression",
+    "dt-root-from-counts",
+    "dt-entropy-purity",
+    "dt-boolean-xor",
+    "dt-information-gain-calc",
+    "dt-high-cardinality-trap",
+    "dt-overfitting-val-bias"
   ],
-  "pageCount": 3
+  "pageCount": 8
 }
 
 <MdxQuiz id="decision-tree-splitting-quiz" questions={[
   {
-    "id": "tree-split",
-    "title": "Cách Decision Tree chia dữ liệu",
-    "prompt": "Một split trong Decision Tree thường làm gì?",
+    "id": "dt-structure-nonparametric",
+    "title": "Mô hình phi tham số",
+    "prompt": "Vì sao Decision Tree được xếp vào nhóm mô hình phi tham số (non-parametric), khác với Linear Regression?",
     "mode": "single",
     "options": [
       {
-        "id": "opt-1",
-        "label": "Cộng tất cả feature thành một giá trị.",
+        "id": "a",
+        "label": "Vì Decision Tree không sử dụng bất kỳ ngưỡng chia nào trên dữ liệu.",
         "isCorrect": false
       },
       {
-        "id": "opt-2",
-        "label": "Đặt câu hỏi về feature và ngưỡng để chia dữ liệu thành các nhánh.",
+        "id": "b",
+        "label": "Vì số lượng nút và lá của cây không cố định trước mà mở rộng theo cấu trúc và kích thước dữ liệu $N$.",
         "isCorrect": true
       },
       {
-        "id": "opt-3",
-        "label": "Chỉ tạo một nhánh duy nhất.",
+        "id": "c",
+        "label": "Vì Decision Tree chỉ học đúng hai tham số $w$ và $b$ cho mọi tập dữ liệu.",
         "isCorrect": false
       },
       {
-        "id": "opt-4",
-        "label": "Bắt buộc dùng gradient descent trên toàn bộ cây.",
+        "id": "d",
+        "label": "Vì Decision Tree bắt buộc chuẩn hóa mọi đặc trưng về phân phối chuẩn.",
         "isCorrect": false
       }
     ],
-    "success": "Đúng. Cây liên tục chọn câu hỏi giúp các nhánh trở nên thuần hơn hoặc giảm sai số hơn.",
-    "error": "Hãy nghĩ về các câu hỏi dạng feature <= threshold thay vì một phép cộng cố định."
+    "success": "Chính xác. Khác với Linear Regression có số tham số cố định bất kể $N$, cấu trúc nút và lá của Decision Tree phát triển theo dữ liệu huấn luyện.",
+    "error": "Hãy so sánh Linear Regression (số tham số cố định) với cách cây thêm nút chia mới khi dữ liệu phức tạp hơn."
   },
   {
-    "id": "tree-building-flow",
-    "title": "Xây một node của cây",
-    "prompt": "Sắp xếp quy trình đơn giản để tạo split cho một node.",
-    "mode": "order",
+    "id": "dt-classification-vs-regression",
+    "title": "Classification và Regression Tree",
+    "prompt": "Điểm khác biệt cốt lõi tại các nút lá (Leaf Node) giữa Classification Tree và Regression Tree là gì?",
+    "mode": "single",
     "options": [
       {
-        "id": "recurse",
-        "label": "Lặp lại trên các node con khi điều kiện dừng chưa đạt."
-      },
-      {
-        "id": "choose",
-        "label": "Chọn split có mức cải thiện tốt nhất."
-      },
-      {
-        "id": "candidates",
-        "label": "Xét các feature và ngưỡng ứng viên."
-      },
-      {
-        "id": "score",
-        "label": "Tính độ giảm Gini, entropy hoặc variance cho từng split."
-      }
-    ],
-    "correctOrder": [
-      "candidates",
-      "score",
-      "choose",
-      "recurse"
-    ],
-    "success": "Đúng. Cây đánh giá nhiều split rồi mới chọn nhánh có lợi nhất.",
-    "error": "Cần có ứng viên, chấm điểm, chọn split tốt rồi mới đệ quy xuống node con."
-  },
-  {
-    "id": "tree-regularization",
-    "title": "Kiểm soát độ phức tạp của cây",
-    "prompt": "Chọn tất cả cách có thể giảm overfitting của Decision Tree.",
-    "mode": "multi",
-    "options": [
-      {
-        "id": "opt-1",
-        "label": "Giới hạn max_depth.",
+        "id": "a",
+        "label": "Classification Tree dự đoán nhãn rời rạc (hoặc phân phối lớp), còn Regression Tree dự đoán giá trị số liên tục.",
         "isCorrect": true
       },
       {
-        "id": "opt-2",
-        "label": "Đặt min_samples_leaf hoặc min_samples_split hợp lý.",
-        "isCorrect": true
+        "id": "b",
+        "label": "Classification Tree chỉ dùng cho 1 đặc trưng, còn Regression Tree dùng cho nhiều đặc trưng.",
+        "isCorrect": false
       },
       {
-        "id": "opt-3",
-        "label": "Pruning các nhánh không hữu ích.",
-        "isCorrect": true
+        "id": "c",
+        "label": "Regression Tree không sử dụng mệnh đề điều kiện True/False ở các nút trong.",
+        "isCorrect": false
       },
       {
-        "id": "opt-4",
-        "label": "Luôn làm cây sâu hơn để chắc chắn tổng quát hóa tốt hơn.",
+        "id": "d",
+        "label": "Classification Tree không bao giờ bị overfitting như Regression Tree.",
         "isCorrect": false
       }
     ],
-    "success": "Đúng. Các ràng buộc này ngăn cây ghi nhớ những chi tiết quá riêng của train set.",
-    "error": "Cây sâu hơn có thể tăng điểm train nhưng cũng dễ overfit."
+    "success": "Đúng. Cả hai đều phân nhánh theo điều kiện True/False nhưng đầu ra ở nút lá khác nhau: nhãn rời rạc (Classification) so với giá trị số liên tục (Regression).",
+    "error": "Xem lại hai trang Classification Tree và Regression Tree, tập trung vào phần được khoanh đỏ ở các nút lá."
+  },
+  {
+    "id": "dt-root-from-counts",
+    "title": "Chọn Root từ bảng tần suất (Midterm 2026 P1)",
+    "prompt": "Khảo sát 60 chuyến xe (30 hủy, 30 không hủy) với bảng đếm (hủy, không hủy) cho 4 feature nhị phân: Raining Yes=(18, 6), No=(12, 24); Peak hour Yes=(16, 14), No=(14, 16); Cash payment Yes=(25, 5), No=(5, 25); Long distance Yes=(10, 10), No=(20, 20). ID3 sẽ chọn feature nào làm Root?",
+    "mode": "single",
+    "options": [
+      {
+        "id": "a",
+        "label": "Raining — vì tổng số mẫu đúng ở hai nhánh là 18 + 24.",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "label": "Cash payment — vì hai nhánh (25, 5) và (5, 25) lệch tỷ lệ mạnh nhất (83% / 17%), thuần nhất nhất.",
+        "isCorrect": true
+      },
+      {
+        "id": "c",
+        "label": "Long distance — vì cả hai nhánh đều cân bằng tuyệt đối 50/50.",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "label": "Peak hour — vì phân bố gần với tổng thể 30/30 nhất.",
+        "isCorrect": false
+      }
+    ],
+    "success": "Chính xác. Cash payment chia hai nhánh 83%/17% có $IG = 0.35$ lớn nhất; Raining chỉ 75%/33% ($IG = 0.125$), Peak hour gần 50/50 ($IG = 0.003$), còn Long distance đúng 50/50 ở cả hai nhánh ($IG = 0$).",
+    "error": "Nhánh rơi đúng 50/50 có độ hỗn loạn cực đại ($IG = 0$). Hãy chọn feature tạo hai nhánh lệch mạnh về một lớp nhất."
+  },
+  {
+    "id": "dt-entropy-purity",
+    "title": "Entropy khi nút thuần nhất",
+    "prompt": "Một nút trong Decision Tree chứa 8 mẫu Yes và 0 mẫu No. Giá trị Entropy $H(S)$ của nút này bằng bao nhiêu và ID3 làm gì tiếp theo?",
+    "mode": "single",
+    "options": [
+      {
+        "id": "a",
+        "label": "$H(S) = 1.0$ bit — tiếp tục chia nhánh vì độ chắc chắn đạt cực đại.",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "label": "$H(S) = 0$ bit — dừng chia và biến nút thành Leaf Node gán nhãn Yes.",
+        "isCorrect": true
+      },
+      {
+        "id": "c",
+        "label": "$H(S) = 0.5$ bit — chia thêm một tầng nữa theo đặc trưng còn lại.",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "label": "$H(S)$ không xác định vì có hạng tử $\\log_2(0)$.",
+        "isCorrect": false
+      }
+    ],
+    "success": "Đúng. Theo quy ước $0 \\log_2(0) = 0$, ta có $H(S) = -1 \\log_2(1) - 0 = 0$ bit. Nút đã thuần nhất hoàn toàn nên trở thành nút lá Yes.",
+    "error": "Thay $p_+ = 8/8 = 1$ và $p_- = 0/8 = 0$ vào công thức Entropy nhị phân với quy ước $0 \\log_2(0) = 0$."
+  },
+  {
+    "id": "dt-boolean-xor",
+    "title": "Biểu diễn hàm Boolean XOR",
+    "prompt": "Với hai biến nhị phân $X_1, X_2 \\in \\{T, F\\}$, hàm $\\text{XOR}(X_1, X_2)$ có thể biểu diễn bằng Decision Tree không và cần độ sâu tối thiểu bao nhiêu?",
+    "mode": "single",
+    "options": [
+      {
+        "id": "a",
+        "label": "Không thể biểu diễn vì XOR không tách tuyến tính.",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "label": "Có thể biểu diễn với độ sâu 1 (chỉ kiểm tra một biến).",
+        "isCorrect": false
+      },
+      {
+        "id": "c",
+        "label": "Có thể biểu diễn với độ sâu 2 (kiểm tra $X_1$, rồi ở cả hai nhánh đều phải kiểm tra tiếp $X_2$).",
+        "isCorrect": true
+      },
+      {
+        "id": "d",
+        "label": "Cần độ sâu 4 vì bảng chân trị có 4 dòng.",
+        "isCorrect": false
+      }
+    ],
+    "success": "Chính xác. Decision Tree biểu diễn được mọi hàm Boolean rời rạc. Với XOR, biết giá trị $X_1$ chưa đủ kết luận nên cả hai nhánh đều cần kiểm tra thêm $X_2$ (độ sâu tối thiểu bằng 2).",
+    "error": "Decision Tree là mô hình phi tuyến tính. Thử xét xem nếu chỉ biết $X_1 = T$ thì bạn đã kết luận được $X_1 \\oplus X_2$ chưa."
+  },
+  {
+    "id": "dt-information-gain-calc",
+    "title": "Tính Information Gain (Midterm 2026 P19)",
+    "prompt": "Trên tập Driver Accept gồm 10 đơn hàng (4 Yes, 6 No), phân bố theo Weather là Sunny (2 Yes, 1 No), Cloudy (2 Yes, 1 No) và Rainy (0 Yes, 4 No). Biết $H(Y) \\approx 0.971$ và $H(2/3, 1/3) \\approx 0.918$, giá trị $IG(\\text{Weather})$ xấp xỉ bằng bao nhiêu?",
+    "mode": "single",
+    "options": [
+      {
+        "id": "a",
+        "label": "$0.046$ bits",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "label": "$0.420$ bits",
+        "isCorrect": true
+      },
+      {
+        "id": "c",
+        "label": "$0.551$ bits",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "label": "$0.918$ bits",
+        "isCorrect": false
+      }
+    ],
+    "success": "Chính xác. Nhánh Rainy thuần nhất ($H = 0$), nên $H(Y \\mid \\text{Weather}) = 0.3 \\times 0.918 + 0.3 \\times 0.918 + 0.4 \\times 0 = 0.551$, suy ra $IG(\\text{Weather}) = 0.971 - 0.551 = 0.420$ bits.",
+    "error": "Tính Conditional Entropy $H(Y \\mid \\text{Weather}) = \\frac{3}{10}(0.918) + \\frac{3}{10}(0.918) + \\frac{4}{10}(0)$ rồi lấy $H(Y)$ trừ đi kết quả đó."
+  },
+  {
+    "id": "dt-high-cardinality-trap",
+    "title": "Bẫy thuộc tính Order ID (Midterm 2026 P20)",
+    "prompt": "Tiếp bài Driver Accept ($N = 10$, $H(Y) = 0.971$, $IG(\\text{Weather}) = 0.420$): nếu thêm cột Order ID có giá trị duy nhất từ 1 đến 10 cho từng dòng, thuật toán ID3 sẽ xử lý ra sao?",
+    "mode": "single",
+    "options": [
+      {
+        "id": "a",
+        "label": "$IG(\\text{Order ID}) = 0$ vì ID không liên quan đến nhãn nên ID3 tự động bỏ qua.",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "label": "$IG(\\text{Order ID}) = 0.971$ đạt cực đại, nên ID3 chọn Order ID thay cho Weather và chỉ ghi nhớ 10 dòng train.",
+        "isCorrect": true
+      },
+      {
+        "id": "c",
+        "label": "$IG(\\text{Order ID}) = 0.420$ bằng với Weather nên ID3 chọn ngẫu nhiên một trong hai.",
+        "isCorrect": false
+      },
+      {
+        "id": "d",
+        "label": "ID3 báo lỗi chia cho 0 khi gặp thuộc tính toàn giá trị duy nhất.",
+        "isCorrect": false
+      }
+    ],
+    "success": "Chính xác. Mỗi nhánh Order ID chỉ chứa 1 mẫu nên thuần nhất 100% ($H = 0$), kéo $H(Y \\mid \\text{Order ID}) = 0$ và $IG(\\text{Order ID}) = H(Y) = 0.971$. Cần loại cột ID hoặc dùng Gain Ratio.",
+    "error": "Mỗi nhánh con của Order ID chứa đúng 1 dòng nên Entropy của mọi nhánh con bằng 0. Từ đó tính $H(Y \\mid \\text{Order ID})$ và $IG$."
+  },
+  {
+    "id": "dt-overfitting-val-bias",
+    "title": "Validation Selection Bias (Midterm 2026 P9)",
+    "prompt": "So sánh 3 giá trị max_depth trên cùng tập Train và Validation (Test Set vẫn niêm phong): depth=2 (Train 0.22, Val 0.25), depth=5 (Train 0.08, Val 0.14), depth=12 (Train 0.00, Val 0.29). Nhóm chọn depth=5 và kết luận Validation error 0.14 là ước lượng không chệch (unbiased) nên không cần Test Set. Nhận định này đúng hay sai?",
+    "mode": "single",
+    "options": [
+      {
+        "id": "a",
+        "label": "Đúng — vì Validation Set không được dùng để tìm ngưỡng chia của từng nút cây.",
+        "isCorrect": false
+      },
+      {
+        "id": "b",
+        "label": "Sai — vì depth=5 được chọn nhờ có Val error nhỏ nhất nên 0.14 bị chệch lạc quan (selection bias); vẫn cần Test Set niêm phong.",
+        "isCorrect": true
+      }
+    ],
+    "success": "Chính xác. Dùng Validation Set để chọn hyperparameter khiến thông tin từ Validation Set rò vào quyết định chọn mô hình (selection bias), nên 0.14 bị lạc quan và cần đánh giá một lần cuối trên Test Set niêm phong.",
+    "error": "Khi chọn cấu hình tốt nhất dựa trên giá trị cực tiểu của Validation error, sai số đó còn là ước lượng không chệch cho dữ liệu mới không?"
   }
 ]} />

@@ -4,90 +4,746 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Phân chia Decision Tree',
   headings: [
-    'Tree chia dữ liệu bằng các câu hỏi',
-    'Chọn split cho classification',
-    'Chọn split cho regression',
-    'Từ leaf node đến dự đoán',
-    'Kiểm soát độ sâu và overfitting',
+    'Decision Trees — Thuật toán Cây quyết định',
+    'Cấu trúc Decision Tree',
+    'Cơ chế ra quyết định',
+    'Classification Tree',
+    'Regression Tree',
+    'Kết hợp nhiều kiểu dữ liệu trong một cây',
+    'Ngưỡng số khác nhau cho cùng một đặc trưng',
+    'Nhãn phân loại lặp lại ở nhiều nút lá',
+    'Root Node (The Root)',
+    'Internal Nodes (Branches)',
+    'Leaf Nodes (Leaves)',
+    'Từ Dữ liệu Bảng đến Decision Tree',
+    'Mục tiêu trên dữ liệu mẫu',
+    'Chọn Root Node nào khi xây cây từ đầu?',
+    'Đánh giá đặc trưng đầu tiên: Thích Bắp rang',
+    'Đếm mẫu nhánh True: Thích Bắp rang',
+    'Đếm mẫu nhánh False: Không thích Bắp rang',
+    'Đánh giá đặc trưng thứ hai: Thích Soda',
+    'Đếm mẫu nhánh True: Thích Soda',
+    'Đếm mẫu nhánh False: Không thích Soda',
+    'So sánh 2 cây: Thích Bắp rang vs Thích Soda',
+    'Ba nút lá bị lẫn nhãn',
+    'Một nút lá thuần nhất',
+    'Thuật ngữ: Impure và Pure',
+    'Trực giác: Vì sao cây Thích Soda có vẻ tốt hơn?',
+    'Các thước đo Độ thuần khiết: Entropy, Gini và Information Gain',
+    'Trực giác: Entropy và Gini đo độ hỗn loạn',
+    'Tính Gini Impurity cho Thích Bắp rang',
+    'Công thức Gini Impurity cho Nút lá bên trái',
+    'Tính xác suất Yes trong Nút lá bên trái',
+    'Tính xác suất No và kết quả Gini Impurity',
+    'Tính Gini Impurity cho Nút lá bên phải',
+    'Tính Total Gini Impurity cho Thích Bắp rang',
+    'Tính trọng số cho Nút lá bên trái',
+    'Tử số trọng số của Nút lá bên trái',
+    'Mẫu số trọng số từ tổng số mẫu hai Nút lá',
+    'Nhân trọng số với Gini Impurity nút lá trái',
+    'Cộng hai nhánh để tính Total Gini Impurity',
+    'Kết quả Gini Impurity của Thích Bắp rang',
+    'Tính tương tự Gini Impurity cho Thích Soda',
+    'Thích Soda tốt hơn nhưng cần tính thêm cột Tuổi',
+    'Tính Gini Impurity cho dữ liệu số (Tuổi)',
+    'Sắp xếp các dòng theo cột Tuổi',
+    'Tính giá trị trung bình (midpoint) giữa các tuổi liền kề',
+    'Tính Gini Impurity cho từng ngưỡng trung bình',
+    'Đặt Tuổi < 9.5 làm Root Node',
+    'Điền mẫu vào Nút lá bên trái (Tuổi < 9.5)',
+    'Điền mẫu vào Nút lá bên phải (Tuổi >= 9.5)',
+    'Tính Gini Impurity cho Nút lá bên trái của Tuổi < 9.5',
+    'Ý nghĩa kết quả Gini Impurity = 0',
+    'Tính Gini Impurity nút lá phải và Total Gini cho Tuổi < 9.5',
+    'Lần lượt tính Total Gini cho các ngưỡng Tuổi còn lại',
+    'Hai ngưỡng 15 và 44 cùng đạt Gini thấp nhất (0.343)',
+    'Kết luận: Chọn Thích Soda làm Root Node cuối cùng',
+    'Nhánh phải của Thích Soda đã thuần khiết (Pure)',
+    'Nhánh trái chưa thuần khiết: thử chia tiếp hay không?',
+    'Chia tiếp 4 người Thích Soda theo Thích Bắp rang',
+    'Tính Gini Impurity cho nhánh Thích Bắp rang dưới Thích Soda',
+    'Tính trung bình cột Tuổi cho 4 người Thích Soda',
+    'Tính Total Gini cho 3 ngưỡng Tuổi và chọn Tuổi < 12.5',
+    'So sánh Gini và chọn Tuổi < 12.5 làm nút chia tiếp theo',
+    'Cây hoàn chỉnh: mọi Nút lá đều thuần khiết (Pure)',
+    'Từ số đếm sang quyết định đầu ra theo đa số (Majority)',
+    'Giá trị đầu ra: Không thích Kem',
+    'Giá trị đầu ra: Thích Kem',
+    'Dự đoán mẫu mới từ trên xuống dưới theo Decision Tree',
+    'Bước 1: Kiểm tra Thích Soda (True -> rẽ trái)',
+    'Bước 2: Kiểm tra Tuổi < 12.5 (False -> kết luận Thích Kem)',
+    'Chuyển sang Entropy và Information Gain (IG)',
+    'Tính Entropy cho Nút lá bên trái (Thích Bắp rang)',
+    'Tính Entropy cho Nút lá bên phải (Thích Bắp rang)',
+    'Tính Information Gain cho Thích Bắp rang',
+    'Tính Information Gain cho Thích Soda',
+    'Gini và Entropy/IG cùng chọn một Root Node',
+    'Tổng kết trực giác Decision Tree',
   ],
-  keywords: ['Machine Learning', 'Decision Tree', 'Tree Splitting', 'Gini Impurity', 'Entropy', 'Variance Reduction', 'Pruning'],
-  conceptIds: ['decision-tree', 'tree-split', 'gini-entropy', 'variance-reduction', 'leaf-prediction', 'tree-regularization'],
-  pageCount: 5,
-}
+  keywords: [
+    'Machine Learning',
+    'Decision Tree',
+    'Non-parametric',
+    'Entropy',
+    'Conditional Entropy',
+    'Information Gain',
+    'ID3',
+    'High Cardinality',
+    'Overfitting',
+    'Validation Selection Bias',
+  ],
+  conceptIds: [
+    'dt-structure-nonparametric',
+    'dt-classification-vs-regression',
+    'dt-root-from-counts',
+    'dt-entropy-purity',
+    'dt-boolean-xor',
+    'dt-information-gain-calc',
+    'dt-high-cardinality-trap',
+    'dt-overfitting-val-bias',
+  ],
+  pageCount: 75,
+};
 
 <MdxPage page={0}>
 
-## Tree chia dữ liệu bằng các câu hỏi
+## Decision Trees — Thuật toán Cây quyết định
 
-**Decision Tree** đưa ra dự đoán bằng một chuỗi câu hỏi điều kiện. Mỗi node nội bộ kiểm tra một feature, chẳng hạn “thu nhập có nhỏ hơn 20 triệu không?” hoặc “số giao dịch trong ngày có lớn hơn 5 không?”. Câu trả lời đưa mẫu dữ liệu sang một nhánh tiếp theo.
+**Decision Tree** là mô hình **phi tham số (non-parametric)** biểu diễn quy tắc phân loại dưới dạng cấu trúc phân nhánh `if-else` theo từng đặc trưng. Không chỉ đơn giản và dễ diễn giải, đây còn là khối xây dựng cốt lõi của các thuật toán mạnh nhất cho **dữ liệu bảng (tabular data)** như Random Forest, XGBoost và LightGBM.
 
-```text
-Số giao dịch > 5?
-├─ Có  -> Giá trị giao dịch > 10 triệu? -> cần kiểm tra thêm
-└─ Không -> rủi ro thấp
-```
-
-Quá trình bắt đầu từ **root node**, rồi chia dữ liệu thành các nhóm nhỏ dần. Node không còn chia tiếp được gọi là **leaf node**. Toàn bộ các câu hỏi từ root đến leaf tạo thành một rule dễ đọc cho từng vùng dữ liệu.
-
-Điểm mạnh của tree là có thể học quan hệ phi tuyến và tương tác đơn giản giữa feature mà không cần tự tạo công thức. Điểm yếu là tree đơn lẻ rất dễ bám quá sát train set nếu được phép tiếp tục chia quá lâu.
+<DtParametricVsNonParametric />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Chọn split cho classification
+## Cấu trúc Decision Tree
 
-Trong classification, một split tốt làm các node con trở nên “thuần” hơn: mỗi node con tập trung vào ít lớp hơn node cha. Nếu một node ban đầu có cả positive và negative, tree sẽ thử nhiều feature và threshold để tìm cách tách hai loại này rõ hơn.
-
-Hai thước đo phổ biến là **Gini impurity** và **entropy**. Gini thấp khi một node chủ yếu chứa một lớp. Entropy cũng thấp khi node ít bất định về nhãn. Tree chọn split làm giảm impurity nhiều nhất sau khi tính đến số mẫu ở từng node con.
-
-Ví dụ, nếu tất cả giao dịch gian lận nằm gần như hoàn toàn ở nhánh “giá trị giao dịch lớn”, split theo giá trị giao dịch tạo hai nhóm thuần hơn nhiều so với split ngẫu nhiên theo một feature không liên quan.
-
-Gini và entropy thường cho kết quả gần nhau trong thực tế. Điều quan trọng hơn là dữ liệu, các giới hạn của tree và cách đánh giá trên validation set, thay vì cố tìm một impurity metric luôn tốt hơn.
+<DtSimpleStructure stage="intro" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Chọn split cho regression
+## Cơ chế ra quyết định
 
-Với regression, target là một số liên tục nên khái niệm “thuần lớp” không còn phù hợp. Tree tìm split làm giảm độ phân tán của target trong các node con, thường được đo bằng variance hoặc MSE trong node.
-
-Ví dụ, một node chứa cả nhà giá thấp và giá cao có variance lớn. Nếu split theo khu vực khiến mỗi nhánh chỉ còn những nhà có mức giá gần nhau, target trong các node con ổn định hơn. Split đó có giá trị vì nó giúp leaf node tạo dự đoán chính xác hơn.
-
-Sau khi đã chọn split, tree tiếp tục thử chia từng node con. Quá trình lặp lại cho đến khi đạt điều kiện dừng, chẳng hạn tree đủ sâu, node quá ít mẫu hoặc không còn split nào giảm lỗi đáng kể.
-
-Decision tree không yêu cầu feature scaling để so sánh threshold, vì việc nhân một feature với hằng số chỉ thay đổi vị trí con số threshold tương ứng. Tuy vậy, dữ liệu vẫn cần được làm sạch, xử lý missing value và kiểm tra leakage trước khi train.
+<DtSimpleStructure stage="annotated" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Từ leaf node đến dự đoán
+## Classification Tree
 
-Khi một mẫu đi qua tree, nó kết thúc ở một leaf node. Với classification, leaf thường dự đoán lớp chiếm đa số trong các mẫu train rơi vào leaf đó. Tỷ lệ các lớp trong leaf cũng có thể được dùng làm xác suất dự đoán gần đúng.
-
-Với regression, leaf thường dự đoán trung bình target của các mẫu train trong leaf. Nếu leaf chứa các căn nhà có giá trung bình 3.2 tỷ đồng, mọi mẫu mới rơi vào leaf đó có thể nhận dự đoán 3.2 tỷ đồng.
-
-Leaf rất nhỏ có thể tạo rule chi tiết và train prediction rất chính xác. Nhưng nếu một leaf chỉ chứa một hoặc hai mẫu, dự đoán của nó dễ phản ánh nhiễu riêng của các mẫu đó hơn là quy luật chung. Đây là liên hệ trực tiếp giữa cấu trúc tree và overfitting.
-
-Để đánh giá tree, hãy xem cả train và validation metric. Một tree có train score gần hoàn hảo nhưng validation score giảm là dấu hiệu tree đã chia quá chi tiết.
+<DtSimpleStructure stage="classification" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Kiểm soát độ sâu và overfitting
+## Regression Tree
 
-Tree càng sâu càng có thể tạo nhiều rule nhỏ, nên càng dễ ghi nhớ train set. Các hyperparameter thường dùng để kiểm soát độ phức tạp gồm:
+<DtSimpleStructure stage="regression" />
 
-- `max_depth`: giới hạn số tầng tree được phép chia;
-- `min_samples_split`: yêu cầu node có đủ số mẫu trước khi được chia tiếp;
-- `min_samples_leaf`: yêu cầu mỗi leaf giữ lại tối thiểu một số mẫu;
-- pruning: cắt bớt những nhánh đóng góp ít cho khả năng tổng quát hóa.
-
-Các giới hạn này hoạt động như regularization cho tree. Giá trị quá chặt có thể làm tree underfit; giá trị quá lỏng có thể làm tree overfit. Hãy chọn chúng bằng validation hoặc cross-validation, không dựa trên train accuracy.
-
-Tóm lại, Decision Tree liên tục tìm câu hỏi làm các node con có target đồng nhất hơn. Classification dùng Gini hoặc entropy, regression dùng giảm variance, còn các điều kiện dừng và pruning quyết định tree có tổng quát hóa tốt hay chỉ ghi nhớ dữ liệu train.
+Trong phần này, chúng ta chỉ tập trung vào bài toán **classification**, còn **regression** sẽ được trình bày ở phần sau.
 
 </MdxPage>
+
+<MdxPage page={5}>
+
+## Kết hợp nhiều kiểu dữ liệu trong một cây
+
+<DtSimpleStructure stage="complex-mixed" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Ngưỡng số khác nhau cho cùng một đặc trưng
+
+<DtSimpleStructure stage="complex-thresholds" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhãn phân loại lặp lại ở nhiều nút lá
+
+<DtSimpleStructure stage="complex-leaves" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Root Node (The Root)
+
+<DtSimpleStructure stage="term-root" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Internal Nodes (Branches)
+
+<DtSimpleStructure stage="term-internal" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Leaf Nodes (Leaves)
+
+<DtSimpleStructure stage="term-leaf" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Từ Dữ liệu Bảng đến Decision Tree
+
+<DtSimpleStructure stage="tabular-to-tree" />
+
+Câu hỏi trọng tâm của phần tiếp theo là làm sao chuyển đổi từ một **bảng dữ liệu (tabular data)** ở bên trái thành một **Decision Tree** ở bên phải. Vì có nhiều cách chọn nút gốc và thứ tự chia nhánh để tạo ra các cây khác nhau, ta cũng cần thước đo rõ ràng để biết **cây nào tốt hơn**.
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Mục tiêu trên dữ liệu mẫu
+
+<DtSimpleStructure stage="example-goal" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Chọn Root Node nào khi xây cây từ đầu?
+
+<DtSimpleStructure stage="example-root-choice" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Đánh giá đặc trưng đầu tiên: Thích Bắp rang
+
+<DtSimpleStructure stage="example-eval-popcorn" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Đếm mẫu nhánh True: Thích Bắp rang
+
+<DtSimpleStructure stage="example-popcorn-yes" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Đếm mẫu nhánh False: Không thích Bắp rang
+
+<DtSimpleStructure stage="example-popcorn-no" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Đánh giá đặc trưng thứ hai: Thích Soda
+
+<DtSimpleStructure stage="example-eval-soda" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Đếm mẫu nhánh True: Thích Soda
+
+<DtSimpleStructure stage="example-soda-yes" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Đếm mẫu nhánh False: Không thích Soda
+
+<DtSimpleStructure stage="example-soda-no" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## So sánh 2 cây: Thích Bắp rang vs Thích Soda
+
+<DtSimpleStructure stage="example-compare-popcorn-soda" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Ba nút lá bị lẫn nhãn
+
+<DtSimpleStructure stage="example-impure-leaves" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Một nút lá thuần nhất
+
+<DtSimpleStructure stage="example-pure-leaf" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Thuật ngữ: Impure và Pure
+
+<DtSimpleStructure stage="example-impure-vs-pure" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Trực giác: Vì sao cây Thích Soda có vẻ tốt hơn?
+
+<DtSimpleStructure stage="example-intuition-soda-better" />
+
+</MdxPage>
+
+<MdxPage page={25}>
+
+## Các thước đo Độ thuần khiết: Entropy, Gini và Information Gain
+
+<DtSimpleStructure stage="example-impurity-metrics" />
+
+</MdxPage>
+
+<MdxPage page={26}>
+
+## Trực giác: Entropy và Gini đo độ hỗn loạn
+
+<DtSimpleStructure stage="example-impurity-intuition" />
+
+</MdxPage>
+
+<MdxPage page={27}>
+
+## Tính Gini Impurity cho Thích Bắp rang
+
+<DtSimpleStructure stage="example-gini-popcorn-leaves" />
+
+</MdxPage>
+
+<MdxPage page={28}>
+
+## Công thức Gini Impurity cho Nút lá bên trái
+
+<DtSimpleStructure stage="example-gini-formula" />
+
+<BlockMath formula="\Large \begin{aligned} \text{Gini Impurity (Leaf)} &= 1 - \big(P(\text{Yes})\big)^2 - \big(P(\text{No})\big)^2 \\ &\phantom{= 1 - \left(\frac{1}{1 + 3}\right)^2 - \left(\frac{3}{1 + 3}\right)^2} \\ &\phantom{= 1 - \frac{1}{16} - \frac{9}{16} = 0.375} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={29}>
+
+## Tính xác suất Yes trong Nút lá bên trái
+
+<DtSimpleStructure stage="example-gini-left-yes" />
+
+<BlockMath formula="\Large \begin{aligned} \text{Gini Impurity (Leaf)} &= 1 - \big(P(\text{Yes})\big)^2 - \big(P(\text{No})\big)^2 \\ &= 1 - \left(\frac{1}{1 + 3}\right)^2 \phantom{- \left(\frac{3}{1 + 3}\right)^2} \\ &\phantom{= 1 - \frac{1}{16} - \frac{9}{16} = 0.375} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={30}>
+
+## Tính xác suất No và kết quả Gini Impurity
+
+<DtSimpleStructure stage="example-gini-left-no" />
+
+<BlockMath formula="\Large \begin{aligned} \text{Gini Impurity (Leaf)} &= 1 - \big(P(\text{Yes})\big)^2 - \big(P(\text{No})\big)^2 \\ &= 1 - \left(\frac{1}{1 + 3}\right)^2 - \left(\frac{3}{1 + 3}\right)^2 \\ &= 1 - \frac{1}{16} - \frac{9}{16} = 0.375 \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={31}>
+
+## Tính Gini Impurity cho Nút lá bên phải
+
+<DtSimpleStructure stage="example-gini-right-leaf" />
+
+<BlockMath formula="\Large \begin{aligned} \text{Gini Impurity (Leaf)} &= 1 - \big(P(\text{Yes})\big)^2 - \big(P(\text{No})\big)^2 \\ &= 1 - \left(\frac{2}{2 + 1}\right)^2 - \left(\frac{1}{2 + 1}\right)^2 \\ &= 1 - \frac{4}{9} - \frac{1}{9} = \frac{4}{9} \approx 0.444 \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={32}>
+
+## Tính Total Gini Impurity cho Thích Bắp rang
+
+<DtSimpleStructure stage="example-gini-total-intro" />
+
+<BlockMath formula="\large \begin{aligned} \text{Total Gini Impurity} &= \text{Trung bình có trọng số của các Nút lá} \\ &\phantom{= \left(\frac{4}{4 + 3}\right) \times 0.375} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={33}>
+
+## Tính trọng số cho Nút lá bên trái
+
+<DtSimpleStructure stage="example-gini-total-left-weight" />
+
+<BlockMath formula="\large \begin{aligned} \text{Total Gini Impurity} &= \text{Trung bình có trọng số của các Nút lá} \\ &\phantom{= \left(\frac{4}{4 + 3}\right) \times 0.375} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={34}>
+
+## Tử số trọng số của Nút lá bên trái
+
+<DtSimpleStructure stage="example-gini-total-left-num" />
+
+<BlockMath formula="\large \begin{aligned} \text{Total Gini Impurity} &= \text{Trung bình có trọng số của các Nút lá} \\ &= \left(\frac{4}{\color{#CBD5E1}{4 + 3}}\right) \phantom{\times 0.375} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={35}>
+
+## Mẫu số trọng số từ tổng số mẫu hai Nút lá
+
+<DtSimpleStructure stage="example-gini-total-left-den" />
+
+<BlockMath formula="\large \begin{aligned} \text{Total Gini Impurity} &= \text{Trung bình có trọng số của các Nút lá} \\ &= \left(\frac{\color{#CBD5E1}{4}}{4 + 3}\right) \phantom{\times 0.375} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={36}>
+
+## Nhân trọng số với Gini Impurity nút lá trái
+
+<DtSimpleStructure stage="example-gini-total-left-mul" />
+
+<BlockMath formula="\large \begin{aligned} \text{Total Gini Impurity} &= \text{Trung bình có trọng số của các Nút lá} \\ &= \left(\frac{4}{4 + 3}\right) \times 0.375 \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={37}>
+
+## Cộng hai nhánh để tính Total Gini Impurity
+
+<DtSimpleStructure stage="example-gini-total-popcorn-final" />
+
+<BlockMath formula="\large \begin{aligned} \text{Total Gini Impurity} &= \text{Trung bình có trọng số của các Nút lá} \\ &= \left(\frac{4}{4 + 3}\right) \times 0.375 + \left(\frac{3}{4 + 3}\right) \times 0.444 \approx 0.405 \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={38}>
+
+## Kết quả Gini Impurity của Thích Bắp rang
+
+<DtSimpleStructure stage="example-gini-popcorn-summary" />
+
+</MdxPage>
+
+<MdxPage page={39}>
+
+## Tính tương tự Gini Impurity cho Thích Soda
+
+<DtSimpleStructure stage="example-gini-soda-summary" />
+
+</MdxPage>
+
+<MdxPage page={40}>
+
+## Thích Soda tốt hơn nhưng cần tính thêm cột Tuổi
+
+<DtSimpleStructure stage="example-gini-soda-better-need-age" />
+
+</MdxPage>
+
+<MdxPage page={41}>
+
+## Tính Gini Impurity cho dữ liệu số (Tuổi)
+
+<DtSimpleStructure stage="example-age-numeric-intro" />
+
+</MdxPage>
+
+<MdxPage page={42}>
+
+## Sắp xếp các dòng theo cột Tuổi
+
+<DtSimpleStructure stage="example-age-sort" />
+
+</MdxPage>
+
+<MdxPage page={43}>
+
+## Tính giá trị trung bình (midpoint) giữa các tuổi liền kề
+
+<DtSimpleStructure stage="example-age-midpoints" />
+
+</MdxPage>
+
+<MdxPage page={44}>
+
+## Tính Gini Impurity cho từng ngưỡng trung bình
+
+<DtSimpleStructure stage="example-age-all-gini" />
+
+</MdxPage>
+
+<MdxPage page={45}>
+
+## Đặt Tuổi &lt; 9.5 làm Root Node
+
+<DtSimpleStructure stage="example-age-95-root" />
+
+</MdxPage>
+
+<MdxPage page={46}>
+
+## Điền mẫu vào Nút lá bên trái (Tuổi &lt; 9.5)
+
+<DtSimpleStructure stage="example-age-95-left-leaf" />
+
+</MdxPage>
+
+<MdxPage page={47}>
+
+## Điền mẫu vào Nút lá bên phải (Tuổi >= 9.5)
+
+<DtSimpleStructure stage="example-age-95-right-leaf" />
+
+</MdxPage>
+
+<MdxPage page={48}>
+
+## Tính Gini Impurity cho Nút lá bên trái của Tuổi &lt; 9.5
+
+<DtSimpleStructure stage="example-age-95-left-gini" />
+
+<BlockMath formula="\large \begin{aligned} \text{Gini Impurity} &= 1 - \big(P(\text{Yes})\big)^2 - \big(P(\text{No})\big)^2 \\ &= 1 - \left(\frac{0}{0 + 1}\right)^2 - \left(\frac{1}{0 + 1}\right)^2 = 0 \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={49}>
+
+## Ý nghĩa kết quả Gini Impurity = 0
+
+<DtSimpleStructure stage="example-age-95-left-gini-why" />
+
+</MdxPage>
+
+<MdxPage page={50}>
+
+## Tính Gini Impurity nút lá phải và Total Gini cho Tuổi &lt; 9.5
+
+<DtSimpleStructure stage="example-age-95-right-and-total" />
+
+<BlockMath formula="\large \begin{aligned} \text{Gini (Right)} &= 1 - \left(\frac{3}{3 + 3}\right)^2 - \left(\frac{3}{3 + 3}\right)^2 = 0.5 \\ \text{Total Gini (Tuổi < 9.5)} &= \left(\frac{1}{7}\right) \times 0 + \left(\frac{6}{7}\right) \times 0.5 = \frac{3}{7} \approx 0.429 \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={51}>
+
+## Lần lượt tính Total Gini cho các ngưỡng Tuổi còn lại
+
+<DtSimpleStructure stage="example-age-remaining-thresholds" />
+
+</MdxPage>
+
+<MdxPage page={52}>
+
+## Hai ngưỡng 15 và 44 cùng đạt Gini thấp nhất (0.343)
+
+<DtSimpleStructure stage="example-age-tie-15-44" />
+
+</MdxPage>
+
+<MdxPage page={53}>
+
+## Kết luận: Chọn Thích Soda làm Root Node cuối cùng
+
+<DtSimpleStructure stage="example-final-root-soda" />
+
+</MdxPage>
+
+<MdxPage page={54}>
+
+## Nhánh phải của Thích Soda đã thuần khiết (Pure)
+
+<DtSimpleStructure stage="example-soda-right-pure" />
+
+</MdxPage>
+
+<MdxPage page={55}>
+
+## Nhánh trái chưa thuần khiết: thử chia tiếp hay không?
+
+<DtSimpleStructure stage="example-soda-left-split-options" />
+
+</MdxPage>
+
+<MdxPage page={56}>
+
+## Chia tiếp 4 người Thích Soda theo Thích Bắp rang
+
+<DtSimpleStructure stage="example-soda-left-popcorn-counts" />
+
+</MdxPage>
+
+<MdxPage page={57}>
+
+## Tính Gini Impurity cho nhánh Thích Bắp rang dưới Thích Soda
+
+<DtSimpleStructure stage="example-soda-left-popcorn-gini" />
+
+<BlockMath formula="\large \begin{aligned} \text{Gini (Left)} &= 1 - \left(\frac{1}{1 + 1}\right)^2 - \left(\frac{1}{1 + 1}\right)^2 = 0.5 \\ \text{Gini (Right)} &= 1 - \left(\frac{2}{2 + 0}\right)^2 - \left(\frac{0}{2 + 0}\right)^2 = 0 \\ \text{Total Gini (Thích Bắp rang)} &= \left(\frac{2}{4}\right) \times 0.5 + \left(\frac{2}{4}\right) \times 0 = 0.25 \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={58}>
+
+## Tính trung bình cột Tuổi cho 4 người Thích Soda
+
+<DtSimpleStructure stage="example-soda-left-age-midpoints" />
+
+</MdxPage>
+
+<MdxPage page={59}>
+
+## Tính Total Gini cho 3 ngưỡng Tuổi và chọn Tuổi &lt; 12.5
+
+<DtSimpleStructure stage="example-soda-left-age-3-thresholds" />
+
+</MdxPage>
+
+<MdxPage page={60}>
+
+## So sánh Gini và chọn Tuổi &lt; 12.5 làm nút chia tiếp theo
+
+<DtSimpleStructure stage="example-soda-left-choose-age-125" />
+
+</MdxPage>
+
+<MdxPage page={61}>
+
+## Cây hoàn chỉnh: mọi Nút lá đều thuần khiết (Pure)
+
+<DtSimpleStructure stage="example-soda-final-pure-tree" />
+
+</MdxPage>
+
+<MdxPage page={62}>
+
+## Từ số đếm sang quyết định đầu ra theo đa số (Majority)
+
+<DtSimpleStructure stage="example-leaf-majority-intro" />
+
+</MdxPage>
+
+<MdxPage page={63}>
+
+## Giá trị đầu ra: Không thích Kem
+
+<DtSimpleStructure stage="example-leaf-output-no" />
+
+</MdxPage>
+
+<MdxPage page={64}>
+
+## Giá trị đầu ra: Thích Kem
+
+<DtSimpleStructure stage="example-leaf-output-yes" />
+
+</MdxPage>
+
+<MdxPage page={65}>
+
+## Dự đoán mẫu mới từ trên xuống dưới theo Decision Tree
+
+<DtSimpleStructure stage="example-predict-new-sample-intro" />
+
+</MdxPage>
+
+<MdxPage page={66}>
+
+## Bước 1: Kiểm tra Thích Soda (True -> rẽ trái)
+
+<DtSimpleStructure stage="example-predict-new-sample-soda" />
+
+</MdxPage>
+
+<MdxPage page={67}>
+
+## Bước 2: Kiểm tra Tuổi &lt; 12.5 (False -> kết luận Thích Kem)
+
+<DtSimpleStructure stage="example-predict-new-sample-age" />
+
+</MdxPage>
+
+<MdxPage page={68}>
+
+## Chuyển sang Entropy và Information Gain (IG)
+
+<DtSimpleStructure stage="example-entropy-same-dataset" />
+
+<BlockMath formula="\large \begin{aligned} H(S) &= -\sum_{c=1}^{C} p_c \log_2(p_c) \\ IG(S, A) &= H(S) - H(S \mid A) = H(S) - \sum_{v \in \text{Values}(A)} \frac{|S_v|}{|S|} H(S_v) \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={69}>
+
+## Tính Entropy cho Nút lá bên trái (Thích Bắp rang)
+
+<DtSimpleStructure stage="example-entropy-popcorn-left" />
+
+<BlockMath formula="\large \begin{aligned} H(\text{Leaf}) &= -P(\text{Yes})\log_2 P(\text{Yes}) - P(\text{No})\log_2 P(\text{No}) \\ &= -\frac{1}{4}\log_2\left(\frac{1}{4}\right) - \frac{3}{4}\log_2\left(\frac{3}{4}\right) \approx 0.811\text{ bit} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={70}>
+
+## Tính Entropy cho Nút lá bên phải (Thích Bắp rang)
+
+<DtSimpleStructure stage="example-entropy-popcorn-right" />
+
+<BlockMath formula="\large \begin{aligned} H(\text{Leaf}) &= -P(\text{Yes})\log_2 P(\text{Yes}) - P(\text{No})\log_2 P(\text{No}) \\ &= -\frac{2}{3}\log_2\left(\frac{2}{3}\right) - \frac{1}{3}\log_2\left(\frac{1}{3}\right) \approx 0.918\text{ bit} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={71}>
+
+## Tính Information Gain cho Thích Bắp rang
+
+<DtSimpleStructure stage="example-ig-popcorn-total" />
+
+<BlockMath formula="\large \begin{aligned} H(S \mid \text{Bắp rang}) &= \left(\frac{4}{7}\right) \times 0.811 + \left(\frac{3}{7}\right) \times 0.918 \approx 0.857\text{ bit} \\ IG(S, \text{Bắp rang}) &= 0.985 - 0.857 = 0.128\text{ bit} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={72}>
+
+## Tính Information Gain cho Thích Soda
+
+<DtSimpleStructure stage="example-ig-soda-total" />
+
+<BlockMath formula="\large \begin{aligned} H(S \mid \text{Soda}) &= \left(\frac{4}{7}\right) \times 0.811 + \left(\frac{3}{7}\right) \times 0 \approx 0.464\text{ bit} \\ IG(S, \text{Soda}) &= 0.985 - 0.464 = 0.522\text{ bit} \end{aligned}" />
+
+</MdxPage>
+
+<MdxPage page={73}>
+
+## Gini và Entropy/IG cùng chọn một Root Node
+
+<DtSimpleStructure stage="example-ig-same-winner-soda" />
+
+</MdxPage>
+
+<MdxPage page={74}>
+
+## Tổng kết trực giác Decision Tree
+
+<DtSimpleStructure stage="example-dt-wrapup" />
+
+</MdxPage>
+

@@ -26,7 +26,7 @@ export const DEEP_LEARNING_MDX_COMPONENT_NAMES = [
   'UnetSkipConnectionDiagram',
 ] as const;
 
-export const FUNDAMENTALS_MDX_COMPONENT_NAMES = ['SvmThresholdMotivation', 'SvmTwoDimensionalBoundary', 'SvmThreeDimensionalBoundary', 'SvmKernelMotivation', 'SvmKernelChoiceIllustration', 'SvmHyperplaneMathIllustration', 'SvmOptimizationIllustration', 'VectorPlane', 'DotProductPlane', 'DotProductCoordinateDiagram', 'PerceptronExercise', 'PerceptronStateIllustration'] as const;
+export const FUNDAMENTALS_MDX_COMPONENT_NAMES = ['SvmThresholdMotivation', 'SvmTwoDimensionalBoundary', 'SvmThreeDimensionalBoundary', 'SvmKernelMotivation', 'SvmKernelChoiceIllustration', 'SvmHyperplaneMathIllustration', 'SvmOptimizationIllustration', 'VectorPlane', 'DotProductPlane', 'DotProductCoordinateDiagram', 'PerceptronExercise', 'PerceptronStateIllustration', 'DtParametricVsNonParametric', 'DtSimpleStructure', 'DtId3Workbench', 'DtRootIntuitionPractice'] as const;
 
 export const CONTINUAL_LEARNING_LLM_MDX_COMPONENT_NAMES = ['StageContinuityMap'] as const;
 
