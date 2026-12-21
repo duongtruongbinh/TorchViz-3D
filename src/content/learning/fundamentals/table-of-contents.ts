@@ -228,18 +228,30 @@ export const machineLearningLessonPair: readonly MachineLearningLessonPair[] = [
     id: 'random-forests',
     titleEn: 'Random Forests',
     titleVi: 'Random Forests',
+    status: 'locked',
+    contentStatus: 'missing',
+    quizStatus: 'available',
+    quizContentStatus: 'published',
   }),
   lessonPair({
     trackId: 'decision-trees-ensembles',
     id: 'gradient-boosting',
     titleEn: 'Gradient Boosting',
     titleVi: 'Gradient Boosting',
+    status: 'locked',
+    contentStatus: 'missing',
+    quizStatus: 'available',
+    quizContentStatus: 'published',
   }),
   lessonPair({
     trackId: 'decision-trees-ensembles',
     id: 'feature-importance',
     titleEn: 'Feature Importance',
     titleVi: 'Tầm quan trọng của đặc trưng',
+    status: 'locked',
+    contentStatus: 'missing',
+    quizStatus: 'available',
+    quizContentStatus: 'published',
   }),
   lessonPair({
     trackId: 'decision-trees-ensembles',
@@ -411,6 +423,20 @@ const decisionTreeTheory2Lesson = {
   contentStatus: 'published',
 } satisfies Exclude<LearningTocLessonSeed, string>;
 
+const decisionTreeRegressionLesson = {
+  id: 'decision-tree-regression',
+  title: { en: 'Decision Tree - Regression', vi: 'Decision Tree - Regression' },
+  status: 'locked',
+  contentStatus: 'missing',
+} satisfies Exclude<LearningTocLessonSeed, string>;
+
+const decisionTreeLaplaceSmoothingLesson = {
+  id: 'decision-tree-laplace-smoothing',
+  title: { en: 'Decision Tree + Laplace Smoothing', vi: 'Decision Tree + Laplace Smoothing' },
+  status: 'locked',
+  contentStatus: 'missing',
+} satisfies Exclude<LearningTocLessonSeed, string>;
+
 function lessonIdsForTrack(trackId: string): LearningTocLessonSeed[] {
   return machineLearningLessonPair
     .filter((pair) => pair.trackId === trackId)
@@ -424,6 +450,8 @@ function lessonIdsForTrack(trackId: string): LearningTocLessonSeed[] {
             decisionTreeDriverPracticeLesson,
             decisionTreeTheory2Lesson,
             pair.quiz,
+            decisionTreeRegressionLesson,
+            decisionTreeLaplaceSmoothingLesson,
           ]
         : [pair.theory, pair.quiz]);
 }

@@ -6,11 +6,30 @@ export const lessonMetadata = {
   headings: [
     'Decision Tree là thuật toán Supervised Learning',
     'Decision Tree cho Classification và biến thể SOTA',
-    'Learning by Examples và Inductive Bias',
+    'Learning by Examples',
     'Tại sao Decision Tree có thể xử lý Missing Data?',
     'Tại sao gọi là Gini? (Corrado Gini, 1912)',
     'Tại sao gọi là Entropy và dùng log cơ số 2?',
     'Đồ thị giá trị Gini Impurity và Entropy',
+    'Sức mạnh biểu diễn (Expressiveness)',
+    'Dữ liệu XOR ban đầu',
+    'Thử tách tầng 1 (IG = 0)',
+    'Tách tiếp tầng 2',
+    'Nhận xét về bẫy XOR',
+    'Inductive Bias của Decision Tree',
+    'Một số Inductive Bias khác',
+    'Đánh giá Decision Tree',
+    'Overfitting ở cây sâu',
+    'Kiểm chứng Overfitting trên Test Set',
+    'Hạn chế Overfitting',
+    'Thiên lệch chọn lọc trên Validation Set',
+    'Minimum Description Length (MDL)',
+    'Tính L(Model) cho cây gọn',
+    'Tính L(Data | Model) cho cây gọn',
+    'So sánh MDL với cây sâu',
+    'Bẫy cột định danh (Order ID)',
+    'Kháng đặc trưng nhiễu: Decision Tree vs k-NN',
+    'Ưu điểm và hạn chế',
   ],
   keywords: [
     'Machine Learning',
@@ -29,6 +48,14 @@ export const lessonMetadata = {
     'Corrado Gini',
     'Entropy',
     'Claude Shannon',
+    'Boolean XOR',
+    'Greedy Search',
+    'ID3',
+    'Overfitting',
+    'Minimum Description Length',
+    'Validation Selection Bias',
+    'High Cardinality',
+    'Eager Learning',
   ],
   conceptIds: [
     'dt-supervised-learning',
@@ -38,8 +65,12 @@ export const lessonMetadata = {
     'dt-gini-origin',
     'dt-entropy-origin',
     'dt-gini-vs-entropy-curves',
+    'dt-boolean-xor',
+    'dt-greedy-vs-accuracy',
+    'dt-overfitting-mdl-val-bias',
+    'dt-geometry-noise-traps',
   ],
-  pageCount: 7,
+  pageCount: 26,
 };
 
 <MdxPage page={0}>
@@ -60,7 +91,7 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
-## Learning by Examples và Inductive Bias
+## Learning by Examples
 
 <DtTheory2Visual slide="learning-by-examples" />
 
@@ -95,5 +126,157 @@ export const lessonMetadata = {
 ## Đồ thị giá trị Gini Impurity và Entropy
 
 <DtTheory2Visual slide="gini-vs-entropy-curves" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Sức mạnh biểu diễn (Expressiveness)
+
+<DtTheory2Visual slide="boolean-expressiveness" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Dữ liệu XOR ban đầu
+
+<DtTheory2Visual slide="xor-step-1" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Thử tách tầng 1 (IG = 0)
+
+<DtTheory2Visual slide="xor-step-2" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Tách tiếp tầng 2
+
+<DtTheory2Visual slide="xor-step-3" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Nhận xét về bẫy XOR
+
+<DtTheory2Visual slide="xor-step-4" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Inductive Bias của Decision Tree
+
+<DtTheory2Visual slide="dt-inductive-bias" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Một số Inductive Bias khác
+
+<DtTheory2Visual slide="other-inductive-biases" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Đánh giá Decision Tree
+
+<DtTheory2Visual slide="eval-train-vs-test" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Overfitting ở cây sâu
+
+<DtTheory2Visual slide="overfitting-deep-tree" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Kiểm chứng Overfitting trên Test Set
+
+<DtTheory2Visual slide="overfit-test-eval" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Hạn chế Overfitting
+
+<DtTheory2Visual slide="pruning-control" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Thiên lệch chọn lọc trên Validation Set
+
+<DtTheory2Visual slide="validation-selection-bias" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Minimum Description Length (MDL)
+
+<DtTheory2Visual slide="mdl-intro" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Tính L(Model) cho cây gọn
+
+<DtTheory2Visual slide="mdl-step-model" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Tính L(Data | Model) cho cây gọn
+
+<DtTheory2Visual slide="mdl-step-data" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## So sánh MDL với cây sâu
+
+<DtTheory2Visual slide="mdl-compare" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Bẫy cột định danh (Order ID)
+
+<DtTheory2Visual slide="geometry-and-traps" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Kháng đặc trưng nhiễu: Decision Tree vs k-NN
+
+<DtTheory2Visual slide="noise-features-vs-knn" />
+
+</MdxPage>
+
+<MdxPage page={25}>
+
+## Ưu điểm và hạn chế
+
+<DtTheory2Visual slide="pros-and-cons" />
 
 </MdxPage>

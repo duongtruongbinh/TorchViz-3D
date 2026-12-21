@@ -42,7 +42,7 @@ test('typed catalog materializes domain metadata and content lifecycle counts', 
   assert.equal(learningTableOfContents.length, 18);
   assert.equal(learningCatalog.domains.length, 18);
   assert.equal(learningCatalog.tracks.length, 120);
-  assert.equal(learningCatalog.lessons.length, 991);
+  assert.equal(learningCatalog.lessons.length, 993);
   assert.equal(learningCatalog.routeAliases?.length, 15);
   const lifecycleCounts = Object.fromEntries(['available', 'next', 'locked'].map((status) => [
     status,
@@ -389,7 +389,7 @@ test('Machine Learning integrates core concepts into regression and ends each mo
         ids.flatMap((id) => id === 'support-vector-machines-2'
           ? [id, `${id}-quiz`, 'perceptron-practice', 'perceptron-convergence-practice']
           : id === 'decision-tree-splitting'
-            ? [id, 'decision-tree-root-intuition-practice', 'decision-tree-badminton-practice', 'decision-tree-driver-practice', 'decision-tree-2', `${id}-quiz`]
+            ? [id, 'decision-tree-root-intuition-practice', 'decision-tree-badminton-practice', 'decision-tree-driver-practice', 'decision-tree-2', `${id}-quiz`, 'decision-tree-regression', 'decision-tree-laplace-smoothing']
             : [id, `${id}-quiz`]));
     }
     for (const [trackId, lessonId, newTrackId, newLessonId] of [
@@ -465,13 +465,13 @@ test('learning catalog ids resolve and first-party lessons have display text', (
 
 test('only active authored domains and tagged CV exercise lessons carry authored content', () => {
   const missingLessons = learningCatalog.lessons.filter((lesson) => lesson.contentStatus === 'missing');
-  assert.equal(missingLessons.length, 452);
+  assert.equal(missingLessons.length, 457);
   for (const lesson of missingLessons) {
     assert.deepEqual(lesson.text?.theory, []);
     assert.deepEqual(getLearningLessonText(getStrings('vi').learningLab, lesson, 'vi').theory, ['Nội dung đang hoàn thiện.']);
   }
   const publishedLessons = learningCatalog.lessons.filter((lesson) => lesson.contentStatus === 'published');
-  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'fundamentals').length, 92);
+  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'fundamentals').length, 89);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-ai-engineering').length, 49);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'ai-projects').length, 8);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'cv').length, 14);
