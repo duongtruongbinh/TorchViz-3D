@@ -465,12 +465,18 @@ export function LessonImage({
   caption,
   aspectRatio = '16 / 9',
   maxWidth = '100%',
+  className,
+  frameClassName,
+  captionClassName,
 }: {
   assetPath: string;
   alt: string;
   caption?: string;
   aspectRatio?: string;
   maxWidth?: string;
+  className?: string;
+  frameClassName?: string;
+  captionClassName?: string;
 }) {
   const themeClasses = useLearningMdxTheme();
   const { language } = useLearningMdxLesson();
@@ -515,7 +521,8 @@ export function LessonImage({
         aria-busy="true"
         aria-label={alt}
         className={cx(
-          'mx-auto my-6 w-full animate-pulse rounded-lg motion-reduce:animate-none',
+          className ?? 'mx-auto my-6 w-full',
+          'animate-pulse rounded-lg motion-reduce:animate-none',
           themeClasses.isLight ? 'bg-[#B8C8DA]/45' : 'bg-[#A8B8C8]/12',
         )}
         style={{ aspectRatio, maxWidth }}
@@ -527,7 +534,12 @@ export function LessonImage({
       <div
         role="alert"
         aria-label={alt}
-        className={cx('mx-auto my-6 grid w-full place-content-center justify-items-center gap-3 rounded-lg border p-5 text-center', themeClasses.surface.unavailable, themeClasses.mutedText)}
+        className={cx(
+          className ?? 'mx-auto my-6 w-full',
+          'grid place-content-center justify-items-center gap-3 rounded-lg border p-5 text-center',
+          themeClasses.surface.unavailable,
+          themeClasses.mutedText,
+        )}
         style={{ aspectRatio, maxWidth }}
       >
         <p className="text-sm font-bold">{strings.imageLoadError}</p>
@@ -538,11 +550,11 @@ export function LessonImage({
     );
   }
   return (
-    <figure className="mx-auto my-6 grid w-full justify-items-center gap-2" style={{ maxWidth }}>
+    <figure className={className ?? 'mx-auto my-6 grid w-full justify-items-center gap-2'} style={{ maxWidth }}>
       <div
-        className="w-full overflow-hidden rounded-xl border shadow-sm"
+        className={frameClassName ?? 'w-full overflow-hidden rounded-xl border shadow-sm'}
         style={{
-          borderColor: themeClasses.isLight ? 'rgba(32,80,137,0.12)' : 'rgba(168,212,255,0.14)',
+          borderColor: frameClassName ? undefined : (themeClasses.isLight ? 'rgba(32,80,137,0.12)' : 'rgba(168,212,255,0.14)'),
           aspectRatio,
         }}
       >
@@ -555,7 +567,7 @@ export function LessonImage({
         />
       </div>
       {caption && (
-        <figcaption className={cx('text-center text-sm leading-5', themeClasses.mutedText)}>
+        <figcaption className={captionClassName ?? cx('text-center text-sm leading-5', themeClasses.mutedText)}>
           {caption}
         </figcaption>
       )}

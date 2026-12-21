@@ -5,11 +5,13 @@ export const lessonMetadata = {
   title: 'Bài tập 3 — ID3 trên Driver Accept',
   headings: [
     'Dữ liệu bảng Driver Accept (Midterm 2026)',
-    'Bước 1 — Lập bảng đếm tần suất',
-    'Bước 2.1 — Công thức Entropy và Root Node',
-    'Bước 2.2 — Entropy từng Feature Node',
-    'Bước 3 — Information Gain và chọn Root Node',
-    'Overfitting, Pruning và Validation Selection Bias',
+    'Bước 1 — Chia nhánh theo từng đặc trưng và đếm mẫu',
+    'Bước 2.1 — Công thức Entropy, Gini và Information Gain',
+    'Bước 2.2 — Tính Entropy, Gini và IG cho Weather',
+    'Bước 2.3 — Tính Entropy, Gini và IG cho Distance',
+    'Bước 2.4 — Tính Entropy, Gini và IG cho Time',
+    'Bước 3 — Chọn Root Node và tiếp tục chia nhánh',
+    'Bước 4 — Suy luận (Inference) mẫu mới trên cây',
   ],
   keywords: [
     'Machine Learning',
@@ -27,7 +29,7 @@ export const lessonMetadata = {
     'dt-high-cardinality-trap',
     'dt-overfitting-val-bias',
   ],
-  pageCount: 6,
+  pageCount: 8,
 };
 
 <MdxPage page={0}>
@@ -42,11 +44,9 @@ Trong bài tập này, ta thực hành thuật toán **ID3** trên đề **Drive
 
 <MdxPage page={1}>
 
-## Bước 1 — Lập bảng đếm tần suất
+## Bước 1 — Chia nhánh theo từng đặc trưng và đếm mẫu
 
-Thống kê số mẫu `Yes` / `No`, xác suất biên <InlineMath formula="P(v)" /> và xác suất có điều kiện <InlineMath formula="P(\text{Yes} \mid v)" />, <InlineMath formula="P(\text{No} \mid v)" /> theo từng giá trị đặc trưng của tập **Driver Accept**.
-
-Khi đọc nhanh bảng tần suất, loại các feature có nhánh rơi đúng tỷ lệ `50/50` (<InlineMath formula="IG \approx 0" />) và ưu tiên feature tạo nhánh lệch mạnh hoặc thuần nhất về một lớp nhất.
+Dựng cây 1 tầng cho từng đặc trưng của tập **Driver Accept** và đếm số mẫu `Yes` / `No` tại mỗi nút lá, giống cách làm trong bài lý thuyết.
 
 <DtId3Workbench mode="frequency" dataset="driver" />
 
@@ -54,48 +54,73 @@ Khi đọc nhanh bảng tần suất, loại các feature có nhánh rơi đúng
 
 <MdxPage page={2}>
 
-## Bước 2.1 — Công thức Entropy và Root Node
+## Bước 2.1 — Công thức Entropy, Gini và Information Gain
 
-Tính **Entropy** gốc <InlineMath formula="H(S)" /> của tập **Driver Accept** trước khi chia nhánh bằng công thức:
+Ở các bước tiếp theo, ta đánh giá từng đặc trưng dựa trên ba đại lượng chính cho bài toán phân loại nhị phân (`Yes` / `No`, với <InlineMath formula="p_+ = \frac{\text{Yes}}{|S|}" />, <InlineMath formula="p_- = \frac{\text{No}}{|S|}" />):
+
+- **Entropy** <InlineMath formula="H(S)" /> — đo mức độ hỗn loạn (đơn vị bit):
+  - Thuần nhất 100% một lớp: <InlineMath formula="H(S) = 0\text{ bit}" /> (trở thành **Leaf Node**).
+  - Phân bố đều 50/50: <InlineMath formula="H(S) = 1\text{ bit}" /> (hỗn loạn cực đại).
 
 <BlockMath formula="H(S) = -\sum_{c=1}^{C} p_c \log_2(p_c) = -p_+ \log_2(p_+) - p_- \log_2(p_-)" />
 
-<DtId3Workbench mode="entropy-root" dataset="driver" />
+- **Gini Impurity** <InlineMath formula="\text{Gini}(S)" /> và **Total Gini** — đo xác suất phân loại sai nếu gán nhãn ngẫu nhiên:
+  - Thuần nhất 100% một lớp: <InlineMath formula="\text{Gini}(S) = 0" />. Phân bố đều 50/50: <InlineMath formula="\text{Gini}(S) = 0.5" />.
+
+<BlockMath formula="\text{Gini}(S) = 1 - \sum_{c=1}^{C} p_c^2 = 1 - p_+^2 - p_-^2 \qquad\text{và}\qquad \text{Total Gini}(S, A) = \sum_{v \in \text{Values}(A)} \frac{|S_v|}{|S|} \text{Gini}(S_v)" />
+
+- **Conditional Entropy** và **Information Gain (IG)** — mức giảm Entropy sau khi chia theo đặc trưng <InlineMath formula="A" />:
+
+<BlockMath formula="H(S \mid A) = \sum_{v \in \text{Values}(A)} \frac{|S_v|}{|S|} H(S_v) \qquad\text{và}\qquad IG(S, A) = H(S) - H(S \mid A)" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Bước 2.2 — Entropy từng Feature Node
+## Bước 2.2 — Tính Entropy, Gini và IG cho Weather
 
-Tính **Conditional Entropy** <InlineMath formula="H(S \mid A)" /> cho từng đặc trưng của tập **Driver Accept**:
+Tính **Gini Impurity**, **Entropy** cho từng nhánh của `Weather` (`Sunny`, `Cloudy`, `Rainy`), sau đó tính **Total Gini**, **Conditional Entropy** và **Information Gain** (với <InlineMath formula="H(S) \approx 0.971\text{ bit}" />).
 
-<BlockMath formula="H(S \mid A) = \sum_{v \in \text{Values}(A)} \frac{|S_v|}{|S|} H(S_v)" />
-
-Nhánh con nào đã thuần nhất 100% có <InlineMath formula="H(S_v) = 0" /> và lập tức trở thành **Leaf Node** không cần chia tiếp.
-
-<DtId3Workbench mode="entropy-feature" dataset="driver" />
+<DtId3Workbench mode="feature-detail" dataset="driver" feature="Weather" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Bước 3 — Information Gain và chọn Root Node
+## Bước 2.3 — Tính Entropy, Gini và IG cho Distance
 
-Tính **Information Gain** <InlineMath formula="IG(S, A) = H(S) - H(S \mid A)" /> để chọn **Root Node** cho tập **Driver Accept**, rồi lặp đệ quy Bước 1 đến Bước 3 trên các nhánh chưa thuần (<InlineMath formula="H > 0" />).
+Tính tương tự **Gini Impurity**, **Entropy** và **Information Gain** cho đặc trưng `Distance` (`Near`, `Far`).
 
-<DtId3Workbench mode="ig" dataset="driver" />
-
-Lưu ý tránh đưa các cột định danh **High-Cardinality** như `Order ID` hay `Driver ID` vào tập đặc trưng vì mỗi nhánh chỉ chứa 1 mẫu khiến <InlineMath formula="H(S \mid \text{ID}) = 0" /> giả tạo.
+<DtId3Workbench mode="feature-detail" dataset="driver" feature="Distance" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Overfitting, Pruning và Validation Selection Bias
+## Bước 2.4 — Tính Entropy, Gini và IG cho Time
 
-Kiểm tra khả năng tổng quát hóa và dự đoán mẫu mới trên cây **Driver Accept**, đồng thời kiểm soát độ sâu (`max_depth`, `min_samples_split`, `Pruning`) để tránh **Overfitting**.
+Tính tương tự **Gini Impurity**, **Entropy** và **Information Gain** cho đặc trưng `Time` (`Peak`, `Off-peak`).
 
-<DtId3Workbench mode="overfitting" dataset="driver" />
+<DtId3Workbench mode="feature-detail" dataset="driver" feature="Time" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Bước 3 — Chọn Root Node và tiếp tục chia nhánh
+
+Từ kết quả **Gini Impurity** và **Information Gain** ở Bước 2.2 – 2.4, thuật toán chọn đặc trưng tốt nhất (`Weather`) làm **Root Node**, giữ nguyên các nhánh đã thuần nhất (<InlineMath formula="H = 0" />, <InlineMath formula="\text{Gini} = 0" />) làm **Leaf Node**, và tiếp tục tách đệ quy trên các nhánh còn hỗn loạn cho đến khi toàn bộ nút lá đều thuần nhất.
+
+<DtId3Workbench mode="split-tree" dataset="driver" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Bước 4 — Suy luận (Inference) mẫu mới trên cây
+
+Khi có một đơn hàng mới với các giá trị quan sát bất kỳ, ta chỉ cần đi từ **Root Node (`Weather?`)** xuống theo nhánh khớp với giá trị quan sát cho đến khi chạm **Leaf Node** để đọc nhãn dự đoán `Accept`. Thử thay đổi các giá trị ở bảng dưới đây để xem đường đi suy luận trên cây:
+
+<DtId3Workbench mode="inference" dataset="driver" />
 
 </MdxPage>

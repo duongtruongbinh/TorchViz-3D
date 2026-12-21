@@ -221,7 +221,7 @@ export const machineLearningLessonPair: readonly MachineLearningLessonPair[] = [
     trackId: 'decision-trees-ensembles',
     id: 'decision-tree-splitting',
     titleEn: 'Decision Tree Splitting',
-    titleVi: 'Phân chia Decision Tree',
+    titleVi: 'Decision Tree (1)',
   }),
   lessonPair({
     trackId: 'decision-trees-ensembles',
@@ -404,13 +404,27 @@ const decisionTreeDriverPracticeLesson = {
   tags: ['exercise'],
 } satisfies Exclude<LearningTocLessonSeed, string>;
 
+const decisionTreeTheory2Lesson = {
+  id: 'decision-tree-2',
+  title: { en: 'Decision Tree (2)', vi: 'Decision Tree (2)' },
+  status: 'available',
+  contentStatus: 'published',
+} satisfies Exclude<LearningTocLessonSeed, string>;
+
 function lessonIdsForTrack(trackId: string): LearningTocLessonSeed[] {
   return machineLearningLessonPair
     .filter((pair) => pair.trackId === trackId)
     .flatMap((pair) => pair.theory.id === 'support-vector-machines-2'
       ? [pair.theory, pair.quiz, perceptronPracticeLesson, perceptronConvergencePracticeLesson]
       : pair.theory.id === 'decision-tree-splitting'
-        ? [pair.theory, pair.quiz, decisionTreeRootIntuitionPracticeLesson, decisionTreeBadmintonPracticeLesson, decisionTreeDriverPracticeLesson]
+        ? [
+            pair.theory,
+            decisionTreeRootIntuitionPracticeLesson,
+            decisionTreeBadmintonPracticeLesson,
+            decisionTreeDriverPracticeLesson,
+            decisionTreeTheory2Lesson,
+            pair.quiz,
+          ]
         : [pair.theory, pair.quiz]);
 }
 

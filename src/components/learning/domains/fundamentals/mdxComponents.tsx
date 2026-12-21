@@ -10,6 +10,7 @@ import {
   DtParametricVsNonParametric,
   DtRootIntuitionPractice,
   DtSimpleStructure,
+  DtTheory2Visual,
 } from './DecisionTreeVisuals';
 
 type Props = {
@@ -622,4 +623,5 @@ export const fundamentalsMdxComponents = {
   DtSimpleStructure,
   DtId3Workbench,
   DtRootIntuitionPractice,
+  DtTheory2Visual,
 } satisfies Record<(typeof FUNDAMENTALS_MDX_COMPONENT_NAMES)[number], LearningMdxComponent>;

@@ -1,0 +1,99 @@
+export const lessonMetadata = {
+  domainId: 'fundamentals',
+  id: 'decision-tree-2',
+  locale: 'vi',
+  title: 'Decision Tree (2)',
+  headings: [
+    'Decision Tree là thuật toán Supervised Learning',
+    'Decision Tree cho Classification và biến thể SOTA',
+    'Learning by Examples và Inductive Bias',
+    'Tại sao Decision Tree có thể xử lý Missing Data?',
+    'Tại sao gọi là Gini? (Corrado Gini, 1912)',
+    'Tại sao gọi là Entropy và dùng log cơ số 2?',
+    'Đồ thị giá trị Gini Impurity và Entropy',
+  ],
+  keywords: [
+    'Machine Learning',
+    'Decision Tree',
+    'Supervised Learning',
+    'Unsupervised Learning',
+    'Classification',
+    'Regression',
+    'XGBoost',
+    'LightGBM',
+    'Learning by Examples',
+    'Inductive Bias',
+    'Missing Data',
+    'Surrogate Split',
+    'Gini Impurity',
+    'Corrado Gini',
+    'Entropy',
+    'Claude Shannon',
+  ],
+  conceptIds: [
+    'dt-supervised-learning',
+    'dt-classification-vs-regression',
+    'dt-learning-by-examples-bias',
+    'dt-missing-data-handling',
+    'dt-gini-origin',
+    'dt-entropy-origin',
+    'dt-gini-vs-entropy-curves',
+  ],
+  pageCount: 7,
+};
+
+<MdxPage page={0}>
+
+## Decision Tree là thuật toán Supervised Learning
+
+<DtTheory2Visual slide="supervised-vs-unsupervised" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Decision Tree cho Classification và biến thể SOTA
+
+<DtTheory2Visual slide="regression-vs-classification" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Learning by Examples và Inductive Bias
+
+<DtTheory2Visual slide="learning-by-examples" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Tại sao Decision Tree có thể xử lý Missing Data?
+
+<DtTheory2Visual slide="missing-data" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Tại sao gọi là Gini? (Corrado Gini, 1912)
+
+<DtTheory2Visual slide="gini-origin" assetPath="fundamentals/dt_corrado_gini.png" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Tại sao gọi là Entropy và dùng log cơ số 2?
+
+<DtTheory2Visual slide="entropy-origin" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Đồ thị giá trị Gini Impurity và Entropy
+
+<DtTheory2Visual slide="gini-vs-entropy-curves" />
+
+</MdxPage>

@@ -7,6 +7,8 @@ export const lessonMetadata = {
     'Tình huống 1 — Nhận diện nhánh thuần khiết 100%',
     'Tình huống 2 — Loại đặc trưng 50/50 và chọn nhánh lệch mạnh',
     'Tình huống 3 — Tránh bẫy cột định danh (Order ID)',
+    'Tình huống 4 — Nhánh thuần lớn hay nhánh thuần nhỏ?',
+    'Tình huống 5 — Đặc trưng nhiều nhánh (3 giá trị)',
   ],
   keywords: [
     'Machine Learning',
@@ -20,7 +22,7 @@ export const lessonMetadata = {
     'dt-root-from-counts',
     'dt-high-cardinality-trap',
   ],
-  pageCount: 3,
+  pageCount: 5,
 };
 
 <MdxPage page={0}>
@@ -50,5 +52,25 @@ Khi chưa có nhánh nào thuần nhất 100%, đặc trưng nào tạo tỷ l�
 Cẩn thận với các cột định danh **High-Cardinality** như `Order ID`: mọi nhánh đều thuần `1/0` hoặc `0/1` chỉ vì mỗi nhánh chứa đúng 1 mẫu — đó là **ghi nhớ dữ liệu (overfitting)** chứ không học được quy luật tổng quát.
 
 <DtRootIntuitionPractice caseId="id-trap" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Tình huống 4 — Nhánh thuần lớn hay nhánh thuần nhỏ?
+
+Không phải cứ thấy có một nhánh thuần 100% là đặc trưng đó tự động thắng — hãy để ý **số mẫu nằm trong nhánh thuần** và độ lệch của phần dữ liệu còn lại.
+
+<DtRootIntuitionPractice caseId="skewed-pure" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Tình huống 5 — Đặc trưng nhiều nhánh (3 giá trị)
+
+Với đặc trưng phân loại có 3 giá trị trở lên, nguyên tắc vẫn không đổi: loại đặc trưng có tất cả các nhánh `50/50`, và ưu tiên đặc trưng tạo được nhiều nhánh thuần khiết nhất.
+
+<DtRootIntuitionPractice caseId="multi-branch" />
 
 </MdxPage>

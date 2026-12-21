@@ -1,7 +1,7 @@
 ---
 title: Learning Lab
 type: Active Subsystem
-updated: 2026-12-14
+updated: 2026-12-21
 ---
 
 # Learning Lab
@@ -24,14 +24,14 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 18 domains, 120 tracks, and 987 lesson nodes. Five hundred
-thirty-five Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
+The catalog contains 18 domains, 120 tracks, and 991 lesson nodes. Five hundred
+thirty-nine Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
 chapters), fifty-three in `research-papers`, fifteen in `evolutionary-algorithms`,
-eight in `ai-projects`, eighty-eight in `fundamentals`, sixty-six in
+eight in `ai-projects`, ninety-two in `fundamentals`, sixty-six in
 `llm-unlearning`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
@@ -282,17 +282,16 @@ is bounded at 5000 passes. The worked convergence example fixes bias to zero
 and converges in two stochastic passes or three batch passes. Authored exercises
 do not need a TorchViz Workspace entry point.
 
-Decision Tree Splitting (`decision-tree-splitting` and `decision-tree-splitting-quiz`)
-in the `decision-trees-ensembles` track uses `DecisionTreeVisuals.tsx` under the
-lazy `fundamentals` adapter (`DtParametricVsNonParametric`, `DtSimpleStructure`,
-and `DtId3Workbench`). The eleven authored Vietnamese pages progress from
-parametric-vs-non-parametric comparison and staged Fraud Detection / House Price
-diagrams (intro, annotated statement/decision, Classification Tree, Regression Tree)
-into a synchronized ID3 workbench (`Play Badminton` and `Driver Accept` from
-Midterm 2026) covering frequency/probability tables, Entropy, Conditional Entropy,
-Information Gain, the high-cardinality `Order ID` trap, and `max_depth` overfitting
-with Validation Selection Bias. The paired eight-question quiz aligns 1-to-1 with
-the lesson's `conceptIds`.
+Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
+`decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and
+`decision-tree-driver-practice`, `decision-tree-2`, and `decision-tree-splitting-quiz`)
+in the `decision-trees-ensembles` track uses `DecisionTreeVisuals.tsx` and
+`DecisionTreeTheory2Visuals.tsx` under the lazy `fundamentals` adapter
+(`DtParametricVsNonParametric`, `DtSimpleStructure`, `DtId3Workbench`,
+`DtRootIntuitionPractice`, and `DtTheory2Visual`). `decision-tree-2` serves its
+Corrado Gini portrait through `LessonImage` from the canonical R2 path
+`fundamentals/dt_corrado_gini.png`. The paired eight-question quiz aligns 1-to-1
+with `decision-tree-splitting`'s `conceptIds`.
 
 Learning Lab has no catalog practice contract, practice filter/query, or
 Review-specific content list. The Review surface is only a derived catalog view
