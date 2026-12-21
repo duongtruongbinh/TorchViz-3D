@@ -3,6 +3,18 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-21 — Decision Tree (1–2) curriculum, R2 migration, and visual code reduction.**
+  Expanded `decision-tree-splitting` (`Decision Tree (1)`), added three tagged exercise nodes
+  (`decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`,
+  `decision-tree-driver-practice`) plus the seven-slide `decision-tree-2` theory node and
+  aligned eight-question quiz, and refined Deep Learning Chapter 0 copy. Migrated the Corrado
+  Gini portrait to Cloudflare R2 (`fundamentals/dt_corrado_gini.png`) via `LessonImage`,
+  reused canonical `diagramPrimitives.SvgArrowMarker`, removed dead simulator/workbench code,
+  and deduplicated `DecisionTreeVisuals.tsx` + `DecisionTreeTheory2Visuals.tsx` (7,453 →
+  3,811 lines, preserving output). Synced catalog totals (991 nodes, 539 published, 92
+  `fundamentals`) and compacted branch history into
+  [docs/plans/2026-12-15-decision-tree-review-refactor-r2.md](../docs/plans/2026-12-15-decision-tree-review-refactor-r2.md).
+
 - **2026-11-16 — Learning Lab reuse and domain review.** Reviewed all 18 catalog
   domains and nine adapters. Shared lazy/SVG helpers, centralized light palettes,
   scoped SVG/radio identifiers per instance, added highlight timer cleanup, and

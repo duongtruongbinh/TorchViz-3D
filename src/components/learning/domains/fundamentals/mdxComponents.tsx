@@ -5,6 +5,13 @@ import { InlineMath } from '../../learningMdxComponents';
 import { cx, getLearningLabTheme } from '../../theme';
 import { linearAlgebraMdxComponents } from '../linear-algebra/mdxComponents';
 import { PerceptronExercise } from './PerceptronExercise';
+import {
+  DtId3Workbench,
+  DtParametricVsNonParametric,
+  DtRootIntuitionPractice,
+  DtSimpleStructure,
+  DtTheory2Visual,
+} from './DecisionTreeVisuals';
 
 type Props = {
   stage: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21;
@@ -612,4 +619,9 @@ export const fundamentalsMdxComponents = {
   SvmKernelMotivation,
   SvmKernelChoiceIllustration,
   SvmHyperplaneMathIllustration,
+  DtParametricVsNonParametric,
+  DtSimpleStructure,
+  DtId3Workbench,
+  DtRootIntuitionPractice,
+  DtTheory2Visual,
 } satisfies Record<(typeof FUNDAMENTALS_MDX_COMPONENT_NAMES)[number], LearningMdxComponent>;
