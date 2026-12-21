@@ -1,6 +1,4 @@
 import type { LayoutNode } from '../../lib/irTypes';
-import type { ShapeExerciseId } from '../../lib/shapeExerciseModels';
-import type { ValueExerciseId } from '../../lib/valueExerciseModels';
 import type { ExerciseDefinition, ExerciseId, ExerciseSurface } from './types';
 
 const EXERCISES: ExerciseDefinition[] = [
@@ -66,16 +64,4 @@ export function getExerciseById(id: ExerciseId): ExerciseDefinition | null {
 
 export function getExerciseSurface(id: ExerciseId | null | undefined): ExerciseSurface | null {
   return id ? getExerciseById(id)?.surface ?? null : null;
-}
-
-export function isShapeExerciseId(id: ExerciseId | null | undefined): id is ShapeExerciseId {
-  return getExerciseSurface(id) === 'shape';
-}
-
-export function isValueExerciseId(id: ExerciseId | null | undefined): id is ValueExerciseId {
-  return getExerciseSurface(id) === 'value';
-}
-
-export function isConvValueExerciseId(id: ExerciseId | null | undefined): id is 'conv-value' {
-  return getExerciseSurface(id) === 'conv-value';
 }

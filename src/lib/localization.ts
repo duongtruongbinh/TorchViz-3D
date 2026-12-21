@@ -155,7 +155,6 @@ const localizedText = {
     domainUpdating: { en: 'In progress', vi: 'Đang cập nhật' },
     domainUnupdated: { en: 'Coming soon', vi: 'Chưa cập nhật' },
     openDomain: { en: "Let's go", vi: "Let's go" },
-    startTrack: { en: "Let's go", vi: "Let's go" },
     contentInProgress: { en: 'Content is in progress.', vi: 'Nội dung đang hoàn thiện.' },
     lessonSearchPlaceholder: { en: 'Search lessons', vi: 'Tìm bài học' },
     lessonFilterLabel: { en: 'Lesson filters', vi: 'Bộ lọc bài học' },
@@ -194,58 +193,6 @@ const localizedText = {
     lessonCount: {
       en: (count: number) => `${count} ${count === 1 ? 'lesson' : 'lessons'}`,
       vi: (count: number) => `${count} bài học`,
-    },
-    coursePage: {
-      languageEnglish: { en: 'English', vi: 'English' },
-      languageVietnamese: { en: 'Tiếng Việt', vi: 'Tiếng Việt' },
-      updated: { en: 'Last updated 6/2026', vi: 'Cập nhật lần cuối 6/2026' },
-      whatYouWillLearn: { en: "What you'll learn", vi: 'Bạn sẽ học được gì' },
-      courseContent: { en: 'Course content', vi: 'Nội dung khóa học' },
-      courseSummary: {
-        en: (value: unknown) => {
-          const { lessons, minutes } = value as { lessons: number; minutes: number };
-          return `${lessons} ${lessons === 1 ? 'lesson' : 'lessons'} - ${minutes} min`;
-        },
-        vi: (value: unknown) => {
-          const { lessons, minutes } = value as { lessons: number; minutes: number };
-          return `${lessons} bài học - ${minutes} phút`;
-        },
-      },
-      trackSummary: {
-        en: (value: unknown) => {
-          const { lessons, minutes, description } = value as { lessons: number; minutes: number; description: string };
-          return `${lessons} ${lessons === 1 ? 'lesson' : 'lessons'} - ${minutes} min - ${description}`;
-        },
-        vi: (value: unknown) => {
-          const { lessons, minutes, description } = value as { lessons: number; minutes: number; description: string };
-          return `${lessons} bài học - ${minutes} phút - ${description}`;
-        },
-      },
-      masterLesson: {
-        en: (title: string) => `Master ${title}.`,
-        vi: (title: string) => `Nắm chắc ${title}.`,
-      },
-      generic: {
-        requirementsTitle: { en: 'Requirements', vi: 'Yêu cầu' },
-        requirements: [
-          { en: 'Basic Python.', vi: 'Python cơ bản.' },
-          { en: 'Basic tensors.', vi: 'Tensor cơ bản.' },
-          { en: 'No prior experience.', vi: 'Không cần kinh nghiệm trước.' },
-        ],
-        descriptionTitle: { en: 'Description', vi: 'Mô tả' },
-        organizedDescription: {
-          en: (tracks: string) => `This path is organized around ${tracks}; authored lessons appear as content becomes available.`,
-          vi: (tracks: string) => `Lộ trình này được tổ chức quanh ${tracks}; bài học hoàn chỉnh sẽ xuất hiện khi nội dung sẵn sàng.`,
-        },
-        placeholderDescription: {
-          en: 'This path is prepared as part of Learning Lab and will expand as more lessons are added.',
-          vi: 'Lộ trình này là một phần của Learning Lab và sẽ mở rộng khi có thêm bài học.',
-        },
-        goalDescription: {
-          en: 'The goal is to build enough intuition to inspect model behavior visually instead of memorizing formulas or framework boilerplate.',
-          vi: 'Mục tiêu là xây đủ trực giác để quan sát hành vi model bằng trực quan, thay vì ghi nhớ công thức hoặc framework boilerplate.',
-        },
-      },
     },
     theory: { en: 'Theory', vi: 'Lý thuyết' },
     check: { en: 'Check', vi: 'Kiểm tra' },

@@ -1,5 +1,4 @@
 import { Check, CheckCircle2, Circle, GripVertical, RotateCcw, Square, XCircle } from 'lucide-react';
-import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -25,6 +24,7 @@ import type { LearningLessonExtra } from '../authoredTypes';
 import { getStrings, type Language } from '../../../lib/localization';
 import { getLearningLocalizedText as text } from '../learningText';
 import { cx, type LearningThemeClasses } from '../theme';
+import { renderMathToString } from '../math/renderMath';
 import { scrollLearningLabElementIntoView } from './scrolling';
 
 export default function QuizBlock({
@@ -385,7 +385,7 @@ function OrderRowOverlay({
 function renderQuizText(value: string): ReactNode {
   return value.split(/(`[^`]+`|"[^"]+"|\$[^$\n]+\$)/g).filter(Boolean).map((part, index) => {
     if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
-      const html = katex.renderToString(part.slice(1, -1), { displayMode: false, throwOnError: false });
+      const html = renderMathToString(part.slice(1, -1), { displayMode: false });
       return <span key={`${index}-${part}`} className="px-0.5 [&_.katex]:text-inherit" dangerouslySetInnerHTML={{ __html: html }} />;
     }
     const isBacktickCode = part.startsWith('`') && part.endsWith('`');

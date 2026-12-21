@@ -1,9 +1,9 @@
 import { ArrowDown, ArrowRight, BarChart3, Bot, Database, ExternalLink, FileSearch, Languages, Minus, Plus, Scissors, Search, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
-import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import type { Language } from '../../../../lib/localization';
 import { cx, type LearningThemeClasses } from '../../theme';
+import { renderMathToString } from '../../math/renderMath';
 import { getLearningLocalizedText as text } from '../../learningText';
 import { DiagramConnectorLayer, getDiagramAnchor, observeDiagramLayout } from '../../primitives/diagramPrimitives';
 import { ExponentComparisonChart, ProbabilityCurveChart, ProbabilitySignComparisonChart } from './probabilityCharts';
@@ -105,13 +105,13 @@ export function LlmPerplexitySequenceExample({ content, language, themeClasses }
         ))}
       </div>
       <p className={cx('text-sm leading-6', themeClasses.bodyText)}>{text(content.note, language)}</p>
-      <div className="overflow-x-auto rounded-xl border border-[#205089]/14 bg-[#EFF4FA] px-5 py-5 text-center text-xl font-semibold text-[#123B68] sm:text-2xl" dangerouslySetInnerHTML={{ __html: katex.renderToString(content.formula, { displayMode: true, throwOnError: false }) }} />
+      <div className="overflow-x-auto rounded-xl border border-[#205089]/14 bg-[#EFF4FA] px-5 py-5 text-center text-xl font-semibold text-[#123B68] sm:text-2xl" dangerouslySetInnerHTML={{ __html: renderMathToString(content.formula, { displayMode: true }) }} />
       <p className={cx('text-base leading-7', themeClasses.bodyText)}>{text(content.transition, language)}</p>
       <div className="overflow-x-auto rounded-xl border border-[#205089]/14 bg-[#EFF4FA] px-5 py-5 text-xl font-semibold text-[#123B68] sm:text-2xl">
         <div className="mx-auto flex w-max min-w-full items-center justify-center">
-          <span className="shrink-0" dangerouslySetInnerHTML={{ __html: katex.renderToString(content.walkthroughFormula.left, { throwOnError: false }) }} />
-          <span className="shrink-0 opacity-25" dangerouslySetInnerHTML={{ __html: katex.renderToString(content.walkthroughFormula.mutedMiddle, { throwOnError: false }) }} />
-          <span className="shrink-0" dangerouslySetInnerHTML={{ __html: katex.renderToString(content.walkthroughFormula.right, { throwOnError: false }) }} />
+          <span className="shrink-0" dangerouslySetInnerHTML={{ __html: renderMathToString(content.walkthroughFormula.left) }} />
+          <span className="shrink-0 opacity-25" dangerouslySetInnerHTML={{ __html: renderMathToString(content.walkthroughFormula.mutedMiddle) }} />
+          <span className="shrink-0" dangerouslySetInnerHTML={{ __html: renderMathToString(content.walkthroughFormula.right) }} />
         </div>
       </div>
       <div className="grid gap-4 rounded-xl border border-[#205089]/12 bg-[#F8FAFC] px-4 py-4 sm:px-5">
@@ -183,7 +183,7 @@ export function LlmPerplexityInterpretation({ content, language, themeClasses }:
   return (
     <section className="grid gap-5">
       <p className={cx('text-base leading-7', themeClasses.bodyText)}>{text(content.lead, language)}</p>
-      <div className="overflow-x-auto rounded-lg bg-[#EFF4FA] px-4 py-3 text-base font-semibold text-[#123B68]" dangerouslySetInnerHTML={{ __html: katex.renderToString(pplFormula, { displayMode: true, throwOnError: false }) }} />
+      <div className="overflow-x-auto rounded-lg bg-[#EFF4FA] px-4 py-3 text-base font-semibold text-[#123B68]" dangerouslySetInnerHTML={{ __html: renderMathToString(pplFormula, { displayMode: true }) }} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         {content.calculator.presets.map((preset) => (
@@ -337,7 +337,7 @@ export function LlmBenchmarkLikelihood({ content, language, themeClasses }: LlmC
         <ArrowRight className={cx('mx-auto hidden h-5 w-5 self-center lg:block', themeClasses.mutedText)} aria-hidden="true" />
         <article className="grid content-start gap-2 rounded-xl border border-[#205089]/12 bg-white px-4 py-3">
           <span className={cx('text-xs font-black', themeClasses.accentText)}>2 · {text(content.labels.likelihood, language)}</span>
-          <div className={cx('overflow-x-auto text-center text-sm font-semibold', themeClasses.accentText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(content.formula, { throwOnError: false }) }} />
+          <div className={cx('overflow-x-auto text-center text-sm font-semibold', themeClasses.accentText)} dangerouslySetInnerHTML={{ __html: renderMathToString(content.formula) }} />
         </article>
         <ArrowRight className={cx('mx-auto hidden h-5 w-5 self-center lg:block', themeClasses.mutedText)} aria-hidden="true" />
         <article className="grid content-start gap-2 rounded-xl border border-[#5BAA12]/35 bg-[#F5FAEF] px-4 py-3">
@@ -384,7 +384,7 @@ export function LlmPostTrainingEvaluation({ content, language, themeClasses }: L
 }
 
 export function LlmProbabilityDefinition({ content, language, themeClasses }: LlmContentRendererProps<LlmProbabilityDefinitionContent>) {
-  const renderedFormula = katex.renderToString(content.formula, { displayMode: true, throwOnError: false });
+  const renderedFormula = renderMathToString(content.formula, { displayMode: true });
 
   return (
     <section className="grid gap-5">
@@ -397,7 +397,7 @@ export function LlmProbabilityDefinition({ content, language, themeClasses }: Ll
         {content.examples.map((example) => (
           <div key={example.formula} className={cx('grid gap-2 rounded-lg border px-4 py-3', 'border-[#205089]/12 bg-white')}>
             <div className="min-w-0">
-              <div className={cx('overflow-x-auto py-1 text-center text-lg font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(example.formula, { throwOnError: false }) }} />
+              <div className={cx('overflow-x-auto py-1 text-center text-lg font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(example.formula) }} />
               <p className={cx('mt-1 text-sm leading-6', themeClasses.bodyText)}>→ {text(example.explanation, language)}</p>
             </div>
           </div>
@@ -408,7 +408,7 @@ export function LlmProbabilityDefinition({ content, language, themeClasses }: Ll
 }
 
 export function LlmAutoregressiveDefinition({ content, language, themeClasses }: LlmContentRendererProps<LlmAutoregressiveDefinitionContent>) {
-  const renderedFormula = katex.renderToString(content.formula, { displayMode: true, throwOnError: false });
+  const renderedFormula = renderMathToString(content.formula, { displayMode: true });
 
   return (
     <section className="grid gap-5">
@@ -423,11 +423,11 @@ export function LlmAutoregressiveDefinition({ content, language, themeClasses }:
         <p className={cx('text-sm font-semibold leading-6', themeClasses.bodyText)}>{text(content.exampleLead, language)}</p>
         <div className={cx('grid gap-2 rounded-lg border px-4 py-3', 'border-[#205089]/12 bg-white')}>
           {content.exampleSteps.map((step) => (
-            <div key={step} className={cx('overflow-x-auto text-center text-base', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(step, { throwOnError: false }) }} />
+            <div key={step} className={cx('overflow-x-auto text-center text-base', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(step) }} />
           ))}
         </div>
         <p className={cx('mt-1 text-sm font-semibold leading-6', themeClasses.bodyText)}>{text(content.resultLead, language)}</p>
-        <div className={cx('overflow-x-auto rounded-lg border px-4 py-3 text-center text-lg font-semibold', 'border-[#205089]/14 bg-[#EFF4FA] text-[#123B68]')} dangerouslySetInnerHTML={{ __html: katex.renderToString(content.resultFormula, { throwOnError: false }) }} />
+        <div className={cx('overflow-x-auto rounded-lg border px-4 py-3 text-center text-lg font-semibold', 'border-[#205089]/14 bg-[#EFF4FA] text-[#123B68]')} dangerouslySetInnerHTML={{ __html: renderMathToString(content.resultFormula) }} />
       </div>
     </section>
   );
@@ -691,7 +691,7 @@ export function LlmOutputProjection({ content, focus = 'overview', language, the
         <h2 className={cx('text-lg font-black leading-7', themeClasses.accentText)}>{text(content.title, language)}</h2>
         <p className={cx('text-sm leading-6', themeClasses.bodyText)}>
           {text(content.lead, language)}
-          {content.leadFormula ? <span className="ml-1 inline-block" dangerouslySetInnerHTML={{ __html: katex.renderToString(content.leadFormula, { throwOnError: false }) }} /> : null}
+          {content.leadFormula ? <span className="ml-1 inline-block" dangerouslySetInnerHTML={{ __html: renderMathToString(content.leadFormula) }} /> : null}
         </p>
       </div>
       <div className="overflow-x-auto pb-2">
@@ -725,14 +725,14 @@ export function LlmOutputProjection({ content, focus = 'overview', language, the
             <div ref={contextVectorRef} className={cx('grid h-32 w-10 content-evenly justify-items-center rounded-lg', 'bg-[#F4E5EF]')}>
               {[0, 1, 2, 3, 4].map((dot) => <span key={dot} className={cx('h-3 w-3 rounded-full', 'bg-[#F6CFE4] ring-1 ring-[#8D436F]')} />)}
             </div>
-            <div className={cx('text-center text-sm font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(content.stages[0].formula, { throwOnError: false }) }} />
+            <div className={cx('text-center text-sm font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(content.stages[0].formula) }} />
             {content.stages[0].description ? <p className={cx('w-28 text-center text-xs leading-5', themeClasses.bodyText)}>{text(content.stages[0].description, language)}</p> : null}
           </div>
 
           <div ref={linearLayerRef} className={cx('absolute left-[42%] top-[4.5rem] grid h-48 w-32 place-items-center px-4 py-5 text-center transition-[filter,opacity] duration-200', focusTone('linear', 'logits'), 'bg-[#DDF2C7]')} style={{ clipPath: 'polygon(0 25%, 100% 0, 100% 100%, 0 75%)' }}>
             <div className={'text-[#29471E]'}>
               <div className="text-base font-black">{text(content.stages[1].label, language)}</div>
-              <div className="mt-2 text-base font-semibold" dangerouslySetInnerHTML={{ __html: katex.renderToString(content.stages[1].formula, { throwOnError: false }) }} />
+              <div className="mt-2 text-base font-semibold" dangerouslySetInnerHTML={{ __html: renderMathToString(content.stages[1].formula) }} />
               <div className="mt-2 text-xs leading-5">d → |V|</div>
             </div>
           </div>
@@ -740,7 +740,7 @@ export function LlmOutputProjection({ content, focus = 'overview', language, the
           <div ref={logitsRef} className={cx('absolute left-[59%] top-[4.25rem] grid w-10 justify-items-center gap-1 transition-[filter,opacity] duration-200', focusTone('logits', 'distribution'))}>
             <div className={cx('text-[0.65rem] font-black uppercase tracking-wide', themeClasses.mutedText)}>{text(content.stages[2].label, language)}</div>
             <div className="grid content-evenly gap-1.5">{Array.from({ length: 8 }, (_, index) => <span key={index} className={cx('h-3.5 w-3.5 rounded-full', 'bg-[#F1D4E4] ring-1 ring-[#8D436F]/55')} />)}</div>
-            <div className={cx('whitespace-nowrap text-xs font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(content.stages[2].formula, { throwOnError: false }) }} />
+            <div className={cx('whitespace-nowrap text-xs font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(content.stages[2].formula) }} />
           </div>
 
           <div
@@ -753,7 +753,7 @@ export function LlmOutputProjection({ content, focus = 'overview', language, the
           <div ref={distributionRef} className={cx('absolute right-4 top-[4rem] grid w-[clamp(17rem,25%,24rem)] gap-3 transition-[filter,opacity] duration-200', focusTone('distribution'))}>
             <div>
               <div className={cx('text-xs font-black uppercase tracking-wide', themeClasses.mutedText)}>Next-token distribution</div>
-              <div className={cx('mt-1 text-sm font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(content.stages[3].formula, { throwOnError: false }) }} />
+              <div className={cx('mt-1 text-sm font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(content.stages[3].formula) }} />
             </div>
             <div className="grid gap-2">
               {content.probabilities.map((item) => (
@@ -860,7 +860,7 @@ export function LlmNextTokenLoss({ content, position = 0, animated = false, lang
 
         <div className={cx('grid gap-3 transition-opacity duration-200', isUpdatePhase ? 'opacity-100' : 'opacity-35')}>
           <div className={cx('text-sm font-black', themeClasses.titleText)}>{text(content.optimizationLabel, language)}</div>
-          <div className={cx('overflow-x-auto text-center text-lg font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(renderedFormula, { throwOnError: false }) }} />
+          <div className={cx('overflow-x-auto text-center text-lg font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(renderedFormula) }} />
           <div className={cx('text-center text-sm font-black tabular-nums', isUpdatePhase ? themeClasses.accentText : themeClasses.mutedText)}>
             Loss: {initialLoss.toFixed(2)}{isUpdatePhase ? ` → ${updatedLoss.toFixed(2)}` : ''}
           </div>
@@ -942,7 +942,7 @@ export function LlmLossHandCalculation({ content, language, themeClasses }: LlmC
           <div className={cx('flex justify-between text-xs font-semibold', themeClasses.mutedText)}><span>0.01</span><span>0.50</span><span>0.99</span></div>
         </div>
 
-        <div className={cx('overflow-x-auto text-center text-xl font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(formula, { displayMode: true, throwOnError: false }) }} />
+        <div className={cx('overflow-x-auto text-center text-xl font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(formula, { displayMode: true }) }} />
 
         <div className="grid items-center gap-6 lg:grid-cols-[minmax(16rem,0.7fr)_minmax(0,1.3fr)]">
           <div className="grid gap-2">
@@ -984,7 +984,7 @@ function renderInlineMath(value: string) {
   return value.split(/(\\\(.+?\\\))/g).filter(Boolean).map((part, index) => {
     const match = part.match(/^\\\((.+)\\\)$/);
     if (!match) return <Fragment key={part + index}>{part}</Fragment>;
-    return <span key={part + index} className="inline-block px-0.5" dangerouslySetInnerHTML={{ __html: katex.renderToString(match[1], { throwOnError: false }) }} />;
+    return <span key={part + index} className="inline-block px-0.5" dangerouslySetInnerHTML={{ __html: renderMathToString(match[1]) }} />;
   });
 }
 
@@ -1030,29 +1030,29 @@ export function LlmLossDerivation({ content, language, themeClasses }: LlmConten
               </div>
               {hasSignToggle ? (
                 <div className={cx('flex items-center justify-center overflow-x-auto py-1 text-lg font-semibold sm:text-xl', themeClasses.titleText)}>
-                  <span dangerouslySetInnerHTML={{ __html: katex.renderToString(step.formulaBeforeSign!, { throwOnError: false }) }} />
-                  <span className={cx('inline-block px-1 transition-opacity', showNegativeSign ? 'opacity-100' : 'opacity-20')} dangerouslySetInnerHTML={{ __html: katex.renderToString('-', { throwOnError: false }) }} />
-                  <span dangerouslySetInnerHTML={{ __html: katex.renderToString(step.formulaAfterSign!, { throwOnError: false }) }} />
+                  <span dangerouslySetInnerHTML={{ __html: renderMathToString(step.formulaBeforeSign!) }} />
+                  <span className={cx('inline-block px-1 transition-opacity', showNegativeSign ? 'opacity-100' : 'opacity-20')} dangerouslySetInnerHTML={{ __html: renderMathToString('-') }} />
+                  <span dangerouslySetInnerHTML={{ __html: renderMathToString(step.formulaAfterSign!) }} />
                 </div>
-              ) : <div className={cx('overflow-x-auto py-1 text-center text-lg font-semibold sm:text-xl', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(step.formula, { displayMode: true, throwOnError: false }) }} />}
+              ) : <div className={cx('overflow-x-auto py-1 text-center text-lg font-semibold sm:text-xl', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(step.formula, { displayMode: true }) }} />}
               {step.lengthNormalizationExample ? (
                 <div className="grid gap-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     {step.lengthNormalizationExample.rows.map((row) => (
                       <div key={row.productFormula} className="grid gap-2 rounded-lg bg-white px-3 py-3">
                         <span className={cx('text-sm font-black', themeClasses.accentText)}>{text(row.label, language)}</span>
-                        <span className={cx('overflow-x-auto text-center text-base font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(row.productFormula, { throwOnError: false }) }} />
+                        <span className={cx('overflow-x-auto text-center text-base font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(row.productFormula) }} />
                       </div>
                     ))}
                   </div>
                   <p className={cx('text-center text-sm leading-6', themeClasses.bodyText)}>{text(step.lengthNormalizationExample.limitation, language)}</p>
                   <ArrowDown className={cx('mx-auto h-5 w-5', themeClasses.accentText)} strokeWidth={1.8} aria-hidden="true" />
-                  <div className={cx('overflow-x-auto py-1 text-center text-lg font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(step.lengthNormalizationExample.normalizationFormula, { displayMode: true, throwOnError: false }) }} />
+                  <div className={cx('overflow-x-auto py-1 text-center text-lg font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(step.lengthNormalizationExample.normalizationFormula, { displayMode: true }) }} />
                   <div className="grid gap-2 sm:grid-cols-2">
                     {step.lengthNormalizationExample.rows.map((row) => (
                       <div key={row.normalizedFormula} className="grid gap-2 rounded-lg bg-white px-3 py-3">
                         <span className={cx('text-sm font-black', themeClasses.accentText)}>{text(row.label, language)}</span>
-                        <span className={cx('overflow-x-auto text-center text-base font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: katex.renderToString(row.normalizedFormula, { throwOnError: false }) }} />
+                        <span className={cx('overflow-x-auto text-center text-base font-semibold', themeClasses.titleText)} dangerouslySetInnerHTML={{ __html: renderMathToString(row.normalizedFormula) }} />
                       </div>
                     ))}
                   </div>
@@ -1063,13 +1063,13 @@ export function LlmLossDerivation({ content, language, themeClasses }: LlmConten
                   <div className="grid gap-3">
                     <div className="flex items-center justify-between gap-3 text-sm font-black">
                       <span className={themeClasses.titleText}>Tích xác suất</span>
-                      <span className="flex items-baseline gap-1 text-[#5BAA12]"><span dangerouslySetInnerHTML={{ __html: katex.renderToString('\\prod_i p_i=', { throwOnError: false }) }} />{productProbability.toFixed(2)}</span>
+                      <span className="flex items-baseline gap-1 text-[#5BAA12]"><span dangerouslySetInnerHTML={{ __html: renderMathToString('\\prod_i p_i=') }} />{productProbability.toFixed(2)}</span>
                     </div>
                     <input type="range" min="0.05" max="1" step="0.01" value={productProbability} onChange={(event) => setProductProbability(Number(event.target.value))} className="w-full accent-[#5BAA12]" aria-label="Tích xác suất dùng để so sánh số mũ một trên L và âm một trên L" />
                     <div className={cx('flex justify-between text-xs font-semibold', themeClasses.mutedText)}><span>0.05</span><span>0.50</span><span>1.00</span></div>
                     <div className="grid gap-1 text-sm font-black tabular-nums">
-                      <span className={cx('flex items-baseline gap-1', themeClasses.titleText)}><span dangerouslySetInnerHTML={{ __html: katex.renderToString('(\\prod_i p_i)^{1/L}=', { throwOnError: false }) }} />{(productProbability ** (1 / step.exponentComparison.length)).toFixed(3)}</span>
-                      <span className={cx('flex items-baseline gap-1', themeClasses.accentText)}><span dangerouslySetInnerHTML={{ __html: katex.renderToString('(\\prod_i p_i)^{-1/L}=', { throwOnError: false }) }} />{(productProbability ** (-1 / step.exponentComparison.length)).toFixed(3)}</span>
+                      <span className={cx('flex items-baseline gap-1', themeClasses.titleText)}><span dangerouslySetInnerHTML={{ __html: renderMathToString('(\\prod_i p_i)^{1/L}=') }} />{(productProbability ** (1 / step.exponentComparison.length)).toFixed(3)}</span>
+                      <span className={cx('flex items-baseline gap-1', themeClasses.accentText)}><span dangerouslySetInnerHTML={{ __html: renderMathToString('(\\prod_i p_i)^{-1/L}=') }} />{(productProbability ** (-1 / step.exponentComparison.length)).toFixed(3)}</span>
                     </div>
                   </div>
                   <ExponentComparisonChart length={step.exponentComparison.length} product={productProbability} />
@@ -1096,9 +1096,9 @@ export function LlmLossDerivation({ content, language, themeClasses }: LlmConten
             {step.formulaCheckpointAfter ? (
               <div className="overflow-x-auto rounded-xl border border-[#205089]/14 bg-[#EFF4FA] px-5 py-4 text-lg font-semibold text-[#123B68] sm:text-xl">
                 <div className="mx-auto flex w-max min-w-full items-center justify-center">
-                  <span className="shrink-0 opacity-25" dangerouslySetInnerHTML={{ __html: katex.renderToString(step.formulaCheckpointAfter.before, { throwOnError: false }) }} />
-                  <span className="mx-1 shrink-0 rounded-md bg-[#DCEEFF] px-2 py-1 text-[#205F99]" dangerouslySetInnerHTML={{ __html: katex.renderToString(step.formulaCheckpointAfter.focus, { throwOnError: false }) }} />
-                  <span className="shrink-0 opacity-25" dangerouslySetInnerHTML={{ __html: katex.renderToString(step.formulaCheckpointAfter.after, { throwOnError: false }) }} />
+                  <span className="shrink-0 opacity-25" dangerouslySetInnerHTML={{ __html: renderMathToString(step.formulaCheckpointAfter.before) }} />
+                  <span className="mx-1 shrink-0 rounded-md bg-[#DCEEFF] px-2 py-1 text-[#205F99]" dangerouslySetInnerHTML={{ __html: renderMathToString(step.formulaCheckpointAfter.focus) }} />
+                  <span className="shrink-0 opacity-25" dangerouslySetInnerHTML={{ __html: renderMathToString(step.formulaCheckpointAfter.after) }} />
                 </div>
               </div>
             ) : null}

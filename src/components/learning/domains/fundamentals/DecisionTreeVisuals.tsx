@@ -2,17 +2,13 @@ import type { ReactNode } from 'react';
 import { useEffect, useId, useState } from 'react';
 import { BlockMath, InlineMath } from '../../learningMdxComponents';
 import { cx, LEARNING_LAB_THEME } from '../../theme';
-import { SvgArrowMarker, SvgLeafCountBox } from './DecisionTreeTheory2Visuals';
+import { ACCENT_RED, DARK_INK, DEEP_BLUE, LEAF_GREEN, SvgArrowMarker, SvgLeafCountBox } from './decisionTreePrimitives';
 
 export { DtTheory2Visual } from './DecisionTreeTheory2Visuals';
 
 const theme = LEARNING_LAB_THEME;
-const DEEP_BLUE = '#205089';
 const ACTION_BLUE = '#517FCB';
 const NAVY_INK = '#172A43';
-const DARK_INK = '#030509';
-const LEAF_GREEN = '#2E8A5A';
-const ACCENT_RED = '#DC2626';
 
 type DatasetId = 'badminton' | 'driver';
 

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import { renderMathToString } from './math/renderMath';
 
 if (typeof window !== 'undefined') {
   (window as any).katex = katex;
@@ -62,7 +63,7 @@ export function MermaidDiagram({ chart, caption }: { chart: string; caption?: st
         sanitizedChart = sanitizedChart.replace(/\$([^$]+)\$/g, (_, math: string) => {
           const token = `KATEXMATH${counter++}END`;
           try {
-            const html = katex.renderToString(math.trim(), { throwOnError: false, displayMode: false });
+            const html = renderMathToString(math.trim(), { displayMode: false });
             const wrappedHtml = `<span class="katex-mermaid-wrap" style="display:inline-block;vertical-align:middle;padding:2px 0;line-height:1.3;">${html}</span>`;
             mathTokens.set(token, wrappedHtml);
           } catch {

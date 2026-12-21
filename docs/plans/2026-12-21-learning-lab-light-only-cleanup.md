@@ -1,8 +1,8 @@
 ---
 title: "Learning Lab light-only theme collapse, dead code, and duplication cleanup"
-status: executing
+status: done
 created: 2026-12-21T18:30:00+07:00
-updated: 2026-12-21T19:00:00+07:00
+updated: 2026-12-21T22:00:00+07:00
 author: Claude
 task: "Review and refactor Learning Lab: remove dead code, reduce duplication across domain adapters/visuals, maximize reuse of shared primitives/theme, keep lazy-load boundaries and Light-Mode-only rules, with 100% identical UI, MDX, interaction, exports in use, and routes."
 supersedes:
@@ -123,6 +123,26 @@ Run `npm run verify`, `npm run lint`, `npm run check:r2-assets`,
 `npm run check:catalog-stats` and `git diff --check`, then commit on this
 branch. Nothing is pushed or PR'd unless you ask.
 
+# Implementation outcomes
+
+| Area | Result |
+|---|---|
+| Theme (F1, F2) | `LEARNING_LAB_THEME` replaces `getLearningLabTheme`; ~195 `isLight` sites keep only their light literal; the `theme` prop and `LearningMdxThemeProvider` are gone. The constant deep-equals the former light output. |
+| Dead code (F3) | Removed `isDomainReady` and the 3 `is*ExerciseId` guards. A wider check found 2 orphaned components, `DomainCoursePage` and `TrackList` (no static/dynamic imports, re-exports or allowlist entries), and their `coursePage`/`startTrack` localization keys, so these were deleted under decision 4. |
+| KaTeX (F4) | Gate passed: 2,102 unique renders compared byte-for-byte, 0 mismatches; absent vs `false` `displayMode` identical. All 34 sites now use `renderMathToString`. The only side effect is that KaTeX strict-mode console warnings disappear. |
+| Decision Tree (F5) | `decisionTreePrimitives.tsx` (72 lines) owns the shared palette, `SvgArrowMarker` and `SvgLeafCountBox`. Theory 2 went from 839 to 769 lines; the moved code is byte-identical. |
+| Docs (F6) | Wiki theme and KaTeX guidance, 18 TOCs, 452 placeholders, deduplicated file map, one log entry. |
+| Content fix (user request) | `cpt-other-directions`: `$\text{CO}_2$` was compiled as the MDX expression `{CO}` and threw `ReferenceError: CO is not defined`. It is now `<InlineMath formula="\text{CO}_2" />`. |
+
+# Verification
+
+- Node v22.22.2: `npm run verify` (typecheck, 176/176 tests, build), `npm run lint`
+  (263 files), `npm run check:r2-assets`, `npm run check:catalog-stats` and
+  `git diff --check` all pass.
+- Phase 2 Playwright parity: 284/284 captures identical (normalized DOM and
+  pixels), and the theme deep-equals the baseline. The full Phase 3 parity run
+  was skipped at the user's request; the user verifies output in the UI.
+
 # Out of scope
 
 - Redesign, lesson or MDX edits, catalog or TOC changes, Workspace, worker,
@@ -151,3 +171,14 @@ branch. Nothing is pushed or PR'd unless you ask.
 - 2026-12-21 — Phase 1 baseline captured (284/284 deterministic). Phase 2
   theme collapse committed as a checkpoint on user request; its parity
   subset run was still in progress at commit time.
+- 2026-12-21 — Phase 3 split between parallel agents: dead code + KaTeX (gate:
+  0/2,102 mismatches) and Decision Tree primitives. The user then asked to fold
+  in the `CO₂` MDX crash fix.
+- 2026-12-21 — The scratchpad was wiped twice when sessions ended, losing the
+  first harness and an in-progress parity run. In the meantime the shared
+  working tree was switched to `fix/decision-tree-quiz-balance` by another
+  session, whose Decision Tree edits overlapped `DecisionTreeTheory2Visuals.tsx`
+  and the wiki. The refactor's changes were isolated in a separate worktree on
+  this branch, without the other session's edits, and re-verified there. The
+  user then asked to skip the remaining parity run and verify in the UI. Draft
+  PR #102 opened; work completed.
