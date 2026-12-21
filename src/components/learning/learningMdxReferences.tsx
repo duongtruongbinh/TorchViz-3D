@@ -140,7 +140,7 @@ function CitationPreviewLink({
       className={cx(
         'font-semibold underline decoration-1 underline-offset-[3px] transition-colors hover:decoration-2',
         themeClasses.focusRing,
-        themeClasses.isLight ? 'text-[#205E91] decoration-[#205E91]/35' : 'text-[#9CC7EF] decoration-[#9CC7EF]/45',
+        'text-[#205E91] decoration-[#205E91]/35',
       )}
     >
       {citation}
@@ -161,9 +161,7 @@ function CitationPreviewLink({
               className={cx(
                 'z-[80] w-[min(28rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl border p-4 shadow-[0_20px_55px_rgba(15,36,58,0.22)] transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none',
                 isPositioned ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0',
-                themeClasses.isLight
-                  ? 'border-[#205089]/18 bg-[#FBFDFF] text-[#16324F]'
-                  : 'border-[#A8B8C8]/22 bg-[#111C28] text-[#E5EEF8]',
+                'border-[#205089]/18 bg-[#FBFDFF] text-[#16324F]',
               )}
             >
               <p id={titleId} className={cx('text-sm font-bold leading-5', themeClasses.titleText)}>{reference.title}</p>
@@ -172,15 +170,13 @@ function CitationPreviewLink({
                 id={excerptId}
                 className={cx(
                   'mt-3 border-l-2 pl-3 text-sm leading-6',
-                  themeClasses.isLight ? 'border-[#205089]/35 text-[#294A68]' : 'border-[#9CC7EF]/40 text-[#D5E4F2]',
+                  'border-[#205089]/35 text-[#294A68]',
                 )}
               >
                 “<mark
                   className={cx(
                     'rounded-sm px-1 py-0.5 box-decoration-clone',
-                    themeClasses.isLight
-                      ? 'bg-amber-200/70 text-[#16324F]'
-                      : 'bg-amber-400/25 text-[#E5EEF8]',
+                    'bg-amber-200/70 text-[#16324F]',
                   )}
                 >
                   {evidence.excerpt}
@@ -193,9 +189,7 @@ function CitationPreviewLink({
                   className={cx(
                     'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-center text-sm font-black transition-colors',
                     themeClasses.focusRing,
-                    themeClasses.isLight
-                      ? 'border-[#205089]/22 bg-white text-[#205089] hover:bg-[#EAF2FA]'
-                      : 'border-[#A8D4FF]/24 bg-[#172533] text-[#B9D8F5] hover:bg-[#213548]',
+                    'border-[#205089]/22 bg-white text-[#205089] hover:bg-[#EAF2FA]',
                   )}
                 >
                   {copyState === 'copied' ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
@@ -208,7 +202,7 @@ function CitationPreviewLink({
                   className={cx(
                     'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-center text-sm font-black no-underline transition-colors',
                     themeClasses.focusRing,
-                    themeClasses.isLight ? 'bg-[#205089] text-white hover:bg-[#17456F]' : 'bg-[#9CC7EF] text-[#071522] hover:bg-[#B6D8F7]',
+                    'bg-[#205089] text-white hover:bg-[#17456F]',
                   )}
                 >
                   {citationEvidenceTargetLabel(evidence.targetPrecision)}
@@ -249,7 +243,7 @@ export function Cite({ paper, evidence: evidenceId, exception: exceptionId }: { 
       className={cx(
         'font-semibold underline decoration-1 underline-offset-[3px] transition-colors hover:decoration-2',
         themeClasses.focusRing,
-        themeClasses.isLight ? 'text-[#205E91] decoration-[#205E91]/35' : 'text-[#9CC7EF] decoration-[#9CC7EF]/45',
+        'text-[#205E91] decoration-[#205E91]/35',
       )}
     >
       {citation}
@@ -287,8 +281,8 @@ export function PaperSummary({
     ['Vai trò trong bài', relevance],
   ];
   return (
-    <section className={cx('my-6 overflow-hidden rounded-xl border', themeClasses.isLight ? 'border-[#205089]/16 bg-[#F8FAFC]' : 'border-[#A8B8C8]/18 bg-[#121A24]/42')} aria-label={`Phân tích paper ${reference.title}`}>
-      <header className={cx('flex items-start gap-3 border-b px-4 py-4 sm:px-5', themeClasses.isLight ? 'border-[#205089]/12 bg-[#EAF2FA]' : 'border-[#A8B8C8]/14 bg-[#A8D4FF]/8')}>
+    <section className={cx('my-6 overflow-hidden rounded-xl border', 'border-[#205089]/16 bg-[#F8FAFC]')} aria-label={`Phân tích paper ${reference.title}`}>
+      <header className={cx('flex items-start gap-3 border-b px-4 py-4 sm:px-5', 'border-[#205089]/12 bg-[#EAF2FA]')}>
         <BookOpen className={cx('mt-0.5 size-5 shrink-0', themeClasses.accentText)} aria-hidden="true" />
         <div className="min-w-0">
           <a href={reference.url} target="_blank" rel="noreferrer" className={cx('font-black leading-6 underline-offset-4 hover:underline', themeClasses.focusRing, themeClasses.titleText)}>{reference.title}</a>
@@ -315,7 +309,7 @@ function ReferencePaperList({ title, papers, startIndex }: { title: string; pape
       <ol start={startIndex} className="mt-2 grid list-decimal gap-2 pl-5">
         {papers.map((paper) => (
           <li key={paper.id} className={cx('pl-1 text-sm leading-6', themeClasses.bodyText)}>
-            <a href={paper.url} target="_blank" rel="noreferrer" className={cx('font-bold underline-offset-4 hover:underline', themeClasses.focusRing, themeClasses.isLight ? 'text-[#205E91]' : 'text-[#9CC7EF]')}>
+            <a href={paper.url} target="_blank" rel="noreferrer" className={cx('font-bold underline-offset-4 hover:underline', themeClasses.focusRing, 'text-[#205E91]')}>
               {paper.title}<ExternalLink className="ml-1 inline size-3.5" aria-hidden="true" />
             </a>
             <span className={themeClasses.mutedText}> — {referenceAuthorLabel(paper)}{paper.year ? ` (${paper.year})` : ''}{paper.venue ? `, ${paper.venue}` : ''}</span>
@@ -339,7 +333,7 @@ export function LessonReferences() {
       {referenceCourseAnalysis ? <p className={cx('mt-3 text-sm leading-6', themeClasses.bodyText)}><strong>Phạm vi diễn giải:</strong> {referenceCourseAnalysis}</p> : null}
       {featured.length ? <ReferencePaperList title="" papers={featured} startIndex={1} /> : null}
       {additional.length ? (
-        <details className={cx('mt-5 rounded-xl border', themeClasses.isLight ? 'border-[#205089]/14 bg-[#F8FAFC]' : 'border-[#A8B8C8]/18 bg-[#121A24]/42')}>
+        <details className={cx('mt-5 rounded-xl border', 'border-[#205089]/14 bg-[#F8FAFC]')}>
           <summary className={cx('cursor-pointer px-4 py-3 text-sm font-black marker:text-[#2F78B7]', themeClasses.focusRing, themeClasses.titleText)}>
             Bằng chứng liên quan trong survey ({additional.length} paper)
           </summary>

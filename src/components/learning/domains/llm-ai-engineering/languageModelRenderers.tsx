@@ -3,7 +3,7 @@ import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import type { Language } from '../../../../lib/localization';
-import { cx, type getLearningLabTheme } from '../../theme';
+import { cx, type LearningThemeClasses } from '../../theme';
 import { getLearningLocalizedText as text } from '../../learningText';
 import { DiagramConnectorLayer, getDiagramAnchor, observeDiagramLayout } from '../../primitives/diagramPrimitives';
 import { ExponentComparisonChart, ProbabilityCurveChart, ProbabilitySignComparisonChart } from './probabilityCharts';
@@ -437,7 +437,7 @@ export function LlmArInferencePipeline({ content, step = 0, language, themeClass
   content: LlmArInferencePipelineContent;
   step?: number;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const llmTheme = LLM_RENDERER_THEME;
   const activeStep = Math.min(Math.max(step, 0), content.steps.length - 1);
@@ -640,7 +640,7 @@ export function LlmOutputProjection({ content, focus = 'overview', language, the
   content: LlmOutputProjectionContent;
   focus?: LlmOutputProjectionFocus;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const llmTheme = LLM_RENDERER_THEME;
   const canvasRef = useRef<HTMLDivElement | null>(null);
@@ -777,7 +777,7 @@ export function LlmNextTokenLoss({ content, position = 0, animated = false, lang
   position?: number;
   animated?: boolean;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const [animationStep, setAnimationStep] = useState(0);
   const totalAnimationSteps = content.sequence.length * 2;

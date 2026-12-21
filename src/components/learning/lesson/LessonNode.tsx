@@ -3,7 +3,7 @@ import { Check, CircleHelp } from 'lucide-react';
 import type { LearningLesson } from '../../../core/learning/types';
 import type { Language } from '../../../lib/localization';
 import { getUnifiedLessonText } from '../learningText';
-import { cx, getLearningLabTheme, type LearningLabTheme, type LearningRailLessonTone } from '../theme';
+import { cx, LEARNING_LAB_THEME, type LearningRailLessonTone } from '../theme';
 
 type LessonNodeProps = {
   lesson: LearningLesson;
@@ -14,13 +14,12 @@ type LessonNodeProps = {
   isSelected: boolean;
   isTrackActive: boolean;
   language: Language;
-  theme: LearningLabTheme;
   onSelect: (lessonId: string) => void;
 };
 
-function LessonNode({ lesson, index, isCompleted, isConnectorCompleted, isLast, isSelected, isTrackActive, language, theme, onSelect }: LessonNodeProps) {
+function LessonNode({ lesson, index, isCompleted, isConnectorCompleted, isLast, isSelected, isTrackActive, language, onSelect }: LessonNodeProps) {
   const lessonText = getUnifiedLessonText(language, lesson);
-  const themeClasses = getLearningLabTheme(theme);
+  const themeClasses = LEARNING_LAB_THEME;
   const tone = getLessonTone({ isCompleted, isSelected, isTrackActive });
   const isQuiz = lesson.id.endsWith('-quiz') || lesson.id.includes('-quiz-');
   const isExercise = lesson.tags.includes('exercise');
@@ -52,9 +51,9 @@ function LessonNode({ lesson, index, isCompleted, isConnectorCompleted, isLast, 
             isSelected && (isCompleted || !isQuiz) ? 'learning-lab-lesson-node-current' : undefined,
             isExercise
               ? getExerciseNumberStyle(isSelected)
-              : isLab ? getLabNumberStyle(themeClasses.isLight, isSelected) : themeClasses.rail.lessonNumber(tone, isCompleted),
-            !isCompleted && !isQuiz && !isLab && !isExercise ? getLessonNumberStyle(themeClasses.isLight, isSelected) : undefined,
-            !isCompleted && isQuiz ? getQuizIconStyle(themeClasses.isLight, isSelected) : undefined,
+              : isLab ? getLabNumberStyle(isSelected) : themeClasses.rail.lessonNumber(tone, isCompleted),
+            !isCompleted && !isQuiz && !isLab && !isExercise ? getLessonNumberStyle(isSelected) : undefined,
+            !isCompleted && isQuiz ? getQuizIconStyle(isSelected) : undefined,
           )}
         >
           {isCompleted ? (
@@ -71,8 +70,8 @@ function LessonNode({ lesson, index, isCompleted, isConnectorCompleted, isLast, 
           isExercise
             ? isSelected ? 'text-white group-hover:text-white' : 'text-[#6D28D9] group-hover:text-[#5B21B6]'
             : isLab
-            ? getLabTitleStyle(themeClasses.isLight, isSelected)
-            : getLessonTitleStyle(themeClasses.isLight, tone === 'quiet', isDimmedQuiz, isSelected),
+            ? getLabTitleStyle(isSelected)
+            : getLessonTitleStyle(tone === 'quiet', isDimmedQuiz, isSelected),
         )}>
           {lessonText.title}
         </span>
@@ -87,40 +86,30 @@ function getExerciseNumberStyle(isSelected: boolean): string {
     : 'border-[#C4B5FD] bg-[#F3E8FF] text-[#6D28D9]';
 }
 
-function getLabNumberStyle(isLight: boolean, isSelected: boolean): string {
+function getLabNumberStyle(isSelected: boolean): string {
   if (isSelected) return 'bg-transparent text-white shadow-none';
-  return isLight
-    ? 'border-[#D97706] bg-[#F59E0B] text-white shadow-[0_3px_8px_rgba(217,119,6,0.24)]'
-    : 'border-[#F2A65A] bg-[#C8671A] text-white shadow-[0_3px_8px_rgba(0,0,0,0.20)]';
+  return 'border-[#D97706] bg-[#F59E0B] text-white shadow-[0_3px_8px_rgba(217,119,6,0.24)]';
 }
 
-function getLabTitleStyle(isLight: boolean, isSelected: boolean): string {
+function getLabTitleStyle(isSelected: boolean): string {
   if (isSelected) return 'text-white group-hover:text-white';
-  return isLight
-    ? 'text-[#B45309] group-hover:text-[#8F3E05]'
-    : 'text-[#FFC078] group-hover:text-[#FFD2A3]';
+  return 'text-[#B45309] group-hover:text-[#8F3E05]';
 }
 
-function getLessonNumberStyle(isLight: boolean, isSelected: boolean): string {
+function getLessonNumberStyle(isSelected: boolean): string {
   if (isSelected) return 'bg-transparent text-white shadow-none';
-  return isLight
-    ? 'border-[#2F78B7]/55 bg-[#E2F0FB] text-[#245E8D]'
-    : 'border-[#77BDF2]/45 bg-[#2F78B7]/18 text-[#B8DEFA]';
+  return 'border-[#2F78B7]/55 bg-[#E2F0FB] text-[#245E8D]';
 }
 
-function getQuizIconStyle(isLight: boolean, isSelected: boolean): string {
+function getQuizIconStyle(isSelected: boolean): string {
   if (isSelected) return 'text-white';
-  return isLight
-    ? 'rounded-full bg-[#FAFBFC] text-[#245E8D]'
-    : 'rounded-full bg-[#121A24] text-[#B8DEFA]';
+  return 'rounded-full bg-[#FAFBFC] text-[#245E8D]';
 }
 
-function getLessonTitleStyle(isLight: boolean, isQuiet: boolean, isDimmedQuiz: boolean, isSelected: boolean): string {
+function getLessonTitleStyle(isQuiet: boolean, isDimmedQuiz: boolean, isSelected: boolean): string {
   const color = isSelected
     ? 'text-white group-hover:text-white'
-    : isLight
-      ? 'text-[#245E8D] group-hover:text-[#174A73]'
-      : 'text-[#B8DEFA] group-hover:text-[#D8EDFC]';
+    : 'text-[#245E8D] group-hover:text-[#174A73]';
 
   return cx(
     color,

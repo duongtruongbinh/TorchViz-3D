@@ -3,18 +3,17 @@ import { ArrowRight } from 'lucide-react';
 import type { LearningTrack } from '../../../core/learning/types';
 import { getStrings, type Language } from '../../../lib/localization';
 import { getTrackText } from '../learningText';
-import { cx, getLearningLabTheme, type LearningLabTheme } from '../theme';
+import { cx, LEARNING_LAB_THEME } from '../theme';
 
 type TrackListProps = {
   tracks: LearningTrack[];
   language: Language;
-  theme: LearningLabTheme;
   onOpenTrack: (track: LearningTrack) => void;
 };
 
-export default function TrackList({ tracks, language, theme, onOpenTrack }: TrackListProps) {
+export default function TrackList({ tracks, language, onOpenTrack }: TrackListProps) {
   const strings = getStrings(language).learningLab;
-  const themeClasses = getLearningLabTheme(theme);
+  const themeClasses = LEARNING_LAB_THEME;
 
   return (
     <div className="grid max-w-6xl gap-5 xl:grid-cols-2 2xl:grid-cols-3">

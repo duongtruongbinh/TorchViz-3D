@@ -4,14 +4,13 @@ import { BookOpen, Check, ChevronDown, Clock3, FileText, Globe2 } from 'lucide-r
 import type { LearningDomain, LearningLesson, LearningTrack } from '../../../core/learning/types';
 import { getStrings, type Language } from '../../../lib/localization';
 import { getDomainText, getTrackText, getUnifiedLessonText } from '../learningText';
-import { cx, getLearningLabTheme, type LearningLabTheme } from '../theme';
+import { cx, LEARNING_LAB_THEME } from '../theme';
 
 type DomainCoursePageProps = {
   domain: LearningDomain;
   tracks: LearningTrack[];
   lessons: LearningLesson[];
   language: Language;
-  theme: LearningLabTheme;
   onOpenLesson: (track: LearningTrack, lesson: LearningLesson) => void;
 };
 
@@ -25,11 +24,10 @@ export default function DomainCoursePage({
   tracks,
   lessons,
   language,
-  theme,
   onOpenLesson,
 }: DomainCoursePageProps) {
   const strings = getStrings(language).learningLab;
-  const themeClasses = getLearningLabTheme(theme);
+  const themeClasses = LEARNING_LAB_THEME;
   const domainText = getDomainText(language, domain);
   const lessonCount = lessons.length;
   const copy = getCourseCopy(strings.coursePage, language, domainText, tracks);
@@ -104,7 +102,7 @@ export default function DomainCoursePage({
             className={cx(
               'border p-6 sm:p-7',
               themeClasses.radius.card,
-              themeClasses.isLight ? 'border-[#205089]/14' : 'border-[#A8B8C8]/20',
+              'border-[#205089]/14',
             )}
           >
             <h2 className={cx('text-2xl font-black', themeClasses.titleText)}>{copy.whatYouWillLearn}</h2>
@@ -129,7 +127,6 @@ export default function DomainCoursePage({
                   key={section.track.id}
                   section={section}
                   language={language}
-                  theme={theme}
                   onOpenLesson={onOpenLesson}
                 />
               ))}
@@ -141,7 +138,7 @@ export default function DomainCoursePage({
       <footer
         className={cx(
           'mt-8 flex min-h-28 items-center px-6 py-8 sm:px-10 lg:px-14',
-          themeClasses.isLight ? 'bg-[#172232] text-[#F2F6FA]' : 'bg-[#0D141E] text-[#F2F6FA]',
+          'bg-[#172232] text-[#F2F6FA]',
         )}
       >
         <span className="text-xl font-black tracking-tight">Future HMI</span>
@@ -153,16 +150,14 @@ export default function DomainCoursePage({
 function CourseContentSection({
   section,
   language,
-  theme,
   onOpenLesson,
 }: {
   section: TrackCourseSection;
   language: Language;
-  theme: LearningLabTheme;
   onOpenLesson: (track: LearningTrack, lesson: LearningLesson) => void;
 }) {
   const strings = getStrings(language).learningLab;
-  const themeClasses = getLearningLabTheme(theme);
+  const themeClasses = LEARNING_LAB_THEME;
   const trackText = getTrackText(language, section.track);
   const minutes = section.lessons.reduce((sum, lesson) => sum + readMinutes(getUnifiedLessonText(language, lesson).duration), 0);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -176,7 +171,7 @@ function CourseContentSection({
         className={cx(
           'grid w-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 px-4 py-4 text-left',
           themeClasses.focusRing,
-          themeClasses.isLight ? 'bg-[#B8C8DA]/48 hover:bg-[#B8C8DA]/70' : 'bg-[#172232] hover:bg-[#223247]',
+          'bg-[#B8C8DA]/48 hover:bg-[#B8C8DA]/70',
         )}
       >
         <ChevronDown className={cx('mt-1 h-4 w-4 shrink-0 transition-transform', !isExpanded && '-rotate-90')} strokeWidth={2.2} aria-hidden="true" />
@@ -198,7 +193,7 @@ function CourseContentSection({
               className={cx(
                 'grid w-full grid-cols-[auto_minmax(0,1fr)_auto] gap-3 border-t border-[#205089]/14 px-5 py-3 text-left text-sm transition-colors',
                 themeClasses.focusRing,
-                themeClasses.isLight ? 'hover:bg-[#B8C8DA]/40' : 'hover:bg-[#223247]/72',
+                'hover:bg-[#B8C8DA]/40',
               )}
             >
               <FileText className={cx('mt-0.5 h-4 w-4', themeClasses.mutedText)} strokeWidth={1.8} aria-hidden="true" />

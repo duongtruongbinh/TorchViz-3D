@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { FUNDAMENTALS_MDX_COMPONENT_NAMES } from '../../../../content/learning/mdxComponents';
 import type { LearningMdxComponent } from '../../learningMdxComponents';
 import { InlineMath } from '../../learningMdxComponents';
-import { cx, getLearningLabTheme } from '../../theme';
+import { cx, LEARNING_LAB_THEME } from '../../theme';
 import { linearAlgebraMdxComponents } from '../linear-algebra/mdxComponents';
 import { PerceptronExercise } from './PerceptronExercise';
 import {
@@ -35,7 +35,7 @@ type Props = {
   };
 };
 
-const theme = getLearningLabTheme('light');
+const theme = LEARNING_LAB_THEME;
 const x = (position: number) => 36 + position * 40;
 const gray = '#8A94A3';
 const blue = '#205089';

@@ -41,11 +41,11 @@ import QuizBlock, { type QuizQuestionState } from './lesson/QuizBlock';
 import { CodeBlock } from './code/CodeBlock';
 import { CodeLabStep } from './code/CodeLabStep';
 import { InteractiveStepper } from './shell/InteractiveStepper';
-import { cx, type getLearningLabTheme, type LearningSemanticTone } from './theme';
+import { cx, LEARNING_LAB_THEME, type LearningSemanticTone, type LearningThemeClasses } from './theme';
 import { Mermaid, MermaidDiagram } from './MermaidDiagram';
 import { Timeline } from './Timeline';
 
-export type LearningThemeClasses = ReturnType<typeof getLearningLabTheme>;
+export type { LearningThemeClasses } from './theme';
 export type LearningReferencePaper = {
   id: string;
   title: string;
@@ -59,7 +59,6 @@ export type LearningReferencePaper = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type LearningMdxComponent = ComponentType<any>;
 
-const LearningMdxThemeContext = createContext<LearningThemeClasses | null>(null);
 const LearningMdxLessonContext = createContext<{
   domainId: string;
   lessonId: string;
@@ -80,10 +79,6 @@ const LearningMdxLessonContext = createContext<{
   quizQuestionStates?: Record<string, QuizQuestionState>;
   onQuizQuestionStateChange?: (questionId: string, state: QuizQuestionState) => void;
 } | null>(null);
-
-export function LearningMdxThemeProvider({ children, themeClasses }: { children: ReactNode; themeClasses: LearningThemeClasses }) {
-  return <LearningMdxThemeContext.Provider value={themeClasses}>{children}</LearningMdxThemeContext.Provider>;
-}
 
 export function LearningMdxLessonProvider({
   children,
@@ -153,9 +148,7 @@ export function LearningMdxLessonProvider({
 }
 
 export function useLearningMdxTheme(): LearningThemeClasses {
-  const themeClasses = useContext(LearningMdxThemeContext);
-  if (!themeClasses) throw new Error('Learning MDX components require LearningMdxThemeProvider.');
-  return themeClasses;
+  return LEARNING_LAB_THEME;
 }
 
 export function useLearningMdxLesson() {
@@ -169,30 +162,22 @@ export function RequirementsGrid({ children }: { children?: ReactNode }) {
 }
 
 const REQUIREMENT_ICONS: Record<string, LucideIcon> = { code: Code2, monitor: Monitor, terminal: Terminal, wrench: Wrench };
-const REQUIREMENT_CARD_PALETTES: Record<string, { lightTop: string; lightIcon: string; darkTop: string; darkIcon: string }> = {
+const REQUIREMENT_CARD_PALETTES: Record<string, { lightTop: string; lightIcon: string }> = {
   monitor: {
     lightTop: 'bg-[#AABBD8]',
     lightIcon: 'bg-[#EFF4FF] text-[#3C5680]',
-    darkTop: 'bg-[#263B5B]',
-    darkIcon: 'bg-[#172A43] text-[#BFD3F2]',
   },
   code: {
     lightTop: 'bg-[#B9CBE8]',
     lightIcon: 'bg-[#EEF5FF] text-[#315D91]',
-    darkTop: 'bg-[#243B5B]',
-    darkIcon: 'bg-[#172A43] text-[#B9D8FF]',
   },
   terminal: {
     lightTop: 'bg-[#A7C8CF]',
     lightIcon: 'bg-[#ECFBFD] text-[#32636C]',
-    darkTop: 'bg-[#1F424B]',
-    darkIcon: 'bg-[#16333A] text-[#B5E5EC]',
   },
   wrench: {
     lightTop: 'bg-[#C3B8DF]',
     lightIcon: 'bg-[#F5F0FF] text-[#62518C]',
-    darkTop: 'bg-[#392E56]',
-    darkIcon: 'bg-[#2A2142] text-[#D7CCF5]',
   },
 };
 
@@ -200,12 +185,10 @@ export function RequirementCard({ children, icon = 'wrench', name, role }: { chi
   const themeClasses = useLearningMdxTheme();
   const Icon = REQUIREMENT_ICONS[icon] ?? Wrench;
   const visualPalette = REQUIREMENT_CARD_PALETTES[icon] ?? REQUIREMENT_CARD_PALETTES.wrench;
-  const palette = themeClasses.isLight
-    ? { card: 'border-[#205089]/12 bg-white', top: visualPalette.lightTop, icon: `border border-black/5 shadow-[0_12px_24px_rgba(30,42,56,0.12)] ${visualPalette.lightIcon}` }
-    : { card: 'border-[#A8B8C8]/14 bg-[#121A24]/36', top: visualPalette.darkTop, icon: `border border-white/10 shadow-[0_12px_24px_rgba(0,0,0,0.20)] ${visualPalette.darkIcon}` };
+  const palette = { card: 'border-[#205089]/12 bg-white', top: visualPalette.lightTop, icon: `border border-black/5 shadow-[0_12px_24px_rgba(30,42,56,0.12)] ${visualPalette.lightIcon}` };
   return (
     <section className={cx('grid h-full min-h-[25.625rem] grid-rows-[150px_minmax(0,1fr)] overflow-hidden rounded-lg border shadow-[inset_0_1px_0_rgba(255,255,255,0.54)]', palette.card)}>
-      <div className={cx('grid place-items-center border-b', palette.top, themeClasses.isLight ? 'border-black/5' : 'border-white/10')}>
+      <div className={cx('grid place-items-center border-b', palette.top, 'border-black/5')}>
         <div className={cx('grid h-16 w-16 place-items-center rounded-2xl', palette.icon)}><Icon className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" /></div>
       </div>
       <div className="grid content-start gap-3 p-4">
@@ -223,17 +206,12 @@ type CourseCardItem = {
   visual?: 'gradient-update' | 'embedding-clusters';
 };
 
-function CourseCardVisual({ visual, isLight }: {
+function CourseCardVisual({ visual }: {
   visual: NonNullable<CourseCardItem['visual']>;
-  isLight: boolean;
 }) {
   const palette = visual === 'gradient-update'
-    ? (isLight
-        ? 'border-[#A89CCB]/24 bg-[#F8F6FC] text-[#7466A4]'
-        : 'border-[#B9A9E3]/20 bg-[#B9A9E3]/6 text-[#C8BCEF]')
-    : (isLight
-        ? 'border-[#68AAA2]/24 bg-[#F2FAF8] text-[#2D7E75]'
-        : 'border-[#79C5BB]/20 bg-[#79C5BB]/6 text-[#9EDDD5]');
+    ? 'border-[#A89CCB]/24 bg-[#F8F6FC] text-[#7466A4]'
+    : 'border-[#68AAA2]/24 bg-[#F2FAF8] text-[#2D7E75]';
 
   return (
     <div className={cx('grid h-20 place-items-center border-b', palette)} aria-hidden="true">
@@ -280,8 +258,8 @@ export function CourseCards({ ariaLabel, exampleLabel = '', takeawayLabel = '', 
 }) {
   const themeClasses = useLearningMdxTheme();
   const [activeIndex, setActiveIndex] = useState(0);
-  const border = themeClasses.isLight ? 'border-[#205089]/14' : 'border-[#A8B8C8]/18';
-  const titleBand = themeClasses.isLight ? 'bg-[#EAF2FA]' : 'bg-[#A8D4FF]/9';
+  const border = 'border-[#205089]/14';
+  const titleBand = 'bg-[#EAF2FA]';
   return (
     <ol className={cx('my-6 grid gap-3', !singleColumn && 'sm:grid-cols-2', threeColumns && 'lg:grid-cols-3')} aria-label={ariaLabel} onMouseLeave={spotlight ? () => setActiveIndex(0) : undefined}>
       {items.map((item, index) => {
@@ -293,9 +271,9 @@ export function CourseCards({ ariaLabel, exampleLabel = '', takeawayLabel = '', 
             ? themeClasses.semantic.danger.border
             : border;
         const semanticTitleBand = isPositive
-          ? (themeClasses.isLight ? 'bg-emerald-100/80' : 'bg-emerald-950/60')
+          ? 'bg-emerald-100/80'
           : isRisk
-            ? (themeClasses.isLight ? 'bg-rose-100/80' : 'bg-rose-950/60')
+            ? 'bg-rose-100/80'
             : titleBand;
         return (
           <li
@@ -314,7 +292,7 @@ export function CourseCards({ ariaLabel, exampleLabel = '', takeawayLabel = '', 
               {numbered && <span className="grid size-8 place-items-center rounded-full bg-[#205089] text-sm font-black text-white">{index + 1}</span>}
               <h3 className={cx('text-base font-black leading-6 text-balance', themeClasses.titleText)}>{item.title}</h3>
             </div>
-            {item.visual ? <CourseCardVisual visual={item.visual} isLight={themeClasses.isLight} /> : null}
+            {item.visual ? <CourseCardVisual visual={item.visual} /> : null}
             <dl className="grid content-start gap-4 p-4 text-sm leading-6">
               {item.example ? (
                 <div>
@@ -349,8 +327,8 @@ type EvidenceCardItem = {
 export function EvidenceCards({ ariaLabel, insightLabel, items, singleColumn = false }: { ariaLabel: string; insightLabel?: string; items: EvidenceCardItem[]; singleColumn?: boolean }) {
   const themeClasses = useLearningMdxTheme();
   const [activeIndex, setActiveIndex] = useState(0);
-  const border = themeClasses.isLight ? 'border-[#205089]/14' : 'border-[#A8B8C8]/18';
-  const surface = themeClasses.isLight ? 'bg-[#F8FAFC]' : 'bg-[#121A24]/42';
+  const border = 'border-[#205089]/14';
+  const surface = 'bg-[#F8FAFC]';
   return (
     <ol className={cx('my-6 grid gap-3', !singleColumn && 'sm:grid-cols-2')} aria-label={ariaLabel} onMouseLeave={() => setActiveIndex(0)}>
       {items.map((item, index) => {
@@ -523,7 +501,7 @@ export function LessonImage({
         className={cx(
           className ?? 'mx-auto my-6 w-full',
           'animate-pulse rounded-lg motion-reduce:animate-none',
-          themeClasses.isLight ? 'bg-[#B8C8DA]/45' : 'bg-[#A8B8C8]/12',
+          'bg-[#B8C8DA]/45',
         )}
         style={{ aspectRatio, maxWidth }}
       />
@@ -554,7 +532,7 @@ export function LessonImage({
       <div
         className={frameClassName ?? 'w-full overflow-hidden rounded-xl border shadow-sm'}
         style={{
-          borderColor: frameClassName ? undefined : (themeClasses.isLight ? 'rgba(32,80,137,0.12)' : 'rgba(168,212,255,0.14)'),
+          borderColor: frameClassName ? undefined : 'rgba(32,80,137,0.12)',
           aspectRatio,
         }}
       >
@@ -690,15 +668,13 @@ export function ConceptFlow({ ariaLabel, items }: { ariaLabel: string; items: Co
               key={`${item.title}-${index}`}
               className={cx(
                 'flex min-w-[10.5rem] flex-1 basis-0 flex-col rounded-lg border p-4 shadow-xs transition-colors',
-                themeClasses.isLight
-                  ? 'border-[#B8C8DA]/85 bg-white hover:border-[#205089]/60'
-                  : 'border-white/15 bg-white/5 hover:border-[#A8D4FF]/55',
+                'border-[#B8C8DA]/85 bg-white hover:border-[#205089]/60',
               )}
             >
               <div className="mb-2.5 flex items-center justify-between">
                 <span className={cx(
                   'inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold shadow-xs',
-                  themeClasses.isLight ? 'bg-[#205089] text-white' : 'bg-[#A8D4FF] text-[#0B1726]',
+                  'bg-[#205089] text-white',
                 )}>
                   {index + 1}
                 </span>
@@ -708,7 +684,6 @@ export function ConceptFlow({ ariaLabel, items }: { ariaLabel: string; items: Co
                   <ConceptHierarchyVisual
                     visual={item.visual}
                     tone={item.tone ?? 'blue'}
-                    isLight={themeClasses.isLight}
                   />
                 </div>
               ) : null}
@@ -737,7 +712,7 @@ export function ConceptFlow({ ariaLabel, items }: { ariaLabel: string; items: Co
               {formula ? (
                 <div className={cx(
                   'mt-auto border-t pt-4 text-center text-base font-semibold sm:text-lg',
-                  themeClasses.isLight ? 'border-[#B8C8DA]/40 text-[#0F172A]' : 'border-white/15 text-white',
+                  'border-[#B8C8DA]/40 text-[#0F172A]',
                 )}>
                   <InlineMath formula={formula.replace(/^\$+|\$+$/g, '')} />
                 </div>
@@ -770,27 +745,19 @@ type ConceptHierarchyNode = {
   deepConnections?: ConceptHierarchyDeepConnection[];
 };
 
-function ConceptHierarchyVisual({ visual, tone, isLight }: {
+function ConceptHierarchyVisual({ visual, tone }: {
   visual: NonNullable<ConceptHierarchyNode['visual']>;
   tone: NonNullable<ConceptHierarchyNode['tone']>;
-  isLight: boolean;
 }) {
-  const visualTones = isLight ? {
+  const visualTones = {
     blue: 'text-[#3F7DB1]',
     amber: 'text-[#A0752B]',
     teal: 'text-[#2D7E75]',
     violet: 'text-[#7466A4]',
     neutral: 'text-[#52677F]',
     rose: 'text-[#C53030]',
-  } : {
-    blue: 'text-[#9BCDF2]',
-    amber: 'text-[#F2CA7B]',
-    teal: 'text-[#9EDDD5]',
-    violet: 'text-[#C8BCEF]',
-    neutral: 'text-[#B8C8DA]',
-    rose: 'text-[#FEB2B2]',
   };
-  const termSurface = isLight ? 'border-current/22 bg-white/70' : 'border-current/25 bg-white/5';
+  const termSurface = 'border-current/22 bg-white/70';
   const formulas: Partial<Record<NonNullable<ConceptHierarchyNode['visual']>, string>> = {
     solution: '\\boldsymbol{\\theta}',
     space: '\\Omega = \\{\\theta\\}',
@@ -1223,15 +1190,6 @@ const toneBorderHover: Record<ConceptHierarchyTone, string> = {
   rose: 'hover:border-[#F98080]/80 hover:shadow-[0_8px_20px_rgba(224,36,36,0.09)]',
 };
 
-const darkHeaderTints: Record<ConceptHierarchyTone, string> = {
-  blue: 'border-b border-[#7FB4E5]/20 bg-[#7FB4E5]/10 text-[#CBE5FF]',
-  amber: 'border-b border-[#F0BE62]/20 bg-[#F0BE62]/10 text-[#FFE0A0]',
-  teal: 'border-b border-[#79C5BB]/20 bg-[#79C5BB]/10 text-[#BDEBE5]',
-  violet: 'border-b border-[#B9A9E3]/20 bg-[#B9A9E3]/10 text-[#DDD3F7]',
-  neutral: 'border-b border-[#A8D4FF]/15 bg-[#172232] text-[#F4EFE6]',
-  rose: 'border-b border-[#F98080]/20 bg-[#F98080]/10 text-[#FFD8D8]',
-};
-
 function ConceptHierarchyNodeCard({
   node,
   fallbackTone,
@@ -1239,7 +1197,6 @@ function ConceptHierarchyNodeCard({
   density,
   toneClasses,
   bodyText,
-  isLight,
 }: {
   node: ConceptHierarchyNode;
   fallbackTone: ConceptHierarchyTone;
@@ -1247,7 +1204,6 @@ function ConceptHierarchyNodeCard({
   density: ConceptHierarchyDensity;
   toneClasses: ConceptHierarchyToneClasses;
   bodyText: string;
-  isLight: boolean;
 }) {
   const tone = node.tone ?? fallbackTone;
   const description = node.detail ?? node.problem;
@@ -1305,14 +1261,14 @@ function ConceptHierarchyNodeCard({
       <div
         className={cx(
           'group flex h-full w-full flex-col overflow-hidden rounded-xl border border-[#B8C8DA]/70 bg-white shadow-[0_2px_8px_rgba(32,80,137,0.04)] transition-all duration-200 ease-out hover:-translate-y-0.5',
-          isLight ? toneBorderHover[tone] : 'hover:border-[#A8D4FF]/40',
+          toneBorderHover[tone],
         )}
       >
         <div
           className={cx(
             'flex w-full items-center px-3.5 py-2.5 transition-colors',
             node.align === 'center' ? 'justify-center text-center' : 'justify-start text-left',
-            isLight ? toneHeaderTints[tone] : darkHeaderTints[tone],
+            toneHeaderTints[tone],
           )}
         >
           <strong className={cx(titleClass, 'tracking-tight')}>{renderContentWithMath(node.title)}</strong>
@@ -1321,7 +1277,7 @@ function ConceptHierarchyNodeCard({
         <div className={cx('flex flex-1 flex-col justify-start', compact ? 'p-3' : 'p-3.5 sm:p-4')}>
           {node.visual ? (
             <div className="my-1.5 flex items-center justify-center py-1 transition-transform duration-200 group-hover:scale-[1.03]">
-              <ConceptHierarchyVisual visual={node.visual} tone={tone} isLight={isLight} />
+              <ConceptHierarchyVisual visual={node.visual} tone={tone} />
             </div>
           ) : null}
 
@@ -1358,7 +1314,6 @@ function ConceptHierarchyConnections({
   connector,
   toneClasses,
   bodyText,
-  isLight,
 }: {
   connections?: ConceptHierarchyDeepConnection[];
   parentCount: number;
@@ -1367,7 +1322,6 @@ function ConceptHierarchyConnections({
   connector: string;
   toneClasses: ConceptHierarchyToneClasses;
   bodyText: string;
-  isLight: boolean;
 }) {
   if (!connections?.length || parentCount < 1) return null;
 
@@ -1413,7 +1367,6 @@ function ConceptHierarchyConnections({
             connector={connector}
             toneClasses={toneClasses}
             bodyText={bodyText}
-            isLight={isLight}
           />
         </div>
       </div>
@@ -1430,7 +1383,6 @@ function ConceptHierarchyChildList({
   connector,
   toneClasses,
   bodyText,
-  isLight,
 }: {
   nodes: ConceptHierarchyNode[];
   fallbackTone: ConceptHierarchyTone;
@@ -1440,7 +1392,6 @@ function ConceptHierarchyChildList({
   connector: string;
   toneClasses: ConceptHierarchyToneClasses;
   bodyText: string;
-  isLight: boolean;
 }) {
   const compact = density === 'compact';
 
@@ -1463,7 +1414,6 @@ function ConceptHierarchyChildList({
                 density={density}
                 toneClasses={toneClasses}
                 bodyText={bodyText}
-                isLight={isLight}
               />
               {children.length ? (
                 <div className={cx('w-full', density === 'compact' ? 'mt-1' : 'mt-2')}>
@@ -1476,7 +1426,6 @@ function ConceptHierarchyChildList({
                     connector={connector}
                     toneClasses={toneClasses}
                     bodyText={bodyText}
-                    isLight={isLight}
                   />
                 </div>
               ) : null}
@@ -1499,25 +1448,15 @@ export function ConceptHierarchy({ ariaLabel, root, children, nodes, connections
   const themeClasses = useLearningMdxTheme();
   const childNodes = children ?? nodes ?? [];
   const compact = density === 'compact';
-  const connector = themeClasses.isLight ? 'bg-[#205089]/28' : 'bg-[#A8D4FF]/28';
-  const rootSurface = themeClasses.isLight
-    ? cx('border-[#205089] bg-[#205089] text-white', compact ? 'shadow-[0_4px_12px_rgba(32,80,137,0.15)]' : 'shadow-[0_10px_24px_rgba(32,80,137,0.18)]')
-    : cx('border-[#A8D4FF] bg-[#A8D4FF] text-[#0B1726]', compact ? 'shadow-[0_4px_12px_rgba(0,0,0,0.2)]' : 'shadow-[0_10px_24px_rgba(0,0,0,0.24)]');
-  const darkShadow = compact ? 'shadow-[0_4px_12px_rgba(0,0,0,0.15)]' : 'shadow-[0_10px_24px_rgba(0,0,0,0.18)]';
-  const childNodeTones: ConceptHierarchyToneClasses = themeClasses.isLight ? {
+  const connector = 'bg-[#205089]/28';
+  const rootSurface = cx('border-[#205089] bg-[#205089] text-white', compact ? 'shadow-[0_4px_12px_rgba(32,80,137,0.15)]' : 'shadow-[0_10px_24px_rgba(32,80,137,0.18)]');
+  const childNodeTones: ConceptHierarchyToneClasses = {
     blue: cx('border-[#79A9D1]/60 bg-[#EAF4FB] text-[#1F5C88]', compact ? 'shadow-[0_2px_8px_rgba(63,125,177,0.06)]' : 'shadow-[0_8px_18px_rgba(63,125,177,0.08)]'),
     amber: cx('border-[#D6AE65]/65 bg-[#FFF8E8] text-[#805B1D]', compact ? 'shadow-[0_2px_8px_rgba(160,117,43,0.06)]' : 'shadow-[0_8px_18px_rgba(160,117,43,0.08)]'),
     teal: cx('border-[#68AAA2]/60 bg-[#ECF8F6] text-[#216B63]', compact ? 'shadow-[0_2px_8px_rgba(45,126,117,0.06)]' : 'shadow-[0_8px_18px_rgba(45,126,117,0.08)]'),
     violet: cx('border-[#A89CCB]/60 bg-[#F4F1FB] text-[#62558B]', compact ? 'shadow-[0_2px_8px_rgba(98,85,139,0.06)]' : 'shadow-[0_8px_18px_rgba(98,85,139,0.08)]'),
     neutral: cx('border-[#205089]/16 bg-[#F5F8FC] text-[#172A43]', compact ? 'shadow-[0_2px_8px_rgba(32,80,137,0.05)]' : 'shadow-[0_8px_18px_rgba(32,80,137,0.07)]'),
     rose: cx('border-[#F8B4B4]/60 bg-[#FDF2F2] text-[#9B1C1C]', compact ? 'shadow-[0_2px_8px_rgba(224,36,36,0.06)]' : 'shadow-[0_8px_18px_rgba(224,36,36,0.08)]'),
-  } : {
-    blue: cx('border-[#7FB4E5]/32 bg-[#7FB4E5]/10 text-[#CBE5FF]', darkShadow),
-    amber: cx('border-[#F0BE62]/32 bg-[#F0BE62]/10 text-[#FFE0A0]', darkShadow),
-    teal: cx('border-[#79C5BB]/32 bg-[#79C5BB]/10 text-[#BDEBE5]', darkShadow),
-    violet: cx('border-[#B9A9E3]/32 bg-[#B9A9E3]/10 text-[#DDD3F7]', darkShadow),
-    neutral: cx('border-[#A8D4FF]/18 bg-[#172232] text-[#F4EFE6]', darkShadow),
-    rose: cx('border-[#F98080]/32 bg-[#F98080]/10 text-[#FBD5D5]', darkShadow),
   };
   const nodesWithChildrenCount = childNodes.filter((node) => (node.children?.length ?? 0) > 0 || (node.nodes?.length ?? 0) > 0).length;
   const isSingleExpandingNode = !connections?.length && nodesWithChildrenCount === 1;
@@ -1566,7 +1505,6 @@ export function ConceptHierarchy({ ariaLabel, root, children, nodes, connections
                     density={density}
                     toneClasses={childNodeTones}
                     bodyText={themeClasses.bodyText}
-                    isLight={themeClasses.isLight}
                   />
 
                   {!isSingleExpandingNode && nestedChildren.length ? (
@@ -1580,7 +1518,6 @@ export function ConceptHierarchy({ ariaLabel, root, children, nodes, connections
                         connector={connector}
                         toneClasses={childNodeTones}
                         bodyText={themeClasses.bodyText}
-                        isLight={themeClasses.isLight}
                       />
 
                       <ConceptHierarchyConnections
@@ -1591,7 +1528,6 @@ export function ConceptHierarchy({ ariaLabel, root, children, nodes, connections
                         connector={connector}
                         toneClasses={childNodeTones}
                         bodyText={themeClasses.bodyText}
-                        isLight={themeClasses.isLight}
                       />
                     </div>
                   ) : null}
@@ -1628,7 +1564,6 @@ export function ConceptHierarchy({ ariaLabel, root, children, nodes, connections
                 connector={connector}
                 toneClasses={childNodeTones}
                 bodyText={themeClasses.bodyText}
-                isLight={themeClasses.isLight}
               />
 
               <ConceptHierarchyConnections
@@ -1639,7 +1574,6 @@ export function ConceptHierarchy({ ariaLabel, root, children, nodes, connections
                 connector={connector}
                 toneClasses={childNodeTones}
                 bodyText={themeClasses.bodyText}
-                isLight={themeClasses.isLight}
               />
             </div>
           ) : null}
@@ -1652,7 +1586,6 @@ export function ConceptHierarchy({ ariaLabel, root, children, nodes, connections
             connector={connector}
             toneClasses={childNodeTones}
             bodyText={themeClasses.bodyText}
-            isLight={themeClasses.isLight}
           />
         </>
       ) : null}
@@ -1671,11 +1604,9 @@ export function ExperimentChecklist({ ariaLabel, items }: {
   items: ExperimentChecklistItem[];
 }) {
   const themeClasses = useLearningMdxTheme();
-  const border = themeClasses.isLight ? 'border-[#205089]/14' : 'border-[#A8B8C8]/18';
-  const marker = themeClasses.isLight
-    ? 'border-[#205089]/28 bg-[#EAF2FA] text-[#205089]'
-    : 'border-[#A8D4FF]/28 bg-[#A8D4FF]/10 text-[#A8D4FF]';
-  const label = themeClasses.isLight ? 'text-[#205089]' : 'text-[#A8D4FF]';
+  const border = 'border-[#205089]/14';
+  const marker = 'border-[#205089]/28 bg-[#EAF2FA] text-[#205089]';
+  const label = 'text-[#205089]';
 
   return (
     <ol className={cx('my-6 overflow-hidden rounded-xl border', border)} aria-label={ariaLabel}>
@@ -1742,13 +1673,9 @@ export function SelfCheckList({ ariaLabel, items }: {
   }, [checkedIds, storageKey]);
 
   const checkedCount = items.filter((item) => checkedIds.includes(item.id)).length;
-  const checkedSurface = themeClasses.isLight
-    ? 'bg-[#EDF8F3]'
-    : 'bg-[#7ED7B5]/10';
-  const idleSurface = themeClasses.isLight
-    ? 'bg-[#F8FAFC]/65 hover:bg-[#F1F6FA]'
-    : 'bg-white/[0.025] hover:bg-white/[0.05]';
-  const progressColor = themeClasses.isLight ? 'text-[#205089]' : 'text-[#A8D4FF]';
+  const checkedSurface = 'bg-[#EDF8F3]';
+  const idleSurface = 'bg-[#F8FAFC]/65 hover:bg-[#F1F6FA]';
+  const progressColor = 'text-[#205089]';
 
   return (
     <section className="my-6" aria-label={ariaLabel}>
@@ -1844,12 +1771,12 @@ export function ComparisonMatrix({
   compactRowHeader?: boolean;
 }) {
   const themeClasses = useLearningMdxTheme();
-  const border = themeClasses.isLight ? 'border-[#CBD5E1]' : 'border-[#A8B8C8]/18';
-  const innerBorder = themeClasses.isLight ? 'border-[#E2E8F0]' : 'border-white/10';
-  const theadDivider = themeClasses.isLight ? 'divide-[#B8C8DA]' : 'divide-white/10';
-  const theadBg = themeClasses.isLight ? 'bg-[#DCE7F5] text-[#123B68]' : 'bg-[#121A24] text-[#D7EAFE]';
-  const zebraBg = themeClasses.isLight ? 'even:bg-[#F8FAFC] odd:bg-white' : 'even:bg-white/[0.02] odd:bg-transparent';
-  const hoverBg = themeClasses.isLight ? 'hover:bg-[#F0F7FF]' : 'hover:bg-white/5';
+  const border = 'border-[#CBD5E1]';
+  const innerBorder = 'border-[#E2E8F0]';
+  const theadDivider = 'divide-[#B8C8DA]';
+  const theadBg = 'bg-[#DCE7F5] text-[#123B68]';
+  const zebraBg = 'even:bg-[#F8FAFC] odd:bg-white';
+  const hoverBg = 'hover:bg-[#F0F7FF]';
   const headerCellClass = 'px-4 py-3.5 font-black text-xs uppercase tracking-wider';
 
   const keyedColumns = hasKeyedComparisonColumns(columns) ? columns : null;
@@ -1923,7 +1850,7 @@ export function ComparisonMatrix({
                       'px-4 py-3.5',
                       columnIndex < colList.length - 1 && cx('border-r', innerBorder),
                       row.highlightedColumn === columnIndex
-                        ? themeClasses.isLight ? 'bg-emerald-50/90 font-semibold text-emerald-900' : 'bg-emerald-500/15 font-semibold text-emerald-200'
+                        ? 'bg-emerald-50/90 font-semibold text-emerald-900'
                         : themeClasses.bodyText,
                     )}
                   >
@@ -1964,12 +1891,12 @@ export function DatasetComposition({ ariaLabel, segments, totalLabel }: {
   const total = Math.max(segments.reduce((sum, segment) => sum + Math.max(0, segment.value), 0), 1);
   return (
     <figure className="my-6" aria-label={ariaLabel}>
-      <div className={cx('overflow-hidden rounded-xl border p-4', themeClasses.isLight ? 'border-[#205089]/14 bg-[#F8FAFC]' : 'border-[#A8B8C8]/18 bg-[#121A24]/42')}>
+      <div className={cx('overflow-hidden rounded-xl border p-4', 'border-[#205089]/14 bg-[#F8FAFC]')}>
         <div className="flex items-center justify-between gap-4 text-sm">
           <strong className={themeClasses.titleText}>Thành phần batch</strong>
           <span className={cx('font-semibold tabular-nums', themeClasses.mutedText)}>{totalLabel}</span>
         </div>
-        <div className={cx('mt-4 flex h-11 overflow-hidden rounded-lg', themeClasses.isLight ? 'bg-[#DCE6F1]' : 'bg-[#26384E]')}>
+        <div className={cx('mt-4 flex h-11 overflow-hidden rounded-lg', 'bg-[#DCE6F1]')}>
           {segments.map((segment) => (
             <div
               key={segment.label}
@@ -2032,7 +1959,7 @@ export function MetricBars({ ariaLabel, items, max = 100, columns = 1 }: {
               className={cx(
                 'grid gap-2',
                 item.dividerAfter && 'mb-2 border-b pb-6',
-                item.dividerAfter && (themeClasses.isLight ? 'border-[#205089]/14' : 'border-[#A8B8C8]/18'),
+                item.dividerAfter && 'border-[#205089]/14',
               )}
             >
               {item.placeholder ? null : (
@@ -2044,7 +1971,7 @@ export function MetricBars({ ariaLabel, items, max = 100, columns = 1 }: {
                     </div>
                     <span className={cx('shrink-0 text-base font-black tabular-nums', themeClasses.titleText)}>{item.valueLabel}</span>
                   </div>
-                  <div className={cx('h-3 overflow-hidden rounded-full', themeClasses.isLight ? 'bg-[#DCE6F1]' : 'bg-[#26384E]')}>
+                  <div className={cx('h-3 overflow-hidden rounded-full', 'bg-[#DCE6F1]')}>
                     {item.baselineValue === undefined ? (
                       <div
                         className={cx('h-full rounded-full transition-[width,opacity] duration-200 motion-reduce:transition-none', toneIndicator)}
@@ -2080,7 +2007,7 @@ export function ConceptSpectrum({ ariaLabel, items }: { ariaLabel: string; items
   const themeClasses = useLearningMdxTheme();
   return (
     <figure className="my-6" aria-label={ariaLabel}>
-      <div className={cx('h-1.5 rounded-full', themeClasses.isLight ? 'bg-[#205089]/18' : 'bg-[#A8D4FF]/20')} aria-hidden="true" />
+      <div className={cx('h-1.5 rounded-full', 'bg-[#205089]/18')} aria-hidden="true" />
       <ol className="mt-3 grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
         {items.map((item, index) => (
           <li key={`${item.label}-${index}`} className="min-w-0">
@@ -2118,9 +2045,9 @@ function MdxLink({ children, href }: { children?: ReactNode; href?: string }) {
   const themeClasses = useLearningMdxTheme();
   const isNumericCitation = typeof children === 'string' && /^\[\d+\]$/.test(children.trim());
   if (isNumericCitation) {
-    return <a href={href} target="_blank" rel="noreferrer" className={cx('underline-offset-2 transition-colors hover:underline', themeClasses.focusRing, themeClasses.isLight ? 'text-[#2F78B7]' : 'text-[#9CC7EF]')}>{children}</a>;
+    return <a href={href} target="_blank" rel="noreferrer" className={cx('underline-offset-2 transition-colors hover:underline', themeClasses.focusRing, 'text-[#2F78B7]')}>{children}</a>;
   }
-  return <a href={href} target="_blank" rel="noreferrer" className={cx('inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-black leading-5 transition-colors', themeClasses.focusRing, themeClasses.isLight ? 'border-[#205089]/14 bg-[#F8FAFC] text-[#123B68] hover:bg-[#EEF4FA]' : 'border-[#A8B8C8]/16 bg-[#A8B8C8]/7 text-[#F2F6FA] hover:bg-[#A8B8C8]/11')}>{children}</a>;
+  return <a href={href} target="_blank" rel="noreferrer" className={cx('inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-black leading-5 transition-colors', themeClasses.focusRing, 'border-[#205089]/14 bg-[#F8FAFC] text-[#123B68] hover:bg-[#EEF4FA]')}>{children}</a>;
 }
 
 type AuthoredQuizQuestion = Omit<Extract<LearningLessonExtra, { kind: 'quiz' }>['questions'][number], 'title' | 'prompt' | 'options' | 'categories' | 'success' | 'error' | 'completeLabel'> & {
@@ -2181,16 +2108,13 @@ function extractTextFromNode(node: ReactNode): string {
 }
 
 function MdxCode({ children, className }: { children?: ReactNode; className?: string }) {
-  const themeClasses = useLearningMdxTheme();
   if (className) return <code className={className}>{children}</code>;
 
   return (
     <code
       className={cx(
         'mx-0.5 inline rounded-md px-1.5 py-0.5 font-mono text-[0.86em] font-semibold leading-none box-decoration-clone',
-        themeClasses.isLight
-          ? 'bg-[#EAF2FA] !text-[#174A7E] ring-1 ring-inset ring-[#205089]/12'
-          : 'bg-[#A8D4FF]/10 !text-[#CBE5FF] ring-1 ring-inset ring-[#A8D4FF]/18',
+        'bg-[#EAF2FA] !text-[#174A7E] ring-1 ring-inset ring-[#205089]/12',
       )}
     >
       {children}

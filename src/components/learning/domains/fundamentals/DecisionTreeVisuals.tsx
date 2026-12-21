@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { useEffect, useId, useState } from 'react';
 import { BlockMath, InlineMath } from '../../learningMdxComponents';
-import { cx, getLearningLabTheme } from '../../theme';
+import { cx, LEARNING_LAB_THEME } from '../../theme';
 import { SvgArrowMarker, SvgLeafCountBox } from './DecisionTreeTheory2Visuals';
 
 export { DtTheory2Visual } from './DecisionTreeTheory2Visuals';
 
-const theme = getLearningLabTheme('light');
+const theme = LEARNING_LAB_THEME;
 const DEEP_BLUE = '#205089';
 const ACTION_BLUE = '#517FCB';
 const NAVY_INK = '#172A43';

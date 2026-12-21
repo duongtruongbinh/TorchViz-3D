@@ -8,7 +8,7 @@ import { normalizeLearningSearch } from '../../../core/learning/mdxContract';
 import { getLearningSearchDocument } from '../learningSearch';
 import { getStrings, type Language } from '../../../lib/localization';
 import { getTrackText, getUnifiedLessonText } from '../learningText';
-import { cx, getLearningLabTheme, type LearningLabTheme } from '../theme';
+import { cx, LEARNING_LAB_THEME, type LearningThemeClasses } from '../theme';
 import LessonNode from './LessonNode';
 
 export type LessonRailFilter = 'all' | 'ready' | 'locked';
@@ -31,7 +31,6 @@ export type LessonRailProps = {
   searchStatus: 'idle' | 'loading' | 'error' | 'success';
   selectedLesson: LearningLesson | null;
   selectedFilter: LessonRailFilter;
-  theme: LearningLabTheme;
   isRailOpen?: boolean;
   breadcrumbViewLevel?: LessonHierarchyViewLevel;
   onBreadcrumbViewLevelChange?: (level: LessonHierarchyViewLevel) => void;
@@ -69,7 +68,6 @@ export default function LessonRail({
   searchStatus,
   selectedLesson,
   selectedFilter,
-  theme,
   isRailOpen,
   breadcrumbViewLevel: propsBreadcrumbViewLevel,
   onBreadcrumbViewLevelChange,
@@ -82,7 +80,7 @@ export default function LessonRail({
   onToggleTrack,
 }: LessonRailProps) {
   const strings = getStrings(language).learningLab;
-  const themeClasses = getLearningLabTheme(theme);
+  const themeClasses = LEARNING_LAB_THEME;
   const railRef = useRef<HTMLDivElement>(null);
   const selectedLessonId = selectedLesson?.id;
 
@@ -186,7 +184,7 @@ export default function LessonRail({
         <div
           className={cx(
             'grid shrink-0 gap-2 border-b pb-4',
-            themeClasses.isLight ? 'border-[#205089]/10' : 'border-[#A8B8C8]/12',
+            'border-[#205089]/10',
           )}
         >
           <div className="flex min-w-0 items-center gap-2">
@@ -194,9 +192,7 @@ export default function LessonRail({
               className={cx(
                 'flex h-11 min-w-0 flex-1 items-center gap-2 border px-3 shadow-[0_6px_16px_rgba(18,59,104,0.06)]',
                 themeClasses.radius.button,
-                themeClasses.isLight
-                  ? 'border-[#205089]/14 bg-white/68 text-[#123B68]'
-                  : 'border-[#A8B8C8]/18 bg-[#172232]/72 text-[#F2F6FA]/82',
+                'border-[#205089]/14 bg-white/68 text-[#123B68]',
               )}
             >
               <Search className="h-4 w-4 shrink-0 opacity-70" strokeWidth={2} aria-hidden="true" />
@@ -517,7 +513,6 @@ export default function LessonRail({
                         isSelected={lesson.id === selectedLesson?.id}
                         isTrackActive={true}
                         language={language}
-                        theme={theme}
                         onSelect={onSelectLesson}
                       />
                     );
@@ -555,7 +550,7 @@ export default function LessonRail({
                       {titleText}
                     </span>
                     {isFiltered ? (
-                      <span className={getRailCountClass(themeClasses)}>
+                      <span className={getRailCountClass()}>
                         {strings.lessonFilterCount(lessons.length, totalLessonCount)}
                       </span>
                     ) : null}
@@ -578,7 +573,6 @@ export default function LessonRail({
                             isSelected={lesson.id === selectedLesson?.id}
                             isTrackActive={isCurrentTrack}
                             language={language}
-                            theme={theme}
                             onSelect={onSelectLesson}
                           />
                         );
@@ -595,8 +589,6 @@ export default function LessonRail({
   );
 }
 
-type LearningThemeClasses = ReturnType<typeof getLearningLabTheme>;
-
 function getRailFilterButtonClass(themeClasses: LearningThemeClasses, isActive: boolean): string {
   return cx(
     'flex h-8 min-w-0 flex-1 items-center justify-center px-2 text-[11px] font-black transition-colors',
@@ -604,30 +596,22 @@ function getRailFilterButtonClass(themeClasses: LearningThemeClasses, isActive: 
     themeClasses.radius.button,
     themeClasses.focusRing,
     isActive
-      ? themeClasses.isLight
-        ? 'border border-[#2F6F9F]/18 bg-[#D7E8F5] text-[#255E88] shadow-[inset_0_0_0_1px_rgba(47,111,159,0.10)]'
-        : 'bg-[#D7DCE2] text-[#121A24] shadow-[0_5px_14px_rgba(0,0,0,0.18)]'
-      : themeClasses.isLight
-        ? 'text-[#123B68] hover:bg-white/58 hover:text-[#123B68] focus-visible:text-[#123B68]'
-        : 'text-[#F2F6FA]/54 hover:bg-[#A8B8C8]/10 hover:text-[#F2F6FA]',
+      ? 'border border-[#2F6F9F]/18 bg-[#D7E8F5] text-[#255E88] shadow-[inset_0_0_0_1px_rgba(47,111,159,0.10)]'
+      : 'text-[#123B68] hover:bg-white/58 hover:text-[#123B68] focus-visible:text-[#123B68]',
   );
 }
 
 function getRailIconButtonClass(themeClasses: LearningThemeClasses): string {
   return cx(
     themeClasses.focusRing,
-    themeClasses.isLight
-      ? 'text-[#123B68]/58 hover:bg-[#205089]/10 hover:text-[#123B68]'
-      : 'text-[#F2F6FA]/54 hover:bg-[#A8B8C8]/12 hover:text-[#F2F6FA]',
+    'text-[#123B68]/58 hover:bg-[#205089]/10 hover:text-[#123B68]',
   );
 }
 
-function getRailCountClass(themeClasses: LearningThemeClasses): string {
+function getRailCountClass(): string {
   return cx(
     'ml-auto shrink-0 rounded-full border px-1.5 py-0.5 text-[11px] font-black tabular-nums',
-    themeClasses.isLight
-      ? 'border-[#205089]/12 bg-white/52 text-[#123B68]/62'
-      : 'border-[#A8B8C8]/14 bg-[#A8B8C8]/8 text-[#F2F6FA]/58',
+    'border-[#205089]/12 bg-white/52 text-[#123B68]/62',
   );
 }
 

@@ -7,7 +7,7 @@
 // sibling CodeBlocks never re-tokenize the same source.
 //
 // The surface stays always-dark for now (see plan Decision 5); when we switch to
-// a theme-following surface, re-add `github-light` + an `isLight` arg here.
+// a theme-following surface, re-add `github-light` + a theme arg here.
 
 import { createHighlighterCore, type HighlighterCore, type ThemedToken } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';

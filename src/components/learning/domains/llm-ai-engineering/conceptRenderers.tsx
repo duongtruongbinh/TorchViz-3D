@@ -2,7 +2,7 @@ import { Angry, ArrowDown, ArrowLeft, ArrowRight, Braces, CheckCircle2, ChevronR
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { LearningLessonExtra, LearningTokenExample } from '../../authoredTypes';
 import { getStrings, type Language } from '../../../../lib/localization';
-import { cx, type getLearningLabTheme } from '../../theme';
+import { cx, type LearningThemeClasses } from '../../theme';
 import { ExtraFrame, LessonImage } from '../../learningMdxComponents';
 import { getLearningLocalizedText as text } from '../../learningText';
 import { scrollLearningLabElementIntoView } from '../../lesson/scrolling';
@@ -37,7 +37,7 @@ function TrainingComponentCard({ card, index, language, themeClasses, emphasisCl
   card: LlmTrainingComponentsContent['cards'][number];
   index: number;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   emphasisClass?: string;
   focusPanel?: boolean;
 }) {
@@ -81,7 +81,7 @@ export function LlmTrainingComponents({ content, language, themeClasses }: LlmCo
 export function LlmAiHierarchy({ extra, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'motivation' }>;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const intro = extra.body.map((paragraph) => text(paragraph, language));
   const conceptName = 'Artificial Intelligence (AI)';
@@ -225,7 +225,7 @@ export function LlmAiHierarchy({ extra, language, themeClasses }: {
 export function LlmConceptInteraction({ extra, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'conceptInteraction' }>;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [selectedWordIndexes, setSelectedWordIndexes] = useState<number[]>([]);
@@ -457,7 +457,7 @@ function ConceptIntroGrid({ extra, noteText, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'conceptInteraction' }>;
   noteText: string;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const strings = getStrings(language).learningLab;
 
@@ -499,7 +499,7 @@ function ConceptIntroGrid({ extra, noteText, language, themeClasses }: {
 export function TokenExampleBlock({ example, language, themeClasses, hideTitle = false }: {
   example: LearningTokenExample;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   hideTitle?: boolean;
 }) {
   const [activeLabel, setActiveLabel] = useState(example.variants[0]?.label.en ?? example.specialCases[0]?.label.en ?? '');
@@ -547,7 +547,7 @@ function TokenExampleGroup({ item, isActive, toneIndex, language, themeClasses, 
   isActive: boolean;
   toneIndex: number;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   onActivate: (label: string) => void;
 }) {
   const label = text(item.label, language);
@@ -590,7 +590,7 @@ function TokenExampleGroup({ item, isActive, toneIndex, language, themeClasses, 
   );
 }
 
-function getFocusCardPalette(themeClasses: ReturnType<typeof getLearningLabTheme>, toneIndex: number) {
+function getFocusCardPalette(themeClasses: LearningThemeClasses, toneIndex: number) {
   const palettes = [
         {
           card: 'border-[#2563EB]/14 bg-white',
@@ -645,7 +645,7 @@ function getTheoryTileClass() {
 export function LlmConceptPanelBlock({ extra, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'conceptPanel' }>;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const panelTitle = text(extra.title, language);
   const emphasis = extra.emphasis ? text(extra.emphasis, language) : '';
@@ -920,7 +920,7 @@ export function LlmConceptPanelBlock({ extra, language, themeClasses }: {
 export function TransformerTranslationStepPanel({ extra, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'conceptPanel' }>;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const activeStep = Number(extra.id.replace('transformer-translation-step-', '')) || 1;
   const paragraphs = extra.body?.map((paragraph) => text(paragraph, language)) ?? [];
@@ -983,7 +983,7 @@ function renderTransformerBullet(paragraph: string): ReactNode {
 function renderTransformerDescription(
   description: string,
   paperHref: string | undefined,
-  themeClasses: ReturnType<typeof getLearningLabTheme>,
+  themeClasses: LearningThemeClasses,
 ): ReactNode {
   const phrase = '"Attention Is All You Need"';
   if (!paperHref || !description.includes(phrase)) return description;
@@ -1011,7 +1011,7 @@ function TransformerTranslationDiagram({
   language,
 }: {
   activeStep: number;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   language: Language;
 }) {
   const labels = language === 'vi'
@@ -1243,7 +1243,7 @@ function DiagramFlowItem({
 function ScopeConventionPanel({ extra, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'conceptPanel' }>;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const historyRows = extra.highlights?.slice(0, 2) ?? [];
 
@@ -1329,7 +1329,7 @@ function ScopeConventionPanel({ extra, language, themeClasses }: {
 function TokenizationExamplePanel({ extra, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'conceptPanel' }>;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   if (!extra.tokenExample) return null;
 
@@ -1350,7 +1350,7 @@ function TokenizationExamplePanel({ extra, language, themeClasses }: {
 function IrisScaleComparisonPanel({ extra, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'conceptPanel' }>;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const iris = extra.highlights?.[0];
   const llm = extra.highlights?.[1];
@@ -1387,7 +1387,7 @@ function ScaleComparisonCard({
   value: string;
   description: string;
   tone: 'compact' | 'large';
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const toneClass = tone === 'compact'
     ? 'border-[#2F6B55]/16 bg-[#EEF7F2]'
@@ -1409,7 +1409,7 @@ function ScaleComparisonCard({
 export function LlmTrainingLifecyclePanel({ extra, language, themeClasses }: {
   extra: Extract<LearningLessonExtra, { kind: 'conceptPanel' }>;
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const stages = extra.highlights ?? [];
   const bodyParagraphs = extra.body?.map((paragraph) => text(paragraph, language)) ?? [];
@@ -1463,7 +1463,7 @@ function TrainingLifecycleCard({
   description: string;
   tone: 'pretrain' | 'finetune';
   align: 'left' | 'right';
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   const Icon = tone === 'pretrain' ? Database : Wrench;
   const palette = getFocusCardPalette(themeClasses, tone === 'pretrain' ? 0 : 3);
@@ -1504,7 +1504,7 @@ function ConceptHighlightRow({
   description: string;
   links?: Array<{ label: string; href: string }>;
   isActive: boolean;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   onActivate: () => void;
 }) {
   const descriptionLines = description.split('\n').filter(Boolean);
@@ -1558,7 +1558,7 @@ function LlmScaleFactorCard({
   Icon: LucideIcon;
   toneIndex: number;
   isActive: boolean;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   onActivate: () => void;
 }) {
   const palette = getFocusCardPalette(themeClasses, [0, 3, 2][toneIndex % 3]!);
@@ -1596,7 +1596,7 @@ function ConceptHighlightLinks({
 }: {
   links?: Array<{ label: string; href: string }>;
   className?: string;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   if (!links?.length) return null;
 
@@ -1625,7 +1625,7 @@ export function LlmAcademiaIndustryComparison({ content, perspective, language, 
   content: LlmAcademiaIndustryComparisonContent;
   perspective: 'academia' | 'industry';
   language: Language;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   return (
     <section className="grid gap-4">
