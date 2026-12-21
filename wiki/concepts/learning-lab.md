@@ -286,7 +286,8 @@ Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
 `decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and
 `decision-tree-driver-practice`, `decision-tree-2`, and `decision-tree-splitting-quiz`)
 in the `decision-trees-ensembles` track uses `DecisionTreeVisuals.tsx` and
-`DecisionTreeTheory2Visuals.tsx` under the lazy `fundamentals` adapter
+`DecisionTreeTheory2Visuals.tsx`, which share one palette and SVG helper module
+(`decisionTreePrimitives.tsx`), under the lazy `fundamentals` adapter
 (`DtParametricVsNonParametric`, `DtSimpleStructure`, `DtId3Workbench`,
 `DtRootIntuitionPractice`, and `DtTheory2Visual`). `decision-tree-2` serves its
 Corrado Gini portrait through `LessonImage` from the canonical R2 path
@@ -603,7 +604,7 @@ currently unused `kandel2000principles` book record because the cited 2000
 edition has no stable open primary landing page in the survey metadata.
 
 Search indexes catalog metadata for all nodes and authored body text only for
-published MDX. The shared placeholder body is not indexed, preventing 448
+published MDX. The shared placeholder body is not indexed, preventing 452
 missing nodes from overwhelming authored results. Matching is case-insensitive
 and Vietnamese-diacritic-insensitive.
 
@@ -616,12 +617,11 @@ and Vietnamese-diacritic-insensitive.
 | `src/components/learning/LearningLabHeader.tsx` | Path/Review mode, language, and responsive navigation controls. |
 | `src/components/learning/shell/ReviewMode.tsx` | Tag-derived quick-review catalog for published exercise lessons. |
 | `src/components/learning/shell/DomainCatalog.tsx` | Domain-first catalog entry surface. |
-| `src/components/learning/shell/DomainCoursePage.tsx` | Shared domain course overview and track accordions. |
 | `src/components/learning/lesson/LessonRail.tsx` | Searchable lesson rail, status filters, chapter collapse, and automatic scroll-to-center on lesson navigation. |
 | `src/components/learning/lesson/LessonDetail.tsx` | Placeholder rendering plus asynchronous selected lesson/locale loading. |
 | `src/components/learning/lesson/QuizBlock.tsx` | Shared stateful quiz behavior used by MDX. |
-| `src/components/learning/learningMdxComponents.tsx` | Shared Markdown primitives, context, lesson frame, and quiz adapter. |
-| `src/components/learning/learningMdxRegistry.tsx` | Non-eager compiled lesson lookup plus lazy optional domain component maps. |
+| `src/components/learning/learningMdxComponents.tsx` | Shared Markdown primitives, lesson context and frame, quiz adapter, and domain-neutral authored components (`CourseCards`, `EvidenceCards`, `ConceptFlow`, `MdxQuiz`). |
+| `src/components/learning/learningMdxRegistry.tsx` | Non-eager compiled lesson lookup, capability-gated page assembly, and lazy domain/reference loaders. |
 | `src/components/learning/domains/llm-ai-engineering/mdxComponents.tsx` | Stable LLM MDX adapter and public component map. |
 | `src/components/learning/domains/llm-ai-engineering/*Renderers.tsx` | LLM-only tokenizer, language-model, and concept renderer families behind the stable `renderers.tsx` barrel. |
 | `src/components/learning/domains/llm-ai-engineering/rendererTypes.ts` | Domain-local authored-content shapes shared by the LLM renderer families. |
@@ -636,7 +636,7 @@ and Vietnamese-diacritic-insensitive.
 | `src/content/learning/continual-learning-llm/papers.generated.ts` | Generated pinned-survey bibliography and complete section citation sets; do not hand-edit. |
 | `src/content/learning/continual-learning-llm/citationEvidence.ts` | Hand-reviewed occurrence-level excerpts and verification targets for inline citations. |
 | `src/core/learning/citationEvidence.ts` | React-free shared citation-evidence contract and target labels. |
-| `src/content/learning/index.ts` | Concrete catalog assembly over the fourteen domain TOCs. |
+| `src/content/learning/index.ts` | Concrete catalog assembly over the eighteen domain TOCs. |
 | `src/content/learning/mdxComponents.ts` | React-free shared/domain MDX component allowlist. |
 | `src/core/learning/types.ts` | React-free catalog contracts. |
 | `src/core/learning/materializeCatalog.ts` | Pure catalog construction and invariant validation. |
@@ -645,11 +645,9 @@ and Vietnamese-diacritic-insensitive.
 | `src/core/learning/lessonIdentity.ts` | Stable domain/lesson UI and completion identity. |
 | `src/core/learning/selectors.ts` | Pure catalog lookup helpers. |
 | `src/store/usePreferencesStore.ts` | Global language preference without Workspace dependencies. |
-| `src/components/learning/theme.ts` | Shared Learning theme tokens (`surface`, `button`, `semantic` status tones, `focusRing`). |
+| `src/components/learning/theme.ts` | Static light-only `LEARNING_LAB_THEME` tokens (`surface`, `button`, `rail`, `semantic` status tones, `focusRing`). |
 | `src/components/learning/authoredTypes.ts` | Quiz and LLM renderer DTOs used by authored MDX adapters. |
-| `src/components/learning/learningMdxComponents.tsx` | Domain-neutral shared MDX components (`CourseCards`, `EvidenceCards`, `ConceptFlow`, `MdxQuiz`). |
 | `src/components/learning/learningMdxReferences.tsx` | Lazy-loaded reference runtime (`Cite`, `PaperSummary`, `LessonReferences`, `@floating-ui/react`). |
-| `src/components/learning/learningMdxRegistry.tsx` | Capability-gated dynamic MDX page assembly and domain/reference loader integration. |
 | `src/components/learning/domains/continual-learning-llm/mdxComponents.tsx` | Continual Learning domain adapter (`StageContinuityMap`). |
 | `src/components/learning/domains/linear-algebra/mdxComponents.tsx` | Linear Algebra domain adapter with feature-module lazy loading (`lazyNamed`). |
 | `src/components/learning/domains/linear-algebra/primitives/` | Linear Algebra domain controls (`MathCanvas`, `MathVisualCard`, `MathInfoPanel`, `MathSegmentedControl`, `MatrixGrid`, `AugmentedMatrixGrid`, `matrixPrimitives.tsx`). |
@@ -663,8 +661,8 @@ and Vietnamese-diacritic-insensitive.
 ## UI Conventions
 
 Learning Lab visual primitives live in `src/components/learning/theme.ts`.
-Controls should use `getLearningLabTheme(theme)` and the semantic theme helpers
-instead of adding unrelated colors, radii, hover states, or focus styles.
+Controls should use the static `LEARNING_LAB_THEME` (MDX components read it via
+`useLearningMdxTheme()`) and its semantic helpers instead of adding unrelated colors, radii, hover states, or focus styles.
 The active Learning Lab runtime is locked to Light Mode only. All shared,
 domain, and lesson-level UI components must adhere strictly to the Light Mode
 palette (#205089, #B8C8DA, #EFF3F8); do not author unreachable dark variants,
@@ -674,7 +672,9 @@ colors in domain palettes: `MATH_VISUAL_THEME` in Linear Algebra's `theme.ts`
 and `LLM_RENDERER_THEME` in LLM's `rendererTheme.ts`. Use these light constants
 directly instead of theme factories, `isLight` mappings, or redundant theme
 props. CV passes `theme="light"` to shared exercise engines; Workspace theming
-remains independent.
+remains independent. Render KaTeX through the shared `renderMathToString`,
+`MathInline`, or `MathDisplay` (`src/components/learning/math/`) rather than
+calling `katex.renderToString` directly.
 
 `LearningLabView` keeps a shallow left sidebar: Home followed by top-level
 domains. Track and lesson structure belongs in the main course/lesson surface.

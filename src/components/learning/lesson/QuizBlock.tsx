@@ -1,5 +1,4 @@
 import { Check, CheckCircle2, Circle, GripVertical, RotateCcw, Square, XCircle } from 'lucide-react';
-import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -24,7 +23,8 @@ import { CSS } from '@dnd-kit/utilities';
 import type { LearningLessonExtra } from '../authoredTypes';
 import { getStrings, type Language } from '../../../lib/localization';
 import { getLearningLocalizedText as text } from '../learningText';
-import { cx, type getLearningLabTheme } from '../theme';
+import { cx, type LearningThemeClasses } from '../theme';
+import { renderMathToString } from '../math/renderMath';
 import { scrollLearningLabElementIntoView } from './scrolling';
 
 export default function QuizBlock({
@@ -37,7 +37,7 @@ export default function QuizBlock({
   extra: Extract<LearningLessonExtra, { kind: 'quiz' }>;
   language: Language;
   quizQuestionStates?: Record<string, QuizQuestionState>;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   onQuizQuestionStateChange?: (questionId: string, state: QuizQuestionState) => void;
 }) {
   const [localQuestionStates, setLocalQuestionStates] = useState<Record<string, QuizQuestionState>>({});
@@ -88,13 +88,13 @@ function QuizQuestion({
   question: Extract<LearningLessonExtra, { kind: 'quiz' }>['questions'][number];
   language: Language;
   state: QuizQuestionState;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   onStateChange: (state: QuizQuestionState) => void;
 }) {
   const strings = getStrings(language).learningLab;
   const isOrderMode = question.mode === 'order';
   const isCategorizeMode = question.mode === 'categorize';
-  const quizPalette = getQuizPalette(themeClasses);
+  const quizPalette = getQuizPalette();
   const promptText = text(question.prompt, language);
   const [activeId, setActiveId] = useState<string | null>(null);
   const feedbackRef = useRef<HTMLDivElement | null>(null);
@@ -193,7 +193,7 @@ function QuizQuestion({
         quizPalette.card,
       )}>
       {promptText ? (
-        <legend className={cx('w-full p-0 text-base font-semibold leading-7 md:text-lg md:leading-8', quizPalette.prompt)}>{renderQuizText(promptText, themeClasses)}</legend>
+        <legend className={cx('w-full p-0 text-base font-semibold leading-7 md:text-lg md:leading-8', quizPalette.prompt)}>{renderQuizText(promptText)}</legend>
       ) : null}
 
       {isOrderMode ? (
@@ -242,7 +242,6 @@ function QuizQuestion({
           language={language}
           question={question}
           quizPalette={quizPalette}
-          themeClasses={themeClasses}
           onAssign={assignCategoryOption}
         />
       ) : (
@@ -266,7 +265,7 @@ function QuizQuestion({
                     <Circle className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
                   )}
                 </span>
-                <span>{renderQuizText(text(option.label, language), themeClasses)}</span>
+                <span>{renderQuizText(text(option.label, language))}</span>
               </button>
             );
           })}
@@ -306,7 +305,7 @@ function QuizQuestion({
           role="status"
         >
           {feedback === 'correct' ? <CheckCircle2 className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" /> : <XCircle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />}
-          <p>{renderQuizText(text(feedback === 'correct' ? question.success : question.error, language), themeClasses)}</p>
+          <p>{renderQuizText(text(feedback === 'correct' ? question.success : question.error, language))}</p>
         </div>
       ) : null}
     </fieldset>
@@ -323,7 +322,7 @@ function SortableOrderRow({
   id: string;
   index: number;
   label: string;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
   quizPalette: QuizPalette;
 }) {
   const {
@@ -383,16 +382,16 @@ function OrderRowOverlay({
   );
 }
 
-function renderQuizText(value: string, themeClasses: ReturnType<typeof getLearningLabTheme>): ReactNode {
+function renderQuizText(value: string): ReactNode {
   return value.split(/(`[^`]+`|"[^"]+"|\$[^$\n]+\$)/g).filter(Boolean).map((part, index) => {
     if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
-      const html = katex.renderToString(part.slice(1, -1), { displayMode: false, throwOnError: false });
+      const html = renderMathToString(part.slice(1, -1), { displayMode: false });
       return <span key={`${index}-${part}`} className="px-0.5 [&_.katex]:text-inherit" dangerouslySetInnerHTML={{ __html: html }} />;
     }
     const isBacktickCode = part.startsWith('`') && part.endsWith('`');
     const isQuotedCode = part.startsWith('"') && part.endsWith('"');
     if (isBacktickCode || isQuotedCode) {
-      return <code key={`${index}-${part}`} className={cx('rounded px-1.5 py-0.5 font-mono text-[0.88em] font-semibold', themeClasses.isLight ? 'bg-[#E8EEF5] text-[#123B68]' : 'bg-[#263B5B] text-[#DCE8F4]')}>{part.slice(1, -1)}</code>;
+      return <code key={`${index}-${part}`} className={cx('rounded px-1.5 py-0.5 font-mono text-[0.88em] font-semibold', 'bg-[#E8EEF5] text-[#123B68]')}>{part.slice(1, -1)}</code>;
     }
     return <span key={`${index}-${part}`}>{part}</span>;
   });
@@ -404,7 +403,6 @@ function CategorizeQuestion({
   language,
   question,
   quizPalette,
-  themeClasses,
   onAssign,
 }: {
   assignments: Record<string, string>;
@@ -412,7 +410,6 @@ function CategorizeQuestion({
   language: Language;
   question: Extract<LearningLessonExtra, { kind: 'quiz' }>['questions'][number];
   quizPalette: QuizPalette;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
   onAssign: (optionId: string, categoryId: string | null) => void;
 }) {
   const strings = getStrings(language).learningLab;
@@ -456,7 +453,6 @@ function CategorizeQuestion({
                 label={text(option.label, language)}
                 optionId={option.id}
                 quizPalette={quizPalette}
-                themeClasses={themeClasses}
               />
             ))
           ) : (
@@ -496,7 +492,6 @@ function CategorizeQuestion({
                     label={text(option.label, language)}
                     optionId={option.id}
                     quizPalette={quizPalette}
-                    themeClasses={themeClasses}
                   />
                 ))}
               </div>
@@ -514,14 +509,12 @@ function TokenChip({
   label,
   optionId,
   quizPalette,
-  themeClasses,
 }: {
   isAssigned?: boolean;
   isIncorrect: boolean;
   label: string;
   optionId: string;
   quizPalette: QuizPalette;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
 }) {
   const chipStyle = isAssigned
     ? isIncorrect ? quizPalette.tokenChipAssignedIncorrect : quizPalette.tokenChipAssigned
@@ -540,43 +533,14 @@ function TokenChip({
         chipStyle,
       )}
     >
-      {renderQuizText(label, themeClasses)}
+      {renderQuizText(label)}
     </button>
   );
 }
 
 type QuizPalette = ReturnType<typeof getQuizPalette>;
 
-export function getQuizPalette(themeClasses: ReturnType<typeof getLearningLabTheme>) {
-  if (!themeClasses.isLight) {
-    return {
-      card: '',
-      prompt: themeClasses.accentText,
-      orderNumber: 'border-[#D7DCE2]/18 bg-[#D7DCE2] text-[#121A24]',
-      dragIcon: 'text-[#D7EAFE]/76',
-      optionSelected: 'border-[#A8B8C8]/28 bg-[#D7DCE2] text-[#121A24]',
-      optionIdle: 'border-[#A8B8C8]/20 bg-[#121A24]/58 text-[#F2F6FA]/84 hover:bg-[#A8B8C8]/12',
-      optionMarkerSelected: 'text-[#D7DCE2]',
-      optionMarkerIdle: 'text-[#D7EAFE]',
-      orderRow: 'border-[#A8B8C8]/20 bg-[#121A24]/58 text-[#F2F6FA]/84 hover:bg-[#A8B8C8]/12',
-      orderRowDragging: 'opacity-55',
-      categoryBank: 'bg-[#121A24]/42',
-      categoryCaption: 'text-[#D7EAFE]/70',
-      categoryZone: 'border-[#A8B8C8]/18 bg-[#A8B8C8]/6',
-      categoryZoneIncorrect: 'border-[#FCA5A5]/42 bg-[#FCA5A5]/10',
-      categoryTitle: 'text-[#F2F6FA]',
-      tokenChip: 'border-2 border-dashed border-[#A8B8C8]/30 bg-[#172232] text-[#F2F6FA]/90',
-      tokenChipIncorrect: 'border-2 border-dashed border-[#FCA5A5]/54 bg-[#FCA5A5]/14 text-[#FCA5A5]',
-      tokenChipAssigned: 'border border-[#A8B8C8]/20 bg-[#121A24]/60 text-[#F2F6FA]/90',
-      tokenChipAssignedIncorrect: 'border border-[#FCA5A5]/50 bg-[#FCA5A5]/14 text-[#FCA5A5]',
-      checkButton: 'bg-[#D7DCE2] text-[#121A24] hover:bg-[#F2F6FA]',
-      disabledButton: 'bg-[#A8B8C8]/8 text-[#F2F6FA]/24',
-      resetButton: 'bg-[#A8B8C8]/10 text-[#F2F6FA]/76 hover:bg-[#A8B8C8]/14',
-      feedbackCorrect: 'border-[#A6E8C1]/18 bg-[#A6E8C1]/10 text-[#A6E8C1]',
-      feedbackIncorrect: 'border-[#FCA5A5]/18 bg-[#FCA5A5]/10 text-[#FCA5A5]',
-    };
-  }
-
+export function getQuizPalette() {
   return {
     card: '',
     prompt: 'text-[#2F78B7]',
@@ -612,7 +576,7 @@ function getQuizOptionClass(quizPalette: QuizPalette, isSelected: boolean): stri
   );
 }
 
-function getQuizOrderRowClass(themeClasses: ReturnType<typeof getLearningLabTheme>, quizPalette: QuizPalette, isDragging: boolean): string {
+function getQuizOrderRowClass(themeClasses: LearningThemeClasses, quizPalette: QuizPalette, isDragging: boolean): string {
   return cx(
     'flex min-h-12 cursor-grab items-center gap-3 rounded-lg border px-3 py-2 text-sm font-normal leading-6 shadow-sm transition-colors active:cursor-grabbing',
     themeClasses.focusRing,

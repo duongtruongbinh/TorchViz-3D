@@ -1,8 +1,8 @@
 import type { LearningLocalizedText } from '../../../../core/learning/types';
 import type { Language } from '../../../../lib/localization';
-import type { getLearningLabTheme } from '../../theme';
+import type { LearningThemeClasses } from '../../theme';
 
-export type LlmRendererTheme = ReturnType<typeof getLearningLabTheme>;
+export type LlmRendererTheme = LearningThemeClasses;
 
 export type LlmContentRendererProps<TContent> = {
   content: TContent;

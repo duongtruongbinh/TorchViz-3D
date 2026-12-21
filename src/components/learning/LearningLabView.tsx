@@ -25,7 +25,7 @@ import LessonRail, {
 import { getDomainText } from './learningText';
 import DomainCatalog from './shell/DomainCatalog';
 import ReviewMode from './shell/ReviewMode';
-import { cx, getLearningLabTheme, isTypingTarget } from './theme';
+import { cx, isTypingTarget, LEARNING_LAB_THEME, type LearningThemeClasses } from './theme';
 
 type LearningLabViewProps = {
   onBackToLanding: () => void;
@@ -60,7 +60,6 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
   const isHierarchicalDomain = hasHierarchicalLessonRail(routeDomainId);
 
   const language = usePreferencesStore((s) => s.language);
-  const theme = 'light' as const;
   const [mode, setMode] = useState<'path' | 'review'>('path');
   const [loadedCatalog, setLoadedCatalog] = useState<{ key: string; catalog: LearningCatalog } | null>(null);
   const [catalogLoadState, setCatalogLoadState] = useState<{ key: string; status: 'loading' | 'error' | 'success' } | null>(null);
@@ -86,7 +85,7 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
   const lessonRailResizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
 
   const strings = getStrings(language).learningLab;
-  const themeClasses = getLearningLabTheme(theme);
+  const themeClasses = LEARNING_LAB_THEME;
   const requestedCatalogKey = mode === 'review' ? 'review' : routeDomainId;
   const learningCatalog = loadedCatalog?.key === requestedCatalogKey ? loadedCatalog.catalog : null;
   const requestedCatalogStatus = catalogLoadState?.key === requestedCatalogKey ? catalogLoadState.status : 'loading';
@@ -363,7 +362,6 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
     searchStatus: searchLoadState?.domainId === routeDomainId ? searchLoadState.status : 'idle',
     selectedFilter: lessonRailFilter,
     selectedLesson: railSelectedLesson,
-    theme,
     breadcrumbViewLevel: isHierarchicalDomain ? hierarchyViewLevel : undefined,
     onBreadcrumbViewLevelChange: setHierarchyViewLevel,
     onClearSearch: clearLessonSearch,
@@ -519,9 +517,7 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
                 'group col-span-2 -ml-2 flex h-9 w-fit items-center gap-1.5 rounded-lg px-2 text-xs font-semibold leading-4 transition-colors duration-150',
                 themeClasses.mutedText,
                 themeClasses.focusRing,
-                themeClasses.isLight
-                  ? 'hover:bg-white/55 hover:text-[#123B68] active:bg-white/75'
-                  : 'hover:bg-[#A8B8C8]/12 hover:text-[#F2F6FA] active:bg-[#A8B8C8]/18',
+                'hover:bg-white/55 hover:text-[#123B68] active:bg-white/75',
               )}
             >
               <ArrowLeft
@@ -604,7 +600,6 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
       >
         <LearningLabHeader
           mode={mode}
-          theme={theme}
           onModeChange={setMode}
           onOpenNavigation={toggleSidebar}
         />
@@ -613,7 +608,6 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
             <ReviewMode
               catalog={learningCatalog}
               language={language}
-              theme={theme}
               onSelectLesson={(lesson) => {
                 setMode('path');
                 navigate(`/learning/${lesson.domainId}/${lesson.trackId}?lesson=${lesson.id}`);
@@ -624,7 +618,7 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
           ) : mode === 'review' ? (
             <CatalogLoadingFallback label={strings.catalogLoading} themeClasses={themeClasses} />
           ) : !routeDomainId ? (
-            <DomainCatalog domains={learningHomeDomains} language={language} theme={theme} onOpenDomain={openDomain} />
+            <DomainCatalog domains={learningHomeDomains} language={language} onOpenDomain={openDomain} />
           ) : !learningCatalog && requestedCatalogStatus === 'error' ? (
             <LearningLoadError message={strings.catalogLoadError} retryLabel={strings.retry} onRetry={retryCatalogLoad} themeClasses={themeClasses} />
           ) : !learningCatalog ? (
@@ -722,9 +716,7 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
                       'flex h-11 w-11 shrink-0 items-center justify-center transition-colors',
                       themeClasses.radius.icon,
                       themeClasses.focusRing,
-                      themeClasses.isLight
-                        ? 'bg-[#E8EEF5] text-[#123B68] hover:bg-white'
-                        : 'bg-[#A8B8C8]/20 text-[#F2F6FA] hover:bg-[#A8B8C8]/28',
+                      'bg-[#E8EEF5] text-[#123B68] hover:bg-white',
                     )}
                     title={strings.lessonRailOpenLabel}
                     aria-label={strings.lessonRailOpenLabel}
@@ -791,7 +783,6 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
                   <Suspense fallback={<LessonDetailFallback label={strings.lessonLoading} themeClasses={themeClasses} />}>
                     <LessonDetail
                       lesson={selectedLesson}
-                      theme={theme}
                       language={language}
                       fallbackLocales={activeDomain?.mdx?.fallbackLocales}
                       hasNextLesson={Boolean(nextLesson)}
@@ -829,9 +820,9 @@ function LessonDetailFallback({
   themeClasses,
 }: {
   label: string;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
-  const skeletonTone = themeClasses.isLight ? 'bg-[#B8C8DA]/60' : 'bg-[#A8B8C8]/14';
+  const skeletonTone = 'bg-[#B8C8DA]/60';
 
   return (
     <div
@@ -861,9 +852,9 @@ function CatalogLoadingFallback({
   themeClasses,
 }: {
   label: string;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
-  const skeletonTone = themeClasses.isLight ? 'bg-[#B8C8DA]/60' : 'bg-[#A8B8C8]/14';
+  const skeletonTone = 'bg-[#B8C8DA]/60';
 
   return (
     <div
@@ -891,7 +882,7 @@ function LearningLoadError({
   message: string;
   retryLabel: string;
   onRetry: () => void;
-  themeClasses: ReturnType<typeof getLearningLabTheme>;
+  themeClasses: LearningThemeClasses;
 }) {
   return (
     <div role="alert" className={cx('grid min-h-48 place-content-center justify-items-center gap-4 border p-6 text-center shadow-sm', themeClasses.radius.card, themeClasses.surface.card)}>

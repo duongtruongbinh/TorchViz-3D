@@ -98,10 +98,6 @@ export function getLearningHomeDomainSummaries(catalog: LearningCatalog): Learni
   }));
 }
 
-export function isDomainReady(catalog: LearningCatalog, domainId: LearningDomainId): boolean {
-  return getDomainReadinessState(catalog, domainId) === 'ready';
-}
-
 export function getLearningTracksForDomain(catalog: LearningCatalog, domainId: LearningDomainId): LearningTrack[] {
   const domain = getLearningDomain(catalog, domainId);
   if (!domain) return [];

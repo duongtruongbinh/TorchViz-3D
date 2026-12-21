@@ -13,11 +13,9 @@ import type { Language } from '../../lib/localization';
 import type { QuizQuestionState } from './lesson/QuizBlock';
 import {
   LearningMdxLessonProvider,
-  LearningMdxThemeProvider,
   sharedLearningMdxComponents,
   type LearningMdxComponent,
   type LearningReferencePaper,
-  type LearningThemeClasses,
 } from './learningMdxComponents';
 
 const LazyLessonReferences = lazy(() => (
@@ -173,35 +171,30 @@ export async function loadLearningMdxLesson({
   };
 }
 
-export function getLearningMdxLesson({ loadedLesson, language, quizQuestionStates, themeClasses, onQuizQuestionStateChange }: {
+export function getLearningMdxLesson({ loadedLesson, language, quizQuestionStates, onQuizQuestionStateChange }: {
   loadedLesson: LoadedLearningMdxLesson;
   language: Language;
   quizQuestionStates?: Record<string, QuizQuestionState>;
-  themeClasses: LearningThemeClasses;
   onQuizQuestionStateChange?: (questionId: string, state: QuizQuestionState) => void;
 }): LearningMdxLessonDescriptor {
   const lesson = loadedLesson;
   const { Content, components, domainId, lessonId } = lesson;
   const referenceCoverage = lesson.referenceCoverage;
   const authoredPages = Array.from({ length: lesson.pageCount }, (_, pageIndex) => (
-    <LearningMdxThemeProvider key={`${domainId}-${lessonId}-${pageIndex}`} themeClasses={themeClasses}>
-      <LearningMdxLessonProvider domainId={domainId} lessonId={lessonId} language={language} pageIndex={pageIndex} pageHeading={lesson.pageHeadings[pageIndex] ?? null} entryPoints={lesson.entryPoints} referencePapers={lesson.referencePapers} citationEvidence={lesson.citationEvidence} citationLinkOnlyExceptions={lesson.citationLinkOnlyExceptions} featuredReferenceIds={lesson.featuredReferenceIds} referenceCourseAnalysis={referenceCoverage?.courseAnalysis} quizQuestionStates={quizQuestionStates} onQuizQuestionStateChange={onQuizQuestionStateChange}>
-        <div className="learning-mdx-content">
-          <Content components={components} />
-        </div>
-      </LearningMdxLessonProvider>
-    </LearningMdxThemeProvider>
+    <LearningMdxLessonProvider key={`${domainId}-${lessonId}-${pageIndex}`} domainId={domainId} lessonId={lessonId} language={language} pageIndex={pageIndex} pageHeading={lesson.pageHeadings[pageIndex] ?? null} entryPoints={lesson.entryPoints} referencePapers={lesson.referencePapers} citationEvidence={lesson.citationEvidence} citationLinkOnlyExceptions={lesson.citationLinkOnlyExceptions} featuredReferenceIds={lesson.featuredReferenceIds} referenceCourseAnalysis={referenceCoverage?.courseAnalysis} quizQuestionStates={quizQuestionStates} onQuizQuestionStateChange={onQuizQuestionStateChange}>
+      <div className="learning-mdx-content">
+        <Content components={components} />
+      </div>
+    </LearningMdxLessonProvider>
   ));
   const referencePage = referenceCoverage ? (
-    <LearningMdxThemeProvider key={`${domainId}-${lessonId}-references`} themeClasses={themeClasses}>
-      <LearningMdxLessonProvider domainId={domainId} lessonId={lessonId} language={language} pageIndex={lesson.pageCount} entryPoints={lesson.entryPoints} referencePapers={lesson.referencePapers} featuredReferenceIds={lesson.featuredReferenceIds} referenceCourseAnalysis={referenceCoverage.courseAnalysis} quizQuestionStates={quizQuestionStates} onQuizQuestionStateChange={onQuizQuestionStateChange}>
-        <div className="learning-mdx-content">
-          <Suspense fallback={null}>
-            <LazyLessonReferences />
-          </Suspense>
-        </div>
-      </LearningMdxLessonProvider>
-    </LearningMdxThemeProvider>
+    <LearningMdxLessonProvider key={`${domainId}-${lessonId}-references`} domainId={domainId} lessonId={lessonId} language={language} pageIndex={lesson.pageCount} entryPoints={lesson.entryPoints} referencePapers={lesson.referencePapers} featuredReferenceIds={lesson.featuredReferenceIds} referenceCourseAnalysis={referenceCoverage.courseAnalysis} quizQuestionStates={quizQuestionStates} onQuizQuestionStateChange={onQuizQuestionStateChange}>
+      <div className="learning-mdx-content">
+        <Suspense fallback={null}>
+          <LazyLessonReferences />
+        </Suspense>
+      </div>
+    </LearningMdxLessonProvider>
   ) : null;
   const pages = referencePage ? [...authoredPages, referencePage] : authoredPages;
   const pageHeadings = referencePage ? [...lesson.pageHeadings, null] : lesson.pageHeadings;

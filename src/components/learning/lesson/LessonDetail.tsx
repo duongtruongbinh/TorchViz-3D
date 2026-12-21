@@ -5,7 +5,7 @@ import { getLearningLessonIdentity } from '../../../core/learning/lessonIdentity
 import type { Language } from '../../../lib/localization';
 import { getStrings } from '../../../lib/localization';
 import { getUnifiedLessonText } from '../learningText';
-import { cx, getLearningLabTheme, isTypingTarget } from '../theme';
+import { cx, isTypingTarget, LEARNING_LAB_THEME, type LearningThemeClasses } from '../theme';
 import type { QuizQuestionState } from './QuizBlock';
 import {
   getLearningMdxLesson,
@@ -15,7 +15,6 @@ import {
 
 type LessonDetailProps = {
   lesson: LearningLesson;
-  theme: 'dark' | 'light';
   language: Language;
   fallbackLocales?: readonly string[];
   hasNextLesson?: boolean;
@@ -26,7 +25,6 @@ const EMPTY_FALLBACK_LOCALES: readonly string[] = [];
 
 export default function LessonDetail({
   lesson,
-  theme,
   language,
   fallbackLocales = EMPTY_FALLBACK_LOCALES,
   hasNextLesson = false,
@@ -34,8 +32,8 @@ export default function LessonDetail({
 }: LessonDetailProps) {
   const strings = getStrings(language);
   const lessonText = getUnifiedLessonText(language, lesson);
-  const themeClasses = getLearningLabTheme(theme);
-  const sectionDivider = themeClasses.isLight ? 'border-[#205089]/10' : 'border-[#A8B8C8]/12';
+  const themeClasses = LEARNING_LAB_THEME;
+  const sectionDivider = 'border-[#205089]/10';
   const [sectionPageIndex, setSectionPageIndex] = useState(0);
   const [quizQuestionStates, setQuizQuestionStates] = useState<Record<string, QuizQuestionState>>({});
   const [loadedMdxState, setLoadedMdxState] = useState<{
@@ -87,7 +85,7 @@ export default function LessonDetail({
   const loadedMdxLesson = currentMdxState?.status === 'success' ? currentMdxState.lesson ?? null : null;
   const isMdxLoading = lesson.contentStatus === 'published' && (!currentMdxState || currentMdxState.status === 'loading');
   const mdxLesson = loadedMdxLesson
-    ? getLearningMdxLesson({ loadedLesson: loadedMdxLesson, language, quizQuestionStates, themeClasses, onQuizQuestionStateChange: updateQuizQuestionState })
+    ? getLearningMdxLesson({ loadedLesson: loadedMdxLesson, language, quizQuestionStates, onQuizQuestionStateChange: updateQuizQuestionState })
     : null;
   const sectionPages = mdxLesson ? mdxLesson.pages.map((page, pageIndex) => (
     <SectionShell key={`${lesson.id}-mdx-${pageIndex}`} sectionDivider={sectionDivider}>{page}</SectionShell>
@@ -105,7 +103,7 @@ export default function LessonDetail({
     return [
       <SectionShell key={`${section.kind}-${section.refId}`} sectionDivider={sectionDivider}>
         <SectionHeading icon={meta.icon} label={meta.label} themeClasses={themeClasses} />
-        <p className={cx('mt-4 border-l-2 py-1 pl-4 text-sm leading-6', themeClasses.mutedText, themeClasses.isLight ? 'border-[#205089]/20' : 'border-[#A8B8C8]/22')}>
+        <p className={cx('mt-4 border-l-2 py-1 pl-4 text-sm leading-6', themeClasses.mutedText, 'border-[#205089]/20')}>
           {meta.placeholder}
         </p>
       </SectionShell>,
@@ -235,7 +233,7 @@ function LessonModuleLoading({
   label: string;
   themeClasses: LearningThemeClasses;
 }) {
-  const skeletonTone = themeClasses.isLight ? 'bg-[#B8C8DA]/60' : 'bg-[#A8B8C8]/14';
+  const skeletonTone = 'bg-[#B8C8DA]/60';
   return (
     <div
       aria-busy="true"
@@ -278,8 +276,6 @@ function scrollLearningContentAreaToTop(element: HTMLElement) {
 }
 
 type LearningLabStrings = ReturnType<typeof getStrings>;
-type LearningThemeClasses = ReturnType<typeof getLearningLabTheme>;
-
 function FullWidthTheoryCopy({
   items,
   themeClasses,
@@ -339,12 +335,8 @@ function getLessonPagerButtonClass(themeClasses: LearningThemeClasses, isEnabled
     themeClasses.radius.button,
     themeClasses.focusRing,
     isEnabled
-      ? themeClasses.isLight
-        ? 'bg-[#B8C8DA]/58 text-[#123B68] hover:bg-[#DCE6F1]'
-        : 'bg-[#A8B8C8]/12 text-[#F2F6FA] hover:bg-[#A8B8C8]/20'
-      : themeClasses.isLight
-        ? 'bg-[#B8C8DA]/12 text-[#64748B]/36'
-        : 'bg-[#A8B8C8]/4 text-[#F2F6FA]/20',
+      ? 'bg-[#B8C8DA]/58 text-[#123B68] hover:bg-[#DCE6F1]'
+      : 'bg-[#B8C8DA]/12 text-[#64748B]/36',
   );
 }
 
@@ -354,12 +346,8 @@ function getLessonCompleteButtonClass(themeClasses: LearningThemeClasses, isEnab
     themeClasses.radius.button,
     themeClasses.focusRing,
     isEnabled
-      ? themeClasses.isLight
-        ? 'bg-[#2FBF71] text-white shadow-[0_8px_18px_rgba(47,191,113,0.22)] hover:bg-[#269B5E]'
-        : 'bg-[#2FBF71] text-[#07140D] shadow-[0_8px_20px_rgba(47,191,113,0.20)] hover:bg-[#6EE7A2]'
-      : themeClasses.isLight
-        ? 'bg-[#2FBF71]/12 text-[#0B3D24]/24'
-        : 'bg-[#2FBF71]/10 text-[#D8FFE8]/24',
+      ? 'bg-[#2FBF71] text-white shadow-[0_8px_18px_rgba(47,191,113,0.22)] hover:bg-[#269B5E]'
+      : 'bg-[#2FBF71]/12 text-[#0B3D24]/24',
   );
 }
 

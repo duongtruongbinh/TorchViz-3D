@@ -5,26 +5,22 @@ import type { LearningDomainId, LearningHomeDomainSummary } from '../../../core/
 import { getStrings, type Language } from '../../../lib/localization';
 import { getDomainCardPalette, getDomainIcon } from '../domainPresentation';
 import { getDomainText } from '../learningText';
-import { cx, getLearningLabTheme, type LearningLabTheme } from '../theme';
+import { cx, LEARNING_LAB_THEME, type LearningThemeClasses } from '../theme';
 
 type DomainCatalogProps = {
   domains: readonly LearningHomeDomainSummary[];
   language: Language;
-  theme: LearningLabTheme;
   onOpenDomain: (domainId: LearningDomainId) => void;
 };
 
-export default function DomainCatalog({ domains, language, theme, onOpenDomain }: DomainCatalogProps) {
+export default function DomainCatalog({ domains, language, onOpenDomain }: DomainCatalogProps) {
   const strings = getStrings(language).learningLab;
   const home = strings.homePage;
-  const themeClasses = getLearningLabTheme(theme);
-  const isLight = themeClasses.isLight;
-  const pageTone = isLight
-    ? 'bg-white/[0.72]'
-    : 'bg-[#172232]/[0.72]';
-  const titleTone = isLight ? 'text-[#132033]' : themeClasses.titleText;
-  const bodyTone = isLight ? 'text-[#42546A]' : themeClasses.bodyText;
-  const mutedTone = isLight ? 'text-[#6B7C91]' : themeClasses.mutedText;
+  const themeClasses = LEARNING_LAB_THEME;
+  const pageTone = 'bg-white/[0.72]';
+  const titleTone = 'text-[#132033]';
+  const bodyTone = 'text-[#42546A]';
+  const mutedTone = 'text-[#6B7C91]';
   const syllabus = domains.map((summary) => buildSyllabusItem(summary, language));
   const lessonCount = syllabus.reduce((total, item) => total + item.lessonCount, 0);
 
@@ -93,7 +89,7 @@ function Metric({ text, toneClass }: { text: string; toneClass: string }) {
 
 type SyllabusItem = ReturnType<typeof buildSyllabusItem>;
 type LearningStrings = ReturnType<typeof getStrings>['learningLab'];
-type ThemeClasses = ReturnType<typeof getLearningLabTheme>;
+type ThemeClasses = LearningThemeClasses;
 
 function DomainCard({
   item,

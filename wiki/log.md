@@ -3,6 +3,14 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-21 — Learning Lab light-only shell and reuse cleanup.** Replaced the
+  `getLearningLabTheme(theme)` factory with the static `LEARNING_LAB_THEME`,
+  removing unreachable dark branches and the shell `theme` prop; routed direct
+  KaTeX calls through `renderMathToString`; moved shared Decision Tree palette
+  and SVG helpers into `decisionTreePrimitives.tsx`; deleted unreferenced
+  selectors, exercise guards, `DomainCoursePage`, `TrackList`, and their
+  localization keys. Rendered output is unchanged. Record:
+  [docs/plans/2026-12-21-learning-lab-light-only-cleanup.md](../docs/plans/2026-12-21-learning-lab-light-only-cleanup.md).
 - **2026-12-21 — Decision Tree (1–2) curriculum, R2 migration, and visual code reduction.**
   Expanded `decision-tree-splitting` (`Decision Tree (1)`), added three tagged exercise nodes
   (`decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`,

@@ -4,18 +4,17 @@ import { getReviewableLearningLessons } from '../../../core/learning/selectors';
 import type { Language } from '../../../lib/localization';
 import { getStrings } from '../../../lib/localization';
 import { getDomainText, getTrackText, getUnifiedLessonText } from '../learningText';
-import { cx, getLearningLabTheme } from '../theme';
+import { cx, LEARNING_LAB_THEME } from '../theme';
 
 type ReviewModeProps = {
   catalog: LearningCatalog;
   language: Language;
-  theme: 'dark' | 'light';
   onSelectLesson: (lesson: LearningLesson) => void;
 };
 
-export default function ReviewMode({ catalog, language, theme, onSelectLesson }: ReviewModeProps) {
+export default function ReviewMode({ catalog, language, onSelectLesson }: ReviewModeProps) {
   const strings = getStrings(language).learningLab;
-  const themeClasses = getLearningLabTheme(theme);
+  const themeClasses = LEARNING_LAB_THEME;
   const lessons = getReviewableLearningLessons(catalog);
 
   return (

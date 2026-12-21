@@ -1,18 +1,16 @@
 import { Languages, Menu } from 'lucide-react';
 import { getStrings, type Language } from '../../lib/localization';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
-import { cx, getLearningLabTheme } from './theme';
+import { cx, LEARNING_LAB_THEME } from './theme';
 
 type LearningLabHeaderProps = {
   mode: 'path' | 'review';
-  theme: 'dark' | 'light';
   onModeChange: (mode: 'path' | 'review') => void;
   onOpenNavigation: () => void;
 };
 
 export default function LearningLabHeader({
   mode,
-  theme,
   onModeChange,
   onOpenNavigation,
 }: LearningLabHeaderProps) {
@@ -21,7 +19,7 @@ export default function LearningLabHeader({
   const currentLanguage = language === 'vi' ? ('vi' as Language) : ('en' as Language);
   const strings = getStrings(currentLanguage);
   const text = strings.learningLab;
-  const themeClasses = getLearningLabTheme(theme);
+  const themeClasses = LEARNING_LAB_THEME;
 
   return (
     <header className={cx('sticky top-0 z-40 w-full border-b shadow-sm', themeClasses.header)}>
