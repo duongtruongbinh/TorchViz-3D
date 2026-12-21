@@ -24,14 +24,14 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 18 domains, 120 tracks, and 991 lesson nodes. Five hundred
-thirty-nine Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
+The catalog contains 18 domains, 120 tracks, and 993 lesson nodes. Five hundred
+thirty-six Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
 chapters), fifty-three in `research-papers`, fifteen in `evolutionary-algorithms`,
-eight in `ai-projects`, ninety-two in `fundamentals`, sixty-six in
+eight in `ai-projects`, eighty-nine in `fundamentals`, sixty-six in
 `llm-unlearning`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
@@ -72,7 +72,7 @@ original Figures 2–5 and the cross-model analysis map in Table 1. Appendix
 findings are included where cited as evidence; the lessons do not reproduce the
 full appendices, bibliography or acknowledgments. The paragraph coverage ledger
 is maintained in the existing Spurious Forgetting curriculum plan.
-The other 452 nodes are navigable placeholders and render one shared localized
+The other 457 nodes are navigable placeholders and render one shared localized
 "content in progress" message. They do not carry legacy theory or practice
 payloads. These headline counts are verified against the typed catalog by
 `npm run check:catalog-stats`; see
@@ -284,15 +284,22 @@ do not need a TorchViz Workspace entry point.
 
 Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
 `decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and
-`decision-tree-driver-practice`, `decision-tree-2`, and `decision-tree-splitting-quiz`)
-in the `decision-trees-ensembles` track uses `DecisionTreeVisuals.tsx` and
-`DecisionTreeTheory2Visuals.tsx`, which share one palette and SVG helper module
-(`decisionTreePrimitives.tsx`), under the lazy `fundamentals` adapter
-(`DtParametricVsNonParametric`, `DtSimpleStructure`, `DtId3Workbench`,
-`DtRootIntuitionPractice`, and `DtTheory2Visual`). `decision-tree-2` serves its
-Corrado Gini portrait through `LessonImage` from the canonical R2 path
-`fundamentals/dt_corrado_gini.png`. The paired eight-question quiz aligns 1-to-1
-with `decision-tree-splitting`'s `conceptIds`.
+`decision-tree-driver-practice`, `decision-tree-2`, `decision-tree-splitting-quiz`,
+`decision-tree-regression` (`Decision Tree - Regression`) and
+`decision-tree-laplace-smoothing` (`Decision Tree + Laplace Smoothing`) as
+in-progress locked placeholders) in the `decision-trees-ensembles` track uses
+`DecisionTreeVisuals.tsx` and `DecisionTreeTheory2Visuals.tsx`, which share one
+palette and SVG helper module (`decisionTreePrimitives.tsx`), under the lazy
+`fundamentals` adapter (`DtParametricVsNonParametric`, `DtSimpleStructure`,
+`DtId3Workbench`, `DtRootIntuitionPractice`, and `DtTheory2Visual`).
+`decision-tree-2` spans 26 slides (including Boolean XOR expressiveness, ID3
+greedy trap, inductive bias, train/test evaluation, overfitting/pruning,
+validation selection bias, MDL step-by-step walkthrough, Order ID trap,
+noise-feature robustness vs k-NN, and pros/cons) and serves its Corrado Gini portrait through
+`LessonImage` from the canonical R2 path `fundamentals/dt_corrado_gini.png`. The
+18-question `decision-tree-splitting-quiz` covers only theory taught in
+`decision-tree-splitting` and `decision-tree-2` with balanced answer positions
+and lengths.
 
 Learning Lab has no catalog practice contract, practice filter/query, or
 Review-specific content list. The Review surface is only a derived catalog view

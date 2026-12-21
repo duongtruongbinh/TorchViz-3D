@@ -232,3 +232,27 @@ Before placing any UI component, answer these decision questions. Use the table 
 - The user has permanently retired the numbered card-and-arrow `Flowchart` design. Never use or recreate it under another name. Use plain numbered steps for process sequences; preserve the separately approved `<ConceptFlow />` design for concept cards when requested.
 - If in doubt between two components, choose the simpler one. Complexity must earn its place.
 - Always ask: *"Does adding this component replace a weaker prose explanation, or is it decorative?"* — only add if it replaces.
+
+---
+
+## 7. Ultra-Clean Visual Slide Standard (Default Going Forward)
+
+Going forward, all new Learning Lab visual slides default to the **minimalist visual-slide layout** modeled after **Slide 2 of `Decision Tree (1)`** (`stage="intro"` / `stage="annotated"`):
+
+1. **One Sentence + Illustration Only:**
+   - Each slide contains **at most 1 proposed sentence of text** conveying **1 single core idea**, rendered at a **larger-than-normal font size** (`18px–22px`, clean regular weight with only 1–3 key terms bolded in `#205089`).
+   - Everything else on the slide is **visual illustration** (SVG diagram, clean plot, or compact table) on a **pure white `#FFFFFF` background** — no default gray panel fills (`bg-[#F8FAFC]`) and no nested card-inside-card borders.
+   - **Zero extra text beyond that one sentence and the illustration:** no explanatory paragraphs underneath, no summary/takeaway boxes, no redundant bullet lists.
+   - If a topic has multiple ideas, **split it into multiple focused slides** — 1 idea per slide.
+
+2. **One Signal per Meaning (Pick Only 1 of 3: Color / Text / Icon):**
+   - Never encode the same meaning redundantly across multiple channels.
+   - Example: if **red color** already indicates "cannot separate", do **not** also add the words "Không tách được" or an `✗` icon — choose **only 1** of the three (color OR text OR icon).
+
+3. **Zero Unrequested Additions:**
+   - Do **not** add unrequested **subtitles** under headings or panel labels.
+   - Do **not** write long prose captions re-describing what the illustration already shows.
+   - Do **not** add **`?`** or **`!`** punctuation to titles, labels, or sentences unless the user explicitly asks for them.
+
+4. **Focus Dimming (Highlight Only What Is Currently Discussed):**
+   - In multi-step visual sequences, dim background/context elements that are not the active focus of the current slide (`opacity: 0.25–0.35`) so the reader's eye lands immediately on the exact node, column, or branch being explained.
