@@ -1,0 +1,498 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-architecture',
+  locale: 'vi',
+  title: 'Encoder - Decoder',
+  headings: [
+    'MLP (Feed-Forward) của Encoder',
+    'Residual Connection sau MLP của Encoder',
+    'Encoder',
+    'Mục tiêu của Encoder',
+    'Decoder',
+    'Decoder nhận thông tin từ Encoder',
+    'Token đầu vào của Decoder',
+    'Mục tiêu của Decoder',
+    'Dịch từ đầu tiên',
+    'Dịch từ thứ hai',
+    'Dịch từ thứ ba',
+    'Dịch từ thứ tư',
+    'Kết thúc bằng EOS',
+    'Auto-regressive',
+    'Word Embedding của Decoder',
+    'Một và không cho từ vựng đích',
+    'Một đơn vị cho mỗi từ',
+    'Nhân bản đơn vị',
+    'Tính song song: Token Embedding',
+    'Tính song song: Positional Encoding',
+    'Tính song song: Query, Key, Value',
+    'Tính song song: Self-Attention',
+    'Tính song song: Residual Connection',
+    'Chạy nhanh trên GPU',
+    'Đơn vị của Decoder',
+    'Giống Encoder, khác ở đâu',
+    'Token đầu vào của lượt sau',
+    'Decoder: cộng Positional Encoding',
+    'Decoder: thêm Self-Attention',
+    'Decoder: Query, Key, Value',
+    'Decoder: giá trị Self-Attention',
+    'Decoder dùng trọng số riêng',
+    'Decoder: Residual Connection',
+    'Kết hợp thông tin từ Encoder',
+    'Encoder-Decoder Attention: Query',
+    'Encoder-Decoder Attention: Key',
+    'Encoder-Decoder Attention: Value',
+    'Encoder-Decoder Attention: trọng số',
+    'Encoder-Decoder Attention: giá trị đầu ra',
+    'Residual Connection sau Encoder-Decoder Attention',
+    'Decoder cũng có Multi-Head',
+    'MLP (Feed-Forward)',
+    'Residual Connection sau MLP',
+    'Linear sang từ vựng đích',
+    'Softmax chọn từ dịch',
+    'Từ dịch đầu tiên',
+    'Các từ dịch tiếp theo',
+    'Tóm tắt Encoder và Decoder',
+  ],
+  keywords: [
+    'Encoder',
+    'Decoder',
+    'Transformer',
+    'Word Embedding',
+    'EOS',
+  ],
+  conceptIds: [
+    'tr-ed-enc-mlp-what',
+    'tr-ed-enc-mlp-res',
+    'tr-ed-encoder-intro',
+    'tr-ed-encoder-goal',
+    'tr-ed-decoder-intro',
+    'tr-ed-dec-link',
+    'tr-ed-dec-input',
+    'tr-ed-decoder-goal',
+    'tr-ed-ar-first',
+    'tr-ed-ar-second',
+    'tr-ed-ar-third',
+    'tr-ed-ar-fourth',
+    'tr-ed-ar-end',
+    'tr-ed-ar-summary',
+    'tr-ed-dec-embed',
+    'tr-ed-dec-onehot',
+    'tr-ed-unit-one',
+    'tr-ed-unit-copies',
+    'tr-ed-par-emb',
+    'tr-ed-par-pe',
+    'tr-ed-par-qkv',
+    'tr-ed-par-sa',
+    'tr-ed-par-res',
+    'tr-ed-par-gpu',
+    'tr-ed-dec-unit',
+    'tr-ed-dec-same-diff',
+    'tr-ed-dec-next-input',
+    'tr-ed-dec-pe',
+    'tr-ed-dec-sa',
+    'tr-ed-dec-qkv',
+    'tr-ed-dec-attn',
+    'tr-ed-dec-diff',
+    'tr-ed-dec-res',
+    'tr-ed-x-need',
+    'tr-ed-x-query',
+    'tr-ed-x-key',
+    'tr-ed-x-value',
+    'tr-ed-x-weights',
+    'tr-ed-x-out',
+    'tr-ed-x-res',
+    'tr-ed-x-multihead',
+    'tr-ed-mlp-what',
+    'tr-ed-mlp-res',
+    'tr-ed-out-linear',
+    'tr-ed-out-softmax',
+    'tr-ed-out-pick',
+    'tr-ed-out-next',
+    'tr-ed-summary',
+  ],
+  pageCount: 48,
+};
+
+<MdxPage page={0}>
+
+## MLP (Feed-Forward) của Encoder
+
+<TransformerVisual slide="ed-enc-mlp-what" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Residual Connection sau MLP của Encoder
+
+<TransformerVisual slide="ed-enc-mlp-res" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Encoder
+
+<TransformerVisual slide="ed-encoder-intro" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Mục tiêu của Encoder
+
+<TransformerVisual slide="ed-encoder-goal" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Decoder
+
+<TransformerVisual slide="ed-decoder-intro" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Decoder nhận thông tin từ Encoder
+
+<TransformerVisual slide="ed-dec-link" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Token đầu vào của Decoder
+
+<TransformerVisual slide="ed-dec-input" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Mục tiêu của Decoder
+
+<TransformerVisual slide="ed-decoder-goal" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Dịch từ đầu tiên
+
+<TransformerVisual slide="ed-ar-first" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Dịch từ thứ hai
+
+<TransformerVisual slide="ed-ar-second" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Dịch từ thứ ba
+
+<TransformerVisual slide="ed-ar-third" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Dịch từ thứ tư
+
+<TransformerVisual slide="ed-ar-fourth" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Kết thúc bằng EOS
+
+<TransformerVisual slide="ed-ar-end" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Auto-regressive
+
+<TransformerVisual slide="ed-ar-summary" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Word Embedding của Decoder
+
+<TransformerVisual slide="ed-dec-embed" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Một và không cho từ vựng đích
+
+<TransformerVisual slide="ed-dec-onehot" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Một đơn vị cho mỗi từ
+
+<TransformerVisual slide="ed-unit-one" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Nhân bản đơn vị
+
+<TransformerVisual slide="ed-unit-copies" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Tính song song: Token Embedding
+
+<TransformerVisual slide="ed-par-emb" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Tính song song: Positional Encoding
+
+<TransformerVisual slide="ed-par-pe" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Tính song song: Query, Key, Value
+
+<TransformerVisual slide="ed-par-qkv" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Tính song song: Self-Attention
+
+<TransformerVisual slide="ed-par-sa" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Tính song song: Residual Connection
+
+<TransformerVisual slide="ed-par-res" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Chạy nhanh trên GPU
+
+<TransformerVisual slide="ed-par-gpu" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Đơn vị của Decoder
+
+<TransformerVisual slide="ed-dec-unit" />
+
+</MdxPage>
+
+<MdxPage page={25}>
+
+## Giống Encoder, khác ở đâu
+
+<TransformerVisual slide="ed-dec-same-diff" />
+
+</MdxPage>
+
+<MdxPage page={26}>
+
+## Token đầu vào của lượt sau
+
+<TransformerVisual slide="ed-dec-next-input" />
+
+</MdxPage>
+
+<MdxPage page={27}>
+
+## Decoder: cộng Positional Encoding
+
+<TransformerVisual slide="ed-dec-pe" />
+
+</MdxPage>
+
+<MdxPage page={28}>
+
+## Decoder: thêm Self-Attention
+
+<TransformerVisual slide="ed-dec-sa" />
+
+</MdxPage>
+
+<MdxPage page={29}>
+
+## Decoder: Query, Key, Value
+
+<TransformerVisual slide="ed-dec-qkv" />
+
+</MdxPage>
+
+<MdxPage page={30}>
+
+## Decoder: giá trị Self-Attention
+
+<TransformerVisual slide="ed-dec-attn" />
+
+</MdxPage>
+
+<MdxPage page={31}>
+
+## Decoder dùng trọng số riêng
+
+<TransformerVisual slide="ed-dec-diff" />
+
+</MdxPage>
+
+<MdxPage page={32}>
+
+## Decoder: Residual Connection
+
+<TransformerVisual slide="ed-dec-res" />
+
+</MdxPage>
+
+<MdxPage page={33}>
+
+## Kết hợp thông tin từ Encoder
+
+<TransformerVisual slide="ed-x-need" />
+
+</MdxPage>
+
+<MdxPage page={34}>
+
+## Encoder-Decoder Attention: Query
+
+<TransformerVisual slide="ed-x-query" />
+
+</MdxPage>
+
+<MdxPage page={35}>
+
+## Encoder-Decoder Attention: Key
+
+<TransformerVisual slide="ed-x-key" />
+
+</MdxPage>
+
+<MdxPage page={36}>
+
+## Encoder-Decoder Attention: Value
+
+<TransformerVisual slide="ed-x-value" />
+
+</MdxPage>
+
+<MdxPage page={37}>
+
+## Encoder-Decoder Attention: trọng số
+
+<TransformerVisual slide="ed-x-weights" />
+
+</MdxPage>
+
+<MdxPage page={38}>
+
+## Encoder-Decoder Attention: giá trị đầu ra
+
+<TransformerVisual slide="ed-x-out" />
+
+</MdxPage>
+
+<MdxPage page={39}>
+
+## Residual Connection sau Encoder-Decoder Attention
+
+<TransformerVisual slide="ed-x-res" />
+
+</MdxPage>
+
+<MdxPage page={40}>
+
+## Decoder cũng có Multi-Head
+
+<TransformerVisual slide="ed-x-multihead" />
+
+</MdxPage>
+
+<MdxPage page={41}>
+
+## MLP (Feed-Forward)
+
+<TransformerVisual slide="ed-mlp-what" />
+
+</MdxPage>
+
+<MdxPage page={42}>
+
+## Residual Connection sau MLP
+
+<TransformerVisual slide="ed-mlp-res" />
+
+</MdxPage>
+
+<MdxPage page={43}>
+
+## Linear sang từ vựng đích
+
+<TransformerVisual slide="ed-out-linear" />
+
+</MdxPage>
+
+<MdxPage page={44}>
+
+## Softmax chọn từ dịch
+
+<TransformerVisual slide="ed-out-softmax" />
+
+</MdxPage>
+
+<MdxPage page={45}>
+
+## Từ dịch đầu tiên
+
+<TransformerVisual slide="ed-out-pick" />
+
+</MdxPage>
+
+<MdxPage page={46}>
+
+## Các từ dịch tiếp theo
+
+<TransformerVisual slide="ed-out-next" />
+
+</MdxPage>
+
+<MdxPage page={47}>
+
+## Tóm tắt Encoder và Decoder
+
+<TransformerVisual slide="ed-summary" />
+
+</MdxPage>

@@ -23,6 +23,7 @@ export const DEEP_LEARNING_MDX_COMPONENT_NAMES = [
   'PerceptronGeometryDiagram',
   'PoolingAndParamsExplorer',
   'PyTorchComputationGraphDiagram',
+  'TransformerVisual',
   'UnetSkipConnectionDiagram',
 ] as const;
 

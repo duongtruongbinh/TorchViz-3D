@@ -1,0 +1,268 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'multi-head-attention-positional-encoding',
+  locale: 'vi',
+  title: 'Multi-Head Attention',
+  headings: [
+    'Nhìn lại đường đi của câu',
+    'Token Embedding',
+    'Positional Encoding',
+    'Cộng lại thành X',
+    'X vào Self-Attention',
+    'Self-Attention cho ra Z',
+    'X và Z khác kích thước',
+    'Lớp Linear W_O',
+    'Tính Z phẩy cho "Je"',
+    'Z phẩy cho mọi từ',
+    'Đường tắt: Residual Connection',
+    'Cộng X với đầu ra: "Je"',
+    'Cộng cho mọi từ',
+    'Vì sao cần Residual: giữ thông tin gốc',
+    'Vì sao cần Residual: dễ huấn luyện',
+    'Tóm tắt',
+    'Xếp chồng nhiều Self-Attention',
+    'Mỗi head cho ra một Z khác',
+    'Trọng số khởi tạo ngẫu nhiên',
+    'Mỗi head một kiểu quan hệ',
+    'Điều ta mong muốn',
+    'Bao nhiêu head là đủ?',
+    'Ghép các head lại',
+    'Qua W_O về 4 số',
+    'Multi-Head Attention',
+  ],
+  keywords: [
+    'Residual Connection',
+    'Self-Attention',
+    'Token Embedding',
+    'Positional Encoding',
+    'Linear',
+  ],
+  conceptIds: [
+    'tr-mh-recap-sentence',
+    'tr-mh-recap-emb',
+    'tr-mh-recap-pos',
+    'tr-mh-recap-x',
+    'tr-mh-recap-sa',
+    'tr-mh-recap-z',
+    'tr-mh-size-problem',
+    'tr-mh-wo-idea',
+    'tr-mh-wo-calc',
+    'tr-mh-wo-all',
+    'tr-mh-res-bypass',
+    'tr-mh-res-add',
+    'tr-mh-res-all',
+    'tr-mh-res-keep',
+    'tr-mh-res-grad',
+    'tr-mh-summary',
+    'tr-mh-heads-stack',
+    'tr-mh-heads-out',
+    'tr-mh-heads-init',
+    'tr-mh-heads-idea',
+    'tr-mh-heads-expect',
+    'tr-mh-heads-count',
+    'tr-mh-heads-concat',
+    'tr-mh-heads-wo',
+    'tr-mh-heads-summary',
+  ],
+  pageCount: 25,
+};
+
+<MdxPage page={0}>
+
+## Nhìn lại đường đi của câu
+
+<TransformerVisual slide="mh-recap-sentence" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Token Embedding
+
+<TransformerVisual slide="mh-recap-emb" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Positional Encoding
+
+<TransformerVisual slide="mh-recap-pos" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Cộng lại thành X
+
+<TransformerVisual slide="mh-recap-x" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## X vào Self-Attention
+
+<TransformerVisual slide="mh-recap-sa" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Self-Attention cho ra Z
+
+<TransformerVisual slide="mh-recap-z" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## X và Z khác kích thước
+
+<TransformerVisual slide="mh-size-problem" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Lớp Linear W_O
+
+<TransformerVisual slide="mh-wo-idea" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Tính Z phẩy cho "Je"
+
+<TransformerVisual slide="mh-wo-calc" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Z phẩy cho mọi từ
+
+<TransformerVisual slide="mh-wo-all" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Đường tắt: Residual Connection
+
+<TransformerVisual slide="mh-res-bypass" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Cộng X với đầu ra: "Je"
+
+<TransformerVisual slide="mh-res-add" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Cộng cho mọi từ
+
+<TransformerVisual slide="mh-res-all" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Vì sao cần Residual: giữ thông tin gốc
+
+<TransformerVisual slide="mh-res-keep" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Vì sao cần Residual: dễ huấn luyện
+
+<TransformerVisual slide="mh-res-grad" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Tóm tắt
+
+<TransformerVisual slide="mh-summary" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Xếp chồng nhiều Self-Attention
+
+<TransformerVisual slide="mh-heads-stack" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Mỗi head cho ra một Z khác
+
+<TransformerVisual slide="mh-heads-out" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Trọng số khởi tạo ngẫu nhiên
+
+<TransformerVisual slide="mh-heads-init" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Mỗi head một kiểu quan hệ
+
+<TransformerVisual slide="mh-heads-idea" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Điều ta mong muốn
+
+<TransformerVisual slide="mh-heads-expect" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Bao nhiêu head là đủ?
+
+<TransformerVisual slide="mh-heads-count" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Ghép các head lại
+
+<TransformerVisual slide="mh-heads-concat" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Qua W_O về 4 số
+
+<TransformerVisual slide="mh-heads-wo" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Multi-Head Attention
+
+<TransformerVisual slide="mh-heads-summary" />
+
+</MdxPage>

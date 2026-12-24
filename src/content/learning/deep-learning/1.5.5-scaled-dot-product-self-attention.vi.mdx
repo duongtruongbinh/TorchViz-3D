@@ -1,0 +1,558 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'scaled-dot-product-self-attention',
+  locale: 'vi',
+  title: 'Self-Attention',
+  headings: [
+    'Câu hỏi đặt ra',
+    'Vì sao cần Self-Attention?',
+    'Mã hóa từng từ theo độ tương đồng',
+    'Liên kết thường gặp trong dữ liệu',
+    'Điểm tương đồng cao tác động lớn hơn',
+    'Cùng một từ, hai ngữ cảnh khác nhau',
+    'Làm sao học quan hệ giữa các từ?',
+    'Đầu ra của Node trước',
+    'Mỗi từ là một vector',
+    'Dot Product: hàng nhân cột',
+    'Nhân từng cặp rồi cộng lại',
+    '"Je" với "suis"',
+    '"Je" với "étudiant"',
+    'Hàng "Je" của ma trận điểm',
+    'Ma trận điểm có 2 vấn đề',
+    'Vấn đề 1: từ nào cũng giống chính nó',
+    'Vấn đề 2: điểm luôn đối xứng',
+    'Không cần tự chú ý vào chính mình',
+    'Quan hệ thường chỉ một chiều',
+    'Ta cần ma trận điểm như thế nào?',
+    'Đưa X qua một lớp Linear',
+    'Lớp Linear thứ nhất',
+    'Số thứ nhất của Q',
+    'Số thứ hai của Q',
+    'Q cho mọi từ',
+    'Lớp Linear thứ hai',
+    'Số thứ nhất của K',
+    'Số thứ hai của K',
+    'K cho mọi từ',
+    'Nhân Q với K chuyển vị',
+    'Điểm mới: "Je" với chính nó',
+    'Điểm mới: "Je" với "suis"',
+    'Điểm mới: "Je" với "étudiant"',
+    '"Je" giờ chú ý vào "étudiant"',
+    'Ma trận điểm không còn đối xứng',
+    'Thu nhỏ điểm',
+    'Softmax thành phần trăm',
+    'Ma trận trọng số Attention',
+    'Mỗi từ chú ý đến từ nào?',
+    'Giống thanh tìm kiếm',
+    'Đặt tên: Query',
+    'Phía còn lại: K',
+    'Giống một database',
+    'Đặt tên: Key',
+    'Value: nội dung mỗi từ góp vào',
+    'Value dùng trọng số thứ ba',
+    'Value cho mọi từ',
+    'Trộn Value theo phần trăm',
+    'Số thứ nhất của "Je" mới',
+    'Cộng lại: "Je" mới',
+    'Làm cho mọi từ',
+    'Công thức Self-Attention',
+    'Tóm tắt Query, Key, Value',
+    'Trước và sau Self-Attention',
+  ],
+  keywords: [
+    'Self-Attention',
+    'Query',
+    'Key',
+    'Value',
+    'Transformer',
+  ],
+  conceptIds: [
+    'tr-sa-it-question',
+    'tr-sa-attention-intuition',
+    'tr-sa-encode-each',
+    'tr-sa-association',
+    'tr-sa-similarity-impact',
+    'tr-sa-polysemy-mole',
+    'tr-sa-dot-product-question',
+    'tr-sa-input-nn',
+    'tr-sa-input-x',
+    'tr-sa-dot-setup',
+    'tr-sa-dot-sum',
+    'tr-sa-dot-suis',
+    'tr-sa-dot-etudiant',
+    'tr-sa-dot-scores',
+    'tr-sa-matrix-full',
+    'tr-sa-problem-diag',
+    'tr-sa-problem-sym',
+    'tr-sa-self-skip',
+    'tr-sa-problem-oneway',
+    'tr-sa-matrix-wish',
+    'tr-sa-linear-step',
+    'tr-sa-query-net',
+    'tr-sa-query-1',
+    'tr-sa-query-2',
+    'tr-sa-queries-all',
+    'tr-sa-key-net',
+    'tr-sa-key-1',
+    'tr-sa-key-2',
+    'tr-sa-keys-all',
+    'tr-sa-qk-setup',
+    'tr-sa-qk-je',
+    'tr-sa-qk-suis',
+    'tr-sa-qk-etudiant',
+    'tr-sa-qk-scores',
+    'tr-sa-qk-matrix',
+    'tr-sa-qk-scale',
+    'tr-sa-qk-softmax',
+    'tr-sa-attn-done',
+    'tr-sa-qk-focus-q',
+    'tr-sa-qk-idea',
+    'tr-sa-qk-roles',
+    'tr-sa-qk-focus-k',
+    'tr-sa-qk-db',
+    'tr-sa-qk-named-k',
+    'tr-sa-value-idea',
+    'tr-sa-value-net',
+    'tr-sa-values-all',
+    'tr-sa-av-setup',
+    'tr-sa-value-scale',
+    'tr-sa-value-sum',
+    'tr-sa-z-all',
+    'tr-sa-formula',
+    'tr-sa-qkv-recap',
+    'tr-sa-compare',
+  ],
+  pageCount: 54,
+};
+
+<MdxPage page={0}>
+
+## Câu hỏi đặt ra
+
+<TransformerVisual slide="sa-it-question" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Vì sao cần Self-Attention?
+
+<TransformerVisual slide="attention-intuition" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Mã hóa từng từ theo độ tương đồng
+
+<TransformerVisual slide="sa-encode-each" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Liên kết thường gặp trong dữ liệu
+
+<TransformerVisual slide="sa-association" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Điểm tương đồng cao tác động lớn hơn
+
+<TransformerVisual slide="sa-similarity-impact" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Cùng một từ, hai ngữ cảnh khác nhau
+
+<TransformerVisual slide="sa-polysemy-mole" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Làm sao học quan hệ giữa các từ?
+
+<TransformerVisual slide="sa-dot-product-question" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Đầu ra của Node trước
+
+<TransformerVisual slide="sa-input-nn" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Mỗi từ là một vector
+
+<TransformerVisual slide="sa-input-x" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Dot Product: hàng nhân cột
+
+<TransformerVisual slide="sa-dot-setup" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Nhân từng cặp rồi cộng lại
+
+<TransformerVisual slide="sa-dot-sum" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## "Je" với "suis"
+
+<TransformerVisual slide="sa-dot-suis" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## "Je" với "étudiant"
+
+<TransformerVisual slide="sa-dot-etudiant" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Hàng "Je" của ma trận điểm
+
+<TransformerVisual slide="sa-dot-scores" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Ma trận điểm có 2 vấn đề
+
+<TransformerVisual slide="sa-matrix-full" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Vấn đề 1: từ nào cũng giống chính nó
+
+<TransformerVisual slide="sa-problem-diag" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Vấn đề 2: điểm luôn đối xứng
+
+<TransformerVisual slide="sa-problem-sym" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Không cần tự chú ý vào chính mình
+
+<TransformerVisual slide="sa-self-skip" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Quan hệ thường chỉ một chiều
+
+<TransformerVisual slide="sa-problem-oneway" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Ta cần ma trận điểm như thế nào?
+
+<TransformerVisual slide="sa-matrix-wish" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Đưa X qua một lớp Linear
+
+<TransformerVisual slide="sa-linear-step" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Lớp Linear thứ nhất
+
+<TransformerVisual slide="sa-query-net" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Số thứ nhất của Q
+
+<TransformerVisual slide="sa-query-1" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Số thứ hai của Q
+
+<TransformerVisual slide="sa-query-2" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Q cho mọi từ
+
+<TransformerVisual slide="sa-queries-all" />
+
+</MdxPage>
+
+<MdxPage page={25}>
+
+## Lớp Linear thứ hai
+
+<TransformerVisual slide="sa-key-net" />
+
+</MdxPage>
+
+<MdxPage page={26}>
+
+## Số thứ nhất của K
+
+<TransformerVisual slide="sa-key-1" />
+
+</MdxPage>
+
+<MdxPage page={27}>
+
+## Số thứ hai của K
+
+<TransformerVisual slide="sa-key-2" />
+
+</MdxPage>
+
+<MdxPage page={28}>
+
+## K cho mọi từ
+
+<TransformerVisual slide="sa-keys-all" />
+
+</MdxPage>
+
+<MdxPage page={29}>
+
+## Nhân Q với K chuyển vị
+
+<TransformerVisual slide="sa-qk-setup" />
+
+</MdxPage>
+
+<MdxPage page={30}>
+
+## Điểm mới: "Je" với chính nó
+
+<TransformerVisual slide="sa-qk-je" />
+
+</MdxPage>
+
+<MdxPage page={31}>
+
+## Điểm mới: "Je" với "suis"
+
+<TransformerVisual slide="sa-qk-suis" />
+
+</MdxPage>
+
+<MdxPage page={32}>
+
+## Điểm mới: "Je" với "étudiant"
+
+<TransformerVisual slide="sa-qk-etudiant" />
+
+</MdxPage>
+
+<MdxPage page={33}>
+
+## "Je" giờ chú ý vào "étudiant"
+
+<TransformerVisual slide="sa-qk-scores" />
+
+</MdxPage>
+
+<MdxPage page={34}>
+
+## Ma trận điểm không còn đối xứng
+
+<TransformerVisual slide="sa-qk-matrix" />
+
+</MdxPage>
+
+<MdxPage page={35}>
+
+## Thu nhỏ điểm
+
+<TransformerVisual slide="sa-qk-scale" />
+
+</MdxPage>
+
+<MdxPage page={36}>
+
+## Softmax thành phần trăm
+
+<TransformerVisual slide="sa-qk-softmax" />
+
+</MdxPage>
+
+<MdxPage page={37}>
+
+## Ma trận trọng số Attention
+
+<TransformerVisual slide="sa-attn-done" />
+
+</MdxPage>
+
+<MdxPage page={38}>
+
+## Mỗi từ chú ý đến từ nào?
+
+<TransformerVisual slide="sa-qk-focus-q" />
+
+</MdxPage>
+
+<MdxPage page={39}>
+
+## Giống thanh tìm kiếm
+
+<TransformerVisual slide="sa-qk-idea" />
+
+</MdxPage>
+
+<MdxPage page={40}>
+
+## Đặt tên: Query
+
+<TransformerVisual slide="sa-qk-roles" />
+
+</MdxPage>
+
+<MdxPage page={41}>
+
+## Phía còn lại: K
+
+<TransformerVisual slide="sa-qk-focus-k" />
+
+</MdxPage>
+
+<MdxPage page={42}>
+
+## Giống một database
+
+<TransformerVisual slide="sa-qk-db" />
+
+</MdxPage>
+
+<MdxPage page={43}>
+
+## Đặt tên: Key
+
+<TransformerVisual slide="sa-qk-named-k" />
+
+</MdxPage>
+
+<MdxPage page={44}>
+
+## Value: nội dung mỗi từ góp vào
+
+<TransformerVisual slide="sa-value-idea" />
+
+</MdxPage>
+
+<MdxPage page={45}>
+
+## Value dùng trọng số thứ ba
+
+<TransformerVisual slide="sa-value-net" />
+
+</MdxPage>
+
+<MdxPage page={46}>
+
+## Value cho mọi từ
+
+<TransformerVisual slide="sa-values-all" />
+
+</MdxPage>
+
+<MdxPage page={47}>
+
+## Trộn Value theo phần trăm
+
+<TransformerVisual slide="sa-av-setup" />
+
+</MdxPage>
+
+<MdxPage page={48}>
+
+## Số thứ nhất của "Je" mới
+
+<TransformerVisual slide="sa-value-scale" />
+
+</MdxPage>
+
+<MdxPage page={49}>
+
+## Cộng lại: "Je" mới
+
+<TransformerVisual slide="sa-value-sum" />
+
+</MdxPage>
+
+<MdxPage page={50}>
+
+## Làm cho mọi từ
+
+<TransformerVisual slide="sa-z-all" />
+
+</MdxPage>
+
+<MdxPage page={51}>
+
+## Công thức Self-Attention
+
+<TransformerVisual slide="sa-formula" />
+
+</MdxPage>
+
+<MdxPage page={52}>
+
+## Tóm tắt Query, Key, Value
+
+<TransformerVisual slide="sa-qkv-recap" />
+
+</MdxPage>
+
+<MdxPage page={53}>
+
+## Trước và sau Self-Attention
+
+<TransformerVisual slide="sa-compare" />
+
+</MdxPage>

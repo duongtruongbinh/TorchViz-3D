@@ -296,17 +296,55 @@ const chapters: LearningTocTrackSeed[] = [
   {
     id: 'self-attention-and-transformer',
     text: {
-      title: { en: '1.5 Self-Attention and Transformer', vi: '1.5 Self-Attention and Transformer' },
+      title: { en: '1.5 Transformer', vi: '1.5 Transformer' },
       description: {
         en: 'Soft alignment, scaled dot-product self-attention, multi-head attention, positional encoding, and Transformer architectures.',
         vi: 'Soft alignment, scaled dot-product self-attention, multi-head attention, positional encoding và kiến trúc Transformer.',
       },
     },
     lessonIds: [
-      'attention-soft-alignment',
-      'scaled-dot-product-self-attention',
-      'multi-head-attention-positional-encoding',
-      'transformer-architecture',
+      {
+        id: 'attention-soft-alignment',
+        title: { en: 'From RNNs to Attention', vi: 'Từ RNN đến Attention' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'word-embedding-for-transformer',
+        title: { en: 'Word Embedding', vi: 'Word Embedding' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'token-embedding-deep-dive',
+        title: { en: 'Token Embedding', vi: 'Token Embedding' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'positional-encoding-deep-dive',
+        title: { en: 'Positional Encoding', vi: 'Positional Encoding' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'scaled-dot-product-self-attention',
+        title: { en: 'Self-Attention', vi: 'Self-Attention' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'multi-head-attention-positional-encoding',
+        title: { en: 'Multi-Head Attention', vi: 'Multi-Head Attention' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'transformer-architecture',
+        title: { en: 'Encoder - Decoder', vi: 'Encoder - Decoder' },
+        status: 'available',
+        contentStatus: 'published',
+      },
       'modern-transformer-variants',
     ],
   },

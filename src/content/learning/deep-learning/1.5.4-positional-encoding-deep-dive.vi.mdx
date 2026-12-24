@@ -1,0 +1,207 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'positional-encoding-deep-dive',
+  locale: 'vi',
+  title: 'Positional Encoding',
+  headings: [
+    'Theo dõi thứ tự từ',
+    'Positional Encoding',
+    'Cộng thêm giá trị vị trí',
+    'Dùng hàm Sin và Cos',
+    'Trục y cho giá trị vị trí',
+    'Trục x cho biết vị trí từ',
+    'Ví dụ với đường sóng xanh lá',
+    'Ví dụ với đường sóng màu cam',
+    'Điền 2 đường sóng còn lại',
+    'Góc nhìn theo token đầu tiên',
+    'Các token còn lại',
+    'Lưu ý về tính tuần hoàn',
+    'Bước sóng giãn rộng ở chiều cao hơn',
+    'Mỗi từ có một chuỗi vị trí duy nhất',
+    'Cộng vào Token Embedding',
+    'Thử đổi lại thứ tự câu',
+    'Đổi Token Emb, giữ nguyên Position',
+    'Từ thứ 2 không đổi vị trí',
+    'Tổng kết luồng Embedding hoàn chỉnh',
+  ],
+  keywords: [
+    'Positional Encoding',
+    'Token Embedding',
+    'Transformer',
+    'Sequence Order',
+  ],
+  conceptIds: [
+    'tr-pos-enc-order-problem',
+    'tr-pos-enc-intro',
+    'tr-pos-enc-add-slots',
+    'tr-pos-enc-sin-cos',
+    'tr-pos-enc-freq-intro',
+    'tr-pos-enc-xaxis-intro',
+    'tr-pos-enc-green-example',
+    'tr-pos-enc-orange-example',
+    'tr-pos-enc-fill-remaining',
+    'tr-pos-enc-token0-slice',
+    'tr-pos-enc-all-tokens-slice',
+    'tr-pos-enc-repeat-note',
+    'tr-pos-enc-wider-waves',
+    'tr-pos-enc-unique-sequence',
+    'tr-pos-enc-final-sum',
+    'tr-pos-enc-swap-setup',
+    'tr-pos-enc-swap-emb-same-pe',
+    'tr-pos-enc-middle-unchanged',
+    'tr-pos-enc-flow-wrapup',
+  ],
+  pageCount: 19,
+};
+
+<MdxPage page={0}>
+
+## Theo dõi thứ tự từ
+
+<TransformerVisual slide="pos-enc-order-problem" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Positional Encoding
+
+<TransformerVisual slide="pos-enc-intro" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Cộng thêm giá trị vị trí
+
+<TransformerVisual slide="pos-enc-add-slots" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Dùng hàm Sin và Cos
+
+<TransformerVisual slide="pos-enc-sin-cos" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Trục y cho giá trị vị trí
+
+<TransformerVisual slide="pos-enc-freq-intro" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Trục x cho biết vị trí từ
+
+<TransformerVisual slide="pos-enc-xaxis-intro" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Ví dụ với đường sóng xanh lá
+
+<TransformerVisual slide="pos-enc-green-example" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Ví dụ với đường sóng màu cam
+
+<TransformerVisual slide="pos-enc-orange-example" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Điền 2 đường sóng còn lại
+
+<TransformerVisual slide="pos-enc-fill-remaining" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Góc nhìn theo token đầu tiên
+
+<TransformerVisual slide="pos-enc-token0-slice" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Các token còn lại
+
+<TransformerVisual slide="pos-enc-all-tokens-slice" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Lưu ý về tính tuần hoàn
+
+<TransformerVisual slide="pos-enc-repeat-note" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Bước sóng giãn rộng ở chiều cao hơn
+
+<TransformerVisual slide="pos-enc-wider-waves" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Mỗi từ có một chuỗi vị trí duy nhất
+
+<TransformerVisual slide="pos-enc-unique-sequence" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Cộng vào Token Embedding
+
+<TransformerVisual slide="pos-enc-final-sum" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Thử đổi lại thứ tự câu
+
+<TransformerVisual slide="pos-enc-swap-setup" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Đổi Token Emb, giữ nguyên Position
+
+<TransformerVisual slide="pos-enc-swap-emb-same-pe" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Từ thứ 2 không đổi vị trí
+
+<TransformerVisual slide="pos-enc-middle-unchanged" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Tổng kết luồng Embedding hoàn chỉnh
+
+<TransformerVisual slide="pos-enc-flow-wrapup" />
+
+</MdxPage>
