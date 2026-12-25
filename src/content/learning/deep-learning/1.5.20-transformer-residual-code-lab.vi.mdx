@@ -9,6 +9,7 @@ export const lessonMetadata = {
     'Tám lớp',
     'Mạng nông hơn',
     'Các vector bị trộn lẫn',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -23,8 +24,9 @@ export const lessonMetadata = {
     'tr-rel-eight',
     'tr-rel-depth',
     'tr-rel-similarity',
+    'tr-rel-end',
   ],
-  pageCount: 5,
+  pageCount: 6,
 };
 
 <MdxPage page={0}>
@@ -75,6 +77,8 @@ class DeepTranslator(nn.Module):
         return self.out(self.hidden(ids))
 ```
 
+Khi `residual=False`, output của lớp **thay hẳn** X. Khi `residual=True`, output được cộng thêm vào X.
+
 </MdxPage>
 
 <MdxPage page={2}>
@@ -85,7 +89,7 @@ Theo bài lý thuyết, đường tắt giúp gradient về tới **các lớp �
 
 <TransformerVisual slide="mh-res-grad" anchor />
 
-Ta train hai mạng 8 lớp, một mạng có đường tắt và một mạng không có.
+Ta train hai mạng 8 lớp, một mạng có đường tắt và một mạng không có. Hai dòng đầu là phần trăm câu đúng mọi từ, hai dòng sau là **câu dịch thử** theo cùng thứ tự.
 
 ```python
 sentence = "the girl sees the black dog and it follows her"
@@ -144,7 +148,7 @@ Hai lớp vẫn học được khi bỏ đường tắt. Từ **bốn lớp** tr
 
 <TransformerVisual slide="mh-res-keep" anchor />
 
-Ta đo cosine trung bình giữa các từ trong câu, ngay **trước khi train**.
+Ta đo cosine trung bình giữa các từ trong câu, ngay **trước khi train**, với mạng có và không có đường tắt.
 
 ```python
 import torch.nn.functional as F
@@ -172,5 +176,15 @@ for depth in (2, 4, 8):
 ```
 
 Cosine gần 1 nghĩa là mọi từ có **gần như cùng một vector**, nên lớp cuối không còn cách nào phân biệt chúng.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-residual-end" />
+
+Mỗi thanh là phần trăm câu test dịch đúng mọi từ. Vì vậy mọi khối trong Transformer đều có đường tắt, và các lab sau **luôn giữ** nó.
 
 </MdxPage>

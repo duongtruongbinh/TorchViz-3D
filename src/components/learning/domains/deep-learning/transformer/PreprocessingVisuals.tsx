@@ -81,7 +81,7 @@ function BagOfWords({ merged }: { merged: boolean }) {
 
 function SubwordKeeps() {
   return (
-    <Fig h={250} label="Tokenizer theo mảnh từ giữ cả gốc và đuôi, Transformer kết hợp chúng">
+    <Fig h={250} label="Tokenizer theo subword giữ cả gốc và đuôi, Transformer kết hợp chúng">
       <Tokens x={171} y={10} items={['The', 'students', 'were', 'studying']} w={132} gap={10} h={42} size={16} />
       {[237, 379, 521, 663].map((x) => <Down key={x} x={x} y1={56} y2={86} />)}
       <Tokens x={171} y={90} items={['The', 'student', '##s', 'were', 'study', '##ing']} w={86} gap={8} h={42} tones={['sky', 'green', 'orange', 'sky', 'green', 'orange']} />

@@ -69,6 +69,8 @@ the big king sees the big car . the red cat helps the big king . the big fairy s
 ông vua to thấy chiếc xe to . con mèo đỏ giúp ông vua to . bà tiên to thấy bông hoa trắng .
 ```
 
+Câu đầu có 1 mệnh đề, câu sau nối **3 mệnh đề** nên dài gấp ba. Bài toán là dịch trọn cả câu.
+
 </MdxPage>
 
 <MdxPage page={2}>
@@ -106,6 +108,8 @@ class Recurrent(nn.Module):
     def forward(self, src, tgt):
         return self.decode(tgt, self.encode(src), src)
 ```
+
+`encode` đọc câu tiếng Anh rồi trả về một vector. `decode` viết câu tiếng Việt **chỉ từ vector đó**.
 
 </MdxPage>
 

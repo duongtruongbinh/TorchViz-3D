@@ -11,6 +11,7 @@ export const lessonMetadata = {
     'BPE',
     'Từ vựng quá nhỏ hoặc quá lớn',
     'Unigram',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -28,8 +29,9 @@ export const lessonMetadata = {
     'tr-tkl-bpe',
     'tr-tkl-size',
     'tr-tkl-unigram',
+    'tr-tkl-end',
   ],
-  pageCount: 7,
+  pageCount: 8,
 };
 
 <MdxPage page={0}>
@@ -62,6 +64,8 @@ False
 True True True
 ```
 
+Dòng đầu là `False`, vậy "followed" là **từ mới**. Dòng sau toàn `True`, nên "follow" và đuôi "ed" đều đã gặp ở những từ khác.
+
 </MdxPage>
 
 <MdxPage page={2}>
@@ -70,9 +74,7 @@ True True True
 
 Từ chưa gặp lúc train thì **không có trong từ vựng**.
 
-<TransformerVisual slide="tk-word" anchor />
-
-Hàm này train một Transformer với cách tách cho trước, rồi đo trên tập test.
+Hàm này train một Transformer với cách tách cho trước, đếm phần trăm câu test **đúng mọi từ**, rồi dịch thử một câu.
 
 ```python
 sentence = "the girl followed the black dog"
@@ -122,7 +124,7 @@ cô gái đã theo con chó đen
 
 ## BPE
 
-BPE ghép từ mới từ **những mảnh quen thuộc**.
+BPE cắt từ mới thành **những token quen thuộc**.
 
 <TransformerVisual slide="tk-sub" anchor />
 
@@ -150,7 +152,7 @@ BPE 90: 49 token khác nhau, mỗi câu 14 token, đúng 90.3%
 cô gái đã theo con chó đen
 ```
 
-"followed" thành "follow" và "ed". Cả hai mảnh đều đã gặp lúc train, nên mô hình hiểu **việc theo** và **quá khứ**.
+"followed" thành "follow" và "ed". Cả hai token đều đã gặp lúc train, nên mô hình hiểu **việc theo** và **quá khứ**.
 
 </MdxPage>
 
@@ -161,6 +163,8 @@ cô gái đã theo con chó đen
 Số dòng của từ vựng quyết định từ bị cắt **vụn đến mức nào**.
 
 <TransformerVisual slide="vc-grow" anchor />
+
+Ta thử một từ vựng rất nhỏ, 35 dòng, và một từ vựng lớn, 200 dòng.
 
 ```python
 for size in (35, 200):
@@ -177,7 +181,7 @@ BPE 200: 49 token khác nhau, mỗi câu 10 token, đúng 8.3%
 cô gái theo con chó đen
 ```
 
-BPE 35 cắt vụn nên mỗi câu dài tới 32 token. BPE 200 gộp mọi từ lúc train thành một mảnh, nên mảnh "ed" đứng riêng **chưa từng được học** và bản dịch mất chữ "đã".
+BPE 35 cắt vụn nên mỗi câu dài tới 32 token. BPE 200 gộp mỗi từ lúc train thành một token, nên token "ed" đứng riêng **chưa từng được học** và bản dịch mất chữ "đã".
 
 </MdxPage>
 
@@ -185,7 +189,7 @@ BPE 35 cắt vụn nên mỗi câu dài tới 32 token. BPE 200 gộp mọi từ
 
 ## Unigram
 
-Unigram đi từ nhiều mảnh rồi **bỏ bớt**, nhưng cũng tách được từ mới thành các mảnh quen thuộc.
+Unigram đi từ nhiều token rồi **bỏ bớt**, nhưng cũng tách được từ mới thành các token quen thuộc.
 
 <TransformerVisual slide="tk-unigram" anchor />
 
@@ -211,5 +215,15 @@ cô gái đã theo con chó đen
 ```
 
 Unigram cắt mỗi câu thành 23 token, nhiều hơn BPE 90, nhưng dịch đúng **gần hết**.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-tokenization-end" />
+
+Mỗi thanh là phần trăm câu có **dạng động từ mới** được dịch đúng mọi từ. Token quá ngắn thì câu dài, token quá dài thì lại gặp từ lạ, nên phải thử để chọn cỡ từ vựng.
 
 </MdxPage>

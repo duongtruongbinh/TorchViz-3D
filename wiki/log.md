@@ -3,6 +3,10 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-26 — Remarks and closing pages in the Transformer Code Labs.** Every cell
+  and output now has a guiding sentence, and all 18 labs end with a "Nhận xét" page
+  comparing results. The Vocabulary lab moved after Tokenization. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
 - **2026-12-26 — Code Lab code moved onto the pages.** Removed the `labs/` folder.
   Shared Python is in `transformer/labCode.ts` and appears on each lab as a closed
   `LabSetup` block, helper cells sit in the new shared `CodeToggle`. The labs no

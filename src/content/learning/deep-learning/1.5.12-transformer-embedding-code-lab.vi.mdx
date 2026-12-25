@@ -12,6 +12,7 @@ export const lessonMetadata = {
     'Đo độ gần bằng cosine',
     'Đếm từ có hàng xóm cùng nhóm',
     'Từ gần nhất trong cả từ vựng',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -30,8 +31,9 @@ export const lessonMetadata = {
     'tr-el-cosine',
     'tr-el-same-group',
     'tr-el-neighbours',
+    'tr-el-end',
   ],
-  pageCount: 8,
+  pageCount: 9,
 };
 
 <MdxPage page={0}>
@@ -72,6 +74,8 @@ print(untrained[0])              # vector của "i"
 torch.Size([12, 3])
 tensor([-1.1258, -1.1524, -0.2506])
 ```
+
+Output là 12 vector, mỗi vector 3 số. Vector của "i" lúc này chỉ là **ba số ngẫu nhiên**.
 
 </MdxPage>
 
@@ -138,6 +142,8 @@ torch.Size([30522, 768])
 torch.Size([12, 768])
 ```
 
+Vẫn là 12 từ đó, nhưng mỗi từ giờ là một vector **768 số** đã được học.
+
 </MdxPage>
 
 <MdxPage page={4}>
@@ -184,9 +190,13 @@ tensor(-0.3350)
 tensor(0.7903)
 ```
 
+"tuesday" và "thursday" có cosine −0.34 khi chưa huấn luyện, và **0.79** trong BERT.
+
 Tính cho mọi cặp từ, ô càng đậm thì hai từ **càng gần nhau**.
 
 <TransformerVisual slide="el-cosine" />
+
+Khung màu là các từ cùng nhóm. Ở bảng pretrained, các ô trong khung **đậm hơn hẳn** bên ngoài.
 
 </MdxPage>
 
@@ -239,5 +249,15 @@ pupils 0.5
 ```
 
 "teacher" cũng nằm trong danh sách, vì nó hay xuất hiện ở **cùng ngữ cảnh** với "student".
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-embedding-end" />
+
+Mỗi thanh là số từ có hàng xóm gần nhất **cùng nhóm nghĩa**, trên tổng số 12 từ. Các lab sau không dùng bảng có sẵn mà cho mô hình tự học embedding từ bài dịch.
 
 </MdxPage>

@@ -169,7 +169,7 @@ export const REAL_MODEL_SLIDES = {
       ['Decoder chạy từng từ', 'Khi train, chạy cả câu cùng lúc với mask', 'Masked Self-Attention'],
       ['Không có LayerNorm và Dropout', 'Có trong mọi khối', 'Normalization, Dropout và Label Smoothing'],
       ['Hai từ vựng riêng', 'Một từ vựng chung', 'Token và Vocabulary'],
-      ['Mỗi từ là một token', 'Từ được tách thành mảnh', 'Tokenization'],
+      ['Mỗi từ là một token', 'Một từ có thể thành nhiều token', 'Tokenization'],
       ['Vector 4 số, một khối', 'Vector 512 số, sáu khối', 'Bài này'],
       ['Sinh lại cả câu ở mỗi lượt', 'Lưu lại Key và Value cũ', 'Decoder-only và hai bottleneck'],
     ]} />

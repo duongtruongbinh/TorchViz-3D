@@ -8,6 +8,7 @@ export const lessonMetadata = {
     'Chia thành nhiều head',
     'Train trong 300 bước',
     'Mỗi head nhìn vào đâu',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -20,8 +21,9 @@ export const lessonMetadata = {
     'tr-mhl-model',
     'tr-mhl-train',
     'tr-mhl-heads',
+    'tr-mhl-end',
   ],
-  pageCount: 4,
+  pageCount: 5,
 };
 
 <MdxPage page={0}>
@@ -86,7 +88,7 @@ Mỗi head bắt đầu từ **trọng số ngẫu nhiên khác nhau**.
 
 <TransformerVisual slide="mh-heads-init" anchor />
 
-Ta train mỗi mô hình 5 lần, mỗi lần khởi tạo khác nhau, và dừng sớm ở 300 bước.
+Ta train mỗi mô hình 5 lần, mỗi lần khởi tạo khác nhau, và dừng sớm ở 300 bước. Mỗi dòng là phần trăm câu test đúng của **5 lần train đó**.
 
 ```python
 # run train 5 lần rồi trả về phần trăm câu đúng của từng lần
@@ -114,7 +116,7 @@ Các head có thể học **những kiểu quan hệ khác nhau**.
 
 <TransformerVisual slide="mh-heads-idea" anchor />
 
-Ta xem từng head nhìn vào đâu khi dịch chữ "her".
+Ta train mô hình 4 head lâu hơn, rồi xem từng head nhìn vào đâu khi dịch chữ "her". Từ cần tìm là **"girl"**.
 
 ```python
 sentence = "the girl sees the black dog and it follows her"
@@ -138,5 +140,15 @@ head 4 nhìn nhiều nhất vào and (từ 6): 0.83
 ```
 
 Head 2 và 3 nhìn "girl", đúng từ cần tìm. Hai head còn lại nhìn chỗ khác, và **không phải head nào** cũng có vai trò dễ gọi tên.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-multi-head-end" />
+
+Mỗi thanh là lần train **kém nhất trong 5 lần**, tính theo phần trăm câu test đúng mọi từ. Tổng số tham số của bốn mô hình bằng nhau, nên phần hơn đến từ cách chia head.
 
 </MdxPage>

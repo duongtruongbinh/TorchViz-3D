@@ -10,6 +10,7 @@ export const lessonMetadata = {
     'Train có và không có mask',
     'Khi được cho sẵn câu đúng',
     'Khi tự viết',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -25,8 +26,9 @@ export const lessonMetadata = {
     'tr-mal-train',
     'tr-mal-given',
     'tr-mal-alone',
+    'tr-mal-end',
   ],
-  pageCount: 6,
+  pageCount: 7,
 };
 
 <MdxPage page={0}>
@@ -69,13 +71,15 @@ tensor([[0., -inf, -inf, -inf, -inf],
         [0., 0., 0., 0., 0.]])
 ```
 
+Hàng 1 chỉ có một số 0, vì từ đầu tiên **chỉ nhìn được chính nó**. Hàng cuối toàn số 0, vì từ cuối nhìn được cả câu.
+
 </MdxPage>
 
 <MdxPage page={2}>
 
 ## Softmax sau khi che
 
-Cộng âm vô cực vào điểm số thì softmax cho ra **đúng bằng 0**.
+Cộng âm vô cực vào điểm số thì softmax cho ra **đúng bằng 0**. Ta thử với điểm số ngẫu nhiên.
 
 <TransformerVisual slide="mk-attn" anchor />
 
@@ -122,6 +126,8 @@ def train_with(causal):                  # causal=False thì nn.Transformer khô
 with_mask, no_mask = train_with(True), train_with(False)
 ```
 
+Hai trang sau chấm hai mô hình này theo **hai cách khác nhau**.
+
 </MdxPage>
 
 <MdxPage page={4}>
@@ -158,6 +164,8 @@ Lúc dịch thật, các từ phía sau **chưa tồn tại**, nên không còn 
 
 <TransformerVisual slide="mk-cheat" anchor />
 
+Ta bắt cả hai mô hình **tự viết từ đầu**, rồi đếm số câu đúng mọi từ.
+
 ```python
 def writes_alone(model, causal):
     written = translate(model, task.test_src, 20, causal=causal)          # tự viết từng từ
@@ -176,5 +184,15 @@ Không mask: 2.2% số câu đúng, con chó gọi cậu bé to vì cậu to
 ```
 
 Mô hình không có mask chỉ học **chép đáp án**, nên hỏng khi phải tự viết.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-mask-end" />
+
+Hai thanh trên là phần trăm từ đúng khi được cho sẵn câu đúng, hai thanh dưới là phần trăm câu đúng khi tự viết. Điểm cao lúc train **chưa chắc** có nghĩa là mô hình dịch được.
 
 </MdxPage>

@@ -8,7 +8,7 @@ function ThreeWays({ upto }: { upto: 1 | 2 | 3 }) {
   const rows = [
     { t: 'Theo từ', parts: ['lowest'], note: 'không có trong từ vựng, thành <UNK>', tone: 'red' as ToneName },
     { t: 'Theo ký tự', parts: [...'lowest'], note: '6 token cho một từ', tone: 'gray' as ToneName },
-    { t: 'Theo mảnh từ', parts: ['low', 'est'], note: '2 token, mảnh nào cũng đã biết', tone: 'green' as ToneName },
+    { t: 'Theo subword', parts: ['low', 'est'], note: '2 token, cả hai đều đã biết', tone: 'green' as ToneName },
   ];
   return (
     <Fig h={upto * 80 + 10} label="Ba cách tách từ lowest">
@@ -144,7 +144,7 @@ function WordPieceFig() {
 
 function Marks() {
   const rows: ReadonlyArray<readonly [string, string[], string]> = [
-    ['WordPiece', ['the', 'low', '##est'], '## nghĩa là dính vào mảnh trước'],
+    ['WordPiece', ['the', 'low', '##est'], '## nghĩa là dính vào token trước'],
     ['SentencePiece', ['▁the', '▁low', 'est'], '▁ là dấu cách được viết thành ký tự'],
   ];
   return (
@@ -216,7 +216,7 @@ function Prune() {
           );
         })}
       </Fig>
-      <p className="mt-2 text-center text-[#64748B]" style={{ fontSize: '14px' }}>Ví dụ chỉ để minh họa. Ô đỏ nét đứt là mảnh vừa bị bỏ.</p>
+      <p className="mt-2 text-center text-[#64748B]" style={{ fontSize: '14px' }}>Ví dụ chỉ để minh họa. Ô đỏ nét đứt là token vừa bị bỏ.</p>
     </div>
   );
 }
@@ -224,21 +224,21 @@ function Prune() {
 export const TOKENIZATION_SLIDES = {
   'tk-word': slide(<>Cách tách dễ nhất là <B>theo từ</B>. Nhưng một từ mô hình chưa gặp khi train sẽ thành <B>{'<UNK>'}</B>, tức không rõ là gì.</>, <ThreeWays upto={1} />),
   'tk-char': slide(<>Tách <B>theo ký tự</B> thì không còn từ lạ, nhưng mỗi câu cần nhiều token hơn hẳn.</>, <ThreeWays upto={2} />),
-  'tk-sub': slide(<>Tách <B>theo mảnh từ</B> (subword) nằm ở giữa, và hầu hết mô hình ngôn ngữ dùng cách này.</>, <ThreeWays upto={3} />),
-  'tk-corpus': slide(<><B>Byte Pair Encoding</B> (BPE) tự học các mảnh từ. Nó bắt đầu bằng cách tách mọi từ trong dữ liệu thành ký tự.</>, (
+  'tk-sub': slide(<>Tách <B>theo subword</B> thì mỗi token là một từ hoặc một phần của từ. Hầu hết mô hình ngôn ngữ dùng cách này.</>, <ThreeWays upto={3} />),
+  'tk-corpus': slide(<><B>Byte Pair Encoding</B> (BPE) tự học các token. Nó bắt đầu bằng cách tách mọi từ trong dữ liệu thành ký tự.</>, (
     <Fig h={250} label="Bốn từ trong dữ liệu huấn luyện được tách thành ký tự"><Corpus step={0} x={210} /></Fig>
   )),
   'tk-count': slide(<>Tiếp theo, đếm các cặp ký tự đứng cạnh nhau. Cặp <B>e + s</B> xuất hiện {countPairs(BPE_STEPS[0].splits)[0].count} lần, nhiều nhất.</>, <PairTable />),
-  'tk-merge': slide(<>Gộp cặp đó thành <B>một mảnh mới</B> ở mọi từ, rồi thêm mảnh này vào từ vựng.</>, (
-    <Fig h={250} label="Sau lần gộp đầu, e và s trở thành một mảnh"><Corpus step={1} x={210} /></Fig>
+  'tk-merge': slide(<>Gộp cặp đó thành <B>một token mới</B> ở mọi từ, rồi thêm token này vào từ vựng.</>, (
+    <Fig h={250} label="Sau lần gộp đầu, e và s trở thành một token"><Corpus step={1} x={210} /></Fig>
   )),
-  'tk-repeat': slide(<>Lặp lại việc đếm và gộp. Sau <B>4 lần</B>, ta đã có hai mảnh có nghĩa là "low" và "est".</>, <Merges />),
-  'tk-new': slide(<>Gặp từ mới "lowest", ta áp dụng lại đúng các lần gộp đó. Từ chưa từng thấy vẫn tách được thành <B>hai mảnh quen thuộc</B>.</>, <NewWord />),
+  'tk-repeat': slide(<>Lặp lại việc đếm và gộp. Sau <B>4 lần</B>, ta đã có hai token "low" và "est".</>, <Merges />),
+  'tk-new': slide(<>Gặp từ mới "lowest", ta áp dụng lại đúng các lần gộp đó. Từ chưa từng thấy vẫn tách được thành <B>hai token quen thuộc</B>.</>, <NewWord />),
   'tk-byte': slide(<>GPT-2 chạy BPE trên <B>byte</B> thay vì ký tự. Mọi chữ viết đều là chuỗi byte nên không còn {'<UNK>'}.</>, <Bytes />),
   'tk-wordpiece': slide(<><B>WordPiece</B> của BERT chấm điểm khác. Nó ưu tiên cặp <B>hiếm khi đi riêng</B>, nên ở đây chọn i + d thay vì e + s.</>, <WordPieceFig />),
-  'tk-unigram': slide(<><B>Unigram</B> của T5 đi ngược lại. Nó bắt đầu từ một từ vựng rất lớn rồi <B>bỏ dần mảnh ít có ích</B>, đến khi còn đúng số dòng ta đặt trước.</>, <Prune />),
-  'tk-marks': slide(<>Mảnh từ cần nhớ chỗ ngắt để ghép lại thành câu. Mỗi bộ tách từ có <B>ký hiệu riêng</B>.</>, <Marks />),
-  'tk-special': slide(<>Ngoài mảnh từ, từ vựng còn có vài <B>token đặc biệt</B> chỉ để điều khiển mô hình.</>, (
+  'tk-unigram': slide(<><B>Unigram</B> của T5 đi ngược lại. Nó bắt đầu từ một từ vựng rất lớn rồi <B>bỏ dần token ít có ích</B>, đến khi còn đúng số dòng ta đặt trước.</>, <Prune />),
+  'tk-marks': slide(<>Các token cần nhớ chỗ ngắt để ghép lại thành câu. Mỗi bộ tách từ có <B>ký hiệu riêng</B>.</>, <Marks />),
+  'tk-special': slide(<>Từ vựng còn có vài <B>token đặc biệt</B> chỉ để điều khiển mô hình.</>, (
     <Table head={['Token', 'Viết đầy đủ', 'Công dụng']} rows={[
       ['<SOS>', 'start of sequence', 'Báo mô hình bắt đầu viết câu dịch. Chương này dùng luôn <EOS> cho việc đó.'],
       ['<EOS>', 'end of sequence', 'Báo câu đã hết, mô hình dừng lại.'],

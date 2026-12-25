@@ -13,6 +13,7 @@ export const lessonMetadata = {
     'Bỏ Q, K, V',
     'Khi embedding được học',
     'Bỏ phép chia cho căn của d',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -31,8 +32,9 @@ export const lessonMetadata = {
     'tr-sal-no-qkv',
     'tr-sal-trained-embedding',
     'tr-sal-no-scale',
+    'tr-sal-end',
   ],
-  pageCount: 9,
+  pageCount: 10,
 };
 
 <MdxPage page={0}>
@@ -105,6 +107,8 @@ class SelfAttention(nn.Module):
         return self.weights @ v
 ```
 
+`self.weights` được giữ lại để lát nữa xem **mỗi từ nhìn vào đâu**.
+
 </MdxPage>
 
 <MdxPage page={3}>
@@ -132,6 +136,8 @@ class WordTranslator(nn.Module):
         return self.out(x)
 ```
 
+`use_positions` bật tắt vị trí, `attention` bật tắt hoặc thay lớp attention. Các trang sau chỉ đổi **hai công tắc này**.
+
 </MdxPage>
 
 <MdxPage page={4}>
@@ -142,7 +148,7 @@ Attention cho mỗi từ nhìn **mọi từ trong câu**. Vị trí cho biết c
 
 <TransformerVisual slide="attention-intuition" anchor />
 
-Ta train ba lần, lần lượt chỉ có vị trí, chỉ có attention, rồi có cả hai.
+Ta train ba lần, lần lượt chỉ có vị trí, chỉ có attention, rồi có cả hai. Mỗi dòng là phần trăm câu test đúng mọi từ và một câu dịch thử.
 
 ```python
 def train(lr=1e-2, **options):
@@ -174,7 +180,7 @@ Một từ như "it" cần tìm từ mà nó **thay thế**, còn chiều ngư�
 
 <TransformerVisual slide="sa-problem-oneway" anchor />
 
-Ta đọc thẳng ma trận trọng số của mô hình vừa train.
+Ta đọc thẳng ma trận trọng số của mô hình vừa train. Với mỗi từ, code in ra **từ được nhìn nhiều nhất** và trọng số của nó.
 
 ```python
 words = sentence.split()
@@ -208,7 +214,7 @@ Nếu tính điểm thẳng từ X thì từ nào cũng **giống chính nó nh�
 
 <TransformerVisual slide="sa-problem-diag" anchor />
 
-Lớp dưới đây dùng thẳng X thay cho Q, K và V.
+Lớp dưới đây dùng thẳng X thay cho Q, K và V. Số cuối của output là trọng số trung bình **mỗi từ dành cho chính nó**.
 
 ```python
 class WithoutQKV(SelfAttention):
@@ -256,6 +262,8 @@ Bài toán ở đây nhỏ, nên embedding tự gánh được phần việc c�
 
 Với vector 64 chiều, các điểm rất lớn. Softmax khi đó dồn gần hết trọng số vào **một từ duy nhất**.
 
+Trong output, dòng đầu và dòng thứ ba có phép chia, dòng thứ hai và dòng cuối thì không.
+
 ```python
 class WithoutScale(SelfAttention):
     def forward(self, x, is_pad):
@@ -284,5 +292,15 @@ trọng số lớn nhất mỗi hàng: 0.74
 ```
 
 Trước khi train, trọng số lớn nhất đã là 0.74 thay vì 0.18, và trong 5 lần train thì **ba lần không đúng câu nào**. Cách có phép chia đúng gần hết ở cả 5 lần.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-self-attention-end" />
+
+Mỗi thanh là phần trăm câu test dịch đúng mọi từ, khi embedding được giữ cố định. Mô hình ở đây chỉ có **một lớp**. Lab sau xếp nhiều lớp lên nhau.
 
 </MdxPage>

@@ -10,6 +10,7 @@ export const lessonMetadata = {
     'Đoán từ kế tiếp',
     'Thêm KV Cache',
     'Đo tốc độ',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -25,8 +26,9 @@ export const lessonMetadata = {
     'tr-dnl-train',
     'tr-dnl-cache',
     'tr-dnl-speed',
+    'tr-dnl-end',
   ],
-  pageCount: 6,
+  pageCount: 7,
 };
 
 <MdxPage page={0}>
@@ -46,6 +48,8 @@ Mô hình decoder-only không có Encoder, nên câu tiếng Anh phải nằm **
 <TransformerVisual slide="do-drop" anchor />
 
 <LabSetup parts="sentences vocab positions fit" />
+
+Ta chèn `<SEP>` để ngăn hai câu.
 
 ```python
 import torch
@@ -117,6 +121,8 @@ class DecoderOnly(nn.Module):
         return self.out(self.norm(x))
 ```
 
+`is_causal` là **Causal Mask** đã gặp ở Lab Causal Mask, nên mỗi từ chỉ nhìn được các từ phía trước.
+
 </MdxPage>
 
 <MdxPage page={3}>
@@ -126,6 +132,8 @@ class DecoderOnly(nn.Module):
 Dịch lúc này chỉ là **viết tiếp** dãy đang có.
 
 <TransformerVisual slide="do-loop" anchor />
+
+Ta đưa câu tiếng Anh và `<SEP>`, rồi để mô hình viết tiếp cho tới `<EOS>`. Một câu chỉ tính là đúng khi **đúng mọi từ**.
 
 ```python
 torch.manual_seed(0)
@@ -169,6 +177,8 @@ cô gái thấy con chó đen và nó theo cô
 Hàm `write` đọc lại cả dãy ở mỗi bước. K và V của các từ cũ **không đổi**, nên tính một lần rồi lưu lại là đủ.
 
 <TransformerVisual slide="do-cache" anchor />
+
+Ta viết lại vòng lặp có cache, rồi kiểm tra hai cách có ra cùng một dãy không.
 
 ```python
 @torch.no_grad()
@@ -225,5 +235,15 @@ for n in (50, 200, 500):
 ```
 
 Sinh càng dài thì cache **lợi càng nhiều**. Số giây tùy máy, ở đây đo trên CPU.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-decoder-only-end" />
+
+Mỗi thanh cho biết sinh có cache **nhanh hơn bao nhiêu lần** so với không có, đo trên CPU. Output không đổi, chỉ thời gian đổi.
 
 </MdxPage>

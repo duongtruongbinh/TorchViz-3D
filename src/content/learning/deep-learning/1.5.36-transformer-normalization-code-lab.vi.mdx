@@ -11,6 +11,7 @@ export const lessonMetadata = {
     'Hai mức learning rate',
     'Warmup cho Post-LN',
     'RMSNorm',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -29,8 +30,9 @@ export const lessonMetadata = {
     'tr-nol-lr',
     'tr-nol-warmup',
     'tr-nol-rms',
+    'tr-nol-end',
   ],
-  pageCount: 7,
+  pageCount: 8,
 };
 
 <MdxPage page={0}>
@@ -105,6 +107,8 @@ class Block(nn.Module):
         return x + self.mlp(self.norm2(x))
 ```
 
+Cùng một khối, `where` chọn **không có, Post-LN hay Pre-LN**. Các trang sau chỉ đổi lựa chọn này.
+
 </MdxPage>
 
 <MdxPage page={3}>
@@ -115,7 +119,7 @@ Mỗi lớp lại cộng thêm vào vector, nên các số có thể **lớn d�
 
 <TransformerVisual slide="nm-drift" anchor />
 
-Ta xếp 6 lớp và đo độ lệch chuẩn sau mỗi lớp, khi chưa train.
+Ta xếp 6 lớp và đo độ lệch chuẩn sau mỗi lớp, khi chưa train. Mỗi dòng là một mô hình, **mỗi số là một lớp**.
 
 <CodeToggle title="Mô hình dịch từng từ gồm 6 khối">
 
@@ -161,7 +165,7 @@ Không có Normalization thì độ lệch chuẩn tăng sau mỗi lớp, từ 1
 
 ## Hai mức learning rate
 
-Ta train rất ngắn, chỉ 120 bước, ở một mức learning rate **vừa** và một mức **lớn**.
+Ta train rất ngắn, chỉ 120 bước, ở một mức learning rate **vừa** (0.01) và một mức **lớn** (0.03). Kết quả là phần trăm câu test đúng mọi từ.
 
 ```python
 def try_norm(name, lr, warmup=0, **options):
@@ -217,6 +221,8 @@ RMSNorm bỏ bước trừ trung bình, chỉ chia cho **độ lớn** của vec
 
 <TransformerVisual slide="nm-rms" anchor />
 
+Hai dòng đầu so cách tự tính với PyTorch, dòng cuối train thử với **learning rate 0.03**.
+
 ```python
 rms = x / x.pow(2).mean(dim=-1, keepdim=True).sqrt()          # không trừ trung bình
 print(rms)
@@ -232,5 +238,15 @@ RMSNorm    lr 0.03:  98.6%
 ```
 
 RMSNorm ít phép tính hơn mà vẫn **đúng gần hết**.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-normalization-end" />
+
+Mỗi thanh là phần trăm câu test đúng mọi từ, với learning rate 0.03. Ở mức 0.01 thì cách nào cũng học được, nên Normalization ở đây giúp mô hình **chịu được learning rate lớn**.
 
 </MdxPage>

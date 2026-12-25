@@ -13,6 +13,7 @@ export const lessonMetadata = {
     'Train khi có vị trí',
     'Đổi chỗ hai từ lần nữa',
     'Để mô hình tự học vị trí',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -31,8 +32,9 @@ export const lessonMetadata = {
     'tr-pl-sine',
     'tr-pl-swap-again',
     'tr-pl-learned',
+    'tr-pl-end',
   ],
-  pageCount: 9,
+  pageCount: 10,
 };
 
 <MdxPage page={0}>
@@ -66,6 +68,8 @@ print(len(EN), len(VI))          # số từ tiếng Anh và tiếng Việt
 43 42
 ```
 
+Hai dòng đầu là một cặp câu. Có 4 000 câu để train và **1 000 câu để test**, và từ vựng mỗi bên chỉ hơn 40 dòng.
+
 </MdxPage>
 
 <MdxPage page={2}>
@@ -95,13 +99,15 @@ class WordTranslator(nn.Module):
         return self.out(x)
 ```
 
+Mô hình nhận các từ tiếng Anh, rồi cho điểm mọi từ tiếng Việt **ở từng vị trí**. Từ có điểm cao nhất là bản dịch của vị trí đó.
+
 </MdxPage>
 
 <MdxPage page={3}>
 
 ## Train khi không có vị trí
 
-Bảng vị trí **toàn số 0** nghĩa là không cộng gì vào embedding.
+Bảng vị trí **toàn số 0** nghĩa là không cộng gì vào embedding. Ta train, đếm phần trăm câu test đúng mọi từ, rồi dịch thử một câu.
 
 ```python
 def train(make_positions):
@@ -133,7 +139,7 @@ Bài lý thuyết nói rằng đổi chỗ hai từ thì mỗi từ vẫn ra **�
 
 <TransformerVisual slide="emb-order-problem" anchor />
 
-Ta kiểm tra điều đó trên output của mô hình, với từ "dog" ở đầu câu và ở cuối câu.
+Ta kiểm tra điều đó trên output của mô hình, với từ "dog" ở đầu câu và ở cuối câu. Số in ra là **chênh lệch lớn nhất** giữa hai output.
 
 ```python
 def scores(model, sentence):
@@ -252,5 +258,15 @@ cô gái thấy con đen chó và nó theo cô
 ```
 
 Trên bộ câu này, tự học hay dùng sin và cos **đều đúng như nhau**. Lab về độ dài câu sẽ thử cả hai trên câu dài hơn câu train.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-positional-encoding-end" />
+
+Mỗi thanh là phần trăm câu test dịch đúng mọi từ. Lab này mượn attention từ PyTorch. Lab sau sẽ **tự viết** phần đó.
 
 </MdxPage>

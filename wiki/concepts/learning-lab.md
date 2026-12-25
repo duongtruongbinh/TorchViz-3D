@@ -311,7 +311,11 @@ closes a cell the reader runs but need not read, such as a plot or scoring helpe
 Both can be copied while closed. On the code pages,
 `<TransformerVisual slide="..." anchor />` repeats the lesson figure, smaller and
 without its lead sentence, before the code that checks what the figure claims.
-Code on a page is run verbatim before its output is pasted.
+Code on a page is run verbatim before its output is pasted. Every cell has a sentence
+saying what it does and every output a remark saying what to look at. The last page,
+"Nhận xét", compares the results in a bar chart built by `end()` in `LabVisuals.tsx`.
+Vietnamese text calls the parts of a split word "token" (or "subword" for the splitting
+level), never "mảnh"; that word is only for image patches.
 
 Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
 `decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and

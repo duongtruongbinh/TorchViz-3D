@@ -12,6 +12,7 @@ export const lessonMetadata = {
     'Đo trên cả tập test',
     'Temperature',
     'Top-p',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -30,8 +31,9 @@ export const lessonMetadata = {
     'tr-del-score',
     'tr-del-temperature',
     'tr-del-topp',
+    'tr-del-end',
   ],
-  pageCount: 8,
+  pageCount: 9,
 };
 
 <MdxPage page={0}>
@@ -79,6 +81,8 @@ for text, p in versions("cô gái thích ông vua".split()).items():
 0.3  cô gái yêu mến ông vua
 ```
 
+Đây là **đáp án** ta đặt ra. Mô hình học tốt thì xác suất của nó phải gần với ba số này.
+
 </MdxPage>
 
 <MdxPage page={2}>
@@ -86,6 +90,8 @@ for text, p in versions("cô gái thích ông vua".split()).items():
 ## Xác suất của từ tiếp theo
 
 Mỗi câu trong tập train xuất hiện 3 lần, mỗi lần với một bản dịch **bốc theo xác suất** ở trên. Nhờ vậy mô hình có lý do để phân vân.
+
+Sau khi train, ta hỏi nó từ nào đứng sau "cô gái".
 
 <CodeToggle title="Tạo tập train và train mô hình">
 
@@ -136,6 +142,8 @@ next_word("the girl likes the king", "cô gái")
 Greedy luôn lấy từ có **xác suất cao nhất**.
 
 <TransformerVisual slide="tg-greedy" anchor />
+
+Dòng đầu của output là câu Greedy viết ra. Các dòng sau là xác suất của từ đứng sau "cô gái yêu".
 
 ```python
 sentence = "the girl likes the king"
@@ -235,7 +243,7 @@ Temperature nhỏ làm phân phối **nhọn hơn**, Temperature lớn làm nó 
 
 <TransformerVisual slide="tg-temperature" anchor />
 
-Ta bốc 1 000 bản dịch cho cùng một câu ở ba mức.
+Ta bốc 1 000 bản dịch cho cùng một câu ở ba mức. Dưới mỗi mức là **ba bản dịch gặp nhiều nhất** kèm số lần.
 
 ```python
 from collections import Counter
@@ -297,5 +305,15 @@ print(f"{len(texts)} câu khác nhau, {valid / 10:.0f}% hợp lệ")
 ```
 
 Từ 281 câu còn 4 câu, và **tất cả đều hợp lệ**.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-decoding-end" />
+
+Mỗi thanh là phần trăm câu test mà cách đó tìm ra bản dịch có xác suất cao nhất. Cần **một bản dịch tốt nhất** thì dùng Beam Search. Cần nhiều cách viết khác nhau thì bốc ngẫu nhiên với Temperature và Top-p.
 
 </MdxPage>

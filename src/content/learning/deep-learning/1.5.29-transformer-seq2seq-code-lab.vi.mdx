@@ -10,6 +10,7 @@ export const lessonMetadata = {
     'Encoder dịch được bao nhiêu',
     'Thêm Decoder',
     'Dịch cả câu',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -26,8 +27,9 @@ export const lessonMetadata = {
     'tr-sql-encoder-score',
     'tr-sql-decoder',
     'tr-sql-translate',
+    'tr-sql-end',
   ],
-  pageCount: 6,
+  pageCount: 7,
 };
 
 <MdxPage page={0}>
@@ -45,6 +47,8 @@ export const lessonMetadata = {
 Tiếng Việt đặt tính từ **sau** danh từ, và số từ của hai câu có thể khác nhau.
 
 <LabSetup parts="sentences count task" />
+
+Mỗi câu dưới đây in kèm bản dịch từng từ và bản dịch đúng.
 
 ```python
 train = make(4000, seed=0, tenses=True)
@@ -124,6 +128,8 @@ print(count(encoder_only), "tham số")
 256108 tham số
 ```
 
+Lúc train, ta dạy nó bằng **bản dịch từng từ**, vì Encoder không thể thêm, bớt hay đổi chỗ từ.
+
 </MdxPage>
 
 <MdxPage page={3}>
@@ -148,7 +154,7 @@ Câu đúng: 7.5%
 cô gái gọi con đen chó
 ```
 
-Encoder chỉ đúng ở những câu mà dịch từng từ là đủ. Câu ví dụ sai thứ tự "đen chó" và **thiếu chữ "đã"**.
+7.5% của 400 câu là đúng **30 câu** ở trang đầu. Encoder chỉ đúng ở những câu mà dịch từng từ là đủ. Câu ví dụ sai thứ tự "đen chó" và **thiếu chữ "đã"**.
 
 </MdxPage>
 
@@ -160,7 +166,7 @@ Decoder viết từng từ một. Từ vừa viết được **đưa lại làm 
 
 <TransformerVisual slide="ed-ar-second" anchor />
 
-`Translator` gói `nn.Transformer` của PyTorch. Vòng lặp viết câu thì ta tự làm.
+`Translator` gói `nn.Transformer` của PyTorch. Vòng lặp viết câu thì ta tự làm, trong hàm `write`. Mô hình này **chưa train**, ta mới đếm tham số.
 
 ```python
 translator = Translator(len(en_vocab), len(vi_vocab), d=64, layers=2)   # nn.Transformer
@@ -209,5 +215,15 @@ cô gái đã gọi con chó đen
 ```
 
 Decoder tự chọn viết từ nào trước và **viết bao nhiêu từ**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-seq2seq-end" />
+
+Mỗi thanh là phần trăm câu test dịch đúng mọi từ và đúng thứ tự. Hai lab sau, về cách chọn từ và Causal Mask, vẫn dùng mô hình **có đủ Encoder và Decoder** này.
 
 </MdxPage>

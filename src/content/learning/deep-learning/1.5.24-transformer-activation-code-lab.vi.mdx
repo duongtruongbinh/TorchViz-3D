@@ -11,6 +11,7 @@ export const lessonMetadata = {
     'Hai lớp Linear gộp làm một',
     'Các hàm khác',
     'SwiGLU',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -28,8 +29,9 @@ export const lessonMetadata = {
     'tr-acl-collapse',
     'tr-acl-others',
     'tr-acl-swiglu',
+    'tr-acl-end',
   ],
-  pageCount: 7,
+  pageCount: 8,
 };
 
 <MdxPage page={0}>
@@ -63,6 +65,8 @@ print(pairs[500], answers[500])      # động từ 5 đi với danh từ 32 + 2
 3072
 tensor([ 5, 52]) tensor(0)
 ```
+
+Có 3 072 cặp. Dòng sau là một cặp mẫu, động từ 5 đi với từ số 52 thì có **nghĩa số 0**.
 
 Vì bảng là ngẫu nhiên nên **không đoán được**. Ta chỉ đo mô hình nhớ được bao nhiêu cặp.
 
@@ -108,6 +112,8 @@ class Model(nn.Module):
         return self.out(x[:, 0])             # output của động từ
 ```
 
+`Model` ghép embedding, attention và MLP. Nếu `mlp` là `None` thì **bước MLP bị bỏ qua**.
+
 </MdxPage>
 
 <MdxPage page={3}>
@@ -147,7 +153,7 @@ MLP không có hàm kích hoạt **gần như vô ích**, dù có thêm hơn 8 0
 
 ## Hai lớp Linear gộp làm một
 
-Không có gì ở giữa thì hai lớp Linear chỉ là **một phép nhân ma trận**.
+Không có gì ở giữa thì hai lớp Linear chỉ là **một phép nhân ma trận**. Ta nhân sẵn hai ma trận rồi so output với MLP, `True` nghĩa là hai cách ra cùng kết quả.
 
 ```python
 mlp = MLP(nn.Identity())
@@ -217,6 +223,16 @@ train("SwiGLU", SwiGLU)
 SwiGLU               nhớ 100.0% số cặp
 ```
 
-Lớp ẩn được thu nhỏ từ 128 xuống 85 để số tham số **gần bằng** các MLP ở trên.
+SwiGLU nhớ **đủ mọi cặp**. Lớp ẩn được thu nhỏ từ 128 xuống 85 để số tham số **gần bằng** các MLP ở trên.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-activation-end" />
+
+Mỗi thanh là phần trăm cặp nhớ đúng, cùng learning rate 0.01. Có hàm kích hoạt thì hơn hẳn. Còn chọn hàm nào thì ở bài nhỏ này **chênh nhau rất ít**, trừ sigmoid.
 
 </MdxPage>

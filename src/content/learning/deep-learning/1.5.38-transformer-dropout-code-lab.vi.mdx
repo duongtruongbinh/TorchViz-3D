@@ -10,6 +10,7 @@ export const lessonMetadata = {
     'Dropout làm gì',
     'Train có Dropout',
     'Label Smoothing',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -25,8 +26,9 @@ export const lessonMetadata = {
     'tr-drl-dropout',
     'tr-drl-train',
     'tr-drl-smoothing',
+    'tr-drl-end',
   ],
-  pageCount: 6,
+  pageCount: 7,
 };
 
 <MdxPage page={0}>
@@ -56,6 +58,8 @@ print(len(train), len(test))
 200 400
 ```
 
+Có 200 câu để train và 400 câu mới để test. Khối dưới đây đổi chúng thành **Token ID** cho các trang sau.
+
 <CodeToggle title="Đổi các câu thành Token ID">
 
 ```python
@@ -74,7 +78,7 @@ test_src, test_tgt = pairs(test, en_vocab, vi_vocab)
 
 ## Mô hình học thuộc
 
-Hàm này có sẵn chỗ cho Dropout và Label Smoothing, nhưng lần đầu ta **tắt cả hai**.
+Hàm này có sẵn chỗ cho Dropout và Label Smoothing, nhưng lần đầu ta **tắt cả hai**. Mỗi lần train xong, ta chấm trên câu đã train và trên câu mới.
 
 ```python
 import torch
@@ -140,7 +144,7 @@ Các số còn lại được nhân lên để tổng **không bị hụt**.
 
 ## Train có Dropout
 
-Mô hình không thể dựa vào vài số cố định, nên **khó học thuộc** hơn.
+Mô hình không thể dựa vào vài số cố định, nên **khó học thuộc** hơn. Ta train lại với hai mức Dropout.
 
 ```python
 for p in (0.1, 0.3):
@@ -165,7 +169,7 @@ Label Smoothing lấy một phần xác suất của từ đúng **chia cho cả
 
 <TransformerVisual slide="nm-smooth" anchor />
 
-Ta train lại với smoothing 0.1, rồi xem mô hình tự tin bao nhiêu ở những từ nó đoán sai.
+Ta train lại với smoothing 0.1, rồi xem mô hình tự tin bao nhiêu ở **những từ nó đoán sai**.
 
 ```python
 smooth = train_model(smoothing=0.1)
@@ -187,5 +191,15 @@ Có smoothing:    tự tin 53% khi sai
 ```
 
 Số câu đúng **không tăng** ở đây. Nhưng khi đoán sai, mô hình chỉ còn cho từ đó 53% xác suất thay vì 75%.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-dropout-end" />
+
+Mỗi thanh là phần trăm câu **chưa gặp** được dịch đúng mọi từ. Label Smoothing không thêm câu đúng, nhưng làm mô hình bớt tự tin khi sai. Hai cách sửa hai chuyện khác nhau.
 
 </MdxPage>

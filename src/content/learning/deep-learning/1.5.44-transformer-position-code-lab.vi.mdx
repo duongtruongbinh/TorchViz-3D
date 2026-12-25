@@ -11,6 +11,7 @@ export const lessonMetadata = {
     'Mô hình với ba cách ghi vị trí',
     'So ba cách',
     'Dùng chung Key và Value',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -27,8 +28,9 @@ export const lessonMetadata = {
     'tr-pol-model',
     'tr-pol-compare',
     'tr-pol-gqa',
+    'tr-pol-end',
   ],
-  pageCount: 7,
+  pageCount: 8,
 };
 
 <MdxPage page={0}>
@@ -66,6 +68,8 @@ câu train dài nhất: 30 từ
 câu test dài nhất:  39 từ
 ```
 
+Câu test dài nhất có 39 từ, nên có **9 vị trí** mô hình chưa từng gặp lúc train.
+
 </MdxPage>
 
 <MdxPage page={2}>
@@ -75,6 +79,8 @@ câu test dài nhất:  39 từ
 RoPE không cộng gì vào vector. Nó **xoay** Q và K một góc theo vị trí.
 
 <TransformerVisual slide="bd-rope" anchor />
+
+Ta cho cùng một từ đứng ở 20 vị trí, rồi so điểm số của ba cặp vị trí.
 
 ```python
 import torch
@@ -139,6 +145,8 @@ class Block(nn.Module):
         return x + self.mlp(self.norm2(x))
 ```
 
+Dòng cần để ý là `rotate(q), rotate(k)`. RoPE chỉ thêm **đúng một bước** đó vào khối quen thuộc.
+
 </MdxPage>
 
 <MdxPage page={4}>
@@ -189,6 +197,8 @@ def score(model, examples):
     return 100 * right.all(dim=1).float().mean()
 ```
 
+`kind` chọn cách ghi vị trí. `train_model` train, còn `score` đếm phần trăm câu **đúng mọi từ**.
+
 </MdxPage>
 
 <MdxPage page={5}>
@@ -224,6 +234,8 @@ Grouped-Query Attention cho **vài head dùng chung** một cặp K, V để KV 
 
 <TransformerVisual slide="bd-gqa" anchor />
 
+Ta giữ 8 head, rồi cho chúng dùng chung 8, 2 hoặc 1 cặp K, V.
+
 ```python
 for kv_heads in (8, 2, 1):
     model = train_model(one, steps=300, kind="RoPE", d=64, heads=8, kv_heads=kv_heads)
@@ -238,5 +250,15 @@ for kv_heads in (8, 2, 1):
 ```
 
 Cache nhỏ đi 8 lần mà bài toán nhỏ này **chưa kém đi**. Mô hình lớn thì có thể mất một ít độ chính xác.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-position-end" />
+
+Mỗi thanh là phần trăm câu **3 mệnh đề** dịch đúng mọi từ, trong khi lúc train chỉ có câu 1 và 2 mệnh đề. Ở độ dài quen thuộc thì cả ba cách ngang nhau.
 
 </MdxPage>

@@ -205,7 +205,7 @@ function WordLevel() {
 }
 
 export const VOCABULARY_SLIDES = {
-  'vc-word-level': slide(<>Ta đã biết câu được tách thành <B>token</B>, có thể là từ hoặc mảnh từ. Để giữ đơn giản, từ đây ta coi <B>mỗi token là một từ</B>.</>, <WordLevel />),
+  'vc-word-level': slide(<>Ta đã biết câu được tách thành <B>token</B>, có thể là một từ hoặc một phần của từ. Để giữ đơn giản, từ đây ta coi <B>mỗi token là một từ</B>.</>, <WordLevel />),
   'vc-lookup': slide(<>Mỗi token trong từ vựng có một số thứ tự cố định, gọi là <B>Token ID</B>. Mô hình chỉ nhận các số này.</>, <Lookup />),
   'vc-separate': slide(<>Bài toán dịch có hai ngôn ngữ, nên ví dụ của ta dùng <B>hai từ vựng riêng</B>. "Je" không có trong bảng bên phải.</>, (
     <Fig h={266} label="Từ vựng tiếng Pháp có 4 token, tiếng Anh có 5 token">
@@ -217,7 +217,7 @@ export const VOCABULARY_SLIDES = {
   )),
   'vc-shared': slide(<>Transformer gốc gộp hai ngôn ngữ vào <B>một từ vựng chung</B>. Với ví dụ này, bảng chung có 8 token.</>, <Shared />),
   'vc-size': slide(<>Tách theo chữ cái thì từ vựng nhỏ, nhưng mỗi câu cần <B>nhiều token</B>. Tách theo từ thì ít token, nhưng <B>từ vựng rất lớn</B>.</>, <SizeTrade />),
-  'vc-grow': slide(<>Một số thuật toán như <B>BPE</B> và <B>WordPiece</B> bắt đầu từ chữ cái rồi thêm dần các mảnh từ. Chúng dừng khi từ vựng đủ số dòng ta đặt trước.</>, <Grow />),
+  'vc-grow': slide(<>Một số thuật toán như <B>BPE</B> và <B>WordPiece</B> bắt đầu từ chữ cái rồi thêm dần các token dài hơn. Chúng dừng khi từ vựng đủ số dòng ta đặt trước.</>, <Grow />),
   'vc-real': slide(<>Số dòng đặt trước đó gọi là <B>vocab_size</B>. Không có con số đúng cho mọi trường hợp, nên mỗi mô hình <B>chọn một khác</B>.</>, <RealSizes />),
   'vc-three': slide(<>Kích thước từ vựng xuất hiện ở <B>ba ma trận</B>. Với 37 000 token và vector 512 số, mỗi ma trận có gần 19 triệu số.</>, <ThreeMatrices />),
   'vc-tie': slide(<>Khi dùng từ vựng chung, Transformer gốc cho cả ba nơi dùng <B>cùng một ma trận E</B>. Cách này gọi là <B>Weight Tying</B>.</>, <ThreeMatrices tied cost />),

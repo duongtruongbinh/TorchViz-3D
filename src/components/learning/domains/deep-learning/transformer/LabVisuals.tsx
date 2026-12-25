@@ -1,6 +1,6 @@
 // First page of the Code Labs of chapter 1.5: input, output, the one part that changes, what to expect.
 // Every lab reuses one sentence, so the reader only has to look at the part that changed.
-import { Arrow, B, Box, chainH, DARK_INK, Down, Fig, MUTED, slide, T, Table, type ToneName, TONES } from './kit';
+import { Arrow, B, Bars, Box, chainH, DARK_INK, Down, Fig, MUTED, slide, T, Table, type ToneName, TONES } from './kit';
 
 type Row = { t: string; shape: string; items: readonly string[]; mark?: readonly number[]; tone?: ToneName };
 type Lab = {
@@ -219,6 +219,26 @@ function RnnSummary() {
   );
 }
 
+type EndBars = {
+  rows: ReadonlyArray<readonly [string, number]>;
+  /** Indices of the rows drawn in green. The others are red. */
+  best: readonly number[];
+  /** Length of a full bar and the text after each number. Percentages unless given. */
+  full?: number;
+  unit?: string;
+};
+
+/** Closing page of a lab: one bar per variant. The numbers are the ones its code pages print. */
+function end(lead: React.ReactNode, { rows, best, full = 100, unit = '%' }: EndBars) {
+  const labelW = Math.max(...rows.map(([t]) => t.length)) * 9.6 + 18;
+  const fmt = (v: number) => `${v}${unit}`;
+  return slide(lead, (
+    <Fig w={labelW + 470} h={rows.length * 42 + 4} max="max-w-2xl" label={rows.map(([t, v]) => `${t} ${fmt(v)}`).join(', ')}>
+      <Bars x={0} y={6} items={rows} w={380} h={32} gap={10} labelW={labelW} full={full} best={best} tone="red" bestTone="green" fmt={fmt} />
+    </Fig>
+  ));
+}
+
 const lab = (lead: React.ReactNode, data: Lab) => slide(lead, <LabIntro lab={data} />);
 
 export const LAB_SLIDES = {
@@ -283,7 +303,7 @@ export const LAB_SLIDES = {
       'Với 30 từ, "cake" thành <UNK> và mô hình đoán nhầm thành "chiếc xe"',
     ],
   }),
-  'lab-tokenizer-libraries': lab(<>Lab này đưa cùng một câu qua các <B>tokenizer thật</B>, rồi so các mảnh nhận được.</>, {
+  'lab-tokenizer-libraries': lab(<>Lab này đưa cùng một câu qua các <B>tokenizer thật</B>, rồi so các token nhận được.</>, {
     input: { t: 'Input', shape: '11 từ', items: ['cậu', 'bé', 'đang', 'tìm', 'chiếc', 'xe', 'màu', 'đen', 'nhưng', 'không', 'thấy'], mark: [0, 7] },
     blocks: ['Tokenizer'],
     changed: [0],
@@ -474,4 +494,55 @@ export const LAB_SLIDES = {
     ],
   }),
   'lab-rnn-end': slide(<>Câu ngắn thì LSTM gần ngang. Câu dài ra thì Transformer <B>dịch tốt hơn hẳn</B>.</>, <RnnSummary />),
+  'lab-vocabulary-end': end(<>Từ vựng càng nhỏ thì càng nhiều từ thành {'<UNK>'}, và bản dịch <B>càng sai</B>.</>, {
+    rows: [['Giữ 40 từ', 100], ['Giữ 35 từ', 92], ['Giữ 30 từ', 65.2], ['Giữ 25 từ', 47.8], ['Giữ 20 từ', 34.8]], best: [0],
+  }),
+  'lab-tokenizer-libraries-end': end(<>Cùng một câu tiếng Việt, tokenizer mới hơn cắt ra <B>ít token hơn</B>.</>, {
+    rows: [['GPT-2', 40], ['cl100k_base', 24], ['o200k_base', 13]], best: [2], full: 40, unit: ' token',
+  }),
+  'lab-tokenization-end': end(<>Token <B>dài vừa phải</B> thì dịch được cả từ chưa gặp.</>, {
+    rows: [['Theo từ', 0], ['Theo ký tự', 62], ['BPE 35 dòng', 87.7], ['BPE 90 dòng', 90.3], ['BPE 200 dòng', 8.3], ['Unigram 55 dòng', 99.3]], best: [3, 5],
+  }),
+  'lab-preprocessing-end': end(<>Với Transformer, làm sạch câu như trước đây <B>làm mất thông tin</B>.</>, {
+    rows: [['Để nguyên câu', 100], ['Stemming', 77.2], ['Bỏ Stopword', 55.4]], best: [0],
+  }),
+  'lab-embedding-end': end(<>Các từ gần nghĩa nằm gần nhau là nhờ <B>huấn luyện</B>.</>, {
+    rows: [['Ngẫu nhiên, 3 số', 1], ['Ngẫu nhiên, 768 số', 0], ['BERT, 768 số', 12]], best: [2], full: 12, unit: ' từ',
+  }),
+  'lab-positional-encoding-end': end(<>Có vị trí thì mô hình mới <B>phân biệt được</B> hai chữ "the".</>, {
+    rows: [['Không có vị trí', 0], ['Vị trí sin và cos', 100], ['Vị trí tự học', 100]], best: [1, 2],
+  }),
+  'lab-self-attention-end': end(<>Cần cả vị trí lẫn <B>Q, K, V</B> thì mỗi từ mới tìm đúng từ nó cần.</>, {
+    rows: [['Chỉ có vị trí', 0], ['Chỉ có attention', 0], ['Có cả hai', 100], ['Bỏ Q, K, V', 0]], best: [2],
+  }),
+  'lab-residual-end': end(<>Mạng sâu chỉ học được khi có <B>Residual Connection</B>.</>, {
+    rows: [['2 lớp, có', 99.9], ['2 lớp, không', 99.5], ['4 lớp, có', 100], ['4 lớp, không', 0], ['8 lớp, có', 99.9], ['8 lớp, không', 0]], best: [0, 2, 4],
+  }),
+  'lab-multi-head-end': end(<>Nhiều head thì kết quả <B>ổn định hơn</B> giữa các lần train.</>, {
+    rows: [['1 head', 9.7], ['2 head', 100], ['4 head', 97.6], ['8 head', 99.8]], best: [1, 2, 3],
+  }),
+  'lab-activation-end': end(<>MLP chỉ có ích khi có <B>hàm kích hoạt</B>.</>, {
+    rows: [['Không có MLP', 79.4], ['Không kích hoạt', 79.6], ['Sigmoid', 92.6], ['Tanh', 99.6], ['GELU', 99.7], ['ReLU', 99.9], ['SwiGLU', 100]], best: [2, 3, 4, 5, 6],
+  }),
+  'lab-seq2seq-end': end(<>Có Decoder thì mô hình tự chọn được <B>thứ tự và số từ</B>.</>, {
+    rows: [['Chỉ có Encoder', 7.5], ['Encoder và Decoder', 100]], best: [1],
+  }),
+  'lab-decoding-end': end(<>Cùng một mô hình, đổi <B>cách chọn từ</B> là đổi bản dịch.</>, {
+    rows: [['Greedy', 52], ['Beam Search', 90]], best: [1],
+  }),
+  'lab-mask-end': end(<>Không có mask thì mô hình <B>chép đáp án</B> chứ không học dịch.</>, {
+    rows: [['Cho sẵn, có mask', 100], ['Cho sẵn, không mask', 100], ['Tự viết, có mask', 100], ['Tự viết, không mask', 2.2]], best: [0, 2],
+  }),
+  'lab-normalization-end': end(<>Learning rate lớn thì <B>chỗ đặt Normalization</B> rất quan trọng.</>, {
+    rows: [['Không có', 0], ['Post-LN', 0], ['Post-LN và warmup', 100], ['Pre-LN', 100], ['Pre-LN với RMSNorm', 98.6]], best: [2, 3, 4],
+  }),
+  'lab-dropout-end': end(<>Khi có ít dữ liệu, <B>Dropout</B> giúp dịch câu mới tốt hơn.</>, {
+    rows: [['Không thêm gì', 89.5], ['Dropout 0.1', 96.5], ['Dropout 0.3', 97.2], ['Label Smoothing 0.1', 88.8]], best: [1, 2],
+  }),
+  'lab-decoder-only-end': end(<>Câu càng dài thì <B>KV Cache</B> càng có lợi.</>, {
+    rows: [['Sinh 50 token', 3.2], ['Sinh 200 token', 8.5], ['Sinh 500 token', 15.9]], best: [0, 1, 2], full: 16, unit: ' lần',
+  }),
+  'lab-position-end': end(<>Khi câu dài hơn lúc train, <B>RoPE</B> vẫn dịch đúng gần hết.</>, {
+    rows: [['Vị trí tự học', 8.5], ['Vị trí sin và cos', 21.5], ['RoPE', 92.5]], best: [2],
+  }),
 };

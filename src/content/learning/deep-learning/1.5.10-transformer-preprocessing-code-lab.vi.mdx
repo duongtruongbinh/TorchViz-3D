@@ -9,6 +9,7 @@ export const lessonMetadata = {
     'Stemming',
     'Bỏ Stopword',
     'Bỏ dấu tiếng Việt',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -23,8 +24,9 @@ export const lessonMetadata = {
     'tr-ppl-stem',
     'tr-ppl-stop',
     'tr-ppl-accents',
+    'tr-ppl-end',
   ],
-  pageCount: 5,
+  pageCount: 6,
 };
 
 <MdxPage page={0}>
@@ -39,7 +41,7 @@ export const lessonMetadata = {
 
 ## Không làm sạch
 
-Hàm dưới đây làm sạch câu, train một Transformer nhỏ rồi dịch thử. Trước hết ta **để nguyên câu** để có mốc so sánh.
+Hàm dưới đây làm sạch câu, train một Transformer nhỏ rồi dịch thử. Một câu chỉ tính là đúng khi đúng mọi từ. Trước hết ta **để nguyên câu** để có mốc so sánh.
 
 <LabSetup parts="sentences task" />
 
@@ -107,7 +109,7 @@ Danh sách stopword có cả những từ **mang nghĩa quan trọng**.
 
 <TransformerVisual slide="pp-harm" anchor />
 
-Danh sách tiếng Anh của NLTK cũng có chữ "not".
+Dòng đầu của output cho biết "the", "is" và "not" **đều nằm trong** danh sách của NLTK.
 
 ```python
 import nltk
@@ -138,6 +140,8 @@ Hai câu trái nghĩa thành **cùng một câu**, nên câu phủ định mất
 
 Nhiều quy trình cũ còn bỏ dấu. Với tiếng Việt, bước này gộp **nhiều từ khác nghĩa** thành một.
 
+Hàm dưới đây tách dấu ra khỏi chữ rồi bỏ đi.
+
 ```python
 import unicodedata
 
@@ -156,5 +160,17 @@ bàn thành ban
 bạn thành ban
 con cho den theo co gai
 ```
+
+Ba từ khác nghĩa đều thành "ban". Mô hình chỉ thấy "ban" nên phải **đoán nghĩa** từ các từ xung quanh.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-preprocessing-end" />
+
+Mỗi thanh là phần trăm câu test dịch đúng mọi từ. Trong lab này, câu để nguyên cho kết quả tốt nhất. Thì của động từ và chữ "not" bị xóa rồi thì **không mô hình nào** lấy lại được.
 
 </MdxPage>

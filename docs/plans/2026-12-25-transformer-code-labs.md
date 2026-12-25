@@ -287,3 +287,9 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-26: Hình ở trang "Nhận xét" đổi thành 3 cột cạnh nhau, LSTM màu đỏ, theo góp ý của người dùng.
 - 2026-12-26: Theo góp ý, chuyển Lab Vocabulary từ sau "Token và Vocabulary" xuống ngay sau "Tokenization", vì bài Tokenization mới lần đầu nhắc tới `<UNK>`. Hai file đổi số thứ tự 1.5.4 và 1.5.5 cho nhau. Trang "Từ ngoài từ vựng" dùng hình `tk-word` làm neo.
 - 2026-12-26: Theo góp ý, hình mở đầu Lab Vocabulary thêm hàng token sau Vocabulary, trong đó "cake" thành `<UNK>`. Output trong hình đổi thành "chiếc xe" cho khớp với kết quả thật của từ vựng 30 từ.
+- 2026-12-26: Theo yêu cầu "Bổ sung nhận xét hoặc thông tin gì đó ở các slide sau node đó cho người đọc dễ follow", Lab Vocabulary được viết lại thành 9 trang. Mỗi đoạn code có câu nói nó làm gì, mỗi output có lời nhận xét, cuối bài có trang "Nhận xét".
+- 2026-12-26: Người dùng duyệt cách đó và yêu cầu làm tương tự cho các lab sau. Cả 18 lab nay kết thúc bằng trang "Nhận xét" có biểu đồ thanh, vẽ bằng `end()` trong `LabVisuals.tsx`, số lấy từ output của chính lab. Thanh xanh là cách tốt, thanh đỏ là cách kém.
+- 2026-12-26: Theo góp ý, bỏ hình `tk-word` khỏi Lab Vocabulary và Lab Tokenizer và Transformer. Bài Tokenization vẫn dùng hình này.
+- 2026-12-26: Người dùng hỏi vì sao mô hình viết "chiếc xe" mà không viết `<UNK>`. Thêm trang "Vì sao không viết ra UNK" với xác suất đo được của từ tiếp theo ("chiếc" 29.6%, "quyển" 20.2%, "cái" 19.0%, `<UNK>` 0.2%).
+- 2026-12-26: Theo góp ý, chương 1.5 không gọi phần của từ là "mảnh" nữa mà gọi là token. Chỗ cần phân biệt với tách theo từ và theo ký tự thì gọi là subword. Từ "mảnh" còn trong bài Vision vì ở đó nó là ô vuông cắt từ ảnh.
+- 2026-12-26: Kiểm tra sau các sửa trên: `tsc`, `biome`, 198 test, build, `check:catalog-stats` đều đạt. Đã xem ảnh chụp trong ứng dụng của các trang kết và các trang đổi chữ.
