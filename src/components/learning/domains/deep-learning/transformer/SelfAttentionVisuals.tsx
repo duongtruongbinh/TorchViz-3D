@@ -1,4 +1,5 @@
 import { InlineMath } from '../../../learningMdxComponents';
+import { Fig, Grid, heat, T } from './kit';
 import {
   PosEncSumNetworksSvg,
 } from './PositionalVisuals';
@@ -32,7 +33,7 @@ import {
   SaVec,
   SaVecTable,
 } from './shared';
-import { ENC_HEADS, ENC_HEADS_W, ENC_X, matmul, showProducts, showRows, transpose } from './transformerNumbers';
+import { ENC_HEADS, ENC_HEADS_W, ENC_X, matmul, showProducts, showRows, transpose, softmax } from './transformerNumbers';
 
 // Node 5 Slide 1: Opening question — how does the model know "it" refers to "animal" and not "street"?
 export function SaItQuestionSlide() {
@@ -312,6 +313,8 @@ const SA_XX: SaRows = showRows(matmul(ENC_X, transpose(ENC_X)));
 
 const SA_QK: SaRows = showRows(ENC_HEADS[0].raw);
 
+/** The same scores through softmax without the division by √dₖ. */
+const SA_ATTN_RAW = ENC_HEADS[0].raw.map(softmax);
 const SA_QK_SCALED: SaRows = showRows(ENC_HEADS[0].scores);
 
 // W_V and V: one colour per column (the same colour follows a column from W_V into V)
@@ -1149,6 +1152,21 @@ export function SaDotProductQuestionSlide() {
   );
 }
 
+/** Attention weights with and without the division, the largest cell of each row outlined. */
+const ScaleCompare = () => (
+  <Fig w={860} h={226} max="max-w-4xl" label="Ma trận trọng số khi có chia và khi không chia cho căn 2. Không chia thì ô lớn nhất của mỗi hàng lớn hơn">
+    {[{ x: 90, title: 'Có chia cho √2', a: ENC_HEADS[0].attn }, { x: 540, title: 'Không chia', a: SA_ATTN_RAW }].map(({ x, title, a }) => (
+      <g key={title}>
+        <T x={x + 145} y={20} size={18}>{title}</T>
+        <Grid
+          x={x} y={70} rows={3} cols={3} cw={93} ch={46} size={17} rowLabels={SA_WORDS} colLabels={SA_WORDS}
+          cell={(i, j) => ({ t: a[i][j].toFixed(2), fill: heat(a[i][j]), ring: a[i][j] === Math.max(...a[i]) ? DEEP_BLUE : undefined })}
+        />
+      </g>
+    ))}
+  </Fig>
+);
+
 export type SaSlideId =
   | 'sa-input-nn'
   | 'sa-input-x'
@@ -1186,6 +1204,7 @@ export type SaSlideId =
   | 'sa-qk-scale'
   | 'sa-qk-softmax'
   | 'sa-attn-done'
+  | 'sa-no-scale'
   | 'sa-value-idea'
   | 'sa-value-net'
   | 'sa-values-all'
@@ -1440,6 +1459,12 @@ export function SaStepSlide({ id, uid }: { id: SaSlideId; uid: string }) {
             formula="A = softmax(Q · Kᵀ ÷ √dₖ)"
             note="mỗi hàng = 100%"
           />
+        </SaSlide>
+      );
+    case 'sa-no-scale':
+      return (
+        <SaSlide lead={<>Nếu không chia cho √2, phần trăm <B>dồn vào một từ</B> nhiều hơn. dₖ càng lớn thì càng dồn, và mô hình khó học hơn.</>}>
+          <ScaleCompare />
         </SaSlide>
       );
     case 'sa-value-idea':
