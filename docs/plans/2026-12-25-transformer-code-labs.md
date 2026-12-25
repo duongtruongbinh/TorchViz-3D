@@ -301,3 +301,5 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-26: Theo góp ý, trang 20 bài Positional Encoding đặt câu cũ ở cột trái, câu đã đảo ở cột phải, token 2 mờ đi. Vector của "étudiant" có màu riêng để thấy nó chuyển chỗ.
 - 2026-12-26: Trang 21 bài Positional Encoding cũng đặt câu cũ và câu đã đảo cạnh nhau, làm nổi token 2. Lab Positional Encoding ghi lại hai câu đang so bằng comment ở chỗ gọi `compare_dog`.
 - 2026-12-26: Theo góp ý, bài Query và Key có thêm trang 19 "Khi không chia cho căn 2" ngay sau ma trận trọng số Attention. Trang đặt cạnh nhau hai ma trận tính từ cùng một bộ điểm, có chia và không chia. Bài có 24 trang.
+- 2026-12-26: Theo góp ý, trang vừa thêm chuyển lên trang 18, ngay sau trang Softmax, và đổi thành "Softmax bão hòa khi không chia". Hình đi từ điểm của hàng "Je" qua softmax ra phần trăm trong ba trường hợp. Trường hợp dₖ = 64 lấy điểm đã chia nhân với √64, theo cách tích vô hướng lớn dần theo √dₖ trong bài báo Attention Is All You Need.
+- 2026-12-26: Trang "Thu nhỏ điểm" của bài Query và Key nói rõ k chỉ ma trận K (Key) và dₖ là số chiều của mỗi hàng trong K.

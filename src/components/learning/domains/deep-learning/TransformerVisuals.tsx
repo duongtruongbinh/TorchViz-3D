@@ -284,7 +284,7 @@ function TransformerSlideView({ slide, assetPath }: { slide: TransformerSlide; a
     case 'sa-qk-scale':
     case 'sa-qk-softmax':
     case 'sa-attn-done':
-    case 'sa-no-scale':
+    case 'sa-softmax-saturation':
     case 'sa-value-idea':
     case 'sa-value-net':
     case 'sa-values-all':

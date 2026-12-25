@@ -1,5 +1,5 @@
 import { InlineMath } from '../../../learningMdxComponents';
-import { Fig, Grid, heat, T } from './kit';
+import { Down, Fig, T } from './kit';
 import {
   PosEncSumNetworksSvg,
 } from './PositionalVisuals';
@@ -313,8 +313,6 @@ const SA_XX: SaRows = showRows(matmul(ENC_X, transpose(ENC_X)));
 
 const SA_QK: SaRows = showRows(ENC_HEADS[0].raw);
 
-/** The same scores through softmax without the division by √dₖ. */
-const SA_ATTN_RAW = ENC_HEADS[0].raw.map(softmax);
 const SA_QK_SCALED: SaRows = showRows(ENC_HEADS[0].scores);
 
 // W_V and V: one colour per column (the same colour follows a column from W_V into V)
@@ -1152,18 +1150,39 @@ export function SaDotProductQuestionSlide() {
   );
 }
 
-/** Attention weights with and without the division, the largest cell of each row outlined. */
-const ScaleCompare = () => (
-  <Fig w={860} h={226} max="max-w-4xl" label="Ma trận trọng số khi có chia và khi không chia cho căn 2. Không chia thì ô lớn nhất của mỗi hàng lớn hơn">
-    {[{ x: 90, title: 'Có chia cho √2', a: ENC_HEADS[0].attn }, { x: 540, title: 'Không chia', a: SA_ATTN_RAW }].map(({ x, title, a }) => (
-      <g key={title}>
-        <T x={x + 145} y={20} size={18}>{title}</T>
-        <Grid
-          x={x} y={70} rows={3} cols={3} cw={93} ch={46} size={17} rowLabels={SA_WORDS} colLabels={SA_WORDS}
-          cell={(i, j) => ({ t: a[i][j].toFixed(2), fill: heat(a[i][j]), ring: a[i][j] === Math.max(...a[i]) ? DEEP_BLUE : undefined })}
-        />
-      </g>
-    ))}
+/** The scores of "Je" in three cases. The last one grows them by √64, as a dot product of 64 numbers would. */
+const SATURATION = [
+  { title: 'Có chia cho √2', scores: ENC_HEADS[0].scores[0] },
+  { title: 'Không chia, dₖ = 2', scores: ENC_HEADS[0].raw[0] },
+  { title: 'Không chia, dₖ = 64', scores: ENC_HEADS[0].scores[0].map((v) => v * 8) },
+];
+
+const SoftmaxSaturation = () => (
+  <Fig w={900} h={380} max="max-w-5xl" label={`Softmax của hàng Je trong ba trường hợp: ${SATURATION.map((c) => `${c.title} cho ${softmax(c.scores).map((p) => `${Math.round(p * 100)}%`).join(', ')}`).join('. ')}`}>
+    {SATURATION.map(({ title, scores }, c) => {
+      const x = 24 + c * 300;
+      return (
+        <g key={title}>
+          <T x={x + 126} y={20} size={17}>{title}</T>
+          {softmax(scores).map((p, k) => {
+            const tone = SA_WORD_COLORS[k];
+            const cx = x + 42 + k * 84;
+            return (
+              <g key={SA_WORDS[k]}>
+                <rect x={cx - 37} y={38} width={74} height={40} rx="11" fill={tone.fill} />
+                <T x={cx} y={64} size={16.5} color={tone.text}>{scores[k].toFixed(2)}</T>
+                <rect x={cx - 26} y={308 - Math.max(2, p * 148)} width={52} height={Math.max(2, p * 148)} rx={p > 0.05 ? 7 : 1} fill={tone.stroke} />
+                <T x={cx} y={300 - Math.max(2, p * 148)} size={16} color={tone.text}>{`${Math.round(p * 100)}%`}</T>
+                <T x={cx} y={332} size={15} color={tone.text}>{SA_WORDS[k]}</T>
+              </g>
+            );
+          })}
+          <Down x={x + 126} y1={84} y2={122} />
+          <T x={x + 140} y={108} size={15} anchor="start" color={DEEP_BLUE}>softmax</T>
+        </g>
+      );
+    })}
+    <T x={450} y={372} size={14} weight={500} color={MUTED}>Ba điểm là của hàng "Je". Các số ở cột dₖ = 64 chỉ để minh họa.</T>
   </Fig>
 );
 
@@ -1204,7 +1223,7 @@ export type SaSlideId =
   | 'sa-qk-scale'
   | 'sa-qk-softmax'
   | 'sa-attn-done'
-  | 'sa-no-scale'
+  | 'sa-softmax-saturation'
   | 'sa-value-idea'
   | 'sa-value-net'
   | 'sa-values-all'
@@ -1421,7 +1440,7 @@ export function SaStepSlide({ id, uid }: { id: SaSlideId; uid: string }) {
       );
     case 'sa-qk-scale':
       return (
-        <SaSlide lead={<>Chia mọi điểm cho <B>√dₖ</B> (ở đây dₖ = 2) để các số không quá lớn.</>}>
+        <SaSlide lead={<>Chia mọi điểm cho <B>√dₖ</B> để các số không quá lớn. Chữ k chỉ ma trận <B>K</B> (Key), dₖ là số chiều của mỗi hàng trong K, ở đây là 2.</>}>
           <SaQKFlow
             uid={uid}
             stage="qk"
@@ -1461,10 +1480,10 @@ export function SaStepSlide({ id, uid }: { id: SaSlideId; uid: string }) {
           />
         </SaSlide>
       );
-    case 'sa-no-scale':
+    case 'sa-softmax-saturation':
       return (
-        <SaSlide lead={<>Nếu không chia cho √2, phần trăm <B>dồn vào một từ</B> nhiều hơn. dₖ càng lớn thì càng dồn, và mô hình khó học hơn.</>}>
-          <ScaleCompare />
+        <SaSlide lead={<>Không chia thì dₖ càng lớn, điểm càng lớn, và softmax dồn gần hết vào một từ. Đó là <B>softmax bão hòa</B> (saturation). Khi đó gradient gần bằng 0 nên mô hình khó học.</>}>
+          <SoftmaxSaturation />
         </SaSlide>
       );
     case 'sa-value-idea':
