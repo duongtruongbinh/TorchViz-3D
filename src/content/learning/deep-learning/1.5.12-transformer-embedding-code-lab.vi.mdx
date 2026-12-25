@@ -46,7 +46,9 @@ export const lessonMetadata = {
 
 ## Embedding chưa huấn luyện
 
-`nn.Embedding(12, 3)` là một bảng 12 hàng, mỗi hàng 3 số. PyTorch điền vào đó các **số ngẫu nhiên**.
+`nn.Embedding(12, 3)` là một bảng 12 hàng, mỗi hàng 3 số. PyTorch điền vào đó các **số ngẫu nhiên**. Đưa Token ID vào thì lấy ra đúng hàng đó.
+
+<TransformerVisual slide="emb-lookup" anchor />
 
 ```python
 import torch
@@ -77,7 +79,11 @@ tensor([-1.1258, -1.1524, -0.2506])
 
 ## Vẽ các vector chưa huấn luyện
 
-Mỗi màu là một nhóm nghĩa. Các từ cùng màu **nằm rải rác**, vì chưa có gì dạy bảng này nghĩa của từ. "lundi" và "mardi" nằm sát nhau chỉ là tình cờ.
+Theo bài lý thuyết, lúc chưa huấn luyện thì từ gần nghĩa vẫn **nằm xa nhau**.
+
+<TransformerVisual slide="emb-space-before" anchor />
+
+Ta vẽ bảng ngẫu nhiên vừa tạo. Mỗi màu là một nhóm nghĩa.
 
 ```python
 import matplotlib.pyplot as plt
@@ -94,6 +100,8 @@ draw(untrained)
 ```
 
 <TransformerVisual slide="el-untrained-plot" />
+
+Các từ cùng màu **nằm rải rác**, vì chưa có gì dạy bảng này nghĩa của từ. "lundi" và "mardi" nằm sát nhau chỉ là tình cờ.
 
 </MdxPage>
 
@@ -131,7 +139,11 @@ torch.Size([12, 768])
 
 ## Vẽ các vector pretrained
 
-Cùng 12 từ, cùng hàm vẽ. Lần này **mỗi nhóm nghĩa tụ lại một chỗ**.
+Sau khi huấn luyện, các từ gần nghĩa thường **nằm gần nhau**.
+
+<TransformerVisual slide="emb-near-meaning" anchor />
+
+Ta vẽ lại đúng 12 từ đó, lần này với bảng của CamemBERT.
 
 ```python
 draw(pretrained)
@@ -139,13 +151,17 @@ draw(pretrained)
 
 <TransformerVisual slide="el-pretrained-plot" />
 
+**Mỗi nhóm nghĩa tụ lại một chỗ**.
+
 </MdxPage>
 
 <MdxPage page={5}>
 
 ## Đo độ gần bằng cosine
 
-PCA bỏ bớt thông tin, nên ta đo thẳng trên vector gốc. Ô càng đậm thì hai từ **càng gần nhau**.
+PCA bỏ bớt thông tin, nên ta đo thẳng trên vector gốc bằng **góc giữa hai vector**.
+
+<TransformerVisual slide="emb-cosine" anchor />
 
 ```python
 import torch.nn.functional as F
@@ -162,6 +178,8 @@ print(cosine(pretrained)[7, 8])
 tensor(-0.3350)
 tensor(0.8125)
 ```
+
+Tính cho mọi cặp từ, ô càng đậm thì hai từ **càng gần nhau**.
 
 <TransformerVisual slide="el-cosine" />
 

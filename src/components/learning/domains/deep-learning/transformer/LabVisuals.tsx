@@ -1,6 +1,6 @@
 // First page of the Code Labs of chapter 1.5: input, output, the one part that changes, what to expect.
 // Every lab reuses one sentence, so the reader only has to look at the part that changed.
-import { Arrow, B, Box, Chain, chainH, Down, Fig, MUTED, slide, T, Table, Tokens, type ToneName } from './kit';
+import { Arrow, B, Box, chainH, DARK_INK, Down, Fig, MUTED, slide, Table, type ToneName } from './kit';
 
 type Row = { t: string; shape: string; items: readonly string[]; mark?: readonly number[] };
 type Lab = {
@@ -33,76 +33,128 @@ const TARGET_IN: Row = { t: 'Từ đã dịch', shape: '[batch, 10]', items: ['<
 const PAIR_OUT: Row = { t: 'Output', shape: '[batch, 10, vocab]', items: [...EN, '<EOS>'], mark: [7, 8] };
 
 const MARK: ToneName = 'green';
-const X0 = 164;
-const SPAN = 706;
-const CX = X0 + SPAN / 2;
-const BW = 340;
+// The figure takes the right half of the page, so everything stacks vertically and long rows wrap.
+const W = 460;
+const TH = 34;
+const RG = 7;
+const BH = 40;
+const GAP = 22;
 
-function TokenRow({ row, y }: { row: Row; y: number }) {
-  const gap = 6;
-  const w = Math.min(120, (SPAN - gap * (row.items.length - 1)) / row.items.length);
-  const x = CX - (row.items.length * (w + gap) - gap) / 2;
+const chipW = (t: string) => Math.max(40, Math.round(t.length * 8.6 + (t.match(/[mw]/g)?.length ?? 0) * 4) + 20);
+const rowW = (row: readonly string[]) => row.reduce((sum, t) => sum + chipW(t) + RG, -RG);
+
+/** Splits the tokens into the fewest rows of nearly equal count that fit in `max`. */
+function wrap(items: readonly string[], max: number): string[][] {
+  for (let n = 1; n < items.length; n++) {
+    const rows = Array.from({ length: n }, (_, r) => items.slice(Math.ceil((r * items.length) / n), Math.ceil(((r + 1) * items.length) / n)));
+    if (rows.every((r) => rowW(r) <= max)) return rows;
+  }
+  return items.map((t) => [t]);
+}
+
+const tokenH = (row: Row, w: number) => 24 + wrap(row.items, w).length * (TH + RG) - RG;
+
+/** One title line, then the tokens in centred rows. */
+function TokenBlock({ row, cx, y, w = W - 16 }: { row: Row; cx: number; y: number; w?: number }) {
+  let i = 0;
   return (
     <g>
-      <T x={X0 - 14} y={y + 15} anchor="end" weight={800}>{row.t}</T>
-      <T x={X0 - 14} y={y + 34} anchor="end" size={13.5} weight={600} color={MUTED}>{row.shape}</T>
-      <Tokens x={x} y={y} items={row.items} w={w} gap={gap} h={38} size={w < 52 ? 13 : 14.5} tones={row.items.map((_, i) => (row.mark?.includes(i) ? MARK : 'plain'))} />
+      <text x={cx} y={y + 14} textAnchor="middle" fontSize="15" fontWeight="800" fill={DARK_INK}>
+        {row.t}<tspan dx="8" fontSize="13.5" fontWeight="600" fill={MUTED}>{row.shape}</tspan>
+      </text>
+      {wrap(row.items, w).map((line, r) => {
+        let x = cx - rowW(line) / 2;
+        return line.map((t) => {
+          const k = i++;
+          const at = x;
+          x += chipW(t) + RG;
+          return <Box key={k} x={at} y={y + 24 + r * (TH + RG)} w={chipW(t)} h={TH} rx={11} t={t} size={14.5} tone={row.mark?.includes(k) ? MARK : t === '<EOS>' ? 'orange' : 'plain'} />;
+        });
+      })}
     </g>
   );
 }
 
-const BH = 38;
-const GAP = 22;
+const figureLabel = (lab: Lab) => `Input ${lab.input.items.join(' ')}, output ${lab.output.items.join(' ')}, phần thay đổi là ${lab.changed.map((i) => lab.blocks[i]).join(', ')}`;
 
 function LabFigure({ lab }: { lab: Lab }) {
   const { decoder } = lab;
-  const top = decoder ? 106 : 56;
-  const chain = top + 26;
+  // With a Decoder, the source words and the Encoder take a narrow column on the left.
+  const left = { cx: 78, w: 140 };
+  const right = { x: 188, w: 268 };
+  const top = decoder ? Math.max(tokenH(lab.input, left.w), tokenH(decoder.row, right.w)) : tokenH(lab.input, W - 16);
+  const chain = top + 32;
   const end = chain + chainH(lab.blocks.length, BH, GAP);
-  // With a Decoder, the Encoder sits on the left and the blocks of the Decoder side move to the right.
-  const x = decoder ? CX - 60 : CX - BW / 2;
-  const mid = x + BW / 2;
-  const encW = 200;
-  const crossY = chain + (decoder?.cross ?? 0) * (BH + GAP) + BH / 2;
+  const x = decoder ? right.x : 85;
+  const w = decoder ? right.w : W - 170;
+  const mid = x + w / 2;
+  const cross = chain + (decoder?.cross ?? 0) * (BH + GAP) + BH / 2;
   return (
-    <Fig h={end + 74} label={`Input ${lab.input.items.join(' ')}, output ${lab.output.items.join(' ')}, phần thay đổi là ${lab.changed.map((i) => lab.blocks[i]).join(', ')}`}>
-      {decoder && <TokenRow row={decoder.row} y={6} />}
-      <TokenRow row={lab.input} y={decoder ? 56 : 6} />
-      {decoder ? (
+    <Fig w={W} h={end + 32 + tokenH(lab.output, W - 16) + 4} max="max-w-lg" label={figureLabel(lab)}>
+      <TokenBlock row={lab.input} cx={decoder ? left.cx : W / 2} y={0} w={decoder ? left.w : undefined} />
+      {decoder && (
         <g>
-          <Down x={X0 + encW / 2} y1={top - 8} y2={chain - 4} />
-          <Box x={X0} y={chain} w={encW} h={BH} t="Encoder" tone="gray" />
-          <Arrow pts={decoder.cross ? [[X0 + encW / 2, chain + BH + 2], [X0 + encW / 2, crossY], [x - 4, crossY]] : [[X0 + encW + 3, crossY], [x - 4, crossY]]} />
-          <Arrow pts={[[X0 + SPAN + 3, 25], [X0 + SPAN + 20, 25], [X0 + SPAN + 20, chain + BH / 2], [x + BW + 4, chain + BH / 2]]} />
+          <TokenBlock row={decoder.row} cx={mid} y={0} w={right.w} />
+          <Down x={left.cx} y1={tokenH(lab.input, left.w) + 4} y2={chain - 4} />
+          <Box x={left.cx - 60} y={chain} w={120} h={BH} t="Encoder" tone="gray" />
+          <Arrow pts={decoder.cross ? [[left.cx, chain + BH + 2], [left.cx, cross], [x - 4, cross]] : [[left.cx + 63, cross], [x - 4, cross]]} />
         </g>
-      ) : <Down x={mid} y1={top - 8} y2={chain - 4} />}
-      <Chain x={x} y={chain} w={BW} h={BH} gap={GAP} dimOthers={false} on={lab.changed} items={lab.blocks.map((b, i) => [b, lab.changed.includes(i) ? 'orange' : 'gray'] as const)} />
-      <Down x={mid} y1={end + 4} y2={end + 26} />
-      <TokenRow row={lab.output} y={end + 30} />
+      )}
+      <Down x={mid} y1={(decoder ? tokenH(decoder.row, right.w) : top) + 4} y2={chain - 4} />
+      {lab.blocks.map((b, i) => {
+        const y = chain + i * (BH + GAP);
+        const on = lab.changed.includes(i);
+        return (
+          <g key={b}>
+            <Box x={x} y={y} w={w} h={BH} t={b} size={Math.min(15, (w - 18) / (b.length * 0.6))} tone={on ? 'orange' : 'gray'} strong={on} />
+            <Down x={mid} y1={y + BH + 3} y2={i < lab.blocks.length - 1 ? y + BH + GAP - 3 : end + 28} />
+          </g>
+        );
+      })}
+      <TokenBlock row={lab.output} cx={decoder ? Math.min(mid, W / 2) : W / 2} y={end + 32} />
     </Fig>
   );
 }
 
 function ForkFigure({ lab, notes }: { lab: Lab; notes: readonly string[] }) {
-  const n = lab.blocks.length;
-  const w = (SPAN - 16 * (n - 1)) / n;
-  const xs = lab.blocks.map((_, i) => X0 + i * (w + 16));
+  const w = 300;
+  const x = (W - w) / 2 + 20;
+  const top = tokenH(lab.input, W - 16);
+  const h = 54;
+  const first = top + 40;
+  const end = first + lab.blocks.length * (h + 12) - 12;
+  const [railIn, railOut] = [x - 30, x + w + 30];
   return (
-    <Fig h={256} label={`Input ${lab.input.items.join(' ')}, đi qua ${lab.blocks.join(' và ')}, output ${lab.output.items.join(' ')}`}>
-      <TokenRow row={lab.input} y={6} />
-      {xs.map((x, i) => (
-        <g key={x}>
-          <Down x={x + w / 2} y1={48} y2={82} />
-          <Box x={x} y={86} w={w} h={64} t={lab.blocks[i]} sub={notes[i]} tone="orange" strong />
-          <Down x={x + w / 2} y1={154} y2={188} />
-        </g>
-      ))}
-      <TokenRow row={lab.output} y={192} />
+    <Fig w={W} h={end + 40 + tokenH(lab.output, W - 16) + 4} max="max-w-lg" label={figureLabel(lab)}>
+      <TokenBlock row={lab.input} cx={W / 2} y={0} />
+      <Arrow pts={[[W / 2, top + 4], [W / 2, top + 20], [railIn, top + 20], [railIn, end - h / 2]]} head={false} />
+      <Arrow pts={[[railOut, first + h / 2], [railOut, end + 18], [W / 2, end + 18], [W / 2, end + 36]]} />
+      {lab.blocks.map((b, i) => {
+        const y = first + i * (h + 12);
+        return (
+          <g key={b}>
+            <Arrow pts={[[railIn, y + h / 2], [x - 4, y + h / 2]]} />
+            <Box x={x} y={y} w={w} h={h} t={b} sub={notes[i]} tone="orange" strong />
+            <Arrow pts={[[x + w + 3, y + h / 2], [railOut, y + h / 2]]} head={false} />
+          </g>
+        );
+      })}
+      <TokenBlock row={lab.output} cx={W / 2} y={end + 40} />
     </Fig>
   );
 }
 
-export function LabTable({ rows }: { rows: Pick<Lab, 'problem' | 'keep' | 'change' | 'metric' | 'see'> }) {
+/** Opening page of a lab: what it does on the left, the picture on the right. */
+export const LabSplit = ({ rows, children }: { rows: LabRows; children: React.ReactNode }) => (
+  <div className="grid items-center gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+    <LabTable rows={rows} />
+    {children}
+  </div>
+);
+
+type LabRows = Pick<Lab, 'problem' | 'keep' | 'change' | 'metric' | 'see'>;
+
+function LabTable({ rows }: { rows: LabRows }) {
   return (
     <Table head={['Trong\u00a0lab\u00a0này', '']} rows={[
       ...(rows.problem ? [['Bài toán', rows.problem]] : []),
@@ -115,10 +167,9 @@ export function LabTable({ rows }: { rows: Pick<Lab, 'problem' | 'keep' | 'chang
 }
 
 const LabIntro = ({ lab }: { lab: Lab }) => (
-  <div className="space-y-6">
+  <LabSplit rows={lab}>
     {lab.fork ? <ForkFigure lab={lab} notes={lab.fork} /> : <LabFigure lab={lab} />}
-    <LabTable rows={lab} />
-  </div>
+  </LabSplit>
 );
 
 const lab = (lead: React.ReactNode, data: Lab) => slide(lead, <LabIntro lab={data} />);
@@ -189,7 +240,7 @@ export const LAB_SLIDES = {
     blocks: ['Tokenizer'],
     changed: [0],
     output: { t: 'Output', shape: '13 token', items: ['c', 'ậu', 'bé', 'đang', 'tìm', 'chiếc', 'xe', 'màu', 'đ', 'en', 'nhưng', 'không', 'thấy'], mark: [0, 1, 8, 9] },
-    problem: 'Tách ba câu tiếng Việt, tiếng Pháp và tiếng Anh. Lab này không train mô hình nào. Output ở trên là của o200k_base',
+    problem: 'Tách ba câu tiếng Việt, tiếng Pháp và tiếng Anh. Lab này không train mô hình nào. Output trong hình là của o200k_base',
     keep: 'Ba câu',
     change: 'BPE, WordPiece, Unigram tự train trên câu tiếng Pháp, rồi tokenizer có sẵn của GPT và BERT',
     metric: 'Số token của mỗi câu',

@@ -8,8 +8,8 @@ no `type` frontmatter required.)
   tokenizers first. Redrew Word Embedding around a zoom panel on the architecture
   map, merged the Token Embedding lesson into it, and removed that node. The
   PyTorch code and measured results of the labs are in `labs/transformer/`. Each
-  lab has an opening page built from those results; the embedding lab also has its
-  code pages. Synced catalog totals (1040 nodes, 588 published). Record:
+  lab has an opening page built from those results, table left and figure right; the
+  embedding and positional encoding labs also have their code pages. Synced catalog totals (1040 nodes, 588 published). Record:
   [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
 - **2026-12-25 — Transformer chapter review and expansion.** Redid lessons 1.5.1
   to 1.5.7 with numbers computed from one toy model and a complete Encoder block,

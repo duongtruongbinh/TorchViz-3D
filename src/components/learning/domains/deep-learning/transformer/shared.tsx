@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { ENC_HEADS, ENC_HEADS_W, ENC_X, showRows, showWeights, transpose } from './transformerNumbers';
 
 
@@ -136,7 +137,11 @@ export function SaVec({
   );
 }
 
+/** True while a lesson figure is reused in a Code Lab: the lab page has its own sentence, so the lead is left out. */
+export const AnchorContext = createContext(false);
+
 export function SaLeadText({ children }: { children: React.ReactNode }) {
+  if (useContext(AnchorContext)) return null;
   return (
     <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
       {children}

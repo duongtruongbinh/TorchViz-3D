@@ -1,7 +1,7 @@
 // Code Lab on the embedding space. Every number comes from labs/transformer/embedding.py.
 import results from '../../../../../../labs/transformer/results/embedding.json';
-import { B, Box, DEEP_BLUE, Down, Fig, MUTED, slide, T, type ToneName, TONES } from './kit';
-import { LabTable } from './LabVisuals';
+import { B, Box, DEEP_BLUE, Down, Fig, slide, T, type ToneName, TONES } from './kit';
+import { LabSplit } from './LabVisuals';
 
 const WORDS = results.setup.words;
 const [UNTRAINED, PRETRAINED] = results.rows;
@@ -11,24 +11,24 @@ const groupOf = (i: number) => Math.floor(i / 3);
 /** Twelve words in, two tables that turn them into vectors, one plot each. */
 function LabFigure() {
   const branches = [
-    { x: 40, t: 'Embedding tự tạo', sub: 'chưa huấn luyện', shape: '[12, 3]' },
-    { x: 470, t: 'Embedding của CamemBERT', sub: 'đã huấn luyện', shape: '[12, 768]' },
+    { x: 4, t: 'Embedding tự tạo', sub: 'chưa huấn luyện', shape: '[12, 3]' },
+    { x: 236, t: 'Embedding CamemBERT', sub: 'đã huấn luyện', shape: '[12, 768]' },
   ];
   return (
-    <Fig h={292} label="Mười hai từ tiếng Pháp đi qua hai bảng embedding, một bảng chưa huấn luyện và một bảng pretrained, cho ra hai bộ vector">
+    <Fig w={460} h={392} max="max-w-lg" label="Mười hai từ tiếng Pháp đi qua hai bảng embedding, một bảng chưa huấn luyện và một bảng pretrained, cho ra hai bộ vector">
+      <T x={230} y={14}>Input</T>
       {WORDS.map((w, i) => (
-        <Box key={w} x={8 + i * 70 + groupOf(i) * 16} y={26} w={66} h={36} rx={9} t={w} tone={GROUP_TONES[groupOf(i)]} size={w.length > 8 ? 11.5 : 14} />
+        <Box key={w} x={65 + (i % 3) * 112} y={24 + groupOf(i) * 41} w={106} h={34} rx={11} t={w} tone={GROUP_TONES[groupOf(i)]} size={14.5} />
       ))}
-      <T x={450} y={14} size={14} color={MUTED}>Input là 12 từ, 4 nhóm nghĩa</T>
       {branches.map(({ x, t, sub, shape }) => (
         <g key={t}>
-          <Down x={x + 195} y1={70} y2={104} />
-          <Box x={x} y={108} w={390} h={66} t={t} sub={sub} tone="pink" size={17} strong />
-          <Down x={x + 195} y1={180} y2={214} />
-          <Box x={x + 95} y={218} w={200} h={40} t={shape} size={16} />
+          <Down x={x + 110} y1={186} y2={214} />
+          <Box x={x} y={218} w={220} h={60} t={t} sub={sub} tone="pink" strong />
+          <Down x={x + 110} y1={283} y2={311} />
+          <Box x={x + 40} y={315} w={140} h={38} t={shape} />
         </g>
       ))}
-      <T x={450} y={284} size={14} color={MUTED}>Output là 12 vector</T>
+      <T x={230} y={384}>Output là 12 vector</T>
     </Fig>
   );
 }
@@ -92,19 +92,18 @@ const Heatmaps = () => (
 
 export const EMBEDDING_LAB_SLIDES = {
   'lab-embedding': slide(<>Đưa cùng 12 từ qua hai bảng <B>Embedding</B>, một bảng chưa huấn luyện và một bảng pretrained, rồi xem các từ nằm ở đâu.</>, (
-    <div className="space-y-6">
+    <LabSplit rows={{
+      keep: '12 từ tiếng Pháp, chia 4 nhóm nghĩa',
+      change: 'Bảng embedding tự tạo có 3 chiều, bảng của CamemBERT có 768 chiều',
+      metric: 'Vị trí sau PCA, và cosine giữa các từ',
+      see: [
+        'Chưa huấn luyện thì các từ cùng nhóm nằm rải rác',
+        'Pretrained thì mỗi nhóm nghĩa tụ lại một chỗ',
+        'Tăng số chiều mà không huấn luyện thì các từ vẫn rải rác',
+      ],
+    }}>
       <LabFigure />
-      <LabTable rows={{
-        keep: '12 từ tiếng Pháp, chia 4 nhóm nghĩa',
-        change: 'Bảng embedding tự tạo có 3 chiều, bảng của CamemBERT có 768 chiều',
-        metric: 'Vị trí sau PCA, và cosine giữa các từ',
-        see: [
-          'Chưa huấn luyện thì các từ cùng nhóm nằm rải rác',
-          'Pretrained thì mỗi nhóm nghĩa tụ lại một chỗ',
-          'Tăng số chiều mà không huấn luyện thì các từ vẫn rải rác',
-        ],
-      }} />
-    </div>
+    </LabSplit>
   )),
   'el-untrained-plot': () => <Plot row={UNTRAINED} />,
   'el-pretrained-plot': () => <Plot row={PRETRAINED} labels={PRETRAINED_LABELS} />,

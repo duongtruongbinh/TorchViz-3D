@@ -303,7 +303,10 @@ Thousands use a no-break space and decimals a point.
 Code Labs (`transformer-*-code-lab`) follow the lesson they test and reuse one
 French to English sentence set, each changing one thing. `LabVisuals.tsx` draws
 their opening page from one data record per lab. The PyTorch code and its
-measured results are in `labs/transformer/` (`results/*.json`).
+measured results are in `labs/transformer/` (`results/*.json`). On the code pages,
+`<TransformerVisual slide="..." anchor />` repeats the lesson figure, smaller and
+without its lead sentence, before the code that checks what the figure claims.
+Code on a page is run verbatim before its output is pasted.
 
 Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
 `decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and

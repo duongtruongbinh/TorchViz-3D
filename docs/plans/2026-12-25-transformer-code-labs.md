@@ -153,6 +153,18 @@ Mỗi lab chỉ tự viết đúng phần nó dạy, còn lại gọi thư việ
 
 Cách chia việc: người điều phối viết plan, dữ liệu chung, tách bài, TOC và wiki. Ba sub-agent viết và chạy thí nghiệm cho ba nhóm lab, mỗi người chỉ sửa file của lab mình. Điều "Sẽ thấy" trên trang đầu lấy từ kết quả chạy thật.
 
+# Bản sửa 3: trang code và hình neo
+
+Người dùng yêu cầu viết trang code cho 17 lab còn lại, theo mẫu Lab không gian Embedding, và góp ý: trước mỗi lần kiểm tra một hiện tượng, dùng lại hình của bài lý thuyết làm neo.
+
+Một trang kiểm tra có thứ tự: tiêu đề, một hai câu nhắc hiện tượng, hình neo, code, output thật, một câu kết luận nếu cần.
+
+- `<TransformerVisual slide="..." anchor />` vẽ lại hình của bài lý thuyết, nhỏ hơn và bỏ câu dẫn của slide đó, vì trang lab đã có câu riêng.
+- Chỉ đặt hình neo khi hình nói đúng hiện tượng sắp kiểm tra. Trang chuẩn bị dữ liệu hay định nghĩa mô hình không cần.
+- Dữ liệu và vòng lặp train nằm ở `labs/transformer/data.py`, `common.py`, `gloss.py`. Trang đầu của phần code tải các file này từ nhánh `main` của repo, nên link chỉ chạy sau khi nhánh được merge. Phần code trên trang chỉ giữ thành phần đang học.
+- Code trên trang được chạy nguyên văn trước khi ghi output.
+- Làm mẫu hai lab: thêm hình neo vào Lab không gian Embedding, viết đủ trang code cho Lab Positional Encoding. Người dùng duyệt xong mới làm 16 lab còn lại.
+
 # Trang đầu của mỗi lab
 
 Cùng một khung ngắn, theo `learning-lab-authoring.md`, có một câu ví dụ thật:
@@ -195,7 +207,6 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - Lab tổng kết trên dữ liệu dịch thật với GPU; lab cho MoE, LoRA, quantization, induction head. Có thể làm đợt sau trên cùng bài toán này.
 - Chạy PyTorch trong trình duyệt. Lab chạy ở notebook như các Code Lab hiện có.
 - Bản tiếng Anh, push, mở PR.
-- Trang code trong MDX làm sau khi người dùng xem cấu trúc mới và số liệu.
 
 # Execution log
 
@@ -226,3 +237,6 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-25: Theo góp ý, trang 15 đến 18 bài Word Embedding đặt ma trận số trong khung phóng to, đồ thị điểm và các mũi tên nằm ngoài khung. Hai chiều đầu của mỗi hàng đúng bằng tọa độ của điểm. Trang PCA dùng số thật của bốn từ trong CamemBERT. Nhãn trục đổi thành "Chiều thứ nhất/hai của vector".
 - 2026-12-25: Theo yêu cầu người dùng, gộp bài Token Embedding vào Word Embedding rồi xóa node `token-embedding-deep-dive`. Sáu trang mới theo khung phóng to nói One-Hot, tổng trọng số, hàm Linear, tính cho "étudiant", lấy thẳng một hàng bằng `nn.Embedding`, và học cùng Transformer. Các ý còn lại của bài cũ (số hàng, số cột, quy mô thật, dùng chung ma trận) đã có sẵn. Bài Word Embedding có 24 trang, chương còn 52 node (34 bài, 18 lab), MDX từ 1.5.14 trở đi lùi một số. Xóa các hình không còn bài nào dùng trong `EmbeddingVisuals.tsx`.
 - 2026-12-25: Đủ kết quả của 18 lab, mọi trang mở đầu lấy số từ `labs/transformer/results`. Những điều khác bản chạy thử. LSTM vẫn đúng khoảng 96% ở câu 1 mệnh đề, chỉ thua khi câu dài. Dropout chỉ tạo khác biệt khi tập train còn 200 câu. Label Smoothing không tăng số câu đúng, chỉ làm mô hình bớt tự tin khi sai. Post-LN học được ở learning rate 0.03 nếu có warmup 80 bước. BPE với từ vựng quá lớn sai như tách theo từ.
+- 2026-12-25: Người dùng đồng ý làm trang code và góp ý dùng hình lý thuyết làm neo. Ghi thành "Bản sửa 3", làm mẫu hai lab trước.
+- 2026-12-25: Theo góp ý, trang mở đầu của 18 lab đặt bảng "Trong lab này" bên trái, hình bên phải. Hình được vẽ lại theo chiều dọc, các token xuống dòng để chữ không bị nhỏ (`LabSplit`, `TokenBlock` trong `LabVisuals.tsx`).
+- 2026-12-25: Thêm `anchor` cho `TransformerVisual`. Lab không gian Embedding có bốn hình neo (`emb-lookup`, `emb-space-before`, `emb-near-meaning`, `emb-cosine`). Lab Positional Encoding có đủ 9 trang, ba hình neo (`emb-order-problem`, `pos-enc-waves`, `emb-positional-need`). Code chạy nguyên văn, chỉ thay bước tải file bằng bản trong repo vì nhánh chưa lên `main`. Kết quả 54.1%, 100%, 100%, output của "chien" lệch 0.0 khi không có vị trí và 0.594 khi có sin và cos.

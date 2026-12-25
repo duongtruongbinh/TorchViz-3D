@@ -5,16 +5,34 @@ export const lessonMetadata = {
   title: 'Lab Positional Encoding',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Dữ liệu',
+    'Mô hình dịch từng từ',
+    'Train khi không có vị trí',
+    'Đổi chỗ hai từ',
+    'Bảng vị trí từ sin và cos',
+    'Train khi có vị trí',
+    'Đổi chỗ hai từ lần nữa',
+    'Để mô hình tự học vị trí',
   ],
   keywords: [
     'PyTorch',
     'Code Lab',
     'Positional Encoding',
+    'nn.TransformerEncoder',
+    'Learned positional embedding',
   ],
   conceptIds: [
     'tr-lab-positional-encoding',
+    'tr-pl-data',
+    'tr-pl-model',
+    'tr-pl-no-position',
+    'tr-pl-swap',
+    'tr-pl-sine-table',
+    'tr-pl-sine',
+    'tr-pl-swap-again',
+    'tr-pl-learned',
   ],
-  pageCount: 1,
+  pageCount: 9,
 };
 
 <MdxPage page={0}>
@@ -22,5 +40,224 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-positional-encoding" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dữ liệu
+
+Ba file này tạo các câu ngắn và chứa sẵn vòng lặp train. Mỗi từ tiếng Pháp đi với **đúng một từ** tiếng Anh.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py", "gloss.py"]:
+    urlretrieve(repo + name, name)
+
+from gloss import TRAIN, TEST, FR, EN
+
+french, english, _ = TRAIN[0]
+print(french)
+print(english)
+print(len(TRAIN), len(TEST))     # số câu train và số câu test
+print(len(FR), len(EN))          # số từ tiếng Pháp và tiếng Anh
+```
+
+```text
+['le', 'grand', 'chien', 'regarde', 'la', 'grande', 'fille']
+['the', 'big', 'dog', 'watches', 'the', 'big', 'girl']
+4000 1000
+38 39
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Mô hình dịch từng từ
+
+Encoder lấy từ PyTorch. Ta chỉ thay đổi **bảng vị trí** được cộng vào embedding.
+
+```python
+import torch
+from torch import nn
+
+D = 64                                       # số chiều của mỗi vector
+
+class WordTranslator(nn.Module):
+    def __init__(self, positions):
+        super().__init__()
+        self.embedding = nn.Embedding(len(FR), D)
+        self.positions = positions           # mỗi hàng là vector của một vị trí
+        layer = nn.TransformerEncoderLayer(D, nhead=4, dropout=0, batch_first=True)
+        self.encoder = nn.TransformerEncoder(layer, num_layers=1, enable_nested_tensor=False)
+        self.out = nn.Linear(D, len(EN))
+
+    def forward(self, ids):
+        x = self.embedding(ids) + self.positions[:ids.shape[1]]
+        x = self.encoder(x, src_key_padding_mask=ids == 0)
+        return self.out(x)
+```
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Train khi không có vị trí
+
+Bảng vị trí **toàn số 0** nghĩa là không cộng gì vào embedding.
+
+```python
+from gloss import run, translate_words
+
+def train(make_positions):
+    row, model = run(lambda: WordTranslator(make_positions()), steps=600, lr=3e-3, seeds=1)
+    print(f"Câu đúng: {row['sentences'][0]:.1f}%")
+    return model
+
+sentence = "la fille voit le chien et il la cherche"
+
+no_position = train(lambda: torch.zeros(32, D))
+print(translate_words(no_position, sentence))
+```
+
+```text
+Câu đúng: 54.1%
+her girl sees the dog and it her seeks
+```
+
+Câu đúng phải là "the girl sees the dog and it her seeks". Hai chữ "la" ở đầu và gần cuối câu đều thành **"her"**, vì mô hình không biết chúng đứng ở hai chỗ khác nhau.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Đổi chỗ hai từ
+
+Bài lý thuyết nói rằng đổi chỗ hai từ thì mỗi từ vẫn ra **đúng vector cũ**.
+
+<TransformerVisual slide="emb-order-problem" anchor />
+
+Ta kiểm tra điều đó trên output của mô hình, với từ "chien" ở đầu câu và ở cuối câu.
+
+```python
+def scores(model, sentence):
+    ids = torch.tensor([FR.encode(sentence.split())])
+    with torch.no_grad():
+        return model(ids)[0]                 # mỗi hàng là điểm của một từ
+
+def compare_chien(model):
+    first = scores(model, "le chien voit la fille")[1]
+    last = scores(model, "la fille voit le chien")[4]
+    return round((first - last).abs().max().item(), 3)
+
+print(compare_chien(no_position))
+```
+
+```text
+0.0
+```
+
+Chênh lệch bằng 0. Con chó nhìn hay bị nhìn thì mô hình cũng **không phân biệt được**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Bảng vị trí từ sin và cos
+
+Mỗi vị trí lấy giá trị trên **bốn đường sóng**, mỗi đường là một chiều của vector.
+
+<TransformerVisual slide="pos-enc-waves" anchor />
+
+Hàm dưới đây tính cả bảng một lần. Mỗi hàng là một vị trí.
+
+```python
+def sine_positions(length, d, base=10000):
+    pos = torch.arange(length)[:, None]
+    angle = pos / base ** (torch.arange(0, d, 2) / d)
+    table = torch.zeros(length, d)
+    table[:, 0::2] = torch.sin(angle)        # chiều 0, 2, 4, ...
+    table[:, 1::2] = torch.cos(angle)        # chiều 1, 3, 5, ...
+    return table
+
+print(sine_positions(3, 4, base=10).numpy().round(2))
+```
+
+```text
+[[ 0.    1.    0.    1.  ]
+ [ 0.84  0.54  0.31  0.95]
+ [ 0.91 -0.42  0.59  0.81]]
+```
+
+Các số khớp với hình. Hình dùng cơ số 10 cho dễ nhìn, còn mô hình bên dưới dùng cơ số 10000 như bài báo gốc.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Train khi có vị trí
+
+Giữ nguyên mọi thứ, chỉ thay bảng số 0 bằng **bảng sin và cos**.
+
+```python
+sine = train(lambda: sine_positions(32, D))
+print(translate_words(sine, sentence))
+```
+
+```text
+Câu đúng: 100.0%
+the girl sees the dog and it her seeks
+```
+
+Chữ "la" đầu câu giờ thành **"the"**, chữ "la" gần cuối vẫn là "her".
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Đổi chỗ hai từ lần nữa
+
+Khi cộng thêm vị trí, cùng một từ ở hai chỗ sẽ có **hai vector khác nhau**.
+
+<TransformerVisual slide="emb-positional-need" anchor />
+
+Chạy lại đúng phép so sánh lúc nãy cho cả hai mô hình.
+
+```python
+print(compare_chien(no_position))
+print(compare_chien(sine))
+```
+
+```text
+0.0
+0.594
+```
+
+Có vị trí thì output của "chien" ở đầu câu **khác** output của nó ở cuối câu.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Để mô hình tự học vị trí
+
+Bảng vị trí cũng có thể là **weight**. Nó bắt đầu bằng số ngẫu nhiên rồi được học cùng mô hình.
+
+```python
+learned = train(lambda: nn.Parameter(torch.randn(32, D)))
+print(translate_words(learned, sentence))
+print(compare_chien(learned))
+```
+
+```text
+Câu đúng: 100.0%
+the girl sees the dog and it her seeks
+0.563
+```
+
+Trên bộ câu này, tự học hay dùng sin và cos **đều đúng như nhau**. Lab về độ dài câu sẽ thử cả hai trên câu dài hơn câu train.
 
 </MdxPage>

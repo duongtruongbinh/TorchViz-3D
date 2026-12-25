@@ -439,8 +439,13 @@ function PosEncWavesSvg({
             />
             <line x1={x0} y1={w.yMid} x2={xMax + 10} y2={w.yMid} stroke="#E2E8F0" strokeWidth="1" />
 
-            <text x={x0 - 8} y={w.yMid - amp + 4} textAnchor="end" fontSize="9.5" fontWeight={highlightAxis === 'y' ? '800' : '600'} fill={highlightAxis === 'y' ? DEEP_BLUE : MUTED} fontFamily="monospace">+1</text>
-            <text x={x0 - 8} y={w.yMid + amp + 4} textAnchor="end" fontSize="9.5" fontWeight={highlightAxis === 'y' ? '800' : '600'} fill={highlightAxis === 'y' ? DEEP_BLUE : MUTED} fontFamily="monospace">−1</text>
+            {/* The value labels of the anchor sit where the ticks would be */}
+            {!(showSampleValues && highlightPos !== undefined) && (
+              <g>
+                <text x={x0 - 8} y={w.yMid - amp + 4} textAnchor="end" fontSize="9.5" fontWeight={highlightAxis === 'y' ? '800' : '600'} fill={highlightAxis === 'y' ? DEEP_BLUE : MUTED} fontFamily="monospace">+1</text>
+                <text x={x0 - 8} y={w.yMid + amp + 4} textAnchor="end" fontSize="9.5" fontWeight={highlightAxis === 'y' ? '800' : '600'} fill={highlightAxis === 'y' ? DEEP_BLUE : MUTED} fontFamily="monospace">−1</text>
+              </g>
+            )}
 
             {/* Track label on right */}
             <text x={xMax + 18} y={w.yMid + 4} fontSize="11" fontWeight="700" fill={w.color} fontFamily="monospace">
@@ -457,7 +462,7 @@ function PosEncWavesSvg({
                 const px = toX(t.pos);
                 const py = toY(w.yMid, val);
                 const dotSliceLit = isPosLit(t.pos);
-                const showLabel = showSampleValues && highlightDim !== undefined && lit && !Array.isArray(highlightDim) && t.pos <= 2;
+                const showLabel = showSampleValues && (dotSliceLit || (highlightDim !== undefined && lit && !Array.isArray(highlightDim) && t.pos <= 2));
                 return (
                   <g key={`${w.label}-${t.pos}`} opacity={highlightPos !== undefined ? (dotSliceLit ? 1 : 0.3) : 1}>
                     <circle cx={px} cy={py} r={dotSliceLit || (highlightDim !== undefined && lit) ? 4.8 : 3.6} fill={dotSliceLit ? w.color : '#FFFFFF'} stroke={dotSliceLit ? '#FFFFFF' : w.color} strokeWidth="2.1" />
@@ -493,6 +498,9 @@ function PosEncWavesSvg({
 }
 
 // Node 4 Slide 4: Most common method — Sinusoidal (Sin & Cos) Positional Encoding
+/** Only the four waves with their values, repeated in the Code Lab next to the same numbers printed by PyTorch. */
+export const PosEncWavesAnchor = () => <PosEncWavesSvg highlightPos={[0, 1, 2]} showSampleValues />;
+
 export function PosEncSinCosSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">

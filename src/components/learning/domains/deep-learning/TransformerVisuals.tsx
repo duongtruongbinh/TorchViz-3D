@@ -30,6 +30,7 @@ import {
   PosEncSwapSetupSlide,
   PosEncToken0SliceSlide,
   PosEncUniqueSequenceSlide,
+  PosEncWavesAnchor,
   PosEncWiderWavesSlide,
   PosEncXAxisIntroSlide,
 } from './transformer/PositionalVisuals';
@@ -79,6 +80,7 @@ import { MAP_SLIDES } from './transformer/ArchitectureMap';
 import { EMBEDDING_LAB_SLIDES } from './transformer/EmbeddingLabVisuals';
 import { EMBEDDING_ZOOM_SLIDES } from './transformer/EmbeddingZoomVisuals';
 import type { SlideFn } from './transformer/kit';
+import { AnchorContext } from './transformer/shared';
 
 // Lessons drawn with kit.tsx: one table of slides per file
 const LESSON_SLIDES = {
@@ -132,6 +134,7 @@ export type TransformerSlide =
   | 'pos-enc-token0-slice'
   | 'pos-enc-all-tokens-slice'
   | 'pos-enc-repeat-note'
+  | 'pos-enc-waves'
   | 'pos-enc-wider-waves'
   | 'pos-enc-unique-sequence'
   | 'pos-enc-final-sum'
@@ -151,7 +154,17 @@ export type TransformerSlide =
   | EdSlideId
   | keyof typeof LESSON_SLIDES;
 
-export function TransformerVisual({ slide, assetPath }: { slide: TransformerSlide; assetPath?: string }) {
+/** `anchor` repeats a lesson figure in a Code Lab, smaller and without its lead sentence. */
+export function TransformerVisual({ anchor, ...props }: { slide: TransformerSlide; assetPath?: string; anchor?: boolean }) {
+  if (!anchor) return <TransformerSlideView {...props} />;
+  return (
+    <AnchorContext.Provider value={true}>
+      <div className="mx-auto w-full max-w-2xl"><TransformerSlideView {...props} /></div>
+    </AnchorContext.Provider>
+  );
+}
+
+function TransformerSlideView({ slide, assetPath }: { slide: TransformerSlide; assetPath?: string }) {
   const uid = useId().replaceAll(':', '');
   if (isLessonSlide(slide)) return (LESSON_SLIDES[slide] as SlideFn)(uid);
   switch (slide) {
@@ -203,6 +216,8 @@ export function TransformerVisual({ slide, assetPath }: { slide: TransformerSlid
       return <PosEncToken0SliceSlide uid={uid} />;
     case 'pos-enc-all-tokens-slice':
       return <PosEncAllTokensSliceSlide uid={uid} />;
+    case 'pos-enc-waves':
+      return <PosEncWavesAnchor />;
     case 'pos-enc-repeat-note':
       return <PosEncRepeatNoteSlide uid={uid} />;
     case 'pos-enc-wider-waves':
