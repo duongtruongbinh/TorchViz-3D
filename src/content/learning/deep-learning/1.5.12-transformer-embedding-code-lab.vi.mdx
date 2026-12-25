@@ -5,6 +5,7 @@ export const lessonMetadata = {
   title: 'Lab không gian Embedding',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Bốn nhóm nghĩa',
     'Embedding chưa huấn luyện',
     'Vẽ các vector chưa huấn luyện',
     'Embedding của mô hình pretrained',
@@ -25,6 +26,7 @@ export const lessonMetadata = {
   ],
   conceptIds: [
     'tr-lab-embedding',
+    'tr-el-groups',
     'tr-el-untrained',
     'tr-el-untrained-plot',
     'tr-el-pretrained',
@@ -35,7 +37,7 @@ export const lessonMetadata = {
     'tr-el-neighbours',
     'tr-el-end',
   ],
-  pageCount: 10,
+  pageCount: 11,
 };
 
 <MdxPage page={0}>
@@ -48,6 +50,18 @@ export const lessonMetadata = {
 
 <MdxPage page={1}>
 
+## Bốn nhóm nghĩa
+
+12 từ trong lab thuộc **bốn nhóm nghĩa**, mỗi nhóm ba từ.
+
+<TransformerVisual slide="el-groups" />
+
+Các hình sau giữ đúng bốn màu này. Nếu embedding hiểu nghĩa của từ, ba từ **cùng màu** phải nằm gần nhau, ví dụ "red" phải gần "blue" hơn là gần "monday".
+
+</MdxPage>
+
+<MdxPage page={2}>
+
 ## Embedding chưa huấn luyện
 
 `nn.Embedding(12, 3)` là một bảng 12 hàng, mỗi hàng 3 số. PyTorch điền vào đó các **số ngẫu nhiên**. Đưa Token ID vào thì lấy ra đúng hàng đó.
@@ -58,10 +72,10 @@ export const lessonMetadata = {
 import torch
 from torch import nn
 
-words = ["i", "you", "he",
-         "student", "teacher", "professor",
-         "monday", "tuesday", "thursday",
-         "red", "blue", "green"]
+words = ["i", "you", "he",                      # đại từ
+         "student", "teacher", "professor",     # người ở trường
+         "monday", "tuesday", "thursday",       # thứ trong tuần
+         "red", "blue", "green"]                # màu sắc
 
 torch.manual_seed(0)
 small = nn.Embedding(12, 3)      # 12 từ, mỗi từ một vector 3 số
@@ -81,7 +95,7 @@ Output là 12 vector, mỗi vector 3 số. Vector của "i" lúc này chỉ là 
 
 </MdxPage>
 
-<MdxPage page={2}>
+<MdxPage page={3}>
 
 ## Vẽ các vector chưa huấn luyện
 
@@ -89,7 +103,7 @@ Theo bài lý thuyết, lúc chưa huấn luyện thì từ gần nghĩa vẫn *
 
 <TransformerVisual slide="emb-space-before" anchor />
 
-Ta vẽ bảng ngẫu nhiên vừa tạo. Mỗi màu là một nhóm nghĩa.
+Ta vẽ bảng ngẫu nhiên vừa tạo.
 
 <CodeToggle title="Hàm vẽ các vector bằng PCA">
 
@@ -113,11 +127,11 @@ draw(untrained)
 
 <TransformerVisual slide="el-untrained-plot" />
 
-Các từ cùng màu **nằm rải rác**, vì chưa có gì dạy bảng này nghĩa của từ. "monday" và "tuesday" nằm sát nhau chỉ là tình cờ.
+Ba từ cùng nhóm **nằm rải rác**. "red", "blue" và "green" mỗi từ một nơi, "professor" cũng nằm xa "teacher". "monday" và "tuesday" sát nhau chỉ là tình cờ, vì "thursday" không ở gần đó.
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={4}>
 
 ## Embedding của mô hình pretrained
 
@@ -148,7 +162,7 @@ Vẫn là 12 từ đó, nhưng mỗi từ giờ là một vector **768 số** đ
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={5}>
 
 ## Vẽ các vector pretrained
 
@@ -164,11 +178,13 @@ draw(pretrained)
 
 <TransformerVisual slide="el-pretrained-plot" />
 
-**Mỗi nhóm nghĩa tụ lại một chỗ**.
+Ở đây "red", "green" và "blue" nằm sát nhau, thành nhóm **màu sắc**. "monday", "tuesday" và "thursday" thành nhóm **thứ trong tuần**. Hai nhóm đại từ và người ở trường cũng vậy.
+
+Không ai cho BERT biết các nhóm này. Nó tự học được từ **văn bản**.
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={6}>
 
 ## Đo độ gần bằng cosine
 
@@ -198,11 +214,11 @@ Tính cho mọi cặp từ, ô càng đậm thì hai từ **càng gần nhau**.
 
 <TransformerVisual slide="el-cosine" />
 
-Khung màu là các từ cùng nhóm. Ở bảng pretrained, các ô trong khung **đậm hơn hẳn** bên ngoài.
+Mỗi khung màu là một nhóm, ví dụ khung cam so "red", "blue" và "green" với nhau. Ở bảng pretrained, các ô trong khung **đậm hơn hẳn** bên ngoài.
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={7}>
 
 ## Từ gần nhất của mỗi từ
 
@@ -238,7 +254,7 @@ green       he          blue
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={8}>
 
 ## Nhờ huấn luyện hay nhờ vector dài
 
@@ -269,7 +285,7 @@ Vector dài mà ngẫu nhiên thì vẫn không gom được từ cùng nhóm. V
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={9}>
 
 ## Từ gần nhất trong cả từ vựng
 
@@ -297,7 +313,7 @@ pupils 0.5
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={10}>
 
 ## Nhận xét
 

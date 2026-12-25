@@ -5,7 +5,32 @@ import { LabSplit } from './LabVisuals';
 
 const { words: WORDS, untrained: UNTRAINED, pretrained: PRETRAINED } = results;
 const GROUP_TONES: readonly ToneName[] = ['green', 'violet', 'sky', 'orange'];
+const GROUP_NAMES = ['Đại từ', 'Người ở trường', 'Thứ trong tuần', 'Màu sắc'];
 const groupOf = (i: number) => Math.floor(i / 3);
+
+/** The four groups by name, in the colours every later figure keeps. */
+const Groups = () => (
+  <Fig w={640} h={214} max="max-w-2xl" label={`Bốn nhóm nghĩa: ${GROUP_NAMES.map((name, g) => `${name} gồm ${WORDS.slice(g * 3, g * 3 + 3).join(', ')}`).join('. ')}`}>
+    {GROUP_NAMES.map((name, g) => (
+      <g key={name}>
+        <T x={170} y={34 + g * 52} size={16} anchor="end" color={TONES[GROUP_TONES[g]].text}>{name}</T>
+        {[0, 1, 2].map((j) => <Box key={j} x={194 + j * 140} y={8 + g * 52} w={128} h={42} t={WORDS[g * 3 + j]} tone={GROUP_TONES[g]} size={16} />)}
+      </g>
+    ))}
+  </Fig>
+);
+
+/** Names the colours under a figure, centred on x. */
+const Legend = ({ x, y }: { x: number; y: number }) => (
+  <g>
+    {GROUP_NAMES.map((name, g) => (
+      <g key={name}>
+        <circle cx={x - 262 + [0, 102, 258, 412][g]} cy={y - 5} r="6" fill={TONES[GROUP_TONES[g]].stroke} />
+        <T x={x - 250 + [0, 102, 258, 412][g]} y={y} size={14.5} anchor="start" color={TONES[GROUP_TONES[g]].text}>{name}</T>
+      </g>
+    ))}
+  </g>
+);
 
 /** Twelve words in, two tables that turn them into vectors, one plot each. */
 function LabFigure() {
@@ -50,7 +75,7 @@ function Plot({ row, labels = {} }: { row: typeof UNTRAINED; labels?: Record<str
   const px = (v: number) => 340 + (v - (x0 + x1) / 2) * k;
   const py = (v: number) => 170 - (v - (y0 + y1) / 2) * k;
   return (
-    <Fig w={680} h={340} max="max-w-2xl" label={`Vị trí của 12 từ sau PCA: ${WORDS.map((w, i) => `${w} ${row.points[i].join(' ')}`).join(', ')}`}>
+    <Fig w={680} h={366} max="max-w-2xl" label={`Vị trí của 12 từ sau PCA: ${WORDS.map((w, i) => `${w} ${row.points[i].join(' ')}`).join(', ')}`}>
       <rect x="8" y="8" width="664" height="324" rx="12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.6" />
       {row.points.map(([x, y], i) => {
         const c = TONES[GROUP_TONES[groupOf(i)]];
@@ -62,6 +87,7 @@ function Plot({ row, labels = {} }: { row: typeof UNTRAINED; labels?: Record<str
           </g>
         );
       })}
+      <Legend x={340} y={360} />
     </Fig>
   );
 }
@@ -84,27 +110,29 @@ function Heatmap({ x, title, row }: { x: number; title: string; row: typeof UNTR
 }
 
 const Heatmaps = () => (
-  <Fig h={344} max="max-w-4xl" label="Cosine giữa mọi cặp từ. Bảng chưa huấn luyện đậm nhạt lộn xộn, bảng pretrained chỉ đậm bên trong bốn nhóm nghĩa">
+  <Fig h={376} max="max-w-4xl" label="Cosine giữa mọi cặp từ. Bảng chưa huấn luyện đậm nhạt lộn xộn, bảng pretrained chỉ đậm bên trong bốn nhóm nghĩa">
     <Heatmap x={110} title="Chưa huấn luyện" row={UNTRAINED} />
     <Heatmap x={560} title="Pretrained" row={PRETRAINED} />
+    <Legend x={450} y={366} />
   </Fig>
 );
 
 export const EMBEDDING_LAB_SLIDES = {
   'lab-embedding': slide(<>Đưa cùng 12 từ qua hai bảng <B>Embedding</B>, một bảng chưa huấn luyện và một bảng pretrained, rồi xem các từ nằm ở đâu.</>, (
     <LabSplit rows={{
-      keep: '12 từ tiếng Anh, chia 4 nhóm nghĩa',
+      keep: '12 từ tiếng Anh thuộc 4 nhóm nghĩa, gồm đại từ, người ở trường, thứ trong tuần và màu sắc',
       change: 'Bảng embedding tự tạo có 3 chiều, bảng của BERT có 768 chiều',
       metric: 'Vị trí sau PCA, và cosine giữa các từ',
       see: [
         'Chưa huấn luyện thì các từ cùng nhóm nằm rải rác',
-        'Pretrained thì mỗi nhóm nghĩa tụ lại một chỗ',
+        'Pretrained thì ba từ cùng nhóm nằm sát nhau, như "red", "blue" và "green"',
         'Tăng số chiều mà không huấn luyện thì các từ vẫn rải rác',
       ],
     }}>
       <LabFigure />
     </LabSplit>
   )),
+  'el-groups': () => <Groups />,
   'el-untrained-plot': () => <Plot row={UNTRAINED} />,
   'el-pretrained-plot': () => <Plot row={PRETRAINED} labels={PRETRAINED_LABELS} />,
   'el-cosine': () => <Heatmaps />,
