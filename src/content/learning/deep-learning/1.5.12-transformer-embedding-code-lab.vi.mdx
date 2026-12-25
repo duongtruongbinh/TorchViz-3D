@@ -17,7 +17,7 @@ export const lessonMetadata = {
     'PyTorch',
     'Code Lab',
     'nn.Embedding',
-    'CamemBERT',
+    'BERT',
     'PCA',
     'Cosine similarity',
   ],
@@ -54,10 +54,10 @@ export const lessonMetadata = {
 import torch
 from torch import nn
 
-words = ["je", "tu", "il",
-         "étudiant", "élève", "professeur",
-         "lundi", "mardi", "jeudi",
-         "rouge", "bleu", "vert"]
+words = ["i", "you", "he",
+         "student", "teacher", "professor",
+         "monday", "tuesday", "thursday",
+         "red", "blue", "green"]
 
 torch.manual_seed(0)
 small = nn.Embedding(12, 3)      # 12 từ, mỗi từ một vector 3 số
@@ -65,7 +65,7 @@ token_ids = torch.arange(12)     # Token ID là index của từ trong words
 untrained = small(token_ids).detach()
 
 print(untrained.shape)
-print(untrained[0])              # vector của "je"
+print(untrained[0])              # vector của "i"
 ```
 
 ```text
@@ -101,7 +101,7 @@ draw(untrained)
 
 <TransformerVisual slide="el-untrained-plot" />
 
-Các từ cùng màu **nằm rải rác**, vì chưa có gì dạy bảng này nghĩa của từ. "lundi" và "mardi" nằm sát nhau chỉ là tình cờ.
+Các từ cùng màu **nằm rải rác**, vì chưa có gì dạy bảng này nghĩa của từ. "monday" và "tuesday" nằm sát nhau chỉ là tình cờ.
 
 </MdxPage>
 
@@ -109,27 +109,26 @@ Các từ cùng màu **nằm rải rác**, vì chưa có gì dạy bảng này n
 
 ## Embedding của mô hình pretrained
 
-CamemBERT là mô hình đã huấn luyện trên văn bản tiếng Pháp. Ta chỉ lấy **bảng embedding** của nó.
+BERT là mô hình đã huấn luyện trên văn bản tiếng Anh. Ta chỉ lấy **bảng embedding** của nó.
 
 ```python
 from transformers import AutoModel, AutoTokenizer
 
-name = "almanach/camembert-base"
+name = "bert-base-uncased"
 tokenizer = AutoTokenizer.from_pretrained(name)
 big = AutoModel.from_pretrained(name).get_input_embeddings()
 
-# CamemBERT viết ▁ trước token đứng đầu một từ
-token_ids = tokenizer.convert_tokens_to_ids(["▁" + word for word in words])
+token_ids = tokenizer.convert_tokens_to_ids(words)
 pretrained = big(torch.tensor(token_ids)).detach()
 
-print(big.weight.shape)          # 32 005 token, mỗi token 768 số
-print(token_ids[:3])             # Token ID của "je", "tu", "il"
+print(big.weight.shape)          # 30 522 token, mỗi token 768 số
+print(token_ids[:3])             # Token ID của "i", "you", "he"
 print(pretrained.shape)
 ```
 
 ```text
-torch.Size([32005, 768])
-[50, 150, 51]
+torch.Size([30522, 768])
+[1045, 2017, 2002]
 torch.Size([12, 768])
 ```
 
@@ -143,7 +142,7 @@ Sau khi huấn luyện, các từ gần nghĩa thường **nằm gần nhau**.
 
 <TransformerVisual slide="emb-near-meaning" anchor />
 
-Ta vẽ lại đúng 12 từ đó, lần này với bảng của CamemBERT.
+Ta vẽ lại đúng 12 từ đó, lần này với bảng của BERT.
 
 ```python
 draw(pretrained)
@@ -170,13 +169,13 @@ def cosine(vectors):
     unit = F.normalize(vectors, dim=1)   # đưa mọi vector về độ dài 1
     return unit @ unit.T                 # tích vô hướng khi đó là cosine
 
-print(cosine(untrained)[7, 8])           # "mardi" và "jeudi"
+print(cosine(untrained)[7, 8])           # "tuesday" và "thursday"
 print(cosine(pretrained)[7, 8])
 ```
 
 ```text
 tensor(-0.3350)
-tensor(0.8125)
+tensor(0.7903)
 ```
 
 Tính cho mọi cặp từ, ô càng đậm thì hai từ **càng gần nhau**.
@@ -213,26 +212,26 @@ Chỉ bảng pretrained đúng cả 12 từ. Hai bảng kia được 1 và 0 t�
 
 ## Từ gần nhất trong cả từ vựng
 
-Tìm trong toàn bộ 32 005 token, những token gần "étudiant" nhất đều là **biến thể hoặc từ gần nghĩa** của nó.
+Tìm trong toàn bộ 30 522 token, những token gần "student" nhất đều là **biến thể hoặc từ gần nghĩa** của nó.
 
 ```python
 table = F.normalize(big.weight.detach(), dim=1)
-word_id = token_ids[words.index("étudiant")]
+word_id = token_ids[words.index("student")]
 scores, ids = (table @ table[word_id]).topk(7)
 
-for score, i in zip(scores[1:], ids[1:]):    # bỏ chính từ "étudiant"
+for score, i in zip(scores[1:], ids[1:]):    # bỏ chính từ "student"
     print(tokenizer.convert_ids_to_tokens(i.item()), round(score.item(), 2))
 ```
 
 ```text
-▁étudiants 0.72
-▁étudiante 0.69
-étudiant 0.66
-▁Étudiant 0.66
-Etudiant 0.58
-▁enseignant 0.52
+students 0.75
+pupil 0.58
+classmate 0.53
+employee 0.52
+teacher 0.51
+pupils 0.5
 ```
 
-"enseignant" nghĩa là giáo viên.
+"teacher" cũng nằm trong danh sách, vì nó hay xuất hiện ở **cùng ngữ cảnh** với "student".
 
 </MdxPage>

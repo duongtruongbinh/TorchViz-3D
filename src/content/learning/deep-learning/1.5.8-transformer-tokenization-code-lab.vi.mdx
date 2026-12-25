@@ -5,18 +5,31 @@ export const lessonMetadata = {
   title: 'Lab Tokenizer và Transformer',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Dạng động từ mới',
+    'Tách theo từ',
+    'Tách theo ký tự',
+    'BPE',
+    'Từ vựng quá nhỏ hoặc quá lớn',
+    'Unigram',
   ],
   keywords: [
     'PyTorch',
     'Code Lab',
     'BPE',
-    'WordPiece',
     'Unigram',
+    'Subword',
+    'UNK',
   ],
   conceptIds: [
     'tr-lab-tokenization',
+    'tr-tkl-data',
+    'tr-tkl-word',
+    'tr-tkl-char',
+    'tr-tkl-bpe',
+    'tr-tkl-size',
+    'tr-tkl-unigram',
   ],
-  pageCount: 1,
+  pageCount: 7,
 };
 
 <MdxPage page={0}>
@@ -24,5 +37,187 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-tokenization" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dạng động từ mới
+
+Tập train có "follows" và "following", có cả "helped", nhưng **chưa bao giờ** có "followed". Tập test thì câu nào cũng có một dạng mới như vậy.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py", "task.py"]:
+    urlretrieve(repo + name, name)
+
+from data import make
+
+train = make(4000, seed=0, tenses=True)
+test = make(300, seed=2, tenses=True, new_form=True)     # câu nào cũng có một dạng động từ mới
+
+train_words = {word for english, _, _ in train for word in english}
+print("followed" in train_words)
+print("follows" in train_words, "following" in train_words, "helped" in train_words)
+```
+
+```text
+False
+True True True
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Tách theo từ
+
+Từ chưa gặp lúc train thì **không có trong từ vựng**.
+
+<TransformerVisual slide="tk-word" anchor />
+
+Hàm này train một Transformer với cách tách cho trước, rồi đo trên tập test.
+
+```python
+from task import Task
+
+sentence = "the girl followed the black dog"
+
+def try_tokenizer(name, cut):
+    task = Task(train, test, cut)
+    model = task.train()
+    length = sum(len(cut(english)) for english, _, _ in train) / len(train)
+    print(f"{name}: {len(task.en) - 3} token khác nhau, mỗi câu {length:.0f} token, "
+          f"đúng {task.score(model)}%")
+    print(task.translate(model, sentence))
+
+try_tokenizer("Theo từ", lambda words: words)
+```
+
+```text
+Theo từ: 49 token khác nhau, mỗi câu 10 token, đúng 0.0%
+cô gái
+```
+
+"followed" thành `<UNK>`. Mô hình chưa từng thấy `<UNK>` lúc train nên **không dịch nổi** câu nào.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Tách theo ký tự
+
+Tách theo ký tự thì không còn từ lạ, nhưng câu **dài hơn nhiều**.
+
+<TransformerVisual slide="tk-char" anchor />
+
+```python
+try_tokenizer("Theo ký tự", lambda words: list(" ".join(words)))
+```
+
+```text
+Theo ký tự: 22 token khác nhau, mỗi câu 48 token, đúng 62.0%
+cô gái đã theo con chó đen
+```
+
+Đã dịch được hơn một nửa số câu. Đổi lại, mỗi câu dài gần **gấp năm** lần.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## BPE
+
+BPE ghép từ mới từ **những mảnh quen thuộc**.
+
+<TransformerVisual slide="tk-sub" anchor />
+
+Ta train BPE với từ vựng 90 dòng.
+
+```python
+from tokenizers import Tokenizer, models, pre_tokenizers, trainers
+
+corpus = [" ".join(english) for english, _, _ in train]
+
+def bpe(size):
+    tokenizer = Tokenizer(models.BPE())
+    tokenizer.pre_tokenizer = pre_tokenizers.Metaspace()
+    trainer = trainers.BpeTrainer(vocab_size=size, show_progress=False)
+    tokenizer.train_from_iterator(corpus, trainer)
+    return lambda words: tokenizer.encode(" ".join(words)).tokens
+
+print(bpe(90)(["followed"]))
+try_tokenizer("BPE 90", bpe(90))
+```
+
+```text
+['▁follow', 'ed']
+BPE 90: 49 token khác nhau, mỗi câu 14 token, đúng 90.3%
+cô gái đã theo con chó đen
+```
+
+"followed" thành "follow" và "ed". Cả hai mảnh đều đã gặp lúc train, nên mô hình hiểu **việc theo** và **quá khứ**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Từ vựng quá nhỏ hoặc quá lớn
+
+Số dòng của từ vựng quyết định từ bị cắt **vụn đến mức nào**.
+
+<TransformerVisual slide="vc-grow" anchor />
+
+```python
+for size in (35, 200):
+    print(bpe(size)(["followed"]))
+    try_tokenizer(f"BPE {size}", bpe(size))
+```
+
+```text
+['▁', 'f', 'o', 'll', 'o', 'w', 'e', 'd']
+BPE 35: 33 token khác nhau, mỗi câu 32 token, đúng 87.7%
+cô gái đã theo con chó đen
+['▁follow', 'ed']
+BPE 200: 49 token khác nhau, mỗi câu 10 token, đúng 8.3%
+cô gái theo con chó đen
+```
+
+BPE 35 cắt vụn nên mỗi câu dài tới 32 token. BPE 200 gộp mọi từ lúc train thành một mảnh, nên mảnh "ed" đứng riêng **chưa từng được học** và bản dịch mất chữ "đã".
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Unigram
+
+Unigram đi từ nhiều mảnh rồi **bỏ bớt**, nhưng cũng tách được từ mới thành các mảnh quen thuộc.
+
+<TransformerVisual slide="tk-unigram" anchor />
+
+```python
+import io
+import sentencepiece as spm
+
+def unigram(size):
+    file = io.BytesIO()
+    spm.SentencePieceTrainer.train(sentence_iterator=iter(corpus), model_writer=file,
+                                   vocab_size=size, model_type="unigram", minloglevel=2)
+    model = spm.SentencePieceProcessor(model_proto=file.getvalue())
+    return lambda words: model.encode(" ".join(words), out_type=str)
+
+print(unigram(55)(["followed"]))
+try_tokenizer("Unigram 55", unigram(55))
+```
+
+```text
+['▁follow', 'ed']
+Unigram 55: 41 token khác nhau, mỗi câu 23 token, đúng 99.3%
+cô gái đã theo con chó đen
+```
+
+Unigram cắt mỗi câu thành 23 token, nhiều hơn BPE 90, nhưng dịch đúng **gần hết**.
 
 </MdxPage>

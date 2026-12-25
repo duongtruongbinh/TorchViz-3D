@@ -47,7 +47,7 @@ export const lessonMetadata = {
 
 ## Dữ liệu
 
-Ba file này tạo các câu ngắn và chứa sẵn vòng lặp train. Mỗi từ tiếng Pháp đi với **đúng một từ** tiếng Anh.
+Ba file này tạo các câu ngắn và chứa sẵn vòng lặp train. Mỗi từ tiếng Anh đi với **đúng một từ** tiếng Việt.
 
 ```python
 from urllib.request import urlretrieve
@@ -56,20 +56,20 @@ repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/
 for name in ["data.py", "common.py", "gloss.py"]:
     urlretrieve(repo + name, name)
 
-from gloss import TRAIN, TEST, FR, EN
+from gloss import TRAIN, TEST, EN, VI
 
-french, english, _ = TRAIN[0]
-print(french)
+english, vietnamese, _ = TRAIN[0]
 print(english)
+print(vietnamese)
 print(len(TRAIN), len(TEST))     # số câu train và số câu test
-print(len(FR), len(EN))          # số từ tiếng Pháp và tiếng Anh
+print(len(EN), len(VI))          # số từ tiếng Anh và tiếng Việt
 ```
 
 ```text
-['le', 'grand', 'chien', 'regarde', 'la', 'grande', 'fille']
-['the', 'big', 'dog', 'watches', 'the', 'big', 'girl']
+['the', 'fairy', 'wants', 'the', 'king', 'because', 'she', 'is', 'small']
+['bà', 'tiên', 'muốn', 'ông', 'vua', 'vì', 'bà', 'là', 'nhỏ']
 4000 1000
-38 39
+43 42
 ```
 
 </MdxPage>
@@ -89,11 +89,11 @@ D = 64                                       # số chiều của mỗi vector
 class WordTranslator(nn.Module):
     def __init__(self, positions):
         super().__init__()
-        self.embedding = nn.Embedding(len(FR), D)
+        self.embedding = nn.Embedding(len(EN), D)
         self.positions = positions           # mỗi hàng là vector của một vị trí
         layer = nn.TransformerEncoderLayer(D, nhead=4, dropout=0, batch_first=True)
         self.encoder = nn.TransformerEncoder(layer, num_layers=1, enable_nested_tensor=False)
-        self.out = nn.Linear(D, len(EN))
+        self.out = nn.Linear(D, len(VI))
 
     def forward(self, ids):
         x = self.embedding(ids) + self.positions[:ids.shape[1]]
@@ -117,18 +117,18 @@ def train(make_positions):
     print(f"Câu đúng: {row['sentences'][0]:.1f}%")
     return model
 
-sentence = "la fille voit le chien et il la cherche"
+sentence = "the girl sees the black dog and it follows her"
 
 no_position = train(lambda: torch.zeros(32, D))
 print(translate_words(no_position, sentence))
 ```
 
 ```text
-Câu đúng: 54.1%
-her girl sees the dog and it her seeks
+Câu đúng: 0.0%
+con gái thấy con đen chó và nó theo cô
 ```
 
-Câu đúng phải là "the girl sees the dog and it her seeks". Hai chữ "la" ở đầu và gần cuối câu đều thành **"her"**, vì mô hình không biết chúng đứng ở hai chỗ khác nhau.
+Cả hai chữ "the" đều thành **"con"**, vì mô hình không biết chữ nào đứng ngay trước "girl".
 
 </MdxPage>
 
@@ -140,20 +140,20 @@ Bài lý thuyết nói rằng đổi chỗ hai từ thì mỗi từ vẫn ra **�
 
 <TransformerVisual slide="emb-order-problem" anchor />
 
-Ta kiểm tra điều đó trên output của mô hình, với từ "chien" ở đầu câu và ở cuối câu.
+Ta kiểm tra điều đó trên output của mô hình, với từ "dog" ở đầu câu và ở cuối câu.
 
 ```python
 def scores(model, sentence):
-    ids = torch.tensor([FR.encode(sentence.split())])
+    ids = torch.tensor([EN.encode(sentence.split())])
     with torch.no_grad():
         return model(ids)[0]                 # mỗi hàng là điểm của một từ
 
-def compare_chien(model):
-    first = scores(model, "le chien voit la fille")[1]
-    last = scores(model, "la fille voit le chien")[4]
+def compare_dog(model):
+    first = scores(model, "the dog sees the girl")[1]
+    last = scores(model, "the girl sees the dog")[4]
     return round((first - last).abs().max().item(), 3)
 
-print(compare_chien(no_position))
+print(compare_dog(no_position))
 ```
 
 ```text
@@ -209,10 +209,10 @@ print(translate_words(sine, sentence))
 
 ```text
 Câu đúng: 100.0%
-the girl sees the dog and it her seeks
+cô gái thấy con đen chó và nó theo cô
 ```
 
-Chữ "la" đầu câu giờ thành **"the"**, chữ "la" gần cuối vẫn là "her".
+Chữ "the" đầu câu giờ thành **"cô"**, chữ "the" thứ hai vẫn là "con".
 
 </MdxPage>
 
@@ -227,16 +227,16 @@ Khi cộng thêm vị trí, cùng một từ ở hai chỗ sẽ có **hai vector
 Chạy lại đúng phép so sánh lúc nãy cho cả hai mô hình.
 
 ```python
-print(compare_chien(no_position))
-print(compare_chien(sine))
+print(compare_dog(no_position))
+print(compare_dog(sine))
 ```
 
 ```text
 0.0
-0.594
+0.545
 ```
 
-Có vị trí thì output của "chien" ở đầu câu **khác** output của nó ở cuối câu.
+Có vị trí thì output của "dog" ở đầu câu **khác** output của nó ở cuối câu.
 
 </MdxPage>
 
@@ -249,13 +249,13 @@ Bảng vị trí cũng có thể là **weight**. Nó bắt đầu bằng số ng
 ```python
 learned = train(lambda: nn.Parameter(torch.randn(32, D)))
 print(translate_words(learned, sentence))
-print(compare_chien(learned))
+print(compare_dog(learned))
 ```
 
 ```text
 Câu đúng: 100.0%
-the girl sees the dog and it her seeks
-0.563
+cô gái thấy con đen chó và nó theo cô
+1.09
 ```
 
 Trên bộ câu này, tự học hay dùng sin và cos **đều đúng như nhau**. Lab về độ dài câu sẽ thử cả hai trên câu dài hơn câu train.

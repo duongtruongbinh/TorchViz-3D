@@ -2,7 +2,7 @@
 title: "Chương 1.5 Transformer: chuỗi Code Lab trên một bài toán chung"
 status: executing
 created: 2026-12-25T21:00:00+07:00
-updated: 2026-12-25T17:45:00+07:00
+updated: 2026-12-26T09:00:00+07:00
 author: Claude Code
 task: "Lên kế hoạch implement Transformer theo flow bài học. Tạo trước các node code lab, trang đầu ghi input, output và điều sẽ thấy. Giữ chung một bài toán, thay dần từng component hoặc hàm kích hoạt để thấy accuracy tăng giảm."
 supersedes:
@@ -165,6 +165,25 @@ Một trang kiểm tra có thứ tự: tiêu đề, một hai câu nhắc hiện
 - Code trên trang được chạy nguyên văn trước khi ghi output.
 - Làm mẫu hai lab: thêm hình neo vào Lab không gian Embedding, viết đủ trang code cho Lab Positional Encoding. Người dùng duyệt xong mới làm 16 lab còn lại.
 
+# Bản sửa 4: đổi sang Anh, Việt
+
+Người dùng thấy cặp Pháp, Anh khó hình dung và chọn dịch Anh sang Việt. Mục "Bài toán chung" ở trên là bản cũ, phần này thay cho nó.
+
+| Hiện tượng trong câu | Ví dụ | Cần component nào |
+|---|---|---|
+| `the` thành từ chỉ loại, tùy danh từ | `the girl`, `the dog` → `cô gái`, `con chó` | Positional Encoding và Self-Attention |
+| `he`, `she`, `him`, `her` tùy người được nhắc tới | `her` → `cô` hoặc `bà` | Self-Attention |
+| Tính từ đổi chỗ | `the black dog` → `con chó đen` | Decoder |
+| Số từ thay đổi | `it is small` → `nó nhỏ`, `followed` → `đã theo` | Decoder |
+| Đuôi của động từ | `follows`, `followed`, `following` | Tokenizer |
+
+Câu mẫu chung là "the girl sees the black dog and it follows her". Dịch từng từ thành "cô gái thấy con đen chó và nó theo cô", dịch cả câu thành "cô gái thấy con chó đen và nó theo cô".
+
+1. Viết lại `data.py`, đổi tên biến trong các lab, chạy lại mọi lab dịch. Lab hàm kích hoạt dùng bảng tự đặt nên giữ nguyên số.
+2. Lab không gian Embedding đổi 12 từ sang tiếng Anh và dùng bảng của `bert-base-uncased`.
+3. Sửa trang mở đầu theo số mới, viết trang code cho 16 lab còn lại, làm lại hai lab mẫu.
+4. Câu "Je suis étudiant" của các bài lý thuyết giữ nguyên.
+
 # Trang đầu của mỗi lab
 
 Cùng một khung ngắn, theo `learning-lab-authoring.md`, có một câu ví dụ thật:
@@ -240,3 +259,10 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-25: Người dùng đồng ý làm trang code và góp ý dùng hình lý thuyết làm neo. Ghi thành "Bản sửa 3", làm mẫu hai lab trước.
 - 2026-12-25: Theo góp ý, trang mở đầu của 18 lab đặt bảng "Trong lab này" bên trái, hình bên phải. Hình được vẽ lại theo chiều dọc, các token xuống dòng để chữ không bị nhỏ (`LabSplit`, `TokenBlock` trong `LabVisuals.tsx`).
 - 2026-12-25: Thêm `anchor` cho `TransformerVisual`. Lab không gian Embedding có bốn hình neo (`emb-lookup`, `emb-space-before`, `emb-near-meaning`, `emb-cosine`). Lab Positional Encoding có đủ 9 trang, ba hình neo (`emb-order-problem`, `pos-enc-waves`, `emb-positional-need`). Code chạy nguyên văn, chỉ thay bước tải file bằng bản trong repo vì nhánh chưa lên `main`. Kết quả 54.1%, 100%, 100%, output của "chien" lệch 0.0 khi không có vị trí và 0.594 khi có sin và cos.
+- 2026-12-26: Người dùng duyệt mẫu trang code cho 16 lab còn lại và chọn đổi bài toán chung sang Anh, Việt. Ghi thành "Bản sửa 4".
+- 2026-12-26: Viết lại `data.py` thành bộ sinh câu Anh, Việt, thêm `task.py` cho các lab dịch cả câu, chạy lại mọi lab. Lab hàm kích hoạt giữ nguyên số vì dùng bảng tự đặt. Biến thể "bỏ dấu" của lab làm sạch văn bản chuyển sang tiếng Việt, không train nữa.
+- 2026-12-26: Đủ trang code cho 18 lab. Code của mỗi trang được chạy nguyên văn rồi mới dán output, chỉ thay bước tải file bằng bản trong repo vì nhánh chưa lên `main`. Vài dòng code dài được ngắt dòng sau khi chạy, đã so cây cú pháp để chắc là không đổi nghĩa.
+- 2026-12-26: Trang mở đầu ghi trung bình nhiều seed, trang code ghi một lần chạy, nên hai chỗ có thể lệch vài phần trăm. Ví dụ LSTM với câu 2 mệnh đề là 51% trung bình và 34% ở trang code.
+- 2026-12-26: Những điều khác bản tiếng Pháp. Không có vị trí thì đúng 0% thay vì 54%, vì câu nào cũng có hai chữ "the" dịch khác nhau. Không có Causal Mask thì còn khoảng 3% thay vì 17%. RoPE đúng 94% ở câu dài hơn lúc train.
+- 2026-12-26: Câu ví dụ "followed" ở lab Encoder-Decoder đổi thành "called", vì "followed" là dạng cố tình không cho vào tập train. Hình neo của bài RNN và bài Self-Attention nay cũng ẩn câu dẫn khi dùng trong lab (`SaLeadText`).
+- 2026-12-26: Kiểm tra: `tsc`, `biome`, 195 test, build, `check:catalog-stats` đều đạt. Đã xem ảnh chụp trong ứng dụng của mọi trang 18 lab. Số giây ở lab RNN và lab Decoder-only được đo lại lúc máy không chạy việc khác. Chưa thử đường tải file từ `main`, vì nhánh chưa merge.

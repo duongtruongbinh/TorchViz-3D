@@ -11,9 +11,9 @@ from data import make
 SEEDS, STEPS, D, LAYERS = range(5), 120, 48, 6
 train = make(3000, 0)
 test = make(400, 1, exclude=train)
-fr_vocab, en_vocab = Vocab([e[0] for e in train]), Vocab([e[1] for e in train])
-src, tgt = pad([fr_vocab.encode(e[0]) for e in train]), pad([en_vocab.encode(e[1]) for e in train])
-test_src, test_tgt = pad([fr_vocab.encode(e[0]) for e in test]), pad([en_vocab.encode(e[1]) for e in test])
+en_vocab, vi_vocab = Vocab([e[0] for e in train]), Vocab([e[1] for e in train])
+src, tgt = pad([en_vocab.encode(e[0]) for e in train]), pad([vi_vocab.encode(e[1]) for e in train])
+test_src, test_tgt = pad([en_vocab.encode(e[0]) for e in test]), pad([vi_vocab.encode(e[1]) for e in test])
 
 
 class Block(nn.Module):
@@ -34,15 +34,15 @@ class Block(nn.Module):
 
 
 class Tagger(nn.Module):
-    """One English word for each French word."""
+    """One Vietnamese word for each English word."""
 
     def __init__(self, where, norm=nn.LayerNorm):
         super().__init__()
-        self.embed = nn.Embedding(len(fr_vocab), D, PAD)
+        self.embed = nn.Embedding(len(en_vocab), D, PAD)
         nn.init.normal_(self.embed.weight, std=D ** -0.5)
         self.blocks = nn.ModuleList(Block(where, norm) for _ in range(LAYERS))
         self.last = norm(D) if where == "pre" else nn.Identity()  # Pre-LN needs one more at the end
-        self.out = nn.Linear(D, len(en_vocab))
+        self.out = nn.Linear(D, len(vi_vocab))
 
     def forward(self, ids):
         x = self.embed(ids) * math.sqrt(D) + positions(ids.shape[1], D)

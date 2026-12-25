@@ -7,73 +7,73 @@
   "layers": "5, or 2 + 2",
   "lr": 0.002,
   "kinds": {
-   "same": 44,
-   "order": 74,
-   "extra": 282
+   "same": 30,
+   "order": 66,
+   "extra": 304
   },
   "examples": [
    {
-    "french": "la fleur porte le petit livre",
-    "correct": "the flower carries the small book",
-    "encoder only": "the flower carries the small book",
-    "encoder + decoder": "the flower carries the small book",
-    "no positions": "the small book carries the flower"
+    "english": "the girl is not helping the bird",
+    "correct": "cô gái đang không giúp con chim",
+    "encoder only": "cô gái đang không giúp con chim",
+    "encoder + decoder": "cô gái đang không giúp con chim",
+    "no positions": "con chim đang không giúp cô gái"
    },
    {
-    "french": "la pomme garde le grand livre car elle est petite",
-    "correct": "the apple keeps the big book because it is small",
-    "encoder only": "the apple keeps the big book because it is small",
-    "encoder + decoder": "the apple keeps the big book because it is small",
-    "no positions": "the big book keeps the apple because it is small"
+    "english": "the fairy paints the cake and she cleans it",
+    "correct": "bà tiên vẽ cái bánh và bà rửa nó",
+    "encoder only": "bà tiên vẽ cái bánh và bà rửa nó",
+    "encoder + decoder": "bà tiên vẽ cái bánh và bà rửa nó",
+    "no positions": "bà tiên rửa cái bánh và bà vẽ nó"
    },
    {
-    "french": "la reine cherche le livre car elle est verte",
-    "correct": "the queen seeks the book because she is green",
-    "encoder only": "the queen seeks the book because she is green",
-    "encoder + decoder": "the queen seeks the book because she is green",
-    "no positions": "the queen seeks the book because she is green"
+    "english": "the cat is helping the girl",
+    "correct": "con mèo đang giúp cô gái",
+    "encoder only": "con mèo đang giúp cô gái",
+    "encoder + decoder": "con mèo đang giúp cô gái",
+    "no positions": "cô gái đang giúp con mèo"
    },
    {
-    "french": "le chien porte la petite reine et elle le garde",
-    "correct": "the dog carries the small queen and she keeps it",
-    "encoder only": "the dog carries the small queen and she it keeps",
-    "encoder + decoder": "the dog carries the small queen and she keeps it",
-    "no positions": "the small queen keeps the dog and she carries it"
+    "english": "the big girl is not following the small king",
+    "correct": "cô gái to đang không theo ông vua nhỏ",
+    "encoder only": "cô to gái đang không theo ông nhỏ vua",
+    "encoder + decoder": "cô gái to đang không theo ông vua nhỏ",
+    "no positions": "cô gái nhỏ đang không theo ông vua to"
    },
    {
-    "french": "le gâteau ne regarde pas la petite voiture",
-    "correct": "the cake does not watch the small car",
-    "encoder only": "the cake does watch not the small car",
-    "encoder + decoder": "the cake does not watch the small car",
-    "no positions": "the cake does not watch the small car"
+    "english": "the bird is not helping the small king and it is cleaning him",
+    "correct": "con chim đang không giúp ông vua nhỏ và nó đang rửa ông",
+    "encoder only": "con chim đang không giúp ông nhỏ vua và nó đang rửa ông",
+    "encoder + decoder": "con chim đang không giúp ông vua nhỏ và nó đang rửa ông",
+    "no positions": "con chim đang giúp ông vua nhỏ và nó đang không rửa ông"
    },
    {
-    "french": "le livre blanc montre la grande voiture et il ne la garde pas",
-    "correct": "the white book shows the big car and it does not keep it",
-    "encoder only": "the book white shows the big car and it does it keep not",
-    "encoder + decoder": "the white book shows the big car and it does not keep it",
-    "no positions": "the big car does not keep the white book and it shows it"
+    "english": "the big girl is cleaning the boy and he follows her",
+    "correct": "cô gái to đang rửa cậu bé và cậu theo cô",
+    "encoder only": "cô to gái đang rửa cậu bé và cậu theo cô",
+    "encoder + decoder": "cô gái to đang rửa cậu bé và cậu theo cô",
+    "no positions": "cậu bé to đang rửa cô gái và cậu theo cô"
    },
    {
-    "french": "la fille verte ne gardait pas le grand roi et elle le regardera",
-    "correct": "the green girl was not keeping the big king and she will watch him",
-    "encoder only": "the girl green does keeping not the big king and she him watch",
-    "encoder + decoder": "the green girl was not keeping the big king and she will watch him",
-    "no positions": "the big king was keeping the green girl and she will not watch him"
+    "english": "the boy is helping the big dog because he is big",
+    "correct": "cậu bé đang giúp con chó to vì cậu to",
+    "encoder only": "cậu bé đang giúp con to chó vì cậu là to",
+    "encoder + decoder": "cậu bé đang giúp con chó to vì cậu to",
+    "no positions": "con chó đang giúp cậu bé to vì cậu to"
    },
    {
-    "french": "le petit garçon cherchait la fleur car elle est blanche",
-    "correct": "the small boy was seeking the flower because it is white",
-    "encoder only": "the small boy seeking the flower because it is white",
-    "encoder + decoder": "the small boy was seeking the flower because it is white",
-    "no positions": "the small boy was seeking the flower because it is white"
+    "english": "the small girl pulls the flower because she is small",
+    "correct": "cô gái nhỏ kéo bông hoa vì cô nhỏ",
+    "encoder only": "cô nhỏ gái kéo bông hoa vì cô là nhỏ",
+    "encoder + decoder": "cô gái nhỏ kéo bông hoa vì cô nhỏ",
+    "no positions": "cô gái nhỏ kéo bông hoa vì cô nhỏ"
    },
    {
-    "french": "la pomme verte ne montrait pas le gâteau et il la portera",
-    "correct": "the green apple was not showing the cake and it will carry it",
-    "encoder only": "the apple green does showing not the cake and it it carry",
-    "encoder + decoder": "the green apple was not showing the cake and it will carry it",
-    "no positions": "the cake was not showing the green apple and it will carry it"
+    "english": "the small girl follows the bird because she is big",
+    "correct": "cô gái nhỏ theo con chim vì cô to",
+    "encoder only": "cô nhỏ gái theo con chim vì cô là to",
+    "encoder + decoder": "cô gái nhỏ theo con chim vì cô to",
+    "no positions": "con chim theo cô gái nhỏ vì cô to"
    }
   ]
  },
@@ -81,13 +81,13 @@
   {
    "variant": "encoder only",
    "exact": {
-    "mean": 11.0,
-    "min": 11.0,
-    "max": 11.0,
+    "mean": 7.5,
+    "min": 7.5,
+    "max": 7.5,
     "seeds": [
-     11.0,
-     11.0,
-     11.0
+     7.5,
+     7.5,
+     7.5
     ]
    },
    "same": {
@@ -121,16 +121,16 @@
     ]
    },
    "seconds": {
-    "mean": 28.37,
-    "min": 25.96,
-    "max": 32.16,
+    "mean": 38.3,
+    "min": 35.42,
+    "max": 39.94,
     "seeds": [
-     32.16,
-     26.99,
-     25.96
+     39.54,
+     35.42,
+     39.94
     ]
    },
-   "params": 256177
+   "params": 256108
   },
   {
    "variant": "encoder + decoder",
@@ -175,70 +175,70 @@
     ]
    },
    "seconds": {
-    "mean": 24.22,
-    "min": 23.21,
-    "max": 25.84,
+    "mean": 66.5,
+    "min": 59.02,
+    "max": 77.82,
     "seeds": [
-     23.62,
-     23.21,
-     25.84
+     59.02,
+     77.82,
+     62.67
     ]
    },
-   "params": 243121
+   "params": 242732
   },
   {
    "variant": "no positions",
    "exact": {
-    "mean": 33.75,
-    "min": 32.5,
-    "max": 36.25,
+    "mean": 38.92,
+    "min": 38.0,
+    "max": 40.25,
     "seeds": [
-     36.25,
-     32.5,
-     32.5
+     38.0,
+     40.25,
+     38.5
     ]
    },
    "same": {
-    "mean": 43.94,
-    "min": 38.64,
-    "max": 47.73,
+    "mean": 44.44,
+    "min": 40.0,
+    "max": 46.67,
     "seeds": [
-     47.73,
-     45.45,
-     38.64
+     40.0,
+     46.67,
+     46.67
     ]
    },
    "order": {
-    "mean": 38.74,
-    "min": 35.14,
-    "max": 40.54,
+    "mean": 40.4,
+    "min": 36.36,
+    "max": 43.94,
     "seeds": [
-     40.54,
-     35.14,
-     40.54
+     36.36,
+     40.91,
+     43.94
     ]
    },
    "extra": {
-    "mean": 30.85,
-    "min": 29.43,
-    "max": 33.33,
+    "mean": 38.05,
+    "min": 36.51,
+    "max": 39.47,
     "seeds": [
-     33.33,
-     29.79,
-     29.43
+     38.16,
+     39.47,
+     36.51
     ]
    },
    "seconds": {
-    "mean": 24.1,
-    "min": 21.78,
-    "max": 25.65,
+    "mean": 58.18,
+    "min": 46.03,
+    "max": 70.94,
     "seeds": [
-     24.86,
-     25.65,
-     21.78
+     57.57,
+     70.94,
+     46.03
     ]
    },
-   "params": 243121
+   "params": 242732
   }
  ]
 }

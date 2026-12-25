@@ -42,17 +42,17 @@ class Block(nn.Module):
 
 
 class Tagger(nn.Module):
-    """One English word for each French word."""
+    """One Vietnamese word for each English word."""
 
     def __init__(self, kind, d=D, heads=4, kv_heads=4):
         super().__init__()
         self.kind = kind
-        self.embed = nn.Embedding(len(fr_vocab), d, PAD)
+        self.embed = nn.Embedding(len(en_vocab), d, PAD)
         nn.init.normal_(self.embed.weight, std=d ** -0.5)
         if kind == "learned":
             self.table = nn.Parameter(torch.randn(64, d))
         self.blocks = nn.ModuleList(Block(d, heads, kv_heads, kind == "RoPE") for _ in range(LAYERS))
-        self.norm, self.out = nn.LayerNorm(d), nn.Linear(d, len(en_vocab))
+        self.norm, self.out = nn.LayerNorm(d), nn.Linear(d, len(vi_vocab))
 
     def forward(self, ids):
         x = self.embed(ids) * math.sqrt(self.embed.embedding_dim)
@@ -65,7 +65,7 @@ class Tagger(nn.Module):
 
 
 def encode(examples):
-    return (pad([fr_vocab.encode(e[0]) + [EOS] for e in examples]), pad([en_vocab.encode(e[1]) + [EOS] for e in examples]))
+    return (pad([en_vocab.encode(e[0]) + [EOS] for e in examples]), pad([vi_vocab.encode(e[1]) + [EOS] for e in examples]))
 
 
 def train_model(seed, src, tgt, steps, **kw):
@@ -85,7 +85,7 @@ def score(model, examples):
 
 one, two = make(3000, 0), make(3000, 5, clauses=2)
 train = one + two
-fr_vocab, en_vocab = Vocab([e[0] for e in train]), Vocab([e[1] for e in train])
+en_vocab, vi_vocab = Vocab([e[0] for e in train]), Vocab([e[1] for e in train])
 tests = {k: make(400, 10 + k, clauses=k, exclude=train) for k in (1, 2, 3)}
 src, tgt = encode(train)
 rows, outputs = [], {}
@@ -111,9 +111,9 @@ for kv_heads in (8, 2, 1):
                  "cache_numbers_per_word": LAYERS * 2 * kv_heads * 64 // 8})
     print(rows[-1], flush=True)
 
-read = lambda ids, n: " ".join(en_vocab.words[i] for i in ids[:n].tolist())
-examples = [{"french": " ".join(fr), "correct": " ".join(gloss), **{n: read(g[i], len(fr)) for n, g in outputs.items()}}
-            for i, (fr, gloss, _) in enumerate(tests[3][:6])]
+read = lambda ids, n: " ".join(vi_vocab.words[i] for i in ids[:n].tolist())
+examples = [{"english": " ".join(en), "correct": " ".join(gloss), **{n: read(g[i], len(en)) for n, g in outputs.items()}}
+            for i, (en, gloss, _) in enumerate(tests[3][:6])]
 save("position_length", {"train": len(train), "test": 400, "steps": STEPS, "d": D, "layers": LAYERS, "lr": 2e-3,
                          "longest_training_sentence": max(len(e[0]) for e in train),
                          "longest_test_sentence": max(len(e[0]) for e in tests[3]), "examples": examples}, rows)

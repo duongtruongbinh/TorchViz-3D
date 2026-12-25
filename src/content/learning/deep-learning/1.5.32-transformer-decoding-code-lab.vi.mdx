@@ -5,6 +5,13 @@ export const lessonMetadata = {
   title: 'Lab cách chọn từ',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Một câu có nhiều bản dịch',
+    'Xác suất của từ tiếp theo',
+    'Greedy',
+    'Beam Search',
+    'Đo trên cả tập test',
+    'Temperature',
+    'Top-p',
   ],
   keywords: [
     'PyTorch',
@@ -12,11 +19,19 @@ export const lessonMetadata = {
     'Greedy',
     'Beam Search',
     'Temperature',
+    'Top-p',
   ],
   conceptIds: [
     'tr-lab-decoding',
+    'tr-del-options',
+    'tr-del-model',
+    'tr-del-greedy',
+    'tr-del-beam',
+    'tr-del-score',
+    'tr-del-temperature',
+    'tr-del-topp',
   ],
-  pageCount: 1,
+  pageCount: 8,
 };
 
 <MdxPage page={0}>
@@ -24,5 +39,253 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-decoding" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Một câu có nhiều bản dịch
+
+"likes" dịch là "thích" cũng được, "yêu quý" cũng được. Ta đặt trước **xác suất** cho từng cách dịch.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py", "task.py"]:
+    urlretrieve(repo + name, name)
+
+import random
+from data import make
+
+OPTIONS = {"thích": [("thích", 0.4), ("yêu quý", 0.3), ("yêu mến", 0.3)],
+           "xe": [("xe", 0.7), ("ô tô", 0.3)],
+           "to": [("to", 0.6), ("lớn", 0.4)]}
+
+def versions(vietnamese):
+    """Mọi bản dịch hợp lệ của một câu, kèm xác suất."""
+    result = {"": 1.0}
+    for word in vietnamese:
+        result = {f"{start} {new}".strip(): p * q for start, p in result.items()
+                  for new, q in OPTIONS.get(word, [(word, 1.0)])}
+    return result
+
+for text, p in versions("cô gái thích ông vua".split()).items():
+    print(f"{p:.1f}  {text}")
+```
+
+```text
+0.4  cô gái thích ông vua
+0.3  cô gái yêu quý ông vua
+0.3  cô gái yêu mến ông vua
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Xác suất của từ tiếp theo
+
+Mỗi câu trong tập train xuất hiện 3 lần, mỗi lần với một bản dịch **bốc theo xác suất** ở trên. Nhờ vậy mô hình có lý do để phân vân.
+
+```python
+import torch
+from common import EOS, Translator
+from task import Task
+
+base = make(4000, seed=0)
+test = [e for e in make(1000, seed=1, exclude=base) if len(versions(e[2])) > 1][:200]
+
+r, train = random.Random(0), []
+for english, gloss, vietnamese in base:
+    options = versions(vietnamese)
+    for text in r.choices(list(options), list(options.values()), k=3):  # lấy 3 bản dịch
+        train.append((english, gloss, text.split()))
+
+task = Task(train, test)
+model = task.train(lambda: Translator(len(task.en), len(task.vi)), steps=700, lr=2e-3)
+
+def next_word(sentence, written=""):
+    src = torch.tensor([task.en.encode(sentence.split()) + [EOS]])
+    tgt = torch.tensor([[EOS] + task.vi.encode(written.split())])
+    prob = model(src, tgt)[0, -1].softmax(dim=-1)              # xác suất của từ tiếp theo
+    for p, i in zip(*prob.topk(3)):
+        print(f"  {task.vi.words[i]:6} {p:.2f}")
+
+next_word("the girl likes the king", "cô gái")
+```
+
+```text
+  yêu    0.56
+  thích  0.44
+  gọi    0.00
+```
+
+"yêu" đứng đầu vì nó gộp **cả hai cách** "yêu quý" và "yêu mến".
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Greedy
+
+Greedy luôn lấy từ có **xác suất cao nhất**.
+
+<TransformerVisual slide="tg-greedy" anchor />
+
+```python
+sentence = "the girl likes the king"
+
+print(task.translate(model, sentence))           # translate() chọn từ có xác suất cao nhất
+next_word(sentence, "cô gái yêu")
+```
+
+```text
+cô gái yêu quý ông vua
+  quý    0.51
+  mến    0.49
+  giúp   0.00
+```
+
+Greedy chọn "yêu" rồi "quý", nên cả câu chỉ có xác suất khoảng 0.56 × 0.51, tức là **0.29**.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Beam Search
+
+Từ đầu tốt nhất **chưa chắc** mở ra câu tốt nhất.
+
+<TransformerVisual slide="tg-beam-why" anchor />
+
+Beam Search giữ lại vài câu dở dang cùng lúc, rồi mới so cả câu.
+
+```python
+def beam_search(sentence, width=4):
+    src = torch.tensor([task.en.encode(sentence.split()) + [EOS]])
+    beams, done = [([EOS], 0.0)], []
+    while beams and len(beams[0][0]) < 20:
+        new = []
+        for ids, score in beams:
+            logp = model(src, torch.tensor([ids]))[0, -1].log_softmax(dim=-1)
+            new += [(ids + [i.item()], score + p.item()) for p, i in zip(*logp.topk(width))]
+        new = sorted(new, key=lambda b: -b[1])[:width]        # giữ lại vài câu tốt nhất
+        done += [b for b in new if b[0][-1] == EOS]
+        beams = [b for b in new if b[0][-1] != EOS]
+    ids, score = max(done, key=lambda b: b[1])
+    return " ".join(task.vi.words[i] for i in ids[1:-1]), score
+
+text, score = beam_search(sentence)
+print(f"{text}  (xác suất {torch.tensor(score).exp():.2f})")
+```
+
+```text
+cô gái thích ông vua  (xác suất 0.43)
+```
+
+"thích" thua ở từ đầu, nhưng cả câu của nó có xác suất 0.43, **lớn hơn 0.29** của Greedy.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đo trên cả tập test
+
+Với mỗi câu test, ta xem cách nào tìm ra **bản dịch có xác suất cao nhất**.
+
+```python
+def most_likely(translate):
+    right = 0
+    for english, _, _ in test:
+        options = versions(next(e[2] for e in test if e[0] == english))
+        text = translate(" ".join(english))
+        right += options.get(text, 0) >= max(options.values()) - 1e-9
+    return 100 * right / len(test)
+
+with torch.no_grad():
+    print(f"Greedy:      {most_likely(lambda s: task.translate(model, s)):.0f}%")
+    print(f"Beam Search: {most_likely(lambda s: beam_search(s)[0]):.0f}%")
+```
+
+```text
+Greedy:      52%
+Beam Search: 90%
+```
+
+Bộ câu này được đặt ra để Greedy dễ mắc bẫy, nên khoảng cách **lớn hơn** thường thấy ở mô hình thật.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Temperature
+
+Temperature nhỏ làm phân phối **nhọn hơn**, Temperature lớn làm nó **phẳng hơn**.
+
+<TransformerVisual slide="tg-temperature" anchor />
+
+Ta bốc 1 000 bản dịch cho cùng một câu ở ba mức.
+
+```python
+from collections import Counter
+
+@torch.no_grad()
+def sample(sentence, temperature, top_p=1.0, n=1000):
+    src = torch.tensor([task.en.encode(sentence.split()) + [EOS]] * n)
+    out = torch.full((n, 1), EOS)
+    for _ in range(12):
+        prob = (model(src, out)[:, -1] / temperature).softmax(dim=-1)
+        prob, order = prob.sort(descending=True)
+        prob[prob.cumsum(dim=-1) - prob >= top_p] = 0         # bỏ các từ ngoài nhóm Top-p
+        word = order.gather(1, torch.multinomial(prob, 1))
+        out = torch.cat([out, word], dim=1)
+    return Counter(" ".join(task.vi.words[i] for i in row[1:]).split(" <EOS>")[0]
+                   for row in out.tolist())
+
+torch.manual_seed(0)
+for temperature in (0.5, 1.0, 1.5):
+    texts = sample(sentence, temperature)
+    valid = sum(n for text, n in texts.items()
+                if text in versions("cô gái thích ông vua".split()))
+    print(f"T = {temperature}: {len(texts)} câu khác nhau, {valid / 10:.0f}% hợp lệ")
+    print("  ", texts.most_common(3))
+```
+
+```text
+T = 0.5: 3 câu khác nhau, 100% hợp lệ
+   [('cô gái thích ông vua', 381), ('cô gái yêu quý ông vua', 320), ('cô gái yêu mến ông vua', 299)]
+T = 1.0: 29 câu khác nhau, 97% hợp lệ
+   [('cô gái thích ông vua', 444), ('cô gái yêu quý ông vua', 270), ('cô gái yêu mến ông vua', 258)]
+T = 1.5: 281 câu khác nhau, 69% hợp lệ
+   [('cô gái thích ông vua', 345), ('cô gái yêu mến ông vua', 178), ('cô gái yêu quý ông vua', 163)]
+```
+
+T nhỏ thì chỉ ra các bản dịch hợp lệ. T lớn thì đa dạng hơn, nhưng **gần một phần ba** số câu là sai.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Top-p
+
+Top-p bỏ những từ có xác suất thấp trước khi bốc, nên **chặn được phần vô nghĩa**.
+
+<TransformerVisual slide="tg-topp" anchor />
+
+Ta giữ T = 1.5 và thêm Top-p 0.9.
+
+```python
+texts = sample(sentence, 1.5, top_p=0.9)
+valid = sum(n for text, n in texts.items()
+            if text in versions("cô gái thích ông vua".split()))
+print(f"{len(texts)} câu khác nhau, {valid / 10:.0f}% hợp lệ")
+```
+
+```text
+4 câu khác nhau, 100% hợp lệ
+```
+
+Từ 281 câu còn 4 câu, và **tất cả đều hợp lệ**.
 
 </MdxPage>

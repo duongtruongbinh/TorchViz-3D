@@ -5,6 +5,7 @@ import {
   DARK_INK,
   DEEP_BLUE,
   MUTED,
+  SaLeadText,
 } from './shared';
 
 const DEFAULT_PAPER_COVER_ASSET = 'deep-learning/attention_is_all_you_need_paper.png';
@@ -288,10 +289,10 @@ function RnnUnrolledSvg({
 export function RnnOverviewSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Trước Transformer, <strong className="text-[#205089]">Recurrent Neural Network (RNN)</strong> là kiến trúc tiêu chuẩn cho
         dữ liệu chuỗi: một khối xử lý lặp đi lặp lại theo từng bước thời gian.
-      </div>
+      </SaLeadText>
       <RnnUnrolledSvg uid={uid} mode="overview" />
     </div>
   );
@@ -300,10 +301,10 @@ export function RnnOverviewSlide({ uid }: { uid: string }) {
 export function RnnSeq2SeqSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Tính hồi quy đầu tiên là xử lý <strong className="text-[#205089]">Sequence to Sequence</strong>: nhận từng phần tử đầu
         vào và sinh đầu ra nối tiếp theo thứ tự thời gian.
-      </div>
+      </SaLeadText>
       <RnnUnrolledSvg uid={uid} mode="seq2seq" />
     </div>
   );
@@ -312,10 +313,10 @@ export function RnnSeq2SeqSlide({ uid }: { uid: string }) {
 export function RnnSharingWeightsSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Mọi bước thời gian đều <strong className="text-[#205089]">dùng chung một bộ trọng số (W, U, V)</strong> thay vì học bộ
         tham số riêng cho từng vị trí.
-      </div>
+      </SaLeadText>
       <RnnUnrolledSvg uid={uid} mode="sharing" />
     </div>
   );
@@ -324,10 +325,10 @@ export function RnnSharingWeightsSlide({ uid }: { uid: string }) {
 export function RnnFeedbackLoopsSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Trạng thái đầu ra của bước trước quay lại làm đầu vào của bước sau thông qua{' '}
         <strong className="text-[#205089]">vòng lặp phản hồi (Feedback Loops)</strong>.
-      </div>
+      </SaLeadText>
       <RnnUnrolledSvg uid={uid} mode="feedback" />
     </div>
   );
@@ -350,11 +351,11 @@ export function RnnTradeoffSlide() {
 
   return (
     <div className="my-4 w-full space-y-8">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Chính <strong className="text-[#205089]">Sharing Weights</strong> và{' '}
         <strong className="text-[#205089]">Feedback Loops</strong> vừa là ưu điểm, vừa tạo nên hai hạn chế cốt lõi của{' '}
         <strong className="text-[#205089]">RNN</strong>.
-      </div>
+      </SaLeadText>
 
       <div className="max-w-3xl mx-auto space-y-6">
         {rows.map((row) => (
@@ -404,10 +405,10 @@ export function RnnLongRangeSlide({ uid }: { uid: string }) {
 
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         <strong className="text-[#205089]">RNN</strong> truyền thông tin qua chuỗi trạng thái ẩn nối tiếp, nên tín hiệu từ ngữ
         cảnh xa dễ bị pha loãng và suy hao bởi <strong className="text-[#205089]">Vanishing Gradient</strong>.
-      </div>
+      </SaLeadText>
 
       <svg viewBox="0 0 720 220" className="w-full max-w-3xl mx-auto h-auto" role="img" aria-label="Tín hiệu từ từ passport bị thu hẹp dần qua các trạng thái ẩn h0 đến h4 của RNN">
         <defs>
@@ -541,10 +542,10 @@ export function RnnParallelizationSlide({ uid }: { uid: string }) {
 
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Dù <strong className="text-[#205089]">LSTM</strong> và <strong className="text-[#205089]">GRU</strong> cải thiện trí nhớ
         bằng cổng, mỗi bước vẫn phải chờ bước trước nên mất <strong className="text-[#205089]">O(n) bước tuần tự</strong> trên GPU.
-      </div>
+      </SaLeadText>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start max-w-5xl mx-auto">
         {/* Left: LSTM */}
@@ -730,12 +731,12 @@ export function RnnToTransformerBridgeSlide({ uid }: { uid: string }) {
 
   return (
     <div className="my-4 w-full space-y-8">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         <strong className="text-[#205089]">Transformer</strong> thay thế vòng lặp tuần tự bằng{' '}
         <strong className="text-[#205089]">Self-Attention</strong> và{' '}
         <strong className="text-[#205089]">Residual Connection</strong>, giải quyết đồng thời cả ba nút thắt của{' '}
         <strong className="text-[#205089]">RNN</strong>.
-      </div>
+      </SaLeadText>
 
       <div className="max-w-3xl mx-auto space-y-5">
         {rows.map((row, i) => (
@@ -767,10 +768,10 @@ export function MachineTranslationIntroSlide({ uid }: { uid: string }) {
   const arrId = `tr-mt-${uid}`;
   return (
     <div className="my-4 w-full space-y-8">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Để làm quen với kiến trúc <strong className="text-[#205089]">Transformer</strong>, ta bắt đầu từ bài toán kinh điển đã
         khai sinh ra nó: <strong className="text-[#205089]">Dịch máy (Machine Translation)</strong>.
-      </div>
+      </SaLeadText>
 
       <svg viewBox="0 0 700 130" className="w-full max-w-3xl mx-auto h-auto" role="img" aria-label="Bài toán dịch máy từ tiếng Pháp Je suis étudiant qua Transformer sang tiếng Anh I am a student">
         <defs>

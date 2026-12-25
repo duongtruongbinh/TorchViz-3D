@@ -5,18 +5,30 @@ export const lessonMetadata = {
   title: 'Lab vị trí và câu dài',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Train câu ngắn, test câu dài',
+    'RoPE xoay vector',
+    'Khối Transformer',
+    'Mô hình với ba cách ghi vị trí',
+    'So ba cách',
+    'Dùng chung Key và Value',
   ],
   keywords: [
     'PyTorch',
     'Code Lab',
     'RoPE',
     'Positional Encoding',
-    'GQA',
+    'Grouped-Query Attention',
   ],
   conceptIds: [
     'tr-lab-position',
+    'tr-pol-data',
+    'tr-pol-rope',
+    'tr-pol-block',
+    'tr-pol-model',
+    'tr-pol-compare',
+    'tr-pol-gqa',
   ],
-  pageCount: 1,
+  pageCount: 7,
 };
 
 <MdxPage page={0}>
@@ -24,5 +36,213 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-position" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Train câu ngắn, test câu dài
+
+Mô hình thật hay phải đọc văn bản **dài hơn lúc train**.
+
+<TransformerVisual slide="bd-context" anchor />
+
+Ta train trên câu có 1 và 2 mệnh đề, rồi test cả trên câu có 3 mệnh đề.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py"]:
+    urlretrieve(repo + name, name)
+
+from common import Vocab, pad
+from data import make
+
+one, two = make(3000, seed=0), make(3000, seed=5, clauses=2)
+train = one + two                                        # chỉ câu có 1 hoặc 2 mệnh đề
+tests = {n: make(400, seed=10 + n, clauses=n, exclude=train) for n in (1, 2, 3)}
+
+print("câu train dài nhất:", max(len(english) for english, _, _ in train), "từ")
+print("câu test dài nhất: ", max(len(english) for english, _, _ in tests[3]), "từ")
+```
+
+```text
+câu train dài nhất: 30 từ
+câu test dài nhất:  39 từ
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## RoPE xoay vector
+
+RoPE không cộng gì vào vector. Nó **xoay** Q và K một góc theo vị trí.
+
+<TransformerVisual slide="bd-rope" anchor />
+
+```python
+import torch
+
+def rotate(x):
+    length, d = x.shape[-2:]
+    angle = torch.arange(length)[:, None] / 10000 ** (torch.arange(0, d, 2) / d)
+    a, b = x[..., 0::2], x[..., 1::2]                    # mỗi cặp số là một mũi tên
+    return torch.stack([a * angle.cos() - b * angle.sin(),
+                        a * angle.sin() + b * angle.cos()], dim=-1).flatten(-2)
+
+torch.manual_seed(0)
+q = torch.randn(8).expand(20, 8)                         # cùng một từ ở cả 20 vị trí
+k = torch.randn(8).expand(20, 8)
+scores = rotate(q) @ rotate(k).T
+
+print(f"vị trí 5 và 2:   {scores[5, 2]:.4f}")            # cách nhau 3
+print(f"vị trí 15 và 12: {scores[15, 12]:.4f}")          # cũng cách nhau 3
+print(f"vị trí 15 và 2:  {scores[15, 2]:.4f}")
+```
+
+```text
+vị trí 5 và 2:   1.1783
+vị trí 15 và 12: 1.1783
+vị trí 15 và 2:  -2.1602
+```
+
+Hai cặp đầu cùng cách nhau 3 từ nên có **cùng điểm số**, dù đứng ở hai chỗ khác nhau. RoPE chỉ quan tâm khoảng cách.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Khối Transformer
+
+Khối này xoay được Q và K. Nó cũng cho **nhiều head dùng chung** một cặp K, V, phần đó để dành cho trang cuối.
+
+```python
+from torch import nn
+import torch.nn.functional as F
+from common import positions
+
+class Block(nn.Module):
+    def __init__(self, d, heads, kv_heads, rope):
+        super().__init__()
+        self.heads, self.kv_heads, self.rope = heads, kv_heads, rope
+        self.q, self.out = nn.Linear(d, d, bias=False), nn.Linear(d, d, bias=False)
+        self.k = nn.Linear(d, d // heads * kv_heads, bias=False)
+        self.v = nn.Linear(d, d // heads * kv_heads, bias=False)
+        self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.ReLU(), nn.Linear(4 * d, d))
+        self.norm1, self.norm2 = nn.LayerNorm(d), nn.LayerNorm(d)
+
+    def forward(self, x, mask):
+        h = self.norm1(x)
+        q = self.q(h).unflatten(-1, (self.heads, -1)).transpose(1, 2)
+        k, v = (f(h).unflatten(-1, (self.kv_heads, -1)).transpose(1, 2)
+                for f in (self.k, self.v))
+        if self.rope:
+            q, k = rotate(q), rotate(k)                  # xoay Q và K, không cộng gì vào X
+        k, v = (t.repeat_interleave(self.heads // self.kv_heads, dim=1) for t in (k, v))
+        new = F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+        x = x + self.out(new.transpose(1, 2).flatten(2))
+        return x + self.mlp(self.norm2(x))
+```
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Mô hình với ba cách ghi vị trí
+
+Mô hình dịch từng từ như các lab trước, chỉ khác ở **cách đưa vị trí vào**.
+
+```python
+from common import count, fit
+
+en_vocab = Vocab([english for english, _, _ in train])
+vi_vocab = Vocab([gloss for _, gloss, _ in train])
+
+class WordTranslator(nn.Module):
+    def __init__(self, kind, d=48, heads=4, kv_heads=4):
+        super().__init__()
+        self.kind = kind
+        self.embedding = nn.Embedding(len(en_vocab), d)
+        self.table = nn.Parameter(torch.randn(64, d))    # chỉ dùng khi vị trí được học
+        self.blocks = nn.ModuleList(Block(d, heads, kv_heads, kind == "RoPE") for _ in range(2))
+        self.norm, self.out = nn.LayerNorm(d), nn.Linear(d, len(vi_vocab))
+
+    def forward(self, ids):
+        x = self.embedding(ids)
+        if self.kind == "tự học":
+            x = x + self.table[:ids.shape[1]]
+        if self.kind == "sin và cos":
+            x = x + positions(*x.shape[1:])
+        for block in self.blocks:
+            x = block(x, (ids != 0)[:, None, None])
+        return self.out(self.norm(x))
+
+def encode(examples):
+    return (pad([en_vocab.encode(english) for english, _, _ in examples]),
+            pad([vi_vocab.encode(gloss) for _, gloss, _ in examples]))
+
+def train_model(examples, steps, **options):
+    torch.manual_seed(0)
+    model, (src, tgt) = WordTranslator(**options), encode(examples)
+    loss = lambda i: F.cross_entropy(model(src[i]).flatten(0, 1), tgt[i].flatten(),
+                                       ignore_index=0)
+    fit(model, loss, len(src), steps)
+    return model
+
+@torch.no_grad()
+def score(model, examples):
+    src, tgt = encode(examples)
+    right = (model(src).argmax(dim=-1) == tgt) | (tgt == 0)
+    return 100 * right.all(dim=1).float().mean()
+```
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## So ba cách
+
+Ba cột là câu có 1, 2 và 3 mệnh đề. Cột cuối **dài hơn mọi câu** lúc train.
+
+```python
+for kind in ("tự học", "sin và cos", "RoPE"):
+    model = train_model(train, steps=900, kind=kind)
+    print(f"{kind:11}", "  ".join(f"{score(model, test):5.1f}%" for test in tests.values()))
+```
+
+```text
+tự học      100.0%   99.5%    8.5%
+sin và cos  100.0%  100.0%   21.5%
+RoPE        100.0%  100.0%   92.5%
+```
+
+Cả ba đều tốt ở độ dài quen thuộc. Ở câu dài hơn, vị trí tự học và sin, cos gần như hỏng, còn RoPE vẫn đúng **92.5%**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Dùng chung Key và Value
+
+Grouped-Query Attention cho **vài head dùng chung** một cặp K, V để KV Cache nhỏ lại.
+
+<TransformerVisual slide="bd-gqa" anchor />
+
+```python
+for kv_heads in (8, 2, 1):
+    model = train_model(one, steps=300, kind="RoPE", d=64, heads=8, kv_heads=kv_heads)
+    cache = 2 * 2 * kv_heads * 64 // 8                   # 2 lớp, mỗi lớp giữ K và V
+    print(f"{kv_heads} cặp K, V: cache {cache} số mỗi từ, đúng {score(model, tests[1]):.1f}%")
+```
+
+```text
+8 cặp K, V: cache 256 số mỗi từ, đúng 100.0%
+2 cặp K, V: cache 64 số mỗi từ, đúng 100.0%
+1 cặp K, V: cache 32 số mỗi từ, đúng 100.0%
+```
+
+Cache nhỏ đi 8 lần mà bài toán nhỏ này **chưa kém đi**. Mô hình lớn thì có thể mất một ít độ chính xác.
 
 </MdxPage>

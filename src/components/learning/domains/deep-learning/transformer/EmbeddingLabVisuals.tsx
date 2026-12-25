@@ -12,10 +12,10 @@ const groupOf = (i: number) => Math.floor(i / 3);
 function LabFigure() {
   const branches = [
     { x: 4, t: 'Embedding tự tạo', sub: 'chưa huấn luyện', shape: '[12, 3]' },
-    { x: 236, t: 'Embedding CamemBERT', sub: 'đã huấn luyện', shape: '[12, 768]' },
+    { x: 236, t: 'Embedding BERT', sub: 'đã huấn luyện', shape: '[12, 768]' },
   ];
   return (
-    <Fig w={460} h={392} max="max-w-lg" label="Mười hai từ tiếng Pháp đi qua hai bảng embedding, một bảng chưa huấn luyện và một bảng pretrained, cho ra hai bộ vector">
+    <Fig w={460} h={392} max="max-w-lg" label="Mười hai từ tiếng Anh đi qua hai bảng embedding, một bảng chưa huấn luyện và một bảng pretrained, cho ra hai bộ vector">
       <T x={230} y={14}>Input</T>
       {WORDS.map((w, i) => (
         <Box key={w} x={65 + (i % 3) * 112} y={24 + groupOf(i) * 41} w={106} h={34} rx={11} t={w} tone={GROUP_TONES[groupOf(i)]} size={14.5} />
@@ -36,9 +36,10 @@ function LabFigure() {
 /** Label position next to a point: dx, dy and side. Only the crowded words need one. */
 type Offset = readonly [number, number, 'start' | 'end'];
 const PRETRAINED_LABELS: Record<string, Offset> = {
-  je: [-12, 5, 'end'], tu: [12, 16, 'start'], il: [12, -5, 'start'],
-  lundi: [-12, 20, 'end'], mardi: [-14, 3, 'end'], jeudi: [12, 0, 'start'],
-  rouge: [-12, -2, 'end'], bleu: [12, 14, 'start'], vert: [12, 0, 'start'],
+  i: [-12, 5, 'end'], you: [12, 16, 'start'], he: [12, -5, 'start'],
+  student: [-12, 0, 'end'], teacher: [12, -4, 'start'], professor: [-12, 14, 'end'],
+  monday: [-12, 14, 'end'], tuesday: [0, -14, 'end'], thursday: [-12, -2, 'end'],
+  red: [-12, -2, 'end'], blue: [12, 14, 'start'], green: [12, -2, 'start'],
 };
 
 /** The plot drawn by the notebook: PCA down to two numbers, one colour per group. */
@@ -93,8 +94,8 @@ const Heatmaps = () => (
 export const EMBEDDING_LAB_SLIDES = {
   'lab-embedding': slide(<>Đưa cùng 12 từ qua hai bảng <B>Embedding</B>, một bảng chưa huấn luyện và một bảng pretrained, rồi xem các từ nằm ở đâu.</>, (
     <LabSplit rows={{
-      keep: '12 từ tiếng Pháp, chia 4 nhóm nghĩa',
-      change: 'Bảng embedding tự tạo có 3 chiều, bảng của CamemBERT có 768 chiều',
+      keep: '12 từ tiếng Anh, chia 4 nhóm nghĩa',
+      change: 'Bảng embedding tự tạo có 3 chiều, bảng của BERT có 768 chiều',
       metric: 'Vị trí sau PCA, và cosine giữa các từ',
       see: [
         'Chưa huấn luyện thì các từ cùng nhóm nằm rải rác',

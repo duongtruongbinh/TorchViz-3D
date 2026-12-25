@@ -1,6 +1,6 @@
 """Lab: ways to pick the next word, all from the same trained model.
 
-Some French words get several valid English translations, so the model has a real reason to be unsure.
+Some English words get several valid Vietnamese translations, so the model has a real reason to be unsure.
 """
 import math
 import random
@@ -11,17 +11,16 @@ from common import EOS, Translator, Vocab, count, fit, pairs, save, seq2seq_loss
 from data import make
 
 SEEDS, STEPS, SAMPLES, MAX_LEN = range(3), 700, 10, 20
-# "is" is the most likely first word (30 + 30), but "seeks" is the most likely translation (40)
-OPTIONS = {"seeks": [("seeks", 0.4), ("is seeking", 0.3), ("is looking for", 0.3)],
-           "does_not_seek": [("does not seek", 0.4), ("is not seeking", 0.3), ("is not looking for", 0.3)],
-           "car": [("car", 0.7), ("automobile", 0.3)],
-           "small": [("small", 0.6), ("little", 0.4)]}
+# "yêu" is the most likely first word (30 + 30), but "thích" is the most likely translation (40)
+OPTIONS = {"thích": [("thích", 0.4), ("yêu quý", 0.3), ("yêu mến", 0.3)],
+           "xe": [("xe", 0.7), ("ô tô", 0.3)],
+           "to": [("to", 0.6), ("lớn", 0.4)]}
 
 
 def versions(words):
     """Every valid translation of a sentence, with its probability."""
     out = {"": 1.0}
-    for word in " ".join(words).replace("does not seek", "does_not_seek").split():
+    for word in words:
         out = {f"{s} {new}".strip(): p * q for s, p in out.items() for new, q in OPTIONS.get(word, [(word, 1.0)])}
     return out
 
@@ -30,13 +29,13 @@ base = make(4000, 0)
 test = [e for e in make(1000, 1, exclude=base) if len(versions(e[2])) > 1][:200]
 r = random.Random(0)
 train = []
-for fr, gloss, en in base:
-    valid = versions(en)
+for en, gloss, vi in base:
+    valid = versions(vi)
     for text in r.choices(list(valid), list(valid.values()), k=3):  # each sentence appears three times
-        train.append((fr, gloss, text.split()))
-fr_vocab, en_vocab = Vocab([e[0] for e in train]), Vocab([e[2] for e in train])
-src, tgt = pairs(train, fr_vocab, en_vocab)
-test_src, _ = pairs(test, fr_vocab, en_vocab)
+        train.append((en, gloss, text.split()))
+en_vocab, vi_vocab = Vocab([e[0] for e in train]), Vocab([e[2] for e in train])
+src, tgt = pairs(train, en_vocab, vi_vocab)
+test_src, _ = pairs(test, en_vocab, vi_vocab)
 
 
 def cut(scores, top_k=None, top_p=None):
@@ -82,7 +81,7 @@ def beam_search(model, src, width=4):
 
 
 def read(ids):
-    return " ".join(en_vocab.words[i] for i in ids.tolist()[1:]).split(" <EOS>")[0]
+    return " ".join(vi_vocab.words[i] for i in ids.tolist()[1:]).split(" <EOS>")[0]
 
 
 def score(texts):
@@ -101,7 +100,7 @@ SETTINGS = [("greedy", {}), ("beam 4", None),
 results, examples = {name: [] for name, _ in SETTINGS}, []
 for seed in SEEDS:
     torch.manual_seed(seed)
-    model = Translator(len(fr_vocab), len(en_vocab))
+    model = Translator(len(en_vocab), len(vi_vocab))
     seconds = fit(model, seq2seq_loss(model, src, tgt), len(train), STEPS)[1]
     for name, kw in SETTINGS:
         if name == "greedy":
@@ -119,5 +118,5 @@ for seed in SEEDS:
 save("decoding", {"train": len(train), "test": len(test), "steps": STEPS, "samples": SAMPLES, "options": OPTIONS,
                   "params": count(model), "train_seconds": round(seconds, 1),
                   "valid_translations_per_sentence": round(sum(len(versions(e[2])) for e in test) / len(test), 2),
-                  "sentences": [{"french": " ".join(e[0]), "valid": versions(e[2])} for e in test[:4]], "examples": examples},
+                  "sentences": [{"english": " ".join(e[0]), "valid": versions(e[2])} for e in test[:4]], "examples": examples},
      [{"variant": name, **{k: [x[k] for x in rs] for k in rs[0]}} for name, rs in results.items()])

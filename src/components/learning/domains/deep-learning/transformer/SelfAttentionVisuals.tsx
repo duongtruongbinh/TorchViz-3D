@@ -195,10 +195,10 @@ function SaSentenceArcsSvg({
 export function AttentionIntuitionSlide() {
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Vì vậy ta cần <strong className="text-[#205089]">Self-Attention</strong>, cơ chế tính độ tương đồng giữa{' '}
         <strong className="text-[#205089]">mỗi từ</strong> với <strong className="text-[#205089]">tất cả các từ trong câu</strong>, kể cả chính nó.
-      </div>
+      </SaLeadText>
 
       <SaSentenceArcsSvg mode="fan-it" />
     </div>

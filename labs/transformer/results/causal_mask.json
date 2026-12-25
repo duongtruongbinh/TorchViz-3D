@@ -8,52 +8,52 @@
   "lr": 0.002,
   "examples": [
    {
-    "french": "la fille verte ne cherche pas le grand roi car elle est verte",
-    "correct": "the green girl does not seek the big king because she is green",
-    "causal mask": "the green girl does not seek the big king because she is green",
-    "no mask": "the green girl does not seek the big king because she is green"
+    "english": "the boy calls the big dog because he is big",
+    "correct": "cậu bé gọi con chó to vì cậu to",
+    "causal mask": "cậu bé gọi con chó to vì cậu to",
+    "no mask": "con chó gọi cậu bé to vì cậu to"
    },
    {
-    "french": "la pomme verte cherche le gâteau",
-    "correct": "the green apple seeks the cake",
-    "causal mask": "the green apple seeks the cake",
-    "no mask": "the green apple seeks the cake"
+    "english": "the small girl sees the flower because she is small",
+    "correct": "cô gái nhỏ thấy bông hoa vì cô nhỏ",
+    "causal mask": "cô gái nhỏ thấy bông hoa vì cô nhỏ",
+    "no mask": "con chó nhỏ thấy con chó vì con chó vì con"
    },
    {
-    "french": "le roi porte la femme et il ne la voit pas",
-    "correct": "the king carries the woman and he does not see her",
-    "causal mask": "the king carries the woman and he does not see her",
-    "no mask": "the king carries the woman and he does not see the"
+    "english": "the small girl follows the bird because she is big",
+    "correct": "cô gái nhỏ theo con chim vì cô to",
+    "causal mask": "cô gái nhỏ theo con chim vì cô to",
+    "no mask": "con chim nhỏ theo con chim vì con chim vì cô"
    },
    {
-    "french": "le roi regarde la fille",
-    "correct": "the king watches the girl",
-    "causal mask": "the king watches the girl",
-    "no mask": "the king watches the girl watches the girl"
+    "english": "the king wants the black cake and he wants it",
+    "correct": "ông vua muốn cái bánh đen và ông muốn nó",
+    "causal mask": "ông vua muốn cái bánh đen và ông muốn nó",
+    "no mask": "con mèo muốn con mèo đen và ông muốn nó"
    },
    {
-    "french": "la reine voit le grand livre et il la cherche",
-    "correct": "the queen sees the big book and it seeks her",
-    "causal mask": "the queen sees the big book and it seeks her",
-    "no mask": "the queen sees the big book and he sees the big"
+    "english": "the girl calls the red dog",
+    "correct": "cô gái gọi con chó đỏ",
+    "causal mask": "cô gái gọi con chó đỏ",
+    "no mask": "con chó đỏ gọi con chó đỏ"
    },
    {
-    "french": "le grand gâteau voit la fleur et elle le regarde",
-    "correct": "the big cake sees the flower and it watches it",
-    "causal mask": "the big cake sees the flower and it watches it",
-    "no mask": "the big cake sees the flower and she watches the"
+    "english": "the girl helps the big bird because she is small",
+    "correct": "cô gái giúp con chim to vì cô nhỏ",
+    "causal mask": "cô gái giúp con chim to vì cô nhỏ",
+    "no mask": "con chim giúp con chim to vì con chim to"
    },
    {
-    "french": "la reine regarde le gâteau car il est petit",
-    "correct": "the queen watches the cake because it is small",
-    "causal mask": "the queen watches the cake because it is small",
-    "no mask": "the queen watches the cake because he is small"
+    "english": "the big boy wants the bird and he calls it",
+    "correct": "cậu bé to muốn con chim và cậu gọi nó",
+    "causal mask": "cậu bé to muốn con chim và cậu gọi nó",
+    "no mask": "con chim to muốn con chim và cậu gọi nó"
    },
    {
-    "french": "le livre blanc regarde la grande voiture et il la voit",
-    "correct": "the white book watches the big car and it sees it",
-    "causal mask": "the white book watches the big car and it sees it",
-    "no mask": "the white book watches the big car and he sees the big"
+    "english": "the fairy helps the red dog because she is small",
+    "correct": "bà tiên giúp con chó đỏ vì bà nhỏ",
+    "causal mask": "bà tiên giúp con chó đỏ vì bà nhỏ",
+    "no mask": "con chó giúp con chó đỏ vì con chó nhỏ"
    }
   ]
  },
@@ -91,16 +91,16 @@
     ]
    },
    "seconds": {
-    "mean": 42.04,
-    "min": 40.45,
-    "max": 44.26,
+    "mean": 86.15,
+    "min": 77.98,
+    "max": 101.44,
     "seeds": [
-     44.26,
-     40.45,
-     41.4
+     79.05,
+     101.44,
+     77.98
     ]
    },
-   "params": 241191
+   "params": 241640
   },
   {
    "variant": "no mask",
@@ -125,26 +125,26 @@
     ]
    },
    "exact_when_writing_alone": {
-    "mean": 16.92,
-    "min": 5.0,
-    "max": 30.25,
+    "mean": 2.67,
+    "min": 0.25,
+    "max": 5.5,
     "seeds": [
-     30.25,
-     15.5,
-     5.0
+     2.25,
+     5.5,
+     0.25
     ]
    },
    "seconds": {
-    "mean": 42.49,
-    "min": 38.71,
-    "max": 44.94,
+    "mean": 76.62,
+    "min": 64.94,
+    "max": 98.32,
     "seeds": [
-     43.83,
-     44.94,
-     38.71
+     98.32,
+     64.94,
+     66.6
     ]
    },
-   "params": 241191
+   "params": 241640
   }
  ]
 }

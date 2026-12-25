@@ -1,7 +1,7 @@
 """Lab: the activation function inside the MLP.
 
-In French the verb often needs its object: "prend le train" is takes, "prend le café" is has. To make
-that hard on purpose, this lab uses a made-up table, not real French: 32 invented verbs, 96 invented
+In Vietnamese the verb often needs its object: "wear a shirt" is mặc, "wear a hat" is đội. To make
+that hard on purpose, this lab uses a made-up table, not real words: 32 invented verbs, 96 invented
 nouns, and one of 8 translations drawn at random for every (verb, noun) pair. A random table cannot be
 guessed, so there is no test set. The score is how much of the table the model is able to store.
 """

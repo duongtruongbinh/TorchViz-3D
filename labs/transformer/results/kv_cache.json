@@ -6,7 +6,7 @@
   "d": 64,
   "layers": 3,
   "lr": 0.002,
-  "train_seconds": 22.8,
+  "train_seconds": 21.8,
   "same_text_percent": [
    100.0,
    100.0,
@@ -24,8 +24,8 @@
    "trained": false
   },
   "example": {
-   "input": "la fille verte ne cherche pas le grand roi car elle est verte <SEP>",
-   "output": "the green girl does not seek the big king because she is green"
+   "input": "the boy calls the big dog because he is big <SEP>",
+   "output": "cậu bé gọi con chó to vì cậu to"
   }
  },
  "rows": [
@@ -42,46 +42,46 @@
     ]
    },
    "seconds_300_sentences": {
-    "mean": 1.88,
-    "min": 1.85,
-    "max": 1.91,
+    "mean": 2.02,
+    "min": 1.98,
+    "max": 2.05,
     "seeds": [
-     1.91,
-     1.89,
-     1.85
+     2.05,
+     2.01,
+     1.98
     ]
    },
    "seconds_50_words": {
-    "mean": 0.2,
-    "min": 0.19,
-    "max": 0.21,
+    "mean": 0.23,
+    "min": 0.22,
+    "max": 0.24,
     "seeds": [
-     0.19,
-     0.21,
-     0.21
+     0.24,
+     0.22,
+     0.22
     ]
    },
    "seconds_200_words": {
-    "mean": 1.98,
-    "min": 1.92,
-    "max": 2.1,
+    "mean": 2.53,
+    "min": 2.5,
+    "max": 2.56,
     "seeds": [
-     2.1,
-     1.93,
-     1.92
+     2.54,
+     2.5,
+     2.56
     ]
    },
    "seconds_500_words": {
-    "mean": 13.52,
-    "min": 12.11,
-    "max": 15.38,
+    "mean": 15.37,
+    "min": 15.35,
+    "max": 15.41,
     "seeds": [
-     13.06,
-     15.38,
-     12.11
+     15.36,
+     15.41,
+     15.35
     ]
    },
-   "params": 158858
+   "params": 159761
   },
   {
    "variant": "cache",
@@ -96,46 +96,46 @@
     ]
    },
    "seconds_300_sentences": {
-    "mean": 1.52,
-    "min": 1.47,
-    "max": 1.6,
+    "mean": 1.61,
+    "min": 1.6,
+    "max": 1.62,
     "seeds": [
      1.6,
-     1.47,
-     1.48
+     1.61,
+     1.62
     ]
    },
    "seconds_50_words": {
-    "mean": 0.07,
+    "mean": 0.08,
     "min": 0.07,
     "max": 0.08,
     "seeds": [
-     0.07,
      0.08,
+     0.07,
      0.08
     ]
    },
    "seconds_200_words": {
-    "mean": 0.27,
-    "min": 0.26,
-    "max": 0.28,
+    "mean": 0.3,
+    "min": 0.29,
+    "max": 0.3,
     "seeds": [
-     0.28,
-     0.27,
-     0.26
+     0.29,
+     0.3,
+     0.29
     ]
    },
    "seconds_500_words": {
-    "mean": 0.77,
-    "min": 0.76,
-    "max": 0.78,
+    "mean": 0.91,
+    "min": 0.9,
+    "max": 0.93,
     "seeds": [
-     0.78,
-     0.76,
-     0.78
+     0.9,
+     0.91,
+     0.93
     ]
    },
-   "params": 158858
+   "params": 159761
   }
  ]
 }

@@ -51,7 +51,7 @@ def load():
 
     train = [e for k in (1, 2, 3) for e in join(short[:cut], 4000, k)]
     tests = {k: join(short[cut:], 300, k) for k in (1, 2, 3)}
-    return train, tests, Vocab([fr for fr, _, _ in train]), Vocab([en for _, _, en in train])
+    return train, tests, Vocab([en for en, _, _ in train]), Vocab([vi for _, _, vi in train])
 
 
 def words_right(guess, target):
@@ -65,10 +65,10 @@ def read(ids, vocab):
     return " ".join(words[:words.index("<EOS>")] if "<EOS>" in words else words)
 
 
-def run(kind, d, lr, seed, steps, train, tests, fr_vocab, en_vocab):
+def run(kind, d, lr, seed, steps, train, tests, en_vocab, vi_vocab):
     torch.manual_seed(seed)
-    model = build(kind, d, len(fr_vocab), len(en_vocab))
-    src, tgt = pairs(train, fr_vocab, en_vocab)
+    model = build(kind, d, len(en_vocab), len(vi_vocab))
+    src, tgt = pairs(train, en_vocab, vi_vocab)
 
     def loss(i):  # cut the padding that this batch does not need
         x, y = src[i], tgt[i]
@@ -78,7 +78,7 @@ def run(kind, d, lr, seed, steps, train, tests, fr_vocab, en_vocab):
     curve, seconds = fit(model, loss, len(src), steps, lr=lr)
     scores, words, outputs = {}, {}, {}
     for k, test in tests.items():
-        x, y = pairs(test, fr_vocab, en_vocab)
+        x, y = pairs(test, en_vocab, vi_vocab)
         outputs[k] = translate(model, x, y.shape[1])
         scores[k], words[k] = exact(outputs[k], y), words_right(outputs[k], y)
     return model, scores, words, seconds, curve, outputs
@@ -118,5 +118,5 @@ if __name__ == "__main__":
                      **speed(kind, d)})
     save("rnn_comparison", {"device": DEVICE, "seeds": SEEDS, "steps": STEPS, "batch": 64, "train": len(data[0]),
                             "test_per_length": 300, "speed": "encoder forward + backward, 16 sequences",
-                            "examples": [{"french": " ".join(fr), "english": " ".join(en)}
-                                         for k in (1, 2, 3) for fr, _, en in data[1][k][:2]]}, rows)
+                            "examples": [{"english": " ".join(en), "vietnamese": " ".join(vi)}
+                                         for k in (1, 2, 3) for en, _, vi in data[1][k][:2]]}, rows)

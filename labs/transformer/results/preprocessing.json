@@ -9,63 +9,67 @@
   "layers": 1,
   "examples": [
    {
-    "french": "la fille verte ne gardait pas le grand roi et elle le regardera",
-    "english": "the green girl was not keeping the big king and she will watch him"
+    "english": "the boy is helping the big dog because he is big",
+    "vietnamese": "cậu bé đang giúp con chó to vì cậu to"
    },
    {
-    "french": "le petit garçon cherchait la fleur car elle est blanche",
-    "english": "the small boy was seeking the flower because it is white"
+    "english": "the small girl pulls the flower because she is small",
+    "vietnamese": "cô gái nhỏ kéo bông hoa vì cô nhỏ"
    },
    {
-    "french": "la pomme verte ne montrait pas le gâteau et il la portera",
-    "english": "the green apple was not showing the cake and it will carry it"
+    "english": "the small girl follows the bird because she is big",
+    "vietnamese": "cô gái nhỏ theo con chim vì cô to"
    },
    {
-    "french": "le chien porte la petite reine et elle le garde",
-    "english": "the dog carries the small queen and she keeps it"
+    "english": "the girl is not helping the bird",
+    "vietnamese": "cô gái đang không giúp con chim"
    },
    {
-    "french": "le gâteau ne regarde pas la petite voiture",
-    "english": "the cake does not watch the small car"
+    "english": "the king is cleaning the cake because it is red",
+    "vietnamese": "ông vua đang rửa cái bánh vì nó đỏ"
    },
    {
-    "french": "la voiture garde le chien noir et il la montrait",
-    "english": "the car keeps the black dog and it was showing it"
+    "english": "the fairy paints the car because it is small",
+    "vietnamese": "bà tiên vẽ chiếc xe vì nó nhỏ"
    }
   ],
   "stopwords_in_data": [
-   "elle",
-   "est",
-   "et",
-   "il",
-   "la",
-   "le",
-   "ne",
-   "pas"
+   "and",
+   "because",
+   "did",
+   "does",
+   "he",
+   "her",
+   "him",
+   "is",
+   "it",
+   "not",
+   "she",
+   "the"
   ]
  },
  "rows": [
   {
    "variant": "nothing",
    "cleaned": [
-    "la fille verte ne gardait pas le grand roi et elle le regardera",
-    "le petit garçon cherchait la fleur car elle est blanche",
-    "la pomme verte ne montrait pas le gâteau et il la portera",
-    "le chien porte la petite reine et elle le garde",
-    "le gâteau ne regarde pas la petite voiture",
-    "la voiture garde le chien noir et il la montrait"
+    "the boy is helping the big dog because he is big",
+    "the small girl pulls the flower because she is small",
+    "the small girl follows the bird because she is big",
+    "the girl is not helping the bird",
+    "the king is cleaning the cake because it is red",
+    "the fairy paints the car because it is small"
    ],
    "outputs": [
-    "the green girl was not keeping the big king and she will watch him",
-    "the small boy was seeking the flower because it is white",
-    "the green apple was not showing the cake and it will carry it",
-    "the dog carries the small queen and she keeps it",
-    "the cake does not watch the small car",
-    "the car keeps the black dog and it was showing it"
+    "cậu bé đang giúp con chó to vì cậu to",
+    "cô gái nhỏ kéo bông hoa vì cô nhỏ",
+    "cô gái nhỏ theo con chim vì cô to",
+    "cô gái đang không giúp con chim",
+    "ông vua đang rửa cái bánh vì nó đỏ",
+    "bà tiên vẽ chiếc xe vì nó nhỏ"
    ],
-   "vocab_size": 48,
-   "source_words": 10.3,
-   "params": 73297,
+   "vocab_size": 52,
+   "source_words": 10.4,
+   "params": 72810,
    "exact": {
     "mean": 100.0,
     "min": 100.0,
@@ -77,179 +81,127 @@
     ]
    },
    "final_loss": {
-    "mean": 0.01,
-    "min": 0.01,
+    "mean": 0.0,
+    "min": 0.0,
     "max": 0.01,
     "seeds": [
-     0.01,
-     0.01,
+     0.0,
+     0.0,
      0.01
     ]
    },
    "seconds": {
-    "mean": 12.24,
-    "min": 11.08,
-    "max": 13.32,
+    "mean": 20.53,
+    "min": 14.84,
+    "max": 27.8,
     "seeds": [
-     13.32,
-     12.32,
-     11.08
-    ]
-   }
-  },
-  {
-   "variant": "lowercase, no accents",
-   "cleaned": [
-    "la fille verte ne gardait pas le grand roi et elle le regardera",
-    "le petit garcon cherchait la fleur car elle est blanche",
-    "la pomme verte ne montrait pas le gateau et il la portera",
-    "le chien porte la petite reine et elle le garde",
-    "le gateau ne regarde pas la petite voiture",
-    "la voiture garde le chien noir et il la montrait"
-   ],
-   "outputs": [
-    "the green girl was not keeping the big king and she will watch him",
-    "the small boy was seeking the flower because it is white",
-    "the green apple was not showing the cake and it will carry it",
-    "the dog carries the small queen and she keeps it",
-    "the cake does not watch the small car",
-    "the car keeps the black dog and it was showing it"
-   ],
-   "vocab_size": 48,
-   "source_words": 10.3,
-   "params": 73297,
-   "exact": {
-    "mean": 100.0,
-    "min": 100.0,
-    "max": 100.0,
-    "seeds": [
-     100.0,
-     100.0,
-     100.0
-    ]
-   },
-   "final_loss": {
-    "mean": 0.01,
-    "min": 0.01,
-    "max": 0.01,
-    "seeds": [
-     0.01,
-     0.01,
-     0.01
-    ]
-   },
-   "seconds": {
-    "mean": 10.87,
-    "min": 9.29,
-    "max": 13.32,
-    "seeds": [
-     13.32,
-     10.01,
-     9.29
+     27.8,
+     18.95,
+     14.84
     ]
    }
   },
   {
    "variant": "stemming",
    "cleaned": [
-    "la fill vert ne gard pas le grand roi et elle le regard",
-    "le pet garçon cherch la fleur car elle est blanch",
-    "la pomm vert ne montr pas le gâteau et il la port",
-    "le chien port la petit rein et elle le gard",
-    "le gâteau ne regard pas la petit voitur",
-    "la voitur gard le chien noir et il la montr"
+    "the boy is help the big dog becaus he is big",
+    "the small girl pull the flower becaus she is small",
+    "the small girl follow the bird becaus she is big",
+    "the girl is not help the bird",
+    "the king is clean the cake becaus it is red",
+    "the fairi paint the car becaus it is small"
    ],
    "outputs": [
-    "the green girl will not keep the big king and she was watching him",
-    "the small boy seeks the flower because it is white",
-    "the green apple was not showing the cake and it carries it",
-    "the dog will carry the small queen and she will keep it",
-    "the cake was not watching the small car",
-    "the car was keeping the black dog and it was showing it"
+    "cậu bé đang giúp con chó to vì cậu to",
+    "cô gái nhỏ đã kéo bông hoa vì cô nhỏ",
+    "cô gái nhỏ theo con chim vì cô to",
+    "cô gái đang không giúp con chim",
+    "ông vua đang rửa cái bánh vì nó đỏ",
+    "bà tiên vẽ chiếc xe vì nó nhỏ"
    ],
-   "vocab_size": 37,
-   "source_words": 10.3,
-   "params": 72769,
+   "vocab_size": 38,
+   "source_words": 10.4,
+   "params": 72138,
    "exact": {
-    "mean": 30.4,
-    "min": 28.4,
-    "max": 31.4,
+    "mean": 76.4,
+    "min": 75.6,
+    "max": 77.2,
     "seeds": [
-     31.4,
-     31.4,
-     28.4
+     77.2,
+     75.6,
+     76.4
     ]
    },
    "final_loss": {
-    "mean": 0.11,
-    "min": 0.11,
-    "max": 0.11,
+    "mean": 0.03,
+    "min": 0.03,
+    "max": 0.03,
     "seeds": [
-     0.11,
-     0.11,
-     0.11
+     0.03,
+     0.03,
+     0.03
     ]
    },
    "seconds": {
-    "mean": 11.98,
-    "min": 10.15,
-    "max": 13.66,
+    "mean": 15.25,
+    "min": 15.12,
+    "max": 15.36,
     "seeds": [
-     12.13,
-     13.66,
-     10.15
+     15.12,
+     15.26,
+     15.36
     ]
    }
   },
   {
    "variant": "no stopwords",
    "cleaned": [
-    "fille verte gardait grand roi regardera",
-    "petit garçon cherchait fleur car blanche",
-    "pomme verte montrait gâteau portera",
-    "chien porte petite reine garde",
-    "gâteau regarde petite voiture",
-    "voiture garde chien noir montrait"
+    "boy helping big dog big",
+    "small girl pulls flower small",
+    "small girl follows bird big",
+    "girl helping bird",
+    "king cleaning cake red",
+    "fairy paints car small"
    ],
    "outputs": [
-    "the green girl was keeping the big king and he will watch her",
-    "the small boy was seeking the flower because it is white",
-    "the green apple was showing the cake and it will carry it",
-    "the dog carries the small queen and she keeps it",
-    "the cake watches the small car",
-    "the car keeps the black dog and it was showing it"
+    "cậu bé đang giúp con chó to vì cậu to",
+    "cô gái nhỏ kéo bông hoa vì cô nhỏ",
+    "cô gái nhỏ theo con chim vì cô to",
+    "cô gái đang giúp con chim",
+    "ông vua đang rửa cái bánh vì nó đỏ",
+    "bà tiên vẽ chiếc xe vì bà nhỏ"
    ],
    "vocab_size": 40,
-   "source_words": 5.2,
-   "params": 72913,
+   "source_words": 4.7,
+   "params": 72234,
    "exact": {
-    "mean": 52.0,
-    "min": 51.2,
-    "max": 52.8,
+    "mean": 55.67,
+    "min": 55.0,
+    "max": 56.6,
     "seeds": [
-     52.8,
-     52.0,
-     51.2
+     55.4,
+     56.6,
+     55.0
     ]
    },
    "final_loss": {
-    "mean": 0.11,
-    "min": 0.1,
-    "max": 0.11,
+    "mean": 0.08,
+    "min": 0.07,
+    "max": 0.08,
     "seeds": [
-     0.11,
-     0.1,
-     0.11
+     0.07,
+     0.08,
+     0.08
     ]
    },
    "seconds": {
-    "mean": 11.07,
-    "min": 9.3,
-    "max": 14.35,
+    "mean": 15.62,
+    "min": 13.81,
+    "max": 17.93,
     "seeds": [
-     14.35,
-     9.3,
-     9.54
+     13.81,
+     15.13,
+     17.93
     ]
    }
   }

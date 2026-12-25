@@ -9,82 +9,82 @@
   "layers": 1,
   "examples": [
    {
-    "french": "le garçon noir ne montrera pas la fille car elle est grande",
-    "english": "the black boy will not show the girl because she is big"
+    "english": "the boy followed the small fairy and he is not cleaning her",
+    "vietnamese": "cậu bé đã theo bà tiên nhỏ và cậu đang không rửa bà"
    },
    {
-    "french": "le gâteau montrera la pomme et elle le cherche",
-    "english": "the cake will show the apple and it seek -s it"
+    "english": "the cat is painting the big fairy",
+    "vietnamese": "con mèo đang vẽ bà tiên to"
    },
    {
-    "french": "la petite reine ne portait pas le chien car il est blanc",
-    "english": "the small queen was not carry -ing the dog because it is white"
+    "english": "the small girl is not painting the red book because she is big",
+    "vietnamese": "cô gái nhỏ đang không vẽ quyển sách đỏ vì cô to"
    },
    {
-    "french": "le livre trouve la fleur et il la gardait",
-    "english": "the book find -s the flower and it was keep -ing it"
+    "english": "the big fairy cleaned the apple and she paints it",
+    "vietnamese": "bà tiên to đã rửa quả táo và bà vẽ nó"
    },
    {
-    "french": "le roi vert trouve la pomme car elle est verte",
-    "english": "the green king find -s the apple because it is green"
+    "english": "the fairy cleaned the cake and she painted it",
+    "vietnamese": "bà tiên đã rửa cái bánh và bà đã vẽ nó"
    },
    {
-    "french": "le roi trouve la fleur et il la montre",
-    "english": "the king find -s the flower and he show -s it"
+    "english": "the cat cleaned the girl and it painted her",
+    "vietnamese": "con mèo đã rửa cô gái và nó đã vẽ cô"
    }
   ]
  },
  "rows": [
   {
    "variant": "word",
-   "vocab_size": 48,
-   "source_tokens": 10.3,
-   "params": 72521,
+   "vocab_size": 52,
+   "source_tokens": 10.4,
+   "params": 72810,
    "pieces": {
-    "cherche": [
-     "cherche"
+    "follows": [
+     "follows"
     ],
-    "cherchait": [
-     "cherchait"
+    "following": [
+     "following"
     ],
-    "cherchera": [
-     "cherchera"
+    "followed": [
+     "followed"
     ],
-    "portait": [
-     "portait"
+    "painting": [
+     "painting"
     ],
-    "trouve": [
-     "trouve"
+    "helps": [
+     "helps"
     ],
-    "montrera": [
-     "montrera"
+    "cleaned": [
+     "cleaned"
     ]
    },
    "pieces_never_trained": [
-    "cherchera",
-    "montrera",
-    "portait",
-    "trouve"
+    "cleaned",
+    "followed",
+    "helps",
+    "painting"
    ],
    "outputs": [
-    "the black boy does not does not because she is big",
-    "the green cake was seek -ing the apple and it seek -s it",
-    "the small queen does not not not because it is white",
-    "the green book was watch -ing the flower and it was keep -ing it",
-    "the green king was seek -ing the apple because it is green",
-    "the king was seek -ing the flower and he show -s it"
+    "cậu bé đang giúp bà tiên nhỏ và cậu đang không rửa bà",
+    "con mèo đang giúp bà tiên to",
+    "cô gái nhỏ đang không theo quyển sách đỏ vì cô to",
+    "bà tiên to",
+    "bà tiên",
+    "con mèo"
    ],
    "new_forms": {
-    "mean": 0.22,
+    "mean": 0.11,
     "min": 0.0,
-    "max": 0.67,
+    "max": 0.33,
     "seeds": [
-     0.67,
      0.0,
-     0.0
+     0.0,
+     0.33
     ]
    },
-   "cherchera": {
+   "followed": {
     "mean": 0.0,
     "min": 0.0,
     "max": 0.0,
@@ -94,7 +94,7 @@
      0.0
     ]
    },
-   "portait": {
+   "painting": {
     "mean": 0.0,
     "min": 0.0,
     "max": 0.0,
@@ -104,17 +104,7 @@
      0.0
     ]
    },
-   "trouve": {
-    "mean": 0.98,
-    "min": 0.0,
-    "max": 2.94,
-    "seeds": [
-     2.94,
-     0.0,
-     0.0
-    ]
-   },
-   "montrera": {
+   "helps": {
     "mean": 0.0,
     "min": 0.0,
     "max": 0.0,
@@ -122,6 +112,16 @@
      0.0,
      0.0,
      0.0
+    ]
+   },
+   "cleaned": {
+    "mean": 0.37,
+    "min": 0.0,
+    "max": 1.11,
+    "seeds": [
+     0.0,
+     0.0,
+     1.11
     ]
    },
    "seen_forms": {
@@ -137,156 +137,154 @@
    "final_loss": {
     "mean": 0.0,
     "min": 0.0,
-    "max": 0.0,
+    "max": 0.01,
     "seeds": [
      0.0,
      0.0,
-     0.0
+     0.01
     ]
    },
    "seconds": {
-    "mean": 13.45,
-    "min": 12.32,
-    "max": 14.13,
+    "mean": 92.06,
+    "min": 78.52,
+    "max": 103.53,
     "seeds": [
-     12.32,
-     13.9,
-     14.13
+     103.53,
+     78.52,
+     94.14
     ]
    }
   },
   {
    "variant": "character",
-   "vocab_size": 26,
-   "source_tokens": 50.2,
-   "params": 71465,
+   "vocab_size": 25,
+   "source_tokens": 48.4,
+   "params": 71514,
    "pieces": {
-    "cherche": [
-     "c",
-     "h",
-     "e",
-     "r",
-     "c",
-     "h",
-     "e"
+    "follows": [
+     "f",
+     "o",
+     "l",
+     "l",
+     "o",
+     "w",
+     "s"
     ],
-    "cherchait": [
-     "c",
-     "h",
-     "e",
-     "r",
-     "c",
-     "h",
-     "a",
+    "following": [
+     "f",
+     "o",
+     "l",
+     "l",
+     "o",
+     "w",
      "i",
-     "t"
+     "n",
+     "g"
     ],
-    "cherchera": [
-     "c",
-     "h",
+    "followed": [
+     "f",
+     "o",
+     "l",
+     "l",
+     "o",
+     "w",
      "e",
-     "r",
-     "c",
-     "h",
-     "e",
-     "r",
-     "a"
+     "d"
     ],
-    "portait": [
+    "painting": [
      "p",
-     "o",
-     "r",
-     "t",
      "a",
      "i",
-     "t"
-    ],
-    "trouve": [
-     "t",
-     "r",
-     "o",
-     "u",
-     "v",
-     "e"
-    ],
-    "montrera": [
-     "m",
-     "o",
      "n",
      "t",
-     "r",
+     "i",
+     "n",
+     "g"
+    ],
+    "helps": [
+     "h",
      "e",
-     "r",
-     "a"
+     "l",
+     "p",
+     "s"
+    ],
+    "cleaned": [
+     "c",
+     "l",
+     "e",
+     "a",
+     "n",
+     "e",
+     "d"
     ]
    },
    "pieces_never_trained": [],
    "outputs": [
-    "the black boy will not show the girl because she is big",
-    "the cake will show the apple and it seek -s it",
-    "the small queen was not carry -ing the dog because it is white",
-    "the book find -s the flower and it was keep -ing it",
-    "the green king show -s the apple because it is green",
-    "the king will find the flower and he show -s it"
+    "cậu bé theo bà tiên nhỏ và cậu đang không rửa bà",
+    "con mèo đang vẽ bà tiên to",
+    "cô gái nhỏ đang không vẽ con chim đen vì nó to",
+    "bà tiên to đã gọi quả táo và bà vẽ nó",
+    "bà tiên đã rửa cái bánh và bà đã vẽ nó",
+    "con mèo đã rửa cô gái và nó đã vẽ cô"
    ],
    "new_forms": {
-    "mean": 56.0,
-    "min": 44.0,
-    "max": 74.0,
+    "mean": 63.44,
+    "min": 62.0,
+    "max": 65.67,
     "seeds": [
-     50.0,
-     44.0,
-     74.0
+     62.67,
+     62.0,
+     65.67
     ]
    },
-   "cherchera": {
-    "mean": 45.49,
-    "min": 22.35,
-    "max": 83.53,
+   "followed": {
+    "mean": 47.37,
+    "min": 22.81,
+    "max": 71.93,
     "seeds": [
-     30.59,
-     22.35,
-     83.53
+     47.37,
+     71.93,
+     22.81
     ]
    },
-   "portait": {
-    "mean": 83.81,
-    "min": 74.29,
-    "max": 95.71,
+   "painting": {
+    "mean": 91.01,
+    "min": 87.64,
+    "max": 93.26,
     "seeds": [
-     81.43,
-     74.29,
-     95.71
+     92.13,
+     87.64,
+     93.26
     ]
    },
-   "trouve": {
-    "mean": 25.98,
-    "min": 17.65,
-    "max": 41.18,
+   "helps": {
+    "mean": 39.06,
+    "min": 10.94,
+    "max": 82.81,
     "seeds": [
-     17.65,
-     41.18,
-     19.12
+     10.94,
+     82.81,
+     23.44
     ]
    },
-   "montrera": {
-    "mean": 68.83,
-    "min": 42.86,
-    "max": 92.21,
+   "cleaned": {
+    "mean": 63.7,
+    "min": 15.56,
+    "max": 95.56,
     "seeds": [
-     71.43,
-     42.86,
-     92.21
+     80.0,
+     15.56,
+     95.56
     ]
    },
    "seen_forms": {
-    "mean": 97.22,
-    "min": 96.33,
-    "max": 98.67,
+    "mean": 95.33,
+    "min": 93.67,
+    "max": 98.0,
     "seeds": [
-     96.33,
-     96.67,
-     98.67
+     98.0,
+     93.67,
+     94.33
     ]
    },
    "final_loss": {
@@ -295,148 +293,147 @@
     "max": 0.02,
     "seeds": [
      0.02,
-     0.02,
-     0.01
+     0.01,
+     0.02
     ]
    },
    "seconds": {
-    "mean": 32.44,
-    "min": 29.42,
-    "max": 34.26,
+    "mean": 160.47,
+    "min": 157.06,
+    "max": 162.28,
     "seeds": [
-     29.42,
-     34.26,
-     33.64
+     157.06,
+     162.28,
+     162.08
     ]
    }
   },
   {
    "variant": "BPE 35",
-   "vocab_size": 37,
-   "source_tokens": 36.8,
-   "params": 71993,
+   "vocab_size": 36,
+   "source_tokens": 32.5,
+   "params": 72042,
    "pieces": {
-    "cherche": [
-     "▁c",
-     "h",
-     "er",
-     "c",
-     "h",
-     "e"
-    ],
-    "cherchait": [
-     "▁c",
-     "h",
-     "er",
-     "c",
-     "h",
-     "a",
-     "it"
-    ],
-    "cherchera": [
-     "▁c",
-     "h",
-     "er",
-     "c",
-     "h",
-     "er",
-     "a"
-    ],
-    "portait": [
-     "▁p",
-     "o",
-     "r",
-     "t",
-     "a",
-     "it"
-    ],
-    "trouve": [
+    "follows": [
      "▁",
-     "t",
-     "r",
+     "f",
      "o",
-     "u",
-     "v",
-     "e"
+     "ll",
+     "o",
+     "w",
+     "s"
     ],
-    "montrera": [
+    "following": [
      "▁",
-     "m",
+     "f",
      "o",
-     "n",
+     "ll",
+     "o",
+     "w",
+     "ing"
+    ],
+    "followed": [
+     "▁",
+     "f",
+     "o",
+     "ll",
+     "o",
+     "w",
+     "e",
+     "d"
+    ],
+    "painting": [
+     "▁",
+     "p",
+     "a",
+     "in",
      "t",
-     "re",
-     "r",
-     "a"
+     "ing"
+    ],
+    "helps": [
+     "▁",
+     "he",
+     "l",
+     "p",
+     "s"
+    ],
+    "cleaned": [
+     "▁",
+     "c",
+     "l",
+     "e",
+     "an",
+     "e",
+     "d"
     ]
    },
    "pieces_never_trained": [],
    "outputs": [
-    "the black boy does not show the flower because it is big",
-    "the cake show -s the apple and it seek -s it",
-    "the small queen was not carry -ing the dog because it is white",
-    "the book carry -s the flower and it was keep -ing it",
-    "the green king carry -s the apple because it is green",
-    "the king show -s the flower and he show -s it"
+    "cậu bé đã theo bà tiên nhỏ và cậu đang không rửa bà",
+    "con mèo đang vẽ bà tiên to",
+    "cô gái nhỏ đang không vẽ quyển sách đỏ vì cô to",
+    "bà tiên to đã rửa quả táo và bà vẽ nó",
+    "bà tiên đã rửa cái bánh và bà đã vẽ nó",
+    "con mèo đã rửa cô gái và nó đã vẽ cô"
    ],
    "new_forms": {
-    "mean": 52.44,
-    "min": 40.33,
-    "max": 63.0,
+    "mean": 79.78,
+    "min": 70.33,
+    "max": 87.33,
     "seeds": [
-     54.0,
-     40.33,
-     63.0
+     87.33,
+     70.33,
+     81.67
     ]
    },
-   "cherchera": {
-    "mean": 71.76,
-    "min": 40.0,
-    "max": 94.12,
+   "followed": {
+    "mean": 86.55,
+    "min": 84.21,
+    "max": 89.47,
     "seeds": [
-     81.18,
-     40.0,
-     94.12
+     89.47,
+     85.96,
+     84.21
     ]
    },
-   "portait": {
-    "mean": 92.38,
-    "min": 90.0,
-    "max": 94.29,
+   "painting": {
+    "mean": 98.5,
+    "min": 97.75,
+    "max": 98.88,
     "seeds": [
-     92.86,
-     90.0,
-     94.29
+     98.88,
+     97.75,
+     98.88
     ]
    },
-   "trouve": {
-    "mean": 35.29,
-    "min": 29.41,
-    "max": 41.18,
+   "helps": {
+    "mean": 44.27,
+    "min": 21.88,
+    "max": 70.31,
     "seeds": [
-     41.18,
-     35.29,
-     29.41
+     70.31,
+     21.88,
+     40.62
     ]
    },
-   "montrera": {
-    "mean": 9.96,
-    "min": 0.0,
-    "max": 29.87,
+   "cleaned": {
+    "mean": 82.22,
+    "min": 67.78,
+    "max": 92.22,
     "seeds": [
-     0.0,
-     0.0,
-     29.87
+     86.67,
+     67.78,
+     92.22
     ]
    },
    "seen_forms": {
-    "mean": 99.67,
-    "min": 99.67,
-    "max": 99.67,
+    "mean": 99.0,
+    "min": 98.67,
+    "max": 99.33,
     "seeds": [
-     99.67,
-     99.67,
-     99.67
+     99.0,
+     99.33,
+     98.67
     ]
    },
    "final_loss": {
@@ -450,113 +447,67 @@
     ]
    },
    "seconds": {
-    "mean": 23.45,
-    "min": 21.88,
-    "max": 24.33,
+    "mean": 116.11,
+    "min": 68.33,
+    "max": 141.63,
     "seeds": [
-     21.88,
-     24.33,
-     24.15
+     138.37,
+     141.63,
+     68.33
     ]
    }
   },
   {
    "variant": "BPE 90",
-   "vocab_size": 60,
-   "source_tokens": 17.8,
-   "params": 73097,
+   "vocab_size": 52,
+   "source_tokens": 14.0,
+   "params": 72810,
    "pieces": {
-    "cherche": [
-     "▁cher",
-     "che"
+    "follows": [
+     "▁follow",
+     "s"
     ],
-    "cherchait": [
-     "▁cher",
-     "ch",
-     "ait"
+    "following": [
+     "▁follow",
+     "ing"
     ],
-    "cherchera": [
-     "▁cher",
-     "ch",
-     "era"
+    "followed": [
+     "▁follow",
+     "ed"
     ],
-    "portait": [
-     "▁por",
-     "t",
-     "ait"
+    "painting": [
+     "▁paint",
+     "ing"
     ],
-    "trouve": [
-     "▁trouv",
-     "e"
+    "helps": [
+     "▁help",
+     "s"
     ],
-    "montrera": [
-     "▁mon",
-     "t",
-     "re",
-     "r",
-     "a"
+    "cleaned": [
+     "▁clean",
+     "ed"
     ]
    },
    "pieces_never_trained": [],
    "outputs": [
-    "the black boy does not show the girl because she is big",
-    "the cake show -s the apple and it seek -s it",
-    "the small queen was not carry -ing the dog because it is white",
-    "the book find -s the flower and it was keep -ing it",
-    "the green king find -s the apple because it is green",
-    "the king find -s the flower and he show -s it"
+    "cậu bé đã theo bà tiên nhỏ và cậu đang không rửa bà",
+    "con mèo đang vẽ bà tiên to",
+    "cô gái nhỏ đang không vẽ quyển sách đỏ vì cô to",
+    "bà tiên to đã rửa quả táo và bà vẽ nó",
+    "bà tiên đã rửa cái bánh và bà đã vẽ nó",
+    "con mèo đã rửa cô gái và nó đã vẽ cô"
    ],
    "new_forms": {
-    "mean": 72.67,
-    "min": 72.67,
-    "max": 72.67,
+    "mean": 95.11,
+    "min": 90.67,
+    "max": 98.0,
     "seeds": [
-     72.67,
-     72.67,
-     72.67
+     90.67,
+     96.67,
+     98.0
     ]
    },
-   "cherchera": {
-    "mean": 99.61,
-    "min": 98.82,
-    "max": 100.0,
-    "seeds": [
-     100.0,
-     98.82,
-     100.0
-    ]
-   },
-   "portait": {
-    "mean": 99.52,
-    "min": 98.57,
-    "max": 100.0,
-    "seeds": [
-     100.0,
-     98.57,
-     100.0
-    ]
-   },
-   "trouve": {
-    "mean": 93.63,
-    "min": 92.65,
-    "max": 95.59,
-    "seeds": [
-     92.65,
-     95.59,
-     92.65
-    ]
-   },
-   "montrera": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
-    "seeds": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "seen_forms": {
+   "followed": {
     "mean": 100.0,
     "min": 100.0,
     "max": 100.0,
@@ -566,130 +517,7 @@
      100.0
     ]
    },
-   "final_loss": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
-    "seeds": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "seconds": {
-    "mean": 14.51,
-    "min": 13.36,
-    "max": 16.22,
-    "seeds": [
-     13.94,
-     16.22,
-     13.36
-    ]
-   }
-  },
-  {
-   "variant": "BPE 200",
-   "vocab_size": 48,
-   "source_tokens": 10.3,
-   "params": 72521,
-   "pieces": {
-    "cherche": [
-     "▁cherche"
-    ],
-    "cherchait": [
-     "▁cherchait"
-    ],
-    "cherchera": [
-     "▁cher",
-     "ch",
-     "era"
-    ],
-    "portait": [
-     "▁por",
-     "t",
-     "ait"
-    ],
-    "trouve": [
-     "▁trouv",
-     "e"
-    ],
-    "montrera": [
-     "▁montre",
-     "r",
-     "a"
-    ]
-   },
-   "pieces_never_trained": [
-    "a",
-    "ait",
-    "ch",
-    "e",
-    "era",
-    "r",
-    "t",
-    "▁cher",
-    "▁por",
-    "▁trouv"
-   ],
-   "outputs": [
-    "the black boy does not show the queen because she is big",
-    "the cake show -s the cake and it seek -s it",
-    "the small queen does not not keep the queen because it is white",
-    "the green book was watch -ing the flower and it was keep -ing it",
-    "the green king was seek -ing the apple because it is green",
-    "the king was seek -ing the flower and he show -s it"
-   ],
-   "new_forms": {
-    "mean": 0.11,
-    "min": 0.0,
-    "max": 0.33,
-    "seeds": [
-     0.33,
-     0.0,
-     0.0
-    ]
-   },
-   "cherchera": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
-    "seeds": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "portait": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
-    "seeds": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "trouve": {
-    "mean": 0.49,
-    "min": 0.0,
-    "max": 1.47,
-    "seeds": [
-     1.47,
-     0.0,
-     0.0
-    ]
-   },
-   "montrera": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
-    "seeds": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "seen_forms": {
+   "painting": {
     "mean": 100.0,
     "min": 100.0,
     "max": 100.0,
@@ -699,130 +527,17 @@
      100.0
     ]
    },
-   "final_loss": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
+   "helps": {
+    "mean": 77.08,
+    "min": 56.25,
+    "max": 90.62,
     "seeds": [
-     0.0,
-     0.0,
-     0.0
+     56.25,
+     84.38,
+     90.62
     ]
    },
-   "seconds": {
-    "mean": 12.37,
-    "min": 11.11,
-    "max": 14.69,
-    "seeds": [
-     11.11,
-     14.69,
-     11.32
-    ]
-   }
-  },
-  {
-   "variant": "WordPiece 90",
-   "vocab_size": 55,
-   "source_tokens": 19.2,
-   "params": 72857,
-   "pieces": {
-    "cherche": [
-     "ch",
-     "##er",
-     "##che"
-    ],
-    "cherchait": [
-     "ch",
-     "##er",
-     "##ch",
-     "##ait"
-    ],
-    "cherchera": [
-     "ch",
-     "##er",
-     "##che",
-     "##r",
-     "##a"
-    ],
-    "portait": [
-     "po",
-     "##r",
-     "##t",
-     "##ait"
-    ],
-    "trouve": [
-     "trouv",
-     "##e"
-    ],
-    "montrera": [
-     "m",
-     "##on",
-     "##t",
-     "##re",
-     "##r",
-     "##a"
-    ]
-   },
-   "pieces_never_trained": [],
-   "outputs": [
-    "the black boy will not show the girl because she is big",
-    "the cake show -s the apple and it seek -s it",
-    "the small queen was not carry -ing the dog because it is white",
-    "the book find -s the flower and it was keep -ing it",
-    "the green king find the apple because it is green",
-    "the king find -s the flower and he show -s it"
-   ],
-   "new_forms": {
-    "mean": 79.56,
-    "min": 72.33,
-    "max": 86.33,
-    "seeds": [
-     86.33,
-     80.0,
-     72.33
-    ]
-   },
-   "cherchera": {
-    "mean": 95.69,
-    "min": 91.76,
-    "max": 97.65,
-    "seeds": [
-     97.65,
-     91.76,
-     97.65
-    ]
-   },
-   "portait": {
-    "mean": 77.14,
-    "min": 40.0,
-    "max": 98.57,
-    "seeds": [
-     98.57,
-     92.86,
-     40.0
-    ]
-   },
-   "trouve": {
-    "mean": 64.71,
-    "min": 55.88,
-    "max": 79.41,
-    "seeds": [
-     58.82,
-     55.88,
-     79.41
-    ]
-   },
-   "montrera": {
-    "mean": 77.06,
-    "min": 67.53,
-    "max": 87.01,
-    "seeds": [
-     87.01,
-     76.62,
-     67.53
-    ]
-   },
-   "seen_forms": {
+   "cleaned": {
     "mean": 100.0,
     "min": 100.0,
     "max": 100.0,
@@ -830,297 +545,6 @@
      100.0,
      100.0,
      100.0
-    ]
-   },
-   "final_loss": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
-    "seeds": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "seconds": {
-    "mean": 16.1,
-    "min": 13.99,
-    "max": 17.33,
-    "seeds": [
-     17.33,
-     13.99,
-     16.98
-    ]
-   }
-  },
-  {
-   "variant": "Unigram 50",
-   "vocab_size": 45,
-   "source_tokens": 29.1,
-   "params": 72377,
-   "pieces": {
-    "cherche": [
-     "▁c",
-     "h",
-     "e",
-     "r",
-     "c",
-     "h",
-     "e"
-    ],
-    "cherchait": [
-     "▁c",
-     "h",
-     "e",
-     "r",
-     "c",
-     "h",
-     "a",
-     "i",
-     "t"
-    ],
-    "cherchera": [
-     "▁c",
-     "h",
-     "e",
-     "r",
-     "c",
-     "h",
-     "e",
-     "r",
-     "a"
-    ],
-    "portait": [
-     "▁",
-     "p",
-     "o",
-     "r",
-     "t",
-     "a",
-     "i",
-     "t"
-    ],
-    "trouve": [
-     "▁",
-     "t",
-     "r",
-     "o",
-     "u",
-     "v",
-     "e"
-    ],
-    "montrera": [
-     "▁",
-     "m",
-     "o",
-     "n",
-     "t",
-     "r",
-     "e",
-     "r",
-     "a"
-    ]
-   },
-   "pieces_never_trained": [],
-   "outputs": [
-    "the black boy will not show the girl because she is big",
-    "the cake will show the apple and it seek -s it",
-    "the small queen was not carry -ing the dog because it is white",
-    "the book show -s the flower and it was keep -ing it",
-    "the green king show -s the apple because it is green",
-    "the king watch -s the flower and he show -s it"
-   ],
-   "new_forms": {
-    "mean": 92.78,
-    "min": 84.0,
-    "max": 97.67,
-    "seeds": [
-     84.0,
-     97.67,
-     96.67
-    ]
-   },
-   "cherchera": {
-    "mean": 99.61,
-    "min": 98.82,
-    "max": 100.0,
-    "seeds": [
-     100.0,
-     98.82,
-     100.0
-    ]
-   },
-   "portait": {
-    "mean": 97.62,
-    "min": 94.29,
-    "max": 100.0,
-    "seeds": [
-     98.57,
-     100.0,
-     94.29
-    ]
-   },
-   "trouve": {
-    "mean": 71.08,
-    "min": 30.88,
-    "max": 91.18,
-    "seeds": [
-     30.88,
-     91.18,
-     91.18
-    ]
-   },
-   "montrera": {
-    "mean": 100.0,
-    "min": 100.0,
-    "max": 100.0,
-    "seeds": [
-     100.0,
-     100.0,
-     100.0
-    ]
-   },
-   "seen_forms": {
-    "mean": 99.67,
-    "min": 99.33,
-    "max": 100.0,
-    "seeds": [
-     99.33,
-     100.0,
-     99.67
-    ]
-   },
-   "final_loss": {
-    "mean": 0.01,
-    "min": 0.0,
-    "max": 0.01,
-    "seeds": [
-     0.01,
-     0.01,
-     0.0
-    ]
-   },
-   "seconds": {
-    "mean": 19.25,
-    "min": 17.57,
-    "max": 21.54,
-    "seeds": [
-     18.65,
-     21.54,
-     17.57
-    ]
-   }
-  },
-  {
-   "variant": "Unigram 70",
-   "vocab_size": 56,
-   "source_tokens": 16.4,
-   "params": 72905,
-   "pieces": {
-    "cherche": [
-     "▁cherche"
-    ],
-    "cherchait": [
-     "▁cherchait"
-    ],
-    "cherchera": [
-     "▁cherche",
-     "r",
-     "a"
-    ],
-    "portait": [
-     "▁",
-     "p",
-     "o",
-     "r",
-     "t",
-     "a",
-     "i",
-     "t"
-    ],
-    "trouve": [
-     "▁",
-     "t",
-     "r",
-     "o",
-     "u",
-     "v",
-     "e"
-    ],
-    "montrera": [
-     "▁",
-     "m",
-     "o",
-     "n",
-     "t",
-     "r",
-     "e",
-     "r",
-     "a"
-    ]
-   },
-   "pieces_never_trained": [
-    "i",
-    "p",
-    "u",
-    "v"
-   ],
-   "outputs": [
-    "the black boy does not show the big girl because she is big",
-    "the cake show -s the apple and it will seek it",
-    "the small queen does not will not show the dog because it is white",
-    "the book will watch the flower and it was keep -ing it",
-    "the green king will watch the apple because it is green",
-    "the king will watch the flower and he show -s it"
-   ],
-   "new_forms": {
-    "mean": 24.22,
-    "min": 12.0,
-    "max": 31.33,
-    "seeds": [
-     29.33,
-     12.0,
-     31.33
-    ]
-   },
-   "cherchera": {
-    "mean": 80.78,
-    "min": 42.35,
-    "max": 100.0,
-    "seeds": [
-     100.0,
-     42.35,
-     100.0
-    ]
-   },
-   "portait": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
-    "seeds": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "trouve": {
-    "mean": 0.0,
-    "min": 0.0,
-    "max": 0.0,
-    "seeds": [
-     0.0,
-     0.0,
-     0.0
-    ]
-   },
-   "montrera": {
-    "mean": 5.19,
-    "min": 0.0,
-    "max": 11.69,
-    "seeds": [
-     3.9,
-     0.0,
-     11.69
     ]
    },
    "seen_forms": {
@@ -1134,6 +558,99 @@
     ]
    },
    "final_loss": {
+    "mean": 0.01,
+    "min": 0.0,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 34.15,
+    "min": 32.32,
+    "max": 36.73,
+    "seeds": [
+     32.32,
+     36.73,
+     33.39
+    ]
+   }
+  },
+  {
+   "variant": "BPE 200",
+   "vocab_size": 52,
+   "source_tokens": 10.4,
+   "params": 72810,
+   "pieces": {
+    "follows": [
+     "▁follows"
+    ],
+    "following": [
+     "▁following"
+    ],
+    "followed": [
+     "▁follow",
+     "ed"
+    ],
+    "painting": [
+     "▁paint",
+     "ing"
+    ],
+    "helps": [
+     "▁help",
+     "s"
+    ],
+    "cleaned": [
+     "▁clean",
+     "ed"
+    ]
+   },
+   "pieces_never_trained": [
+    "ed",
+    "ing",
+    "s"
+   ],
+   "outputs": [
+    "cậu bé đang theo bà tiên nhỏ và cậu đang không rửa bà",
+    "con mèo đang kéo bà tiên to",
+    "cô gái nhỏ đang không vẽ quyển sách đỏ vì cô to",
+    "bà tiên to",
+    "bà tiên",
+    "con mèo"
+   ],
+   "new_forms": {
+    "mean": 30.78,
+    "min": 8.33,
+    "max": 48.33,
+    "seeds": [
+     8.33,
+     35.67,
+     48.33
+    ]
+   },
+   "followed": {
+    "mean": 18.71,
+    "min": 0.0,
+    "max": 33.33,
+    "seeds": [
+     0.0,
+     33.33,
+     22.81
+    ]
+   },
+   "painting": {
+    "mean": 74.16,
+    "min": 28.09,
+    "max": 98.88,
+    "seeds": [
+     28.09,
+     98.88,
+     95.51
+    ]
+   },
+   "helps": {
     "mean": 0.0,
     "min": 0.0,
     "max": 0.0,
@@ -1143,14 +660,450 @@
      0.0
     ]
    },
-   "seconds": {
-    "mean": 14.89,
-    "min": 12.59,
-    "max": 16.56,
+   "cleaned": {
+    "mean": 17.41,
+    "min": 0.0,
+    "max": 52.22,
     "seeds": [
-     16.56,
-     12.59,
-     15.51
+     0.0,
+     0.0,
+     52.22
+    ]
+   },
+   "seen_forms": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.01,
+    "seeds": [
+     0.0,
+     0.0,
+     0.01
+    ]
+   },
+   "seconds": {
+    "mean": 14.54,
+    "min": 11.09,
+    "max": 18.47,
+    "seeds": [
+     18.47,
+     14.07,
+     11.09
+    ]
+   }
+  },
+  {
+   "variant": "WordPiece 90",
+   "vocab_size": 52,
+   "source_tokens": 15.0,
+   "params": 72810,
+   "pieces": {
+    "follows": [
+     "f",
+     "##o",
+     "##ll",
+     "##ow",
+     "##s"
+    ],
+    "following": [
+     "f",
+     "##o",
+     "##ll",
+     "##ow",
+     "##ing"
+    ],
+    "followed": [
+     "f",
+     "##o",
+     "##ll",
+     "##ow",
+     "##ed"
+    ],
+    "painting": [
+     "paint",
+     "##ing"
+    ],
+    "helps": [
+     "he",
+     "##l",
+     "##p",
+     "##s"
+    ],
+    "cleaned": [
+     "clean",
+     "##ed"
+    ]
+   },
+   "pieces_never_trained": [],
+   "outputs": [
+    "cậu bé đã theo bà tiên nhỏ và cậu đang không rửa bà",
+    "con mèo đang vẽ bà tiên to",
+    "cô gái nhỏ đang không vẽ quyển sách đỏ vì cô to",
+    "bà tiên to đã rửa quả táo và bà vẽ nó",
+    "bà tiên đã rửa cái bánh và bà đã vẽ nó",
+    "con mèo đã rửa cô gái và nó đã vẽ cô"
+   ],
+   "new_forms": {
+    "mean": 80.67,
+    "min": 74.0,
+    "max": 88.67,
+    "seeds": [
+     88.67,
+     74.0,
+     79.33
+    ]
+   },
+   "followed": {
+    "mean": 57.31,
+    "min": 3.51,
+    "max": 96.49,
+    "seeds": [
+     96.49,
+     71.93,
+     3.51
+    ]
+   },
+   "painting": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "helps": {
+    "mean": 48.44,
+    "min": 3.12,
+    "max": 92.19,
+    "seeds": [
+     50.0,
+     3.12,
+     92.19
+    ]
+   },
+   "cleaned": {
+    "mean": 99.26,
+    "min": 97.78,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     97.78
+    ]
+   },
+   "seen_forms": {
+    "mean": 99.89,
+    "min": 99.67,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     99.67,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.01,
+    "min": 0.0,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.0,
+     0.01
+    ]
+   },
+   "seconds": {
+    "mean": 11.51,
+    "min": 10.78,
+    "max": 12.07,
+    "seeds": [
+     11.67,
+     12.07,
+     10.78
+    ]
+   }
+  },
+  {
+   "variant": "Unigram 35",
+   "vocab_size": 35,
+   "source_tokens": 34.3,
+   "params": 71994,
+   "pieces": {
+    "follows": [
+     "▁",
+     "f",
+     "o",
+     "l",
+     "l",
+     "o",
+     "w",
+     "s"
+    ],
+    "following": [
+     "▁",
+     "f",
+     "o",
+     "l",
+     "l",
+     "o",
+     "w",
+     "ing"
+    ],
+    "followed": [
+     "▁",
+     "f",
+     "o",
+     "l",
+     "l",
+     "o",
+     "w",
+     "e",
+     "d"
+    ],
+    "painting": [
+     "▁",
+     "p",
+     "a",
+     "i",
+     "n",
+     "t",
+     "ing"
+    ],
+    "helps": [
+     "▁",
+     "he",
+     "l",
+     "p",
+     "s"
+    ],
+    "cleaned": [
+     "▁",
+     "c",
+     "l",
+     "e",
+     "an",
+     "e",
+     "d"
+    ]
+   },
+   "pieces_never_trained": [],
+   "outputs": [
+    "cậu bé đã theo bà tiên nhỏ và cậu đang không rửa bà",
+    "con mèo đang vẽ bà tiên to",
+    "cô gái nhỏ đang không vẽ quyển sách đỏ vì cô to",
+    "bà tiên to đã rửa quả táo và bà vẽ nó",
+    "bà tiên đã rửa cái bánh và bà đã vẽ nó",
+    "con mèo đã rửa cô gái và nó đã vẽ cô"
+   ],
+   "new_forms": {
+    "mean": 68.67,
+    "min": 62.33,
+    "max": 73.33,
+    "seeds": [
+     73.33,
+     62.33,
+     70.33
+    ]
+   },
+   "followed": {
+    "mean": 78.95,
+    "min": 71.93,
+    "max": 91.23,
+    "seeds": [
+     73.68,
+     91.23,
+     71.93
+    ]
+   },
+   "painting": {
+    "mean": 82.02,
+    "min": 64.04,
+    "max": 92.13,
+    "seeds": [
+     64.04,
+     92.13,
+     89.89
+    ]
+   },
+   "helps": {
+    "mean": 41.67,
+    "min": 17.19,
+    "max": 59.38,
+    "seeds": [
+     59.38,
+     48.44,
+     17.19
+    ]
+   },
+   "cleaned": {
+    "mean": 68.15,
+    "min": 24.44,
+    "max": 92.22,
+    "seeds": [
+     92.22,
+     24.44,
+     87.78
+    ]
+   },
+   "seen_forms": {
+    "mean": 95.22,
+    "min": 94.67,
+    "max": 96.0,
+    "seeds": [
+     95.0,
+     96.0,
+     94.67
+    ]
+   },
+   "final_loss": {
+    "mean": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "seconds": {
+    "mean": 18.43,
+    "min": 17.41,
+    "max": 20.26,
+    "seeds": [
+     17.41,
+     20.26,
+     17.62
+    ]
+   }
+  },
+  {
+   "variant": "Unigram 55",
+   "vocab_size": 44,
+   "source_tokens": 22.6,
+   "params": 72426,
+   "pieces": {
+    "follows": [
+     "▁follow",
+     "s"
+    ],
+    "following": [
+     "▁follow",
+     "ing"
+    ],
+    "followed": [
+     "▁follow",
+     "ed"
+    ],
+    "painting": [
+     "▁paint",
+     "ing"
+    ],
+    "helps": [
+     "▁help",
+     "s"
+    ],
+    "cleaned": [
+     "▁clean",
+     "ed"
+    ]
+   },
+   "pieces_never_trained": [],
+   "outputs": [
+    "cậu bé đã theo bà tiên nhỏ và cậu đang không rửa bà",
+    "con mèo đang vẽ bà tiên to",
+    "cô gái nhỏ đang không vẽ quyển sách đỏ vì cô to",
+    "bà tiên to đã rửa quả táo và bà vẽ nó",
+    "bà tiên đã rửa cái bánh và bà đã vẽ nó",
+    "con mèo đã rửa cô gái và nó đã vẽ cô"
+   ],
+   "new_forms": {
+    "mean": 97.33,
+    "min": 93.67,
+    "max": 99.33,
+    "seeds": [
+     99.33,
+     99.0,
+     93.67
+    ]
+   },
+   "followed": {
+    "mean": 99.42,
+    "min": 98.25,
+    "max": 100.0,
+    "seeds": [
+     98.25,
+     100.0,
+     100.0
+    ]
+   },
+   "painting": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "helps": {
+    "mean": 88.02,
+    "min": 70.31,
+    "max": 98.44,
+    "seeds": [
+     98.44,
+     95.31,
+     70.31
+    ]
+   },
+   "cleaned": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seen_forms": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "seconds": {
+    "mean": 13.25,
+    "min": 12.58,
+    "max": 14.24,
+    "seeds": [
+     14.24,
+     12.93,
+     12.58
     ]
    }
   }

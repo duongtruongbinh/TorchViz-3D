@@ -5,9 +5,9 @@ import torch
 import torch.nn as nn
 
 from common import PAD, positions, save
-from gloss import EN, FR, TEST, TRAIN, run, translate_words
+from gloss import VI, EN, TEST, TRAIN, run, translate_words
 
-SENTENCE = "la fille voit le chien et il la cherche"
+SENTENCE = "the girl sees the black dog and it follows her"
 D = 64
 
 
@@ -34,10 +34,10 @@ class Tagger(nn.Module):
     def __init__(self, use_positions=True, attention=True, train_embedding=False, **kw):
         super().__init__()
         self.use_positions = use_positions
-        self.embedding = nn.Embedding(len(FR), D, PAD)
+        self.embedding = nn.Embedding(len(EN), D, PAD)
         self.embedding.weight.requires_grad_(train_embedding)
         self.attention = SelfAttention(**kw) if attention else None
-        self.out = nn.Linear(D, len(EN))
+        self.out = nn.Linear(D, len(VI))
 
     def forward(self, x):
         h = self.embedding(x)
@@ -51,7 +51,7 @@ class Tagger(nn.Module):
 @torch.no_grad()
 def attention_matrix(model):
     """Row = the word that looks, column = the word it looks at."""
-    model(torch.tensor([FR.encode(SENTENCE.split())]))
+    model(torch.tensor([EN.encode(SENTENCE.split())]))
     return model.attention.weights[0]
 
 
@@ -78,4 +78,4 @@ if __name__ == "__main__":
             row["attention"] = [" ".join(f"{w:.2f}" for w in line) for line in attention_matrix(model).tolist()]
         rows.append(row)
     save("self_attention", {"task": "word by word", "steps": 1200, "train": len(TRAIN), "test": len(TEST),
-                            "example": SENTENCE, "answer": "the girl sees the dog and it her seeks"}, rows)
+                            "example": SENTENCE, "answer": "cô gái thấy con đen chó và nó theo cô"}, rows)

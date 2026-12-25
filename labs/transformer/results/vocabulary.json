@@ -9,83 +9,88 @@
   "layers": 1,
   "examples": [
    {
-    "french": "la fille verte ne cherche pas le grand roi car elle est verte",
-    "english": "the green girl does not seek the big king because she is green"
+    "english": "the boy calls the big dog because he is big",
+    "vietnamese": "cậu bé gọi con chó to vì cậu to"
    },
    {
-    "french": "le gâteau cherche la voiture car il est blanc",
-    "english": "the cake seeks the car because it is white"
+    "english": "the girl calls the red dog",
+    "vietnamese": "cô gái gọi con chó đỏ"
    },
    {
-    "french": "le père ne porte pas la fille",
-    "english": "the father does not carry the girl"
+    "english": "the big boy wants the bird and he calls it",
+    "vietnamese": "cậu bé to muốn con chim và cậu gọi nó"
    },
    {
-    "french": "le gâteau regarde la grande reine car elle est verte",
-    "english": "the cake watches the big queen because she is green"
+    "english": "the dog wants the king because he is big",
+    "vietnamese": "con chó muốn ông vua vì ông to"
    },
    {
-    "french": "le petit livre regarde la petite femme car il est blanc",
-    "english": "the small book watches the small woman because it is white"
+    "english": "the fairy does not like the white apple and she likes it",
+    "vietnamese": "bà tiên không thích quả táo trắng và bà thích nó"
    },
    {
-    "french": "la voiture noire cherche le père noir car elle est blanche",
-    "english": "the black car seeks the black father because it is white"
+    "english": "the king sees the big girl and she sees him",
+    "vietnamese": "ông vua thấy cô gái to và cô thấy ông"
    }
   ],
   "word_counts": {
-   "le": 4938,
-   "la": 4911,
-   "ne": 1947,
-   "pas": 1947,
-   "et": 1849,
-   "elle": 1778,
-   "il": 1724,
-   "car": 1653,
-   "est": 1653,
-   "fille": 1643,
-   "garçon": 1605,
-   "porte": 1469,
-   "voit": 1464,
-   "cherche": 1461,
-   "regarde": 1455,
-   "femme": 828,
-   "père": 814,
-   "grande": 716,
-   "petite": 696,
-   "petit": 662,
-   "grand": 662,
-   "roi": 551,
-   "noire": 547,
-   "reine": 543,
-   "vert": 533,
-   "blanche": 530,
-   "verte": 525,
-   "blanc": 523,
-   "noir": 520,
-   "chien": 417,
-   "pomme": 387,
-   "livre": 330,
-   "voiture": 315,
-   "fleur": 284,
-   "gâteau": 283
+   "the": 8000,
+   "girl": 2219,
+   "it": 2180,
+   "small": 2011,
+   "and": 1996,
+   "big": 1912,
+   "does": 1622,
+   "not": 1622,
+   "dog": 1555,
+   "because": 1529,
+   "is": 1529,
+   "boy": 1254,
+   "she": 1223,
+   "he": 947,
+   "king": 860,
+   "cat": 833,
+   "likes": 798,
+   "wants": 794,
+   "sees": 793,
+   "helps": 697,
+   "her": 666,
+   "follows": 658,
+   "calls": 634,
+   "fairy": 543,
+   "him": 505,
+   "black": 442,
+   "red": 431,
+   "white": 406,
+   "bird": 347,
+   "want": 317,
+   "see": 289,
+   "like": 273,
+   "follow": 254,
+   "help": 245,
+   "call": 244,
+   "car": 114,
+   "apple": 76,
+   "book": 73,
+   "cake": 65,
+   "flower": 61
   }
  },
  "rows": [
   {
-   "variant": "35 words",
-   "vocab_size": 35,
+   "variant": "40 words",
+   "vocab_size": 40,
    "unk_tokens_percent": 0.0,
    "sentences_with_unk_percent": 0.0,
    "dropped_words": [],
-   "params": 71847,
+   "params": 72184,
    "outputs": [
-    "the green girl does not seek the big king because she is green",
-    "the cake seeks the car because it is white",
-    "the father does not carry the girl",
-    "the cake watches the big queen because she is green",
-    "the small book watches the small woman because it is white",
-    "the black car seeks the black father because it is white"
+    "cậu bé gọi con chó to vì cậu to",
+    "cô gái gọi con chó đỏ",
+    "cậu bé to muốn con chim và cậu gọi nó",
+    "con chó muốn ông vua vì ông to",
+    "bà tiên không thích quả táo trắng và bà thích nó",
+    "ông vua thấy cô gái to và cô thấy ông"
    ],
    "exact": {
     "mean": 100.0,
@@ -108,55 +113,122 @@
     ]
    },
    "seconds": {
-    "mean": 13.23,
-    "min": 12.33,
-    "max": 14.25,
+    "mean": 25.36,
+    "min": 23.77,
+    "max": 26.42,
     "seeds": [
-     13.1,
-     12.33,
-     14.25
+     25.88,
+     23.77,
+     26.42
+    ]
+   }
+  },
+  {
+   "variant": "35 words",
+   "vocab_size": 35,
+   "unk_tokens_percent": 1.0,
+   "sentences_with_unk_percent": 10.2,
+   "dropped_words": [
+    "car",
+    "flower",
+    "apple",
+    "book",
+    "cake"
+   ],
+   "params": 71944,
+   "outputs": [
+    "cậu bé gọi con chó to vì cậu to",
+    "cô gái gọi con chó đỏ",
+    "cậu bé to muốn con chim và cậu gọi nó",
+    "con chó muốn ông vua vì ông to",
+    "bà tiên không thích chiếc xe trắng và bà thích nó",
+    "ông vua thấy cô gái to và cô thấy ông"
+   ],
+   "exact": {
+    "mean": 92.07,
+    "min": 92.0,
+    "max": 92.2,
+    "seeds": [
+     92.0,
+     92.0,
+     92.2
+    ]
+   },
+   "exact_with_unk": {
+    "mean": 22.22,
+    "min": 21.57,
+    "max": 23.53,
+    "seeds": [
+     21.57,
+     21.57,
+     23.53
+    ]
+   },
+   "exact_without_unk": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 21.72,
+    "min": 20.71,
+    "max": 22.32,
+    "seeds": [
+     22.32,
+     20.71,
+     22.13
     ]
    }
   },
   {
    "variant": "30 words",
    "vocab_size": 30,
-   "unk_tokens_percent": 4.2,
-   "sentences_with_unk_percent": 39.4,
+   "unk_tokens_percent": 4.4,
+   "sentences_with_unk_percent": 40.8,
    "dropped_words": [
-    "gâteau",
-    "pomme",
-    "voiture",
-    "livre",
-    "fleur"
+    "like",
+    "car",
+    "see",
+    "follow",
+    "flower",
+    "call",
+    "help",
+    "apple",
+    "book",
+    "cake"
    ],
-   "params": 71607,
+   "params": 71704,
    "outputs": [
-    "the green girl does not seek the big king because she is green",
-    "the cake seeks the apple because it is white",
-    "the father does not carry the girl",
-    "the book watches the big queen because she is green",
-    "the small cake watches the small woman because it is white",
-    "the black flower seeks the black father because it is white"
+    "cậu bé gọi con chó to vì cậu to",
+    "cô gái gọi con chó đỏ",
+    "cậu bé to muốn con chim và cậu gọi nó",
+    "con chó muốn ông vua vì ông to",
+    "bà tiên không thích chiếc xe trắng và bà thích nó",
+    "ông vua thấy cô gái to và cô thấy ông"
    ],
    "exact": {
-    "mean": 76.93,
-    "min": 76.4,
-    "max": 77.6,
+    "mean": 65.53,
+    "min": 65.2,
+    "max": 66.2,
     "seeds": [
-     76.8,
-     77.6,
-     76.4
+     65.2,
+     66.2,
+     65.2
     ]
    },
    "exact_with_unk": {
-    "mean": 41.46,
-    "min": 40.1,
-    "max": 43.15,
+    "mean": 15.52,
+    "min": 14.71,
+    "max": 17.16,
     "seeds": [
-     41.12,
-     43.15,
-     40.1
+     14.71,
+     17.16,
+     14.71
     ]
    },
    "exact_without_unk": {
@@ -170,60 +242,65 @@
     ]
    },
    "seconds": {
-    "mean": 12.61,
-    "min": 11.66,
-    "max": 13.77,
+    "mean": 25.02,
+    "min": 21.72,
+    "max": 29.7,
     "seeds": [
-     12.4,
-     11.66,
-     13.77
+     21.72,
+     23.63,
+     29.7
     ]
    }
   },
   {
    "variant": "25 words",
    "vocab_size": 25,
-   "unk_tokens_percent": 10.2,
-   "sentences_with_unk_percent": 70.8,
+   "unk_tokens_percent": 9.3,
+   "sentences_with_unk_percent": 65.8,
    "dropped_words": [
-    "noir",
-    "gâteau",
-    "pomme",
-    "blanche",
-    "voiture",
-    "blanc",
-    "verte",
-    "livre",
-    "chien",
-    "fleur"
+    "like",
+    "car",
+    "see",
+    "red",
+    "follow",
+    "bird",
+    "flower",
+    "black",
+    "call",
+    "help",
+    "apple",
+    "white",
+    "want",
+    "book",
+    "cake"
    ],
-   "params": 71367,
+   "params": 71464,
    "outputs": [
-    "the green girl does not seek the big king because she is white",
-    "the cake seeks the apple because it is white",
-    "the father does not carry the girl",
-    "the dog watches the big queen because she is white",
-    "the small dog watches the small woman because it is black",
-    "the black apple seeks the white father because it is white"
+    "cậu bé gọi con chó to vì cậu to",
+    "cô gái gọi con chó đỏ",
+    "cậu bé to muốn quyển sách và cậu gọi nó",
+    "con chó muốn ông vua vì ông to",
+    "bà tiên không muốn chiếc xe đỏ và bà thích nó",
+    "ông vua thấy cô gái to và cô thấy ông"
    ],
    "exact": {
-    "mean": 52.6,
-    "min": 50.4,
-    "max": 54.2,
+    "mean": 47.07,
+    "min": 46.6,
+    "max": 47.8,
     "seeds": [
-     54.2,
-     53.2,
-     50.4
+     47.8,
+     46.6,
+     46.8
     ]
    },
    "exact_with_unk": {
-    "mean": 33.05,
-    "min": 29.94,
-    "max": 35.31,
+    "mean": 19.55,
+    "min": 18.84,
+    "max": 20.67,
     "seeds": [
-     35.31,
-     33.9,
-     29.94
+     20.67,
+     18.84,
+     19.15
     ]
    },
    "exact_without_unk": {
@@ -237,65 +314,70 @@
     ]
    },
    "seconds": {
-    "mean": 13.78,
-    "min": 12.02,
-    "max": 15.66,
+    "mean": 21.87,
+    "min": 21.32,
+    "max": 22.69,
     "seeds": [
-     12.02,
-     15.66,
-     13.67
+     22.69,
+     21.32,
+     21.59
     ]
    }
   },
   {
    "variant": "20 words",
    "vocab_size": 20,
-   "unk_tokens_percent": 16.9,
-   "sentences_with_unk_percent": 89.6,
+   "unk_tokens_percent": 16.5,
+   "sentences_with_unk_percent": 90.0,
    "dropped_words": [
-    "noir",
-    "grand",
-    "gâteau",
-    "reine",
-    "noire",
-    "roi",
-    "pomme",
-    "blanche",
-    "voiture",
-    "blanc",
-    "verte",
-    "vert",
-    "livre",
-    "chien",
-    "fleur"
+    "like",
+    "car",
+    "see",
+    "calls",
+    "red",
+    "follow",
+    "bird",
+    "him",
+    "flower",
+    "fairy",
+    "black",
+    "call",
+    "help",
+    "her",
+    "apple",
+    "white",
+    "follows",
+    "want",
+    "book",
+    "cake"
    ],
-   "params": 71127,
+   "params": 71224,
    "outputs": [
-    "the black girl does not seek the big king because she is black",
-    "the king seeks the queen because he is white",
-    "the father does not carry the girl",
-    "the king watches the big queen because she is black",
-    "the small king watches the small woman because he is white",
-    "the black queen seeks the green father because she is black"
+    "cậu bé gọi con chó to vì cậu to",
+    "cô gái gọi con chó đỏ",
+    "cậu bé to muốn quyển sách và cậu theo nó",
+    "con chó muốn ông vua vì ông to",
+    "bà tiên không muốn chiếc xe đỏ và bà thích nó",
+    "ông vua thấy cô gái to và cô thấy ông"
    ],
    "exact": {
-    "mean": 27.33,
-    "min": 27.0,
-    "max": 27.8,
+    "mean": 33.47,
+    "min": 32.8,
+    "max": 34.8,
     "seeds": [
-     27.8,
-     27.0,
-     27.2
+     34.8,
+     32.8,
+     32.8
     ]
    },
    "exact_with_unk": {
-    "mean": 18.9,
-    "min": 18.53,
-    "max": 19.42,
+    "mean": 26.07,
+    "min": 25.33,
+    "max": 27.56,
     "seeds": [
-     19.42,
-     18.53,
-     18.75
+     27.56,
+     25.33,
+     25.33
     ]
    },
    "exact_without_unk": {
@@ -309,90 +391,13 @@
     ]
    },
    "seconds": {
-    "mean": 12.75,
-    "min": 11.79,
-    "max": 14.12,
+    "mean": 24.15,
+    "min": 21.13,
+    "max": 27.37,
     "seeds": [
-     11.79,
-     14.12,
-     12.32
-    ]
-   }
-  },
-  {
-   "variant": "15 words",
-   "vocab_size": 15,
-   "unk_tokens_percent": 26.3,
-   "sentences_with_unk_percent": 98.4,
-   "dropped_words": [
-    "petite",
-    "petit",
-    "noir",
-    "grand",
-    "père",
-    "gâteau",
-    "reine",
-    "noire",
-    "roi",
-    "pomme",
-    "blanche",
-    "grande",
-    "femme",
-    "voiture",
-    "blanc",
-    "verte",
-    "vert",
-    "livre",
-    "chien",
-    "fleur"
-   ],
-   "params": 70887,
-   "outputs": [
-    "the black girl does not seek the big father because she is black",
-    "the father seeks the woman because he is black",
-    "the father does not carry the girl",
-    "the father watches the big woman because she is black",
-    "the big father watches the big woman because he is black",
-    "the big woman seeks the big father because she is white"
-   ],
-   "exact": {
-    "mean": 9.8,
-    "min": 8.8,
-    "max": 10.4,
-    "seeds": [
-     10.2,
-     8.8,
-     10.4
-    ]
-   },
-   "exact_with_unk": {
-    "mean": 8.33,
-    "min": 7.32,
-    "max": 8.94,
-    "seeds": [
-     8.74,
-     7.32,
-     8.94
-    ]
-   },
-   "exact_without_unk": {
-    "mean": 100.0,
-    "min": 100.0,
-    "max": 100.0,
-    "seeds": [
-     100.0,
-     100.0,
-     100.0
-    ]
-   },
-   "seconds": {
-    "mean": 14.98,
-    "min": 12.07,
-    "max": 18.46,
-    "seeds": [
-     14.43,
-     12.07,
-     18.46
+     23.94,
+     27.37,
+     21.13
     ]
    }
   }

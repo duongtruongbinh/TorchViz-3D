@@ -72,8 +72,8 @@ class Translator(nn.Module):
 
 def pairs(examples, src_vocab, tgt_vocab):
     """Source ids, and target ids with <EOS> at both ends (the chapter starts the Decoder with <EOS>)."""
-    return (pad([src_vocab.encode(fr) + [EOS] for fr, _, _ in examples]),
-            pad([[EOS] + tgt_vocab.encode(en) + [EOS] for _, _, en in examples]))
+    return (pad([src_vocab.encode(en) + [EOS] for en, _, _ in examples]),
+            pad([[EOS] + tgt_vocab.encode(vi) + [EOS] for _, _, vi in examples]))
 
 
 def fit(model, loss_fn, n, steps, lr=2e-3, batch=64, warmup=100, clip=1.0):
@@ -126,8 +126,11 @@ def save(lab, setup, rows):
     for row in rows:
         new = {}
         for k, v in row.items():
-            new[k] = v if not (isinstance(v, list) and v and all(isinstance(x, (int, float)) for x in v)) else {
-                "mean": round(sum(v) / len(v), 2), "min": round(min(v), 2), "max": round(max(v), 2), "seeds": [round(x, 2) for x in v]}
+            if isinstance(v, list) and v and all(isinstance(x, (int, float)) for x in v):
+                real = [x for x in v if x == x]  # NaN: nothing to measure for that seed, saved as null
+                v = {"mean": round(sum(real) / len(real), 2), "min": round(min(real), 2), "max": round(max(real), 2),
+                     "seeds": [round(x, 2) if x == x else None for x in v]}
+            new[k] = v
         out.append(new)
     path = Path(__file__).parent / "results" / f"{lab}.json"
     path.write_text(json.dumps({"setup": setup, "rows": out}, ensure_ascii=False, indent=1) + "\n")

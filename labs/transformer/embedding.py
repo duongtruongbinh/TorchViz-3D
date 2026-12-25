@@ -8,8 +8,8 @@ from transformers import AutoModel, AutoTokenizer
 from common import save
 
 GROUP = 3  # every three neighbours in WORDS belong together
-WORDS = ["je", "tu", "il", "étudiant", "élève", "professeur", "lundi", "mardi", "jeudi", "rouge", "bleu", "vert"]
-NAME = "almanach/camembert-base"
+WORDS = ["i", "you", "he", "student", "teacher", "professor", "monday", "tuesday", "thursday", "red", "blue", "green"]
+NAME = "bert-base-uncased"
 
 
 def cosine(vectors):
@@ -51,5 +51,5 @@ if __name__ == "__main__":
     counts = {d: [same_group(untrained(d, s)) for s in range(200)] for d in (3, pretrained.shape[1])}
     save("embedding", {"model": NAME, "table": list(layer.weight.shape), "ids": ids.squeeze(1).tolist(), "words": WORDS,
                        "same_group_over_200_seeds": {d: {"mean": sum(c) / len(c), "min": min(c), "max": max(c)} for d, c in counts.items()},
-                       "neighbours": {w: neighbours(layer.weight.detach(), tokenizer, w) for w in ("étudiant", "lundi", "rouge")}},
+                       "neighbours": {w: neighbours(layer.weight.detach(), tokenizer, w) for w in ("student", "monday", "red")}},
          [describe("untrained, 3 dimensions", untrained(3, 0)), describe("pretrained, 768 dimensions", pretrained)])

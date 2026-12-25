@@ -67,12 +67,12 @@ def write(model, prompt, n, use_cache, stop=None):
 
 train = make(4000, 0)
 test = make(300, 1, exclude=train)
-text = lambda e: e[0] + ["<SEP>"] + e[2]          # one sequence: French, separator, English
+text = lambda e: e[0] + ["<SEP>"] + e[2]          # one sequence: English, separator, Vietnamese
 vocab = Vocab([text(e) for e in train])
 ids = pad([vocab.encode(text(e)) + [EOS] for e in train])
 target = ids[:, 1:].clone()
 sep = (ids == vocab.ids["<SEP>"]).int().argmax(1)
-target[torch.arange(target.shape[1]) < sep[:, None]] = PAD  # loss only on the English part
+target[torch.arange(target.shape[1]) < sep[:, None]] = PAD  # loss only on the Vietnamese part
 
 rows = []
 for name, use_cache in (("no cache", False), ("cache", True)):

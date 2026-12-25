@@ -6,50 +6,50 @@
   "d": 48,
   "layers": 2,
   "lr": 0.002,
-  "longest_training_sentence": 29,
-  "longest_test_sentence": 42,
+  "longest_training_sentence": 30,
+  "longest_test_sentence": 39,
   "examples": [
    {
-    "french": "la fleur cherche le gâteau . le père noir voit la femme et il la voit . le garçon cherche la reine car il est vert",
-    "correct": "the flower seeks the cake . the father black sees the woman and he her sees . the boy seeks the queen because he is green",
-    "learned": "the flower seeks the cake . the father black sees the woman and he her sees . the boy seeks the queen because he is green",
-    "sine and cosine": "the flower seeks the cake . the father black sees the woman and he her sees . the boy seeks her queen because he is green",
-    "RoPE": "the flower seeks the cake . the father black sees the woman and he her sees . the boy seeks the queen because he is green"
+    "english": "the fairy sees the book because she is small . the red cat wants the king because he is big . the big cat helps the king and he wants it",
+    "correct": "bà tiên thấy quyển sách vì bà là nhỏ . con đỏ mèo muốn ông vua vì ông là to . con to mèo giúp ông vua và ông muốn nó",
+    "learned": "bà tiên thấy quyển sách vì bà là nhỏ . con đỏ mèo muốn ông vua vì ông là to . ông to mèo giúp ông vua và cậu muốn nó",
+    "sine and cosine": "bà tiên thấy quyển sách vì bà là nhỏ . con đỏ mèo muốn ông vua vì ông là to . con to mèo giúp ông vua và ông muốn nó",
+    "RoPE": "bà tiên thấy quyển sách vì bà là nhỏ . con đỏ mèo muốn ông vua vì ông là to . con to mèo giúp ông vua và ông muốn nó"
    },
    {
-    "french": "le livre regarde la voiture et elle le porte . le grand gâteau ne porte pas la femme et elle ne le regarde pas . la petite femme cherche le livre car il est vert",
-    "correct": "the book watches the car and it it carries . the big cake does carry not the woman and she does it watch not . the small woman seeks the book because it is green",
-    "learned": "the book watches the car and it it carries . the big cake does carry not the woman and she does it watch not . her small woman seeks the book because it is green",
-    "sine and cosine": "the book watches the car and it it carries . the big cake does carry not the woman and she does it watch not . her small woman seeks it book because it is green",
-    "RoPE": "the book watches the car and it it carries . the big cake does carry not the woman and she does it watch not . the small woman seeks the book because it is green"
+    "english": "the dog calls the fairy and it wants her . the big boy likes the big apple and he wants it . the big boy likes the white apple",
+    "correct": "con chó gọi bà tiên và nó muốn bà . cậu to bé thích quả to táo và cậu muốn nó . cậu to bé thích quả trắng táo",
+    "learned": "con chó gọi bà tiên và nó muốn bà . cậu to bé thích quả to táo và cậu muốn nó . cậu to bé thích quả trắng táo",
+    "sine and cosine": "con chó gọi bà tiên và nó muốn bà . cậu to bé thích quả to táo và cậu muốn nó . quả to bé thích cậu trắng táo",
+    "RoPE": "con chó gọi bà tiên và nó muốn bà . cậu to bé thích quả to táo và cậu muốn nó . cậu to bé thích quả trắng táo"
    },
    {
-    "french": "la fleur regarde le chien noir et elle le cherche . le roi blanc cherche la petite reine car il est blanc . le garçon ne cherche pas la reine car il est petit",
-    "correct": "the flower watches the dog black and it it seeks . the king white seeks the small queen because he is white . the boy does seek not the queen because he is small",
-    "learned": "the flower watches the dog black and it it seeks . the king white seeks the small queen because he is white . him boy does seeks not the queen because it is small",
-    "sine and cosine": "the flower watches the dog black and it it seeks . the king white seeks the small queen because he is white . the boy does seek not the queen because he is small",
-    "RoPE": "the flower watches the dog black and she it seeks . the king white seeks the small queen because he is white . the boy does seek not the queen because he is small"
+    "english": "the boy calls the big fairy and she wants him . the king sees the book because he is small . the small fairy likes the small king",
+    "correct": "cậu bé gọi bà to tiên và bà muốn cậu . ông vua thấy quyển sách vì ông là nhỏ . bà nhỏ tiên thích ông nhỏ vua",
+    "learned": "cậu bé gọi bà to tiên và bà muốn cậu . ông vua thấy quyển sách vì ông là nhỏ . bà nhỏ tiên thích bà nhỏ vua",
+    "sine and cosine": "cậu bé gọi bà to tiên và bà muốn cậu . ông vua thấy quyển sách vì ông là nhỏ . quyển nhỏ tiên thích ông nhỏ vua",
+    "RoPE": "cậu bé gọi bà to tiên và bà muốn cậu . ông vua thấy quyển sách vì ông là nhỏ . bà nhỏ tiên thích ông nhỏ vua"
    },
    {
-    "french": "le petit père porte la fille et elle ne le porte pas . la reine porte le livre vert car il est grand . la voiture porte le livre noir car elle est grande",
-    "correct": "the small father carries the girl and she does him carry not . the queen carries the book green because it is big . the car carries the book black because it is big",
-    "learned": "the small father carries the girl and she does him carry not . the queen carries the book green because it is big . her car carries the book black because she is big",
-    "sine and cosine": "the small father carries the girl and she does him carry not . the queen carries the book green because it is big . the car carries it book black because she is big",
-    "RoPE": "the small father carries the girl and she does him carry not . the queen carries the book green because it is big . the car carries the book black because it is big"
+    "english": "the big girl does not like the car and she likes it . the big cat helps the boy and it sees him . the small girl wants the big book and she wants it",
+    "correct": "cô to gái có không thích chiếc xe và cô thích nó . con to mèo giúp cậu bé và nó thấy cậu . cô nhỏ gái muốn quyển to sách và cô muốn nó",
+    "learned": "cô to gái có không thích chiếc xe và cô thích nó . con to mèo giúp cậu bé và nó thấy cậu . cậu nhỏ gái muốn con to sách và cô muốn nó",
+    "sine and cosine": "cô to gái có không thích chiếc xe và cô thích nó . con to mèo giúp cậu bé và nó thấy cậu . cậu nhỏ gái muốn cô to sách và cô muốn nó",
+    "RoPE": "cô to gái có không thích chiếc xe và cô thích nó . con to mèo giúp cậu bé và nó thấy cậu . cô nhỏ gái muốn quyển to sách và cô muốn nó"
    },
    {
-    "french": "le roi porte la pomme car il est blanc . la petite femme ne voit pas le grand gâteau car elle est noire . la petite pomme ne cherche pas le grand livre car il est grand",
-    "correct": "the king carries the apple because he is white . the small woman does see not the big cake because she is black . the small apple does seek not the big book because it is big",
-    "learned": "the king carries the apple because it is white . the small woman does see not the big cake because it is black . it small apple does seeks not the big book because it is big",
-    "sine and cosine": "the king carries the apple because he is white . the small woman does see not the big cake because she is black . the small apple does seek not the big book because it is big",
-    "RoPE": "the king carries the apple because it is white . the small woman does see not the big cake because she is black . the small apple does seek not the big book because it is big"
+    "english": "the small fairy does not see the king because he is small . the big fairy sees the small flower because she is small . the big fairy does not like the flower and she likes it",
+    "correct": "bà nhỏ tiên có không thấy ông vua vì ông là nhỏ . bà to tiên thấy bông nhỏ hoa vì bà là nhỏ . bà to tiên có không thích bông hoa và bà thích nó",
+    "learned": "bà nhỏ tiên có không thấy ông vua vì ông là nhỏ . bà to tiên thấy bông nhỏ hoa vì bà là nhỏ . bông to tiên có không thích ông hoa và bà thích nó",
+    "sine and cosine": "bà nhỏ tiên có không thấy ông vua vì ông là nhỏ . bà to tiên thấy bông nhỏ hoa vì bà là nhỏ . bà to tiên có không thích bà hoa và bà thích nó",
+    "RoPE": "bà nhỏ tiên có không thấy ông vua vì ông là nhỏ . bà to tiên thấy bông nhỏ hoa vì bà là nhỏ . bà to tiên có không thích bà hoa và bà thích nó"
    },
    {
-    "french": "la petite reine porte le petit livre et elle ne le regarde pas . le petit père cherche la fille et elle ne le porte pas . la femme cherche le garçon",
-    "correct": "the small queen carries the small book and she does it watch not . the small father seeks the girl and she does him carry not . the woman seeks the boy",
-    "learned": "the small queen carries the small book and she does the watch not . the small father seeks the girl and she does him carry not . the woman seek the boy",
-    "sine and cosine": "the small queen carries the small book and she does it watch not . the small father seeks the girl and she does him carry not . her woman seeks him boy",
-    "RoPE": "the small queen carries the small book and she does it watch not . the small father seeks the girl and she does him carry not . the woman seeks the boy"
+    "english": "the small king wants the apple . the boy does not want the fairy because he is small . the cat sees the small king",
+    "correct": "ông nhỏ vua muốn quả táo . cậu bé có không muốn bà tiên vì cậu là nhỏ . con mèo thấy ông nhỏ vua",
+    "learned": "ông nhỏ vua muốn quả táo . cậu bé có không muốn bà tiên vì ông là nhỏ . bà mèo thấy bà nhỏ vua",
+    "sine and cosine": "ông nhỏ vua muốn quả táo . cậu bé có không muốn bà tiên vì ông là nhỏ . ông mèo thấy ông nhỏ vua",
+    "RoPE": "ông nhỏ vua muốn quả táo . cậu bé có không muốn bà tiên vì cậu là nhỏ . con mèo thấy ông nhỏ vua"
    }
   ]
  },
@@ -67,46 +67,46 @@
     ]
    },
    "exact_2_clauses": {
-    "mean": 98.92,
+    "mean": 99.08,
     "min": 98.5,
-    "max": 99.5,
+    "max": 100.0,
     "seeds": [
+     100.0,
      98.5,
-     99.5,
      98.75
     ]
    },
    "exact_3_clauses": {
-    "mean": 8.17,
-    "min": 6.25,
-    "max": 11.75,
+    "mean": 8.08,
+    "min": 6.75,
+    "max": 9.0,
     "seeds": [
-     6.25,
-     11.75,
-     6.5
+     8.5,
+     9.0,
+     6.75
     ]
    },
    "words_3_clauses": {
-    "mean": 93.46,
-    "min": 93.13,
-    "max": 93.93,
+    "mean": 94.74,
+    "min": 94.69,
+    "max": 94.78,
     "seeds": [
-     93.13,
-     93.93,
-     93.32
+     94.78,
+     94.73,
+     94.69
     ]
    },
    "seconds": {
-    "mean": 30.59,
-    "min": 29.41,
-    "max": 31.35,
+    "mean": 42.92,
+    "min": 34.65,
+    "max": 51.5,
     "seeds": [
-     31.01,
-     31.35,
-     29.41
+     51.5,
+     42.62,
+     34.65
     ]
    },
-   "params": 63160
+   "params": 63547
   },
   {
    "variant": "sine and cosine",
@@ -121,46 +121,46 @@
     ]
    },
    "exact_2_clauses": {
-    "mean": 100.0,
-    "min": 100.0,
-    "max": 100.0,
+    "mean": 99.67,
+    "min": 99.5,
+    "max": 99.75,
     "seeds": [
-     100.0,
-     100.0,
-     100.0
+     99.75,
+     99.5,
+     99.75
     ]
    },
    "exact_3_clauses": {
-    "mean": 15.25,
-    "min": 14.5,
-    "max": 15.75,
+    "mean": 15.42,
+    "min": 11.0,
+    "max": 21.25,
     "seeds": [
-     14.5,
-     15.5,
-     15.75
+     21.25,
+     11.0,
+     14.0
     ]
    },
    "words_3_clauses": {
-    "mean": 94.12,
-    "min": 93.71,
-    "max": 94.51,
+    "mean": 95.8,
+    "min": 95.53,
+    "max": 96.25,
     "seeds": [
-     93.71,
-     94.15,
-     94.51
+     96.25,
+     95.53,
+     95.62
     ]
    },
    "seconds": {
-    "mean": 31.5,
-    "min": 28.88,
-    "max": 35.69,
+    "mean": 37.3,
+    "min": 36.16,
+    "max": 37.89,
     "seeds": [
-     29.92,
-     35.69,
-     28.88
+     36.16,
+     37.85,
+     37.89
     ]
    },
-   "params": 60088
+   "params": 60475
   },
   {
    "variant": "RoPE",
@@ -185,36 +185,36 @@
     ]
    },
    "exact_3_clauses": {
-    "mean": 79.67,
-    "min": 73.5,
-    "max": 83.75,
+    "mean": 93.92,
+    "min": 91.75,
+    "max": 95.5,
     "seeds": [
-     81.75,
-     83.75,
-     73.5
+     94.5,
+     95.5,
+     91.75
     ]
    },
    "words_3_clauses": {
-    "mean": 99.29,
-    "min": 99.06,
-    "max": 99.44,
+    "mean": 99.79,
+    "min": 99.71,
+    "max": 99.85,
     "seeds": [
-     99.38,
-     99.44,
-     99.06
+     99.82,
+     99.85,
+     99.71
     ]
    },
    "seconds": {
-    "mean": 37.26,
-    "min": 36.48,
-    "max": 38.22,
+    "mean": 49.32,
+    "min": 47.62,
+    "max": 52.64,
     "seeds": [
-     38.22,
-     37.08,
-     36.48
+     47.62,
+     52.64,
+     47.69
     ]
    },
-   "params": 60088
+   "params": 60475
   },
   {
    "variant": "8 K,V heads for 8 Q heads",
@@ -229,66 +229,66 @@
     ]
    },
    "seconds": {
-    "mean": 8.66,
-    "min": 7.23,
-    "max": 9.86,
+    "mean": 14.08,
+    "min": 13.07,
+    "max": 15.28,
     "seeds": [
-     8.89,
-     9.86,
-     7.23
+     13.9,
+     15.28,
+     13.07
     ]
    },
-   "params": 104680,
+   "params": 105195,
    "cache_numbers_per_word": 256
   },
   {
    "variant": "2 K,V heads for 8 Q heads",
    "exact_1_clauses": {
-    "mean": 100.0,
-    "min": 100.0,
+    "mean": 99.83,
+    "min": 99.5,
     "max": 100.0,
     "seeds": [
-     100.0,
+     99.5,
      100.0,
      100.0
     ]
    },
    "seconds": {
-    "mean": 7.99,
-    "min": 6.79,
-    "max": 10.12,
+    "mean": 19.97,
+    "min": 17.43,
+    "max": 23.99,
     "seeds": [
-     7.06,
-     6.79,
-     10.12
+     18.5,
+     23.99,
+     17.43
     ]
    },
-   "params": 92392,
+   "params": 92907,
    "cache_numbers_per_word": 64
   },
   {
    "variant": "1 K,V heads for 8 Q heads",
    "exact_1_clauses": {
-    "mean": 100.0,
-    "min": 100.0,
+    "mean": 99.75,
+    "min": 99.25,
     "max": 100.0,
     "seeds": [
-     100.0,
+     99.25,
      100.0,
      100.0
     ]
    },
    "seconds": {
-    "mean": 6.76,
-    "min": 6.65,
-    "max": 6.97,
+    "mean": 21.07,
+    "min": 16.44,
+    "max": 28.06,
     "seeds": [
-     6.66,
-     6.97,
-     6.65
+     18.72,
+     16.44,
+     28.06
     ]
    },
-   "params": 90344,
+   "params": 90859,
    "cache_numbers_per_word": 32
   }
  ]

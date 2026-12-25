@@ -5,6 +5,11 @@ export const lessonMetadata = {
   title: 'Lab RNN, LSTM và Transformer',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Dữ liệu',
+    'RNN đọc rồi tóm tắt',
+    'Train ba mô hình',
+    'Khi câu dài ra',
+    'Đọc thử một bản dịch',
   ],
   keywords: [
     'PyTorch',
@@ -15,8 +20,13 @@ export const lessonMetadata = {
   ],
   conceptIds: [
     'tr-lab-rnn',
+    'tr-rnl-data',
+    'tr-rnl-model',
+    'tr-rnl-train',
+    'tr-rnl-length',
+    'tr-rnl-read',
   ],
-  pageCount: 1,
+  pageCount: 6,
 };
 
 <MdxPage page={0}>
@@ -24,5 +34,171 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-rnn" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dữ liệu
+
+Mỗi câu có 1, 2 hoặc 3 mệnh đề nối nhau. Tập test chỉ dùng **mệnh đề chưa gặp** lúc train.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py", "rnn_comparison.py"]:
+    urlretrieve(repo + name, name)
+
+from rnn_comparison import load
+
+train, tests, en_vocab, vi_vocab = load()      # câu có 1, 2 hoặc 3 mệnh đề
+
+print(len(train), "câu train")
+for clauses in (1, 3):
+    english, _, vietnamese = tests[clauses][0]
+    print(" ".join(english))
+    print(" ".join(vietnamese))
+```
+
+```text
+12000 câu train
+the small bird follows the small girl .
+con chim nhỏ theo cô gái nhỏ .
+the big king sees the big car . the red cat helps the big king . the big fairy sees the white flower .
+ông vua to thấy chiếc xe to . con mèo đỏ giúp ông vua to . bà tiên to thấy bông hoa trắng .
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## RNN đọc rồi tóm tắt
+
+RNN đọc từng từ, mỗi bước cập nhật một **hidden state**.
+
+<TransformerVisual slide="rnn-seq2seq" anchor />
+
+Encoder chỉ giao cho Decoder hidden state cuối cùng, tức là **một vector cho cả câu**. Thay `nn.RNN` bằng `nn.LSTM` thì có mô hình thứ hai.
+
+```python
+import torch
+from torch import nn
+
+class Recurrent(nn.Module):
+    def __init__(self, layer, d):
+        super().__init__()
+        self.en = nn.Embedding(len(en_vocab), d)
+        self.vi = nn.Embedding(len(vi_vocab), d)
+        self.encoder = layer(d, d, batch_first=True)
+        self.decoder = layer(d, d, batch_first=True)
+        self.out = nn.Linear(d, len(vi_vocab))
+
+    def encode(self, src):
+        lengths = (src != 0).sum(dim=1).cpu()  # dừng ở từ thật cuối cùng
+        x = nn.utils.rnn.pack_padded_sequence(self.en(src), lengths, batch_first=True,
+                                              enforce_sorted=False)
+        return self.encoder(x)[1]              # chỉ giữ hidden state cuối cùng
+
+    def decode(self, tgt, state, src):
+        return self.out(self.decoder(self.vi(tgt), state)[0])
+
+    def forward(self, src, tgt):
+        return self.decode(tgt, self.encode(src), src)
+```
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Train ba mô hình
+
+Transformer được gọi thẳng từ PyTorch, ta coi nó là **hộp đen**. Ba mô hình có số tham số gần nhau và train cùng 800 bước.
+
+```python
+from common import Translator, count, fit, pairs, seq2seq_loss
+
+src, tgt = pairs(train, en_vocab, vi_vocab)
+
+def train_model(make_model, lr):
+    torch.manual_seed(0)
+    model = make_model()
+    _, seconds = fit(model, seq2seq_loss(model, src, tgt), len(src), steps=800, lr=lr)
+    print(f"{count(model)} tham số, {seconds:.0f} giây")
+    return model
+
+models = {
+    "RNN": train_model(lambda: Recurrent(nn.RNN, 192), lr=1e-3),
+    "LSTM": train_model(lambda: Recurrent(nn.LSTM, 96), lr=1e-2),
+    "Transformer": train_model(lambda: Translator(len(en_vocab), len(vi_vocab), d=48), lr=3e-3),
+}
+```
+
+```text
+169766 tham số, 21 giây
+159782 tham số, 25 giây
+137702 tham số, 47 giây
+```
+
+Thời gian ở đây đo trên CPU. Lab này **không đo** lợi thế chạy song song trên GPU của Transformer.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Khi câu dài ra
+
+Câu càng dài thì một hidden state phải nhớ **càng nhiều**, và các từ cũ bị pha loãng dần.
+
+<TransformerVisual slide="rnn-long-range" anchor />
+
+Ba cột là câu có 1, 2 và 3 mệnh đề.
+
+```python
+from common import exact, translate
+
+for name, model in models.items():
+    scores = []
+    for clauses, test in tests.items():
+        x, y = pairs(test, en_vocab, vi_vocab)
+        scores.append(exact(translate(model, x, y.shape[1]), y))
+    print(f"{name:12}", "  ".join(f"{s:5.1f}%" for s in scores))
+```
+
+```text
+RNN            0.0%    0.0%    0.0%
+LSTM          99.7%   34.0%    0.3%
+Transformer  100.0%  100.0%  100.0%
+```
+
+LSTM dịch tốt câu ngắn rồi **tụt rất nhanh**. RNN thì chưa dịch trọn câu nào với cùng số bước train. Transformer không bị ảnh hưởng, vì nó nhìn lại được mọi từ.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đọc thử một bản dịch
+
+Đây là một câu có 3 mệnh đề.
+
+```python
+x, y = pairs(tests[3][:1], en_vocab, vi_vocab)
+
+def read(ids):
+    return " ".join(vi_vocab.words[i] for i in ids.tolist()[1:]).split(" <EOS>")[0]
+
+print("Đúng        ", read(y[0]))
+for name, model in models.items():
+    print(f"{name:12}", read(translate(model, x, y.shape[1])[0]))
+```
+
+```text
+Đúng         ông vua to thấy chiếc xe to . con mèo đỏ giúp ông vua to . bà tiên to thấy bông hoa trắng .
+RNN          cô gái không thấy con chó .
+LSTM         ông vua to thấy chiếc xe đỏ . con mèo to giúp bà tiên to . ông vua to thấy cái bánh .
+Transformer  ông vua to thấy chiếc xe to . con mèo đỏ giúp ông vua to . bà tiên to thấy bông hoa trắng .
+```
+
+LSTM chỉ lẫn một từ ở mệnh đề đầu, rồi **sai nhiều dần** về cuối. RNN viết một câu không liên quan.
 
 </MdxPage>

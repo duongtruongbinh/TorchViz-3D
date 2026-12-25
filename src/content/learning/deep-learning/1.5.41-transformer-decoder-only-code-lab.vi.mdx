@@ -5,17 +5,28 @@ export const lessonMetadata = {
   title: 'Lab Decoder-only và KV Cache',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Nối hai câu thành một dãy',
+    'Mô hình chỉ có Decoder',
+    'Đoán từ kế tiếp',
+    'Thêm KV Cache',
+    'Đo tốc độ',
   ],
   keywords: [
     'PyTorch',
     'Code Lab',
     'Decoder-only',
     'KV Cache',
+    'GPT',
   ],
   conceptIds: [
     'tr-lab-decoder-only',
+    'tr-dnl-data',
+    'tr-dnl-model',
+    'tr-dnl-train',
+    'tr-dnl-cache',
+    'tr-dnl-speed',
   ],
-  pageCount: 1,
+  pageCount: 6,
 };
 
 <MdxPage page={0}>
@@ -23,5 +34,205 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-decoder-only" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Nối hai câu thành một dãy
+
+Mô hình decoder-only không có Encoder, nên câu tiếng Anh phải nằm **chung một dãy** với câu tiếng Việt.
+
+<TransformerVisual slide="do-drop" anchor />
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py"]:
+    urlretrieve(repo + name, name)
+
+import torch
+from common import EOS, PAD, Vocab, pad
+from data import make
+
+train = make(4000, seed=0)
+test = make(300, seed=1, exclude=train)
+
+texts = [english + ["<SEP>"] + vietnamese for english, _, vietnamese in train]
+vocab = Vocab(texts)                                     # một từ vựng chung
+ids = pad([vocab.encode(text) + [EOS] for text in texts])
+
+target = ids[:, 1:].clone()                              # từ kế tiếp của mỗi vị trí
+sep = (ids == vocab.ids["<SEP>"]).int().argmax(dim=1)
+target[torch.arange(target.shape[1]) < sep[:, None]] = PAD   # không chấm phần tiếng Anh
+
+print(" ".join(texts[0]))
+```
+
+```text
+the fairy wants the king because she is small <SEP> bà tiên muốn ông vua vì bà nhỏ
+```
+
+Loss chỉ tính trên phần **sau** `<SEP>`.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Mô hình chỉ có Decoder
+
+Mỗi khối gồm Masked Self-Attention và MLP. Phần cache **chưa dùng tới**, ta sẽ bật nó sau.
+
+```python
+from torch import nn
+import torch.nn.functional as F
+from common import positions
+
+class Block(nn.Module):
+    def __init__(self, d, heads=4):
+        super().__init__()
+        self.heads = heads
+        self.q, self.k, self.v, self.out = (nn.Linear(d, d, bias=False) for _ in range(4))
+        self.mlp = nn.Sequential(nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d))
+        self.norm1, self.norm2 = nn.LayerNorm(d), nn.LayerNorm(d)
+
+    def forward(self, x, cache=None):
+        h = self.norm1(x)
+        q, k, v = (f(h).unflatten(-1, (self.heads, -1)).transpose(1, 2)
+                   for f in (self.q, self.k, self.v))
+        if cache is not None:                            # dùng ở phần KV Cache
+            if "k" in cache:
+                k, v = torch.cat([cache["k"], k], 2), torch.cat([cache["v"], v], 2)
+            cache["k"], cache["v"] = k, v
+        new = F.scaled_dot_product_attention(q, k, v, is_causal=q.shape[2] > 1)
+        x = x + self.out(new.transpose(1, 2).flatten(2))
+        return x + self.mlp(self.norm2(x))
+
+class DecoderOnly(nn.Module):
+    def __init__(self, words, d=64, layers=3):
+        super().__init__()
+        self.embedding = nn.Embedding(words, d)
+        self.positions = positions(600, d)
+        self.blocks = nn.ModuleList(Block(d) for _ in range(layers))
+        self.norm, self.out = nn.LayerNorm(d), nn.Linear(d, words)
+
+    def forward(self, ids, caches=None, start=0):
+        x = self.embedding(ids) + self.positions[start:start + ids.shape[1]]
+        for i, block in enumerate(self.blocks):
+            x = block(x, caches[i] if caches else None)
+        return self.out(self.norm(x))
+```
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Đoán từ kế tiếp
+
+Dịch lúc này chỉ là **viết tiếp** dãy đang có.
+
+<TransformerVisual slide="do-loop" anchor />
+
+```python
+from common import fit
+
+torch.manual_seed(0)
+model = DecoderOnly(len(vocab))
+loss = lambda i: F.cross_entropy(model(ids[i, :-1]).flatten(0, 1), target[i].flatten(),
+                                   ignore_index=PAD)
+fit(model, loss, len(ids), steps=500)
+
+@torch.no_grad()
+def write(model, prompt, n, stop=None):
+    out = torch.tensor([prompt])
+    for _ in range(n):
+        word = model(out)[:, -1:].argmax(dim=-1)         # đọc lại cả dãy ở mỗi bước
+        out = torch.cat([out, word], dim=1)
+        if word.item() == stop:
+            break
+    return out[0, len(prompt):].tolist()
+
+def translate(english):
+    out = write(model, vocab.encode(english + ["<SEP>"]), 20, stop=EOS)
+    return [vocab.words[i] for i in out if i != EOS]
+
+right = sum(translate(english) == vietnamese for english, _, vietnamese in test)
+print(f"Câu đúng: {100 * right / len(test):.1f}%")
+print(" ".join(translate("the girl sees the black dog and it follows her".split())))
+```
+
+```text
+Câu đúng: 100.0%
+cô gái thấy con chó đen và nó theo cô
+```
+
+Đúng cả tập test mà **không cần Encoder**.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Thêm KV Cache
+
+Hàm `write` đọc lại cả dãy ở mỗi bước. K và V của các từ cũ **không đổi**, nên tính một lần rồi lưu lại là đủ.
+
+<TransformerVisual slide="do-cache" anchor />
+
+```python
+@torch.no_grad()
+def write_cached(model, prompt, n):
+    out = torch.tensor([prompt])
+    caches = [{} for _ in model.blocks]
+    new, start = out, 0
+    for _ in range(n):
+        word = model(new, caches, start)[:, -1:].argmax(dim=-1)
+        start, new = out.shape[1], word                  # bước sau chỉ đọc đúng một từ mới
+        out = torch.cat([out, word], dim=1)
+    return out[0, len(prompt):].tolist()
+
+prompt = vocab.encode("the girl sees the black dog <SEP>".split())
+print(write(model, prompt, 30) == write_cached(model, prompt, 30))
+```
+
+```text
+True
+```
+
+Hai cách viết ra **đúng cùng một dãy**. Cache chỉ bớt việc tính lại.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đo tốc độ
+
+Dãy càng dài thì phần tính lặp càng nhiều. Ta đo trên một mô hình lớn hơn, **chưa train**, vì chỉ cần thời gian.
+
+```python
+import time
+
+torch.manual_seed(0)
+big = DecoderOnly(1000, d=256, layers=4)                 # chưa train, chỉ để đo thời gian
+
+def seconds(function, n):
+    start = time.time()
+    function(big, [5, 6, 7], n)
+    return time.time() - start
+
+seconds(write_cached, 20)                                # chạy nháp một lần
+for n in (50, 200, 500):
+    slow, fast = seconds(write, n), seconds(write_cached, n)
+    print(f"{n} token: {slow:.1f} giây, có cache {fast:.2f} giây, "
+          f"nhanh hơn {slow / fast:.1f} lần")
+```
+
+```text
+50 token: 0.2 giây, có cache 0.08 giây, nhanh hơn 3.2 lần
+200 token: 2.6 giây, có cache 0.30 giây, nhanh hơn 8.5 lần
+500 token: 15.0 giây, có cache 0.94 giây, nhanh hơn 15.9 lần
+```
+
+Sinh càng dài thì cache **lợi càng nhiều**. Số giây tùy máy, ở đây đo trên CPU.
 
 </MdxPage>

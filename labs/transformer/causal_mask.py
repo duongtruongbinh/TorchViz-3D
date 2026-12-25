@@ -9,9 +9,9 @@ from data import make
 SEEDS, STEPS = range(3), 700
 train = make(4000, 0)
 test = make(400, 1, exclude=train)
-fr_vocab, en_vocab = Vocab([e[0] for e in train]), Vocab([e[2] for e in train])
-src, tgt = pairs(train, fr_vocab, en_vocab)
-test_src, test_tgt = pairs(test, fr_vocab, en_vocab)
+en_vocab, vi_vocab = Vocab([e[0] for e in train]), Vocab([e[2] for e in train])
+src, tgt = pairs(train, en_vocab, vi_vocab)
+test_src, test_tgt = pairs(test, en_vocab, vi_vocab)
 
 
 class MaskedTranslator(Translator):
@@ -42,13 +42,13 @@ def write_alone(model, causal, max_len=20):
     return out
 
 
-read = lambda ids: " ".join(en_vocab.words[i] for i in ids.tolist()[1:]).split(" <EOS>")[0]
+read = lambda ids: " ".join(vi_vocab.words[i] for i in ids.tolist()[1:]).split(" <EOS>")[0]
 rows, outputs = [], {}
 for name, causal in (("causal mask", True), ("no mask", False)):
     runs = []
     for seed in SEEDS:
         torch.manual_seed(seed)
-        model = MaskedTranslator(len(fr_vocab), len(en_vocab))
+        model = MaskedTranslator(len(en_vocab), len(vi_vocab))
         curve, seconds = fit(model, seq2seq_loss(model, src, tgt, causal=causal), len(train), STEPS)
         out = write_alone(model, causal)
         outputs.setdefault(name, out)
@@ -59,5 +59,5 @@ for name, causal in (("causal mask", True), ("no mask", False)):
                  "exact_when_writing_alone": alone, "seconds": seconds, "params": count(model)})
 
 save("causal_mask", {"train": len(train), "test": len(test), "steps": STEPS, "d": 64, "layers": "2 + 2", "lr": 2e-3,
-                     "examples": [{"french": " ".join(test[i][0]), "correct": " ".join(test[i][2]),
+                     "examples": [{"english": " ".join(test[i][0]), "correct": " ".join(test[i][2]),
                                    **{n: read(o[i]) for n, o in outputs.items()}} for i in range(8)]}, rows)

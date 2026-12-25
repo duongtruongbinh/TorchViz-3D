@@ -3,18 +3,18 @@ import torch
 import torch.nn as nn
 
 from common import PAD, positions, save
-from gloss import EN, FR, TEST, TRAIN, run, translate_words
+from gloss import VI, EN, TEST, TRAIN, run, translate_words
 
-SENTENCE = "la fille voit le chien et il la cherche"
+SENTENCE = "the girl sees the black dog and it follows her"
 D = 32
 
 
 class Tagger(nn.Module):
     def __init__(self, heads):
         super().__init__()
-        self.embedding = nn.Embedding(len(FR), D, PAD)
+        self.embedding = nn.Embedding(len(EN), D, PAD)
         self.attention = nn.MultiheadAttention(D, heads, batch_first=True)
-        self.out = nn.Linear(D, len(EN))
+        self.out = nn.Linear(D, len(VI))
 
     def forward(self, x):
         h = self.embedding(x) + positions(x.shape[1], D)
@@ -30,7 +30,7 @@ if __name__ == "__main__":
         example = translate_words(model, SENTENCE)
         rows.append({"variant": f"{heads} heads", **row, "sentences_after_300_steps": short["sentences"],
                      "ambiguous_after_300_steps": short["ambiguous"], "example": example,
-                     # What each head looks at for the last "la" (her): one line per head, one number per French word
-                     "heads_for_last_la": [" ".join(f"{w:.2f}" for w in head[7]) for head in model.weights[0].tolist()]})
+                     # What each head looks at for "her": one line per head, one number per English word
+                     "heads_for_her": [" ".join(f"{w:.2f}" for w in head[9]) for head in model.weights[0].tolist()]})
     save("multi_head", {"task": "word by word", "steps": 1000, "lr": 2e-2, "train": len(TRAIN), "test": len(TEST),
-                        "example": SENTENCE, "answer": "the girl sees the dog and it her seeks"}, rows)
+                        "example": SENTENCE, "answer": "cô gái thấy con đen chó và nó theo cô"}, rows)

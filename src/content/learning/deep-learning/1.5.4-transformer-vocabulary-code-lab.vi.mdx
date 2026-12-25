@@ -5,17 +5,28 @@ export const lessonMetadata = {
   title: 'Lab Vocabulary',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Dữ liệu',
+    'Từ ngoài từ vựng',
+    'Dịch câu có UNK',
+    'Giảm dần từ vựng',
+    'Lỗi nằm ở đâu',
   ],
   keywords: [
     'PyTorch',
     'Code Lab',
     'Vocabulary',
     'UNK',
+    'Token ID',
   ],
   conceptIds: [
     'tr-lab-vocabulary',
+    'tr-vol-data',
+    'tr-vol-unk',
+    'tr-vol-translate',
+    'tr-vol-size',
+    'tr-vol-where',
   ],
-  pageCount: 1,
+  pageCount: 6,
 };
 
 <MdxPage page={0}>
@@ -23,5 +34,140 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-vocabulary" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dữ liệu
+
+Bộ câu này được chọn lại cho giống văn bản thật, vài từ **rất hay gặp** và nhiều từ hiếm.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py", "task.py", "vocabulary.py"]:
+    urlretrieve(repo + name, name)
+
+from vocabulary import train, test, frequency
+
+print(len(frequency), "từ tiếng Anh khác nhau")
+print(frequency.most_common(4))       # hay gặp nhất
+print(frequency.most_common()[-4:])   # ít gặp nhất
+```
+
+```text
+40 từ tiếng Anh khác nhau
+[('the', 8000), ('girl', 2219), ('it', 2180), ('small', 2011)]
+[('apple', 76), ('book', 73), ('cake', 65), ('flower', 61)]
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Từ ngoài từ vựng
+
+Mô hình chỉ nhận **Token ID**, nên từ nào không có dòng trong bảng thì không có ID.
+
+<TransformerVisual slide="vc-lookup" anchor />
+
+Ta chỉ giữ n từ hay gặp nhất. Mọi từ còn lại dùng chung một token là `<UNK>`.
+
+```python
+def keep(n):
+    known = {word for word, _ in frequency.most_common(n)}
+    return lambda words: [w if w in known else "<UNK>" for w in words]
+
+sentence = "the boy sees the cake because it is small"
+print(keep(40)(sentence.split()))
+print(keep(30)(sentence.split()))
+```
+
+```text
+['the', 'boy', 'sees', 'the', 'cake', 'because', 'it', 'is', 'small']
+['the', 'boy', 'sees', 'the', '<UNK>', 'because', 'it', 'is', 'small']
+```
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Dịch câu có UNK
+
+`Task` đổi câu thành Token ID rồi gọi Transformer của PyTorch. Ta train **hai mô hình**, một với đủ 40 từ và một với 30 từ.
+
+```python
+from task import Task
+
+def train_with(n):
+    task = Task(train, test, cut=keep(n))
+    return task, task.train()
+
+full, full_model = train_with(40)
+small, small_model = train_with(30)
+print(full.translate(full_model, sentence))
+print(small.translate(small_model, sentence))
+```
+
+```text
+cậu bé thấy cái bánh vì nó nhỏ
+cậu bé thấy chiếc xe vì nó nhỏ
+```
+
+"cake" đã mất nên mô hình thứ hai chỉ còn cách đoán, và nó đoán thành **"chiếc xe"**.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Giảm dần từ vựng
+
+Từ vựng nhỏ thì bảng gọn, nhưng nhiều từ **không còn chỗ**.
+
+<TransformerVisual slide="vc-size" anchor />
+
+Ta đo tỉ lệ câu dịch đúng khi từ vựng nhỏ dần.
+
+```python
+for n in (40, 35, 30, 25, 20):
+    task, model = train_with(n)
+    print(f"{n} từ: đúng {task.score(model)}%")
+```
+
+```text
+40 từ: đúng 100.0%
+35 từ: đúng 92.0%
+30 từ: đúng 65.2%
+25 từ: đúng 47.8%
+20 từ: đúng 34.8%
+```
+
+Bỏ 5 từ hiếm nhất thì tụt còn 92%. Giữ lại một nửa số từ thì chỉ còn **khoảng một phần ba** số câu đúng.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Lỗi nằm ở đâu
+
+Với từ vựng 30 từ, ta tách câu test thành hai nhóm, **có** và **không có** `<UNK>`.
+
+```python
+cut = keep(30)
+with_unk = [e for e in test if "<UNK>" in cut(e[0])]
+without = [e for e in test if "<UNK>" not in cut(e[0])]
+
+for name, part in (("có <UNK>", with_unk), ("không có", without)):
+    print(name, len(part), "câu, đúng", Task(train, part, cut=cut).score(small_model), "%")
+```
+
+```text
+có <UNK> 204 câu, đúng 14.7 %
+không có 296 câu, đúng 100.0 %
+```
+
+Câu không có `<UNK>` vẫn đúng hết. Mô hình không kém đi, nó chỉ **mất thông tin** ở các từ bị bỏ.
 
 </MdxPage>

@@ -5,88 +5,73 @@
   "steps": 700,
   "samples": 10,
   "options": {
-   "seeks": [
+   "thích": [
     [
-     "seeks",
+     "thích",
      0.4
     ],
     [
-     "is seeking",
+     "yêu quý",
      0.3
     ],
     [
-     "is looking for",
+     "yêu mến",
      0.3
     ]
    ],
-   "does_not_seek": [
+   "xe": [
     [
-     "does not seek",
-     0.4
-    ],
-    [
-     "is not seeking",
-     0.3
-    ],
-    [
-     "is not looking for",
-     0.3
-    ]
-   ],
-   "car": [
-    [
-     "car",
+     "xe",
      0.7
     ],
     [
-     "automobile",
+     "ô tô",
      0.3
     ]
    ],
-   "small": [
+   "to": [
     [
-     "small",
+     "to",
      0.6
     ],
     [
-     "little",
+     "lớn",
      0.4
     ]
    ]
   },
-  "params": 241836,
-  "train_seconds": 28.2,
-  "valid_translations_per_sentence": 3.98,
+  "params": 242414,
+  "train_seconds": 73.3,
+  "valid_translations_per_sentence": 3.94,
   "sentences": [
    {
-    "french": "la fille verte ne cherche pas le grand roi car elle est verte",
+    "english": "the boy calls the big dog because he is big",
     "valid": {
-     "the green girl does not seek the big king because she is green": 0.4,
-     "the green girl is not seeking the big king because she is green": 0.3,
-     "the green girl is not looking for the big king because she is green": 0.3
+     "cậu bé gọi con chó to vì cậu to": 0.36,
+     "cậu bé gọi con chó to vì cậu lớn": 0.24,
+     "cậu bé gọi con chó lớn vì cậu to": 0.24,
+     "cậu bé gọi con chó lớn vì cậu lớn": 0.16000000000000003
     }
    },
    {
-    "french": "la pomme verte cherche le gâteau",
+    "english": "the small girl follows the bird because she is big",
     "valid": {
-     "the green apple seeks the cake": 0.4,
-     "the green apple is seeking the cake": 0.3,
-     "the green apple is looking for the cake": 0.3
+     "cô gái nhỏ theo con chim vì cô to": 0.6,
+     "cô gái nhỏ theo con chim vì cô lớn": 0.4
     }
    },
    {
-    "french": "la reine voit le grand livre et il la cherche",
+    "english": "the girl helps the big bird because she is small",
     "valid": {
-     "the queen sees the big book and it seeks her": 0.4,
-     "the queen sees the big book and it is seeking her": 0.3,
-     "the queen sees the big book and it is looking for her": 0.3
+     "cô gái giúp con chim to vì cô nhỏ": 0.6,
+     "cô gái giúp con chim lớn vì cô nhỏ": 0.4
     }
    },
    {
-    "french": "la reine regarde le gâteau car il est petit",
+    "english": "the big boy wants the bird and he calls it",
     "valid": {
-     "the queen watches the cake because it is small": 0.6,
-     "the queen watches the cake because it is little": 0.4
+     "cậu bé to muốn con chim và cậu gọi nó": 0.6,
+     "cậu bé lớn muốn con chim và cậu gọi nó": 0.4
     }
    }
   ],
@@ -95,16 +80,16 @@
     "variant": "greedy",
     "outputs": [
      {
-      "the green girl is not seeking the big king because she is green": 10
+      "cậu bé gọi con chó to vì cậu to": 10
      },
      {
-      "the green apple is looking for the cake": 10
+      "cô gái nhỏ theo con chim vì cô to": 10
      },
      {
-      "the queen sees the big book and it is looking for her": 10
+      "cô gái giúp con chim to vì cô nhỏ": 10
      },
      {
-      "the queen watches the cake because it is small": 10
+      "cậu bé to muốn con chim và cậu gọi nó": 10
      }
     ]
    },
@@ -112,16 +97,16 @@
     "variant": "beam 4",
     "outputs": [
      {
-      "the green girl is not seeking the big king because she is green": 10
+      "cậu bé gọi con chó to vì cậu to": 10
      },
      {
-      "the green apple is looking for the cake": 10
+      "cô gái nhỏ theo con chim vì cô to": 10
      },
      {
-      "the queen sees the big book and it seeks her": 10
+      "cô gái giúp con chim to vì cô nhỏ": 10
      },
      {
-      "the queen watches the cake because it is small": 10
+      "cậu bé to muốn con chim và cậu gọi nó": 10
      }
     ]
    },
@@ -129,22 +114,22 @@
     "variant": "T 0.5",
     "outputs": [
      {
-      "the green girl is not looking for the big king because she is green": 4,
-      "the green girl is not seeking the big king because she is green": 3,
-      "the green girl does not seek the big king because she is green": 3
+      "cậu bé gọi con chó lớn vì cậu to": 3,
+      "cậu bé gọi con chó to vì cậu to": 3,
+      "cậu bé gọi con chó to vì cậu lớn": 2,
+      "cậu bé gọi con chó lớn vì cậu lớn": 2
      },
      {
-      "the green apple is looking for the cake": 6,
-      "the green apple is seeking the cake": 4
+      "cô gái nhỏ theo con chim vì cô to": 8,
+      "cô gái nhỏ theo con chim vì cô lớn": 2
      },
      {
-      "the queen sees the big book and it is looking for her": 5,
-      "the queen sees the big book and it is seeking her": 3,
-      "the queen sees the big book and it seeks her": 2
+      "cô gái giúp con chim to vì cô nhỏ": 8,
+      "cô gái giúp con chim lớn vì cô nhỏ": 2
      },
      {
-      "the queen watches the cake because it is small": 8,
-      "the queen watches the cake because it is little": 2
+      "cậu bé to muốn con chim và cậu gọi nó": 9,
+      "cậu bé lớn muốn con chim và cậu gọi nó": 1
      }
     ]
    },
@@ -152,28 +137,22 @@
     "variant": "T 1.0",
     "outputs": [
      {
-      "the green girl is not looking for the big king because she is green": 3,
-      "the green girl does not seek the big king because she is green": 2,
-      "the green girl is not seeking the big king because she is green": 2,
-      "the green girl seeks the big king because she is green": 1,
-      "the green girl is not looking for the big king because": 1,
-      "the green girl is not looking for the big king dog because she is green": 1
+      "cậu bé gọi con chó lớn vì cậu to": 6,
+      "cậu bé gọi con chó to vì cậu lớn": 3,
+      "cậu bé gọi con chó lớn vì cậu lớn": 1
      },
      {
-      "the green apple is seeking the cake": 6,
-      "the green apple seeks the cake": 2,
-      "the green apple is for the cake": 1,
-      "the green apple is looking for the cake": 1
+      "cô gái nhỏ theo con chim vì cô lớn": 6,
+      "cô gái nhỏ theo con chim vì cô to": 4
      },
      {
-      "the queen sees the big book and it seeks her": 6,
-      "the queen sees the big book and it is seeking her": 2,
-      "the queen sees the big book and it is looking for her": 1,
-      "the girl sees the big book and it is looking for her": 1
+      "cô gái giúp con chim lớn vì cô nhỏ": 7,
+      "cô gái giúp con chim to vì cô nhỏ": 2,
+      "cô gái giúp con lớn vì cô nhỏ": 1
      },
      {
-      "the queen watches the cake because it is small": 8,
-      "the queen watches the cake because it is little": 2
+      "cậu bé to muốn con chim và cậu gọi nó": 6,
+      "cậu bé lớn muốn con chim và cậu gọi nó": 4
      }
     ]
    },
@@ -181,40 +160,37 @@
     "variant": "T 1.5",
     "outputs": [
      {
-      "the green girl is not seeking the big king because she is green": 2,
-      "the green girl is not looking for the big king because she is green": 2,
-      "the green girl is not seeking small for the big king because she watches him": 1,
-      "the green girl does not seek the big king because she is not seek it is green": 1,
-      "the green girl does not seek it is green king because she is green": 1,
-      "the green girl does not seek it is green carry because white": 1,
-      "the green girl seek the big king because she is green": 1,
-      "the green girl": 1
+      "cậu bé gọi con chó lớn vì cậu to": 2,
+      "cậu bé gọi con chó cái con chó lớn": 1,
+      "cậu bé gọi con chó to vì cậu bánh lớn": 1,
+      "cậu gái gọi con chó lớn vì cậu to": 1,
+      "cậu bé gọi con chó to vì cậu to": 1,
+      "cậu bé gọi bà tiên to vì cậu con": 1,
+      "cậu bé gọi con chó cái nó to vì cậu to": 1,
+      "cậu bé gọi con chó lớn vì cậu lớn": 1
      },
      {
-      "the green apple seeks the cake": 5,
-      "the green apple is looking for the cake": 2,
-      "the green apple is seeking the cake": 1,
-      "the green apple is seeking the": 1,
-      "car the green apple is looking for the cake": 1
+      "cô gái nhỏ theo con chim vì cô lớn": 3,
+      "cô gái nhỏ theo con chim vì cô to": 3,
+      "cô gái nhỏ theo con chim lớn vì cô lớn": 1,
+      "cô gái nhỏ chiếc ô con chim vì cô lớn": 1,
+      "cô mến con chim nhỏ vì cô lớn": 1,
+      "cái theo cô gái nhỏ vì cô to": 1
      },
      {
-      "the queen sees the big book and it is seeking her": 2,
-      "the queen sees the big book and it seeks her": 1,
-      "the queen sees the big sees the big book": 1,
-      "the she sees the big book and it is looking for her": 1,
-      "it looking for the big book and it is the": 1,
-      "the queen sees the big book and it seek her": 1,
-      "the queen sees the he seeks it and it": 1,
-      "her carries the big book and it seek the big flower": 1
+      "cô gái giúp con chim lớn vì cô nhỏ": 5,
+      "cô gái giúp con chim to vì cô nhỏ": 2,
+      "cô gái <PAD> giúp con chim lớn vì cô nhỏ": 1,
+      "cô gái giúp con chim vì cô nhỏ": 1,
+      "cô gái bà tiên lớn giúp con to": 1
      },
      {
-      "the queen watches the cake because it is small": 4,
-      "the queen watches the cake because it carries it is little seeks": 1,
-      "the queen watches the cake because it is it is little": 1,
-      "because the queen watches the cake because it": 1,
-      "the queen watches the cake because it is little": 1,
-      "the queen watches small cake because it is small": 1,
-      "the boy watches the carries the cake because it is little flower because it is small": 1
+      "cậu bé lớn muốn con chim và cậu gọi nó": 4,
+      "cậu bé to muốn con chim và cậu gọi nó": 2,
+      "cậu bé thích con chim và cậu gọi nó": 1,
+      "cậu bé to muốn con <UNK> và quyển đỏ": 1,
+      "cậu gọi con chim theo nhỏ và cậu gọi nó": 1,
+      "cậu bông hoa nhỏ muốn con chim và cậu gọi nó": 1
      }
     ]
    },
@@ -222,28 +198,23 @@
     "variant": "T 1.5, top-k 3",
     "outputs": [
      {
-      "the green girl does not seek the big king because she is green": 4,
-      "the green girl is not seeking the big king because she is green": 3,
-      "the green girl is not looking for the big king because she is green": 2,
-      "the green carries the big king because she is green": 1
+      "cậu bé gọi con chó lớn vì cậu to": 3,
+      "cậu bé gọi con chó to vì cậu lớn": 3,
+      "cậu bé gọi con chó to vì cậu to": 2,
+      "cậu bé gọi con chó lớn vì cậu lớn": 1,
+      "cậu bé gọi con chó lớn vì cậu to nó lớn": 1
      },
      {
-      "the green apple is seeking the cake": 3,
-      "the green apple is looking for the cake": 3,
-      "the green apple does not seek the cake": 1,
-      "the green apple is seeking the flower": 1,
-      "looking the green apple": 1,
-      "the green apple seeks the cake is looking for the": 1
+      "cô gái nhỏ theo con chim vì cô lớn": 6,
+      "cô gái nhỏ theo con chim vì cô to": 4
      },
      {
-      "the queen sees the big book and it seeks her": 7,
-      "the queen sees the big book and it is seeking her": 2,
-      "the queen sees the big book and it is looking for her": 1
+      "cô gái giúp con chim to vì cô nhỏ": 7,
+      "cô gái giúp con chim lớn vì cô nhỏ": 3
      },
      {
-      "the queen watches the cake because it is little": 5,
-      "the queen watches the cake because it is small": 4,
-      "the queen watches the cake because it is girl": 1
+      "cậu bé to muốn con chim và cậu gọi nó": 6,
+      "cậu bé lớn muốn con chim và cậu gọi nó": 4
      }
     ]
    },
@@ -251,25 +222,22 @@
     "variant": "T 1.5, top-p 0.9",
     "outputs": [
      {
-      "the green girl does not seek the big king because she is green": 4,
-      "the green girl is not seeking the big king because she is green": 2,
-      "the green girl is not looking for the big king because she is green": 2,
-      "the green girl does not carry the big king because she is green": 1,
-      "the green girl seeks the big king because she is green": 1
+      "cậu bé gọi con chó to vì cậu lớn": 4,
+      "cậu bé gọi con chó lớn vì cậu lớn": 3,
+      "cậu bé gọi con chó lớn vì cậu to": 2,
+      "cậu bé gọi con chó to vì cậu to": 1
      },
      {
-      "the green apple is looking for the cake": 4,
-      "the green apple is seeking the cake": 4,
-      "the green apple seeks the cake": 2
+      "cô gái nhỏ theo con chim vì cô lớn": 8,
+      "cô gái nhỏ theo con chim vì cô to": 2
      },
      {
-      "the queen sees the big book and it is looking for her": 4,
-      "the queen sees the big book and it is seeking her": 3,
-      "the queen sees the big book and it seeks her": 3
+      "cô gái giúp con chim to vì cô nhỏ": 6,
+      "cô gái giúp con chim lớn vì cô nhỏ": 4
      },
      {
-      "the queen watches the cake because it is small": 6,
-      "the queen watches the cake because it is little": 4
+      "cậu bé to muốn con chim và cậu gọi nó": 6,
+      "cậu bé lớn muốn con chim và cậu gọi nó": 4
      }
     ]
    }
@@ -309,13 +277,13 @@
     ]
    },
    "most_likely": {
-    "mean": 43.33,
-    "min": 43.0,
-    "max": 44.0,
+    "mean": 51.83,
+    "min": 51.5,
+    "max": 52.5,
     "seeds": [
-     44.0,
-     43.0,
-     43.0
+     51.5,
+     52.5,
+     51.5
     ]
    }
   },
@@ -352,13 +320,13 @@
     ]
    },
    "most_likely": {
-    "mean": 79.67,
-    "min": 71.5,
-    "max": 88.0,
+    "mean": 92.5,
+    "min": 90.0,
+    "max": 97.0,
     "seeds": [
-     71.5,
-     79.5,
-     88.0
+     90.0,
+     97.0,
+     90.5
     ]
    }
   },
@@ -375,205 +343,205 @@
     ]
    },
    "different": {
-    "mean": 3.12,
-    "min": 3.03,
-    "max": 3.21,
+    "mean": 3.01,
+    "min": 2.98,
+    "max": 3.04,
     "seeds": [
-     3.03,
-     3.13,
-     3.21
+     3.04,
+     2.98,
+     3.02
     ]
    },
    "different_and_valid": {
-    "mean": 3.12,
-    "min": 3.03,
-    "max": 3.21,
+    "mean": 3.01,
+    "min": 2.98,
+    "max": 3.04,
     "seeds": [
-     3.03,
-     3.13,
-     3.21
+     3.04,
+     2.98,
+     3.02
     ]
    },
    "most_likely": {
-    "mean": 43.05,
-    "min": 41.8,
-    "max": 43.75,
+    "mean": 48.15,
+    "min": 44.65,
+    "max": 52.55,
     "seeds": [
-     43.6,
-     41.8,
-     43.75
+     47.25,
+     52.55,
+     44.65
     ]
    }
   },
   {
    "variant": "T 1.0",
    "valid": {
-    "mean": 95.82,
-    "min": 95.7,
-    "max": 95.9,
+    "mean": 96.13,
+    "min": 95.9,
+    "max": 96.55,
     "seeds": [
-     95.9,
-     95.85,
-     95.7
+     96.55,
+     95.95,
+     95.9
     ]
    },
    "different": {
-    "mean": 3.74,
-    "min": 3.72,
-    "max": 3.75,
+    "mean": 3.46,
+    "min": 3.44,
+    "max": 3.48,
     "seeds": [
-     3.72,
-     3.73,
-     3.75
+     3.44,
+     3.48,
+     3.46
     ]
    },
    "different_and_valid": {
-    "mean": 3.32,
-    "min": 3.31,
-    "max": 3.33,
+    "mean": 3.07,
+    "min": 3.06,
+    "max": 3.09,
     "seeds": [
-     3.31,
-     3.32,
-     3.33
+     3.09,
+     3.07,
+     3.06
     ]
    },
    "most_likely": {
-    "mean": 39.97,
-    "min": 38.4,
-    "max": 41.35,
+    "mean": 43.43,
+    "min": 42.55,
+    "max": 45.05,
     "seeds": [
-     41.35,
-     40.15,
-     38.4
+     42.7,
+     45.05,
+     42.55
     ]
    }
   },
   {
    "variant": "T 1.5",
    "valid": {
-    "mean": 48.12,
-    "min": 46.65,
-    "max": 48.95,
+    "mean": 51.25,
+    "min": 50.25,
+    "max": 52.05,
     "seeds": [
-     46.65,
-     48.75,
-     48.95
+     51.45,
+     50.25,
+     52.05
     ]
    },
    "different": {
-    "mean": 7.71,
-    "min": 7.63,
-    "max": 7.87,
+    "mean": 7.31,
+    "min": 7.29,
+    "max": 7.36,
     "seeds": [
-     7.87,
-     7.65,
-     7.63
+     7.29,
+     7.36,
+     7.29
     ]
    },
    "different_and_valid": {
-    "mean": 2.54,
-    "min": 2.53,
-    "max": 2.54,
+    "mean": 2.44,
+    "min": 2.39,
+    "max": 2.5,
     "seeds": [
-     2.54,
-     2.54,
-     2.53
+     2.44,
+     2.39,
+     2.5
     ]
    },
    "most_likely": {
-    "mean": 20.8,
-    "min": 20.4,
-    "max": 21.35,
+    "mean": 23.18,
+    "min": 22.95,
+    "max": 23.55,
     "seeds": [
-     20.65,
-     21.35,
-     20.4
+     22.95,
+     23.55,
+     23.05
     ]
    }
   },
   {
    "variant": "T 1.5, top-k 3",
    "valid": {
-    "mean": 88.7,
-    "min": 87.3,
-    "max": 90.75,
+    "mean": 91.37,
+    "min": 91.05,
+    "max": 91.55,
     "seeds": [
-     87.3,
-     90.75,
-     88.05
+     91.55,
+     91.5,
+     91.05
     ]
    },
    "different": {
-    "mean": 4.33,
-    "min": 4.18,
-    "max": 4.45,
+    "mean": 3.89,
+    "min": 3.88,
+    "max": 3.9,
     "seeds": [
-     4.45,
-     4.18,
-     4.37
+     3.9,
+     3.88,
+     3.89
     ]
    },
    "different_and_valid": {
-    "mean": 3.21,
-    "min": 3.17,
-    "max": 3.27,
+    "mean": 3.04,
+    "min": 3.0,
+    "max": 3.07,
     "seeds": [
-     3.19,
-     3.27,
-     3.17
+     3.07,
+     3.04,
+     3.0
     ]
    },
    "most_likely": {
-    "mean": 37.43,
-    "min": 36.4,
-    "max": 38.3,
+    "mean": 39.1,
+    "min": 37.65,
+    "max": 41.4,
     "seeds": [
-     36.4,
-     38.3,
-     37.6
+     37.65,
+     41.4,
+     38.25
     ]
    }
   },
   {
    "variant": "T 1.5, top-p 0.9",
    "valid": {
-    "mean": 99.07,
-    "min": 98.95,
-    "max": 99.25,
+    "mean": 96.58,
+    "min": 95.95,
+    "max": 96.95,
     "seeds": [
-     99.25,
-     98.95,
-     99.0
+     96.95,
+     95.95,
+     96.85
     ]
    },
    "different": {
-    "mean": 3.43,
-    "min": 3.42,
+    "mean": 3.4,
+    "min": 3.38,
     "max": 3.44,
     "seeds": [
-     3.42,
+     3.38,
      3.44,
-     3.44
+     3.38
     ]
    },
    "different_and_valid": {
-    "mean": 3.34,
-    "min": 3.33,
-    "max": 3.35,
+    "mean": 3.06,
+    "min": 3.04,
+    "max": 3.08,
     "seeds": [
-     3.34,
-     3.33,
-     3.35
+     3.08,
+     3.04,
+     3.08
     ]
    },
    "most_likely": {
-    "mean": 41.35,
-    "min": 41.25,
-    "max": 41.5,
+    "mean": 41.97,
+    "min": 40.8,
+    "max": 43.45,
     "seeds": [
-     41.5,
-     41.25,
-     41.3
+     41.65,
+     43.45,
+     40.8
     ]
    }
   }

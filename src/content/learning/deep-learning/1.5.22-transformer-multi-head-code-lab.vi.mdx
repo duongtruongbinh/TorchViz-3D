@@ -5,16 +5,23 @@ export const lessonMetadata = {
   title: 'Lab Multi-Head Attention',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Chia thành nhiều head',
+    'Train trong 300 bước',
+    'Mỗi head nhìn vào đâu',
   ],
   keywords: [
     'PyTorch',
     'Code Lab',
     'Multi-Head Attention',
+    'nn.MultiheadAttention',
   ],
   conceptIds: [
     'tr-lab-multi-head',
+    'tr-mhl-model',
+    'tr-mhl-train',
+    'tr-mhl-heads',
   ],
-  pageCount: 1,
+  pageCount: 4,
 };
 
 <MdxPage page={0}>
@@ -22,5 +29,119 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-multi-head" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Chia thành nhiều head
+
+Vector 32 chiều được chia đều cho các head, rồi output của chúng được **ghép lại**.
+
+<TransformerVisual slide="mh-heads-concat" anchor />
+
+PyTorch làm sẵn việc này. Ta chỉ đổi số head.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py", "gloss.py"]:
+    urlretrieve(repo + name, name)
+
+import torch
+from torch import nn
+from common import count, positions
+from gloss import EN, VI, run, translate_words
+
+D = 32
+
+class WordTranslator(nn.Module):
+    def __init__(self, heads):
+        super().__init__()
+        self.embedding = nn.Embedding(len(EN), D)
+        self.attention = nn.MultiheadAttention(D, heads, batch_first=True)
+        self.out = nn.Linear(D, len(VI))
+
+    def forward(self, ids):
+        x = self.embedding(ids) + positions(ids.shape[1], D)
+        new, self.weights = self.attention(x, x, x, key_padding_mask=ids == 0,
+                                           average_attn_weights=False)
+        return self.out(x + new)
+
+for heads in (1, 2, 4, 8):
+    print(f"{heads} head, mỗi head {D // heads} chiều, {count(WordTranslator(heads))} tham số")
+```
+
+```text
+1 head, mỗi head 32 chiều, 6986 tham số
+2 head, mỗi head 16 chiều, 6986 tham số
+4 head, mỗi head 8 chiều, 6986 tham số
+8 head, mỗi head 4 chiều, 6986 tham số
+```
+
+Số tham số **không đổi**. Nhiều head hơn thì mỗi head có ít chiều hơn.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Train trong 300 bước
+
+Mỗi head bắt đầu từ **trọng số ngẫu nhiên khác nhau**.
+
+<TransformerVisual slide="mh-heads-init" anchor />
+
+Ta train mỗi mô hình 5 lần, mỗi lần khởi tạo khác nhau, và dừng sớm ở 300 bước.
+
+```python
+for heads in (1, 2, 4, 8):
+    row, _ = run(lambda: WordTranslator(heads), steps=300, lr=2e-2)
+    print(f"{heads} head:", [round(s, 1) for s in row["sentences"]])
+```
+
+```text
+1 head: [100.0, 100.0, 100.0, 9.7, 91.7]
+2 head: [100.0, 100.0, 100.0, 100.0, 100.0]
+4 head: [100.0, 100.0, 97.6, 100.0, 100.0]
+8 head: [100.0, 100.0, 99.9, 100.0, 99.8]
+```
+
+Với 1 head, kết quả **phụ thuộc vào may rủi**, có lần chỉ đúng 9.7%. Từ 2 head trở lên thì lần nào cũng gần 100%.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Mỗi head nhìn vào đâu
+
+Các head có thể học **những kiểu quan hệ khác nhau**.
+
+<TransformerVisual slide="mh-heads-idea" anchor />
+
+Ta xem từng head nhìn vào đâu khi dịch chữ "her".
+
+```python
+sentence = "the girl sees the black dog and it follows her"
+words = sentence.split()
+
+_, model = run(lambda: WordTranslator(4), steps=1000, lr=2e-2, seeds=1)
+print(translate_words(model, sentence))
+
+model(torch.tensor([EN.encode(words)]))
+for head, weights in enumerate(model.weights[0], start=1):
+    j = weights[9].argmax()                    # hàng 9 là từ "her"
+    print(f"head {head} nhìn nhiều nhất vào {words[j]} (từ {j}): {weights[9, j]:.2f}")
+```
+
+```text
+cô gái thấy con đen chó và nó theo cô
+head 1 nhìn nhiều nhất vào dog (từ 5): 0.69
+head 2 nhìn nhiều nhất vào girl (từ 1): 0.35
+head 3 nhìn nhiều nhất vào girl (từ 1): 0.68
+head 4 nhìn nhiều nhất vào and (từ 6): 0.83
+```
+
+Head 2 và 3 nhìn "girl", đúng từ cần tìm. Hai head còn lại nhìn chỗ khác, và **không phải head nào** cũng có vai trò dễ gọi tên.
 
 </MdxPage>

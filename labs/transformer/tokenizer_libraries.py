@@ -10,12 +10,11 @@ from common import save
 from data import make
 
 SENTENCES = {
-    "french": "le garçon cherchait la voiture noire et il ne la trouve pas",
+    "english": "the boy is looking for the black car but does not see it",
     "vietnamese": "cậu bé đang tìm chiếc xe màu đen nhưng không thấy",
-    "english": "the boy was seeking the black car and he does not find it",
 }
-VOCAB_SIZE = 70
-corpus = [" ".join(fr) for fr, _, _ in make(4000, seed=0, tenses=True)]
+VOCAB_SIZE = 50
+corpus = [" ".join(en) for en, _, _ in make(4000, seed=0, tenses=True)]
 
 
 def train_hf(model, trainer, split):

@@ -5,16 +5,26 @@ export const lessonMetadata = {
   title: 'Lab Residual Connection',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Mô hình nhiều lớp',
+    'Tám lớp',
+    'Mạng nông hơn',
+    'Các vector bị trộn lẫn',
   ],
   keywords: [
     'PyTorch',
     'Code Lab',
     'Residual Connection',
+    'Gradient',
+    'nn.MultiheadAttention',
   ],
   conceptIds: [
     'tr-lab-residual',
+    'tr-rel-model',
+    'tr-rel-eight',
+    'tr-rel-depth',
+    'tr-rel-similarity',
   ],
-  pageCount: 1,
+  pageCount: 5,
 };
 
 <MdxPage page={0}>
@@ -22,5 +32,150 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-residual" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Mô hình nhiều lớp
+
+Mô hình dịch từng từ như lab trước, nhưng xếp **nhiều lớp** attention. Đường tắt cộng thẳng X vào output của mỗi lớp.
+
+<TransformerVisual slide="mh-res-bypass" anchor />
+
+Có hay không có đường tắt chỉ khác nhau **đúng một dòng**.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py", "gloss.py"]:
+    urlretrieve(repo + name, name)
+
+import torch
+from torch import nn
+from common import positions
+from gloss import EN, VI, run, translate_words
+
+D = 32
+
+class DeepTranslator(nn.Module):
+    def __init__(self, depth, residual):
+        super().__init__()
+        self.residual = residual
+        self.embedding = nn.Embedding(len(EN), D)
+        self.norms = nn.ModuleList(nn.LayerNorm(D) for _ in range(depth))
+        self.layers = nn.ModuleList(nn.MultiheadAttention(D, 4, batch_first=True)
+                                    for _ in range(depth))
+        self.out = nn.Linear(D, len(VI))
+
+    def hidden(self, ids):
+        x = self.embedding(ids) + positions(ids.shape[1], D)
+        for norm, layer in zip(self.norms, self.layers):
+            z = norm(x)
+            new, _ = layer(z, z, z, key_padding_mask=ids == 0)
+            x = x + new if self.residual else new          # khác nhau đúng ở dòng này
+        return x
+
+    def forward(self, ids):
+        return self.out(self.hidden(ids))
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Tám lớp
+
+Theo bài lý thuyết, đường tắt giúp gradient về tới **các lớp đầu**.
+
+<TransformerVisual slide="mh-res-grad" anchor />
+
+Ta train hai mạng 8 lớp, một mạng có đường tắt và một mạng không có.
+
+```python
+sentence = "the girl sees the black dog and it follows her"
+
+def train(depth, residual):
+    row, model = run(lambda: DeepTranslator(depth, residual), steps=600, lr=3e-3, seeds=1)
+    print(f"{depth} lớp, residual {residual}: {row['sentences'][0]:.1f}%")
+    return model
+
+deep = train(8, residual=True)
+broken = train(8, residual=False)
+print(translate_words(deep, sentence))
+print(translate_words(broken, sentence))
+```
+
+```text
+8 lớp, residual True: 99.9%
+8 lớp, residual False: 0.0%
+cô gái thấy con đen chó và nó theo cô
+cô cô cô cô cô cô cô cô cô cô
+```
+
+Không có đường tắt, mô hình viết **cùng một từ** cho cả câu.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Mạng nông hơn
+
+Ta thử lại với mạng **2 lớp** và **4 lớp**.
+
+```python
+for depth in (2, 4):
+    train(depth, residual=True)
+    train(depth, residual=False)
+```
+
+```text
+2 lớp, residual True: 99.9%
+2 lớp, residual False: 99.5%
+4 lớp, residual True: 100.0%
+4 lớp, residual False: 0.0%
+```
+
+Hai lớp vẫn học được khi bỏ đường tắt. Từ **bốn lớp** trở lên thì hỏng hẳn.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Các vector bị trộn lẫn
+
+Đường tắt giữ lại **thông tin gốc** của từng từ. Không có nó, sau mỗi lớp chỉ còn lại phần trộn từ các từ khác.
+
+<TransformerVisual slide="mh-res-keep" anchor />
+
+Ta đo cosine trung bình giữa các từ trong câu, ngay **trước khi train**.
+
+```python
+import torch.nn.functional as F
+
+ids = torch.tensor([EN.encode(sentence.split())])
+
+def similarity(model):
+    with torch.no_grad():
+        x = F.normalize(model.hidden(ids)[0], dim=-1)
+    cosine = x @ x.T                                       # cosine giữa mọi cặp từ
+    n = len(x)
+    return (cosine.sum() - n) / (n * (n - 1))              # trung bình, bỏ đường chéo
+
+torch.manual_seed(0)
+for depth in (2, 4, 8):
+    with_residual = similarity(DeepTranslator(depth, True))
+    without = similarity(DeepTranslator(depth, False))
+    print(f"{depth} lớp: có {with_residual:.2f}, không {without:.2f}")
+```
+
+```text
+2 lớp: có 0.34, không 1.00
+4 lớp: có 0.39, không 1.00
+8 lớp: có 0.38, không 1.00
+```
+
+Cosine gần 1 nghĩa là mọi từ có **gần như cùng một vector**, nên lớp cuối không còn cách nào phân biệt chúng.
 
 </MdxPage>

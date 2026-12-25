@@ -3,6 +3,11 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-26 — Transformer Code Labs in English and Vietnamese.** Changed the
+  shared lab task from French to English into English to Vietnamese, reran every
+  lab, and wrote the code pages of all 18 labs with lesson figures as anchors.
+  Added `labs/transformer/task.py` for the full translation labs. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
 - **2026-12-25 — Transformer chapter split and Code Labs.** Split chapter 1.5
   into 34 shorter lessons with 18 Code Labs between them, vocabulary and
   tokenizers first. Redrew Word Embedding around a zoom panel on the architecture

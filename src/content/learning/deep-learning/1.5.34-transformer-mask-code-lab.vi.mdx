@@ -5,17 +5,28 @@ export const lessonMetadata = {
   title: 'Lab Causal Mask',
   headings: [
     'Input, output và điều sẽ thấy',
+    'Tạo Causal Mask',
+    'Softmax sau khi che',
+    'Train có và không có mask',
+    'Khi được cho sẵn câu đúng',
+    'Khi tự viết',
   ],
   keywords: [
     'PyTorch',
     'Code Lab',
     'Causal Mask',
     'Teacher Forcing',
+    'Softmax',
   ],
   conceptIds: [
     'tr-lab-mask',
+    'tr-mal-mask',
+    'tr-mal-softmax',
+    'tr-mal-train',
+    'tr-mal-given',
+    'tr-mal-alone',
   ],
-  pageCount: 1,
+  pageCount: 6,
 };
 
 <MdxPage page={0}>
@@ -23,5 +34,155 @@ export const lessonMetadata = {
 ## Input, output và điều sẽ thấy
 
 <TransformerVisual slide="lab-mask" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tạo Causal Mask
+
+Mỗi từ chỉ được nhìn **các từ trước nó** và chính nó.
+
+<TransformerVisual slide="mk-rule" anchor />
+
+Trong code, ô được nhìn là 0 và ô bị che là âm vô cực.
+
+```python
+from urllib.request import urlretrieve
+
+repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
+for name in ["data.py", "common.py", "task.py"]:
+    urlretrieve(repo + name, name)
+
+import math
+import torch
+
+n = 5
+mask = torch.zeros(n, n)
+for row in range(n):
+    mask[row, row + 1:] = -math.inf      # từ ở hàng này không được nhìn các từ phía sau
+
+print(mask)
+```
+
+```text
+tensor([[0., -inf, -inf, -inf, -inf],
+        [0., 0., -inf, -inf, -inf],
+        [0., 0., 0., -inf, -inf],
+        [0., 0., 0., 0., -inf],
+        [0., 0., 0., 0., 0.]])
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Softmax sau khi che
+
+Cộng âm vô cực vào điểm số thì softmax cho ra **đúng bằng 0**.
+
+<TransformerVisual slide="mk-attn" anchor />
+
+```python
+torch.manual_seed(0)
+scores = torch.randn(n, n)               # điểm của mỗi từ với mọi từ
+
+print((scores + mask).softmax(dim=-1).numpy().round(2))
+```
+
+```text
+[[1.   0.   0.   0.   0.  ]
+ [0.73 0.27 0.   0.   0.  ]
+ [0.63 0.19 0.18 0.   0.  ]
+ [0.07 0.04 0.28 0.6  0.  ]
+ [0.47 0.17 0.11 0.02 0.23]]
+```
+
+Mỗi hàng vẫn có tổng bằng 1, và mọi ô phía trên đường chéo **đều bằng 0**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Train có và không có mask
+
+Lúc train, Decoder nhận **cả câu đúng** cùng một lúc. Không có mask thì nó nhìn thấy luôn từ cần đoán.
+
+<TransformerVisual slide="mk-leak" anchor />
+
+Hai mô hình giống hệt nhau, chỉ khác **có đưa mask vào** hay không.
+
+```python
+from common import Translator, fit, seq2seq_loss, translate, exact
+from data import make
+from task import Task
+
+train = make(4000, seed=0)
+test = make(400, seed=1, exclude=train)
+task = Task(train, test)
+
+def train_with(causal):                  # causal=False thì nn.Transformer không nhận mask
+    torch.manual_seed(0)
+    model = Translator(len(task.en), len(task.vi))
+    fit(model, seq2seq_loss(model, task.src, task.tgt, causal=causal), len(train), steps=700)
+    return model
+
+with_mask, no_mask = train_with(True), train_with(False)
+```
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Khi được cho sẵn câu đúng
+
+Trước hết ta chấm **giống như lúc train**, tức là Decoder luôn nhận các từ đúng.
+
+```python
+def answer_given(model, causal):
+    scores = model(task.test_src, task.test_tgt[:, :-1], causal=causal)   # đưa sẵn câu đúng
+    answer = task.test_tgt[:, 1:]
+    right = scores.argmax(dim=-1) == answer
+    return 100 * right[answer != 0].float().mean()
+
+print(f"Có mask:    {answer_given(with_mask, True):.1f}% số từ đúng")
+print(f"Không mask: {answer_given(no_mask, False):.1f}% số từ đúng")
+```
+
+```text
+Có mask:    100.0% số từ đúng
+Không mask: 100.0% số từ đúng
+```
+
+Cả hai đều có vẻ hoàn hảo. Chỉ nhìn số này thì **không thấy có gì sai**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Khi tự viết
+
+Lúc dịch thật, các từ phía sau **chưa tồn tại**, nên không còn gì để chép.
+
+<TransformerVisual slide="mk-cheat" anchor />
+
+```python
+def writes_alone(model, causal):
+    written = translate(model, task.test_src, 20, causal=causal)          # tự viết từng từ
+    text = " ".join(task.vi.words[i] for i in written[0, 1:]).split(" <EOS>")[0]
+    return exact(written, task.test_tgt), text
+
+print("Câu đúng là:", " ".join(test[0][2]))
+print("Có mask:    {:.1f}% số câu đúng, {}".format(*writes_alone(with_mask, True)))
+print("Không mask: {:.1f}% số câu đúng, {}".format(*writes_alone(no_mask, False)))
+```
+
+```text
+Câu đúng là: cậu bé gọi con chó to vì cậu to
+Có mask:    100.0% số câu đúng, cậu bé gọi con chó to vì cậu to
+Không mask: 2.2% số câu đúng, con chó gọi cậu bé to vì cậu to
+```
+
+Mô hình không có mask chỉ học **chép đáp án**, nên hỏng khi phải tự viết.
 
 </MdxPage>
