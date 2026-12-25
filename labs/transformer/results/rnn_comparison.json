@@ -1,0 +1,336 @@
+{
+ "setup": {
+  "device": "cpu",
+  "seeds": 3,
+  "steps": 800,
+  "batch": 64,
+  "train": 12000,
+  "test_per_length": 300,
+  "speed": "encoder forward + backward, 16 sequences",
+  "examples": [
+   {
+    "french": "la femme verte porte le roi .",
+    "english": "the green woman carries the king ."
+   },
+   {
+    "french": "la femme cherche le roi vert .",
+    "english": "the woman seeks the green king ."
+   },
+   {
+    "french": "le grand gâteau porte la reine . la petite fille voit le livre .",
+    "english": "the big cake carries the queen . the small girl sees the book ."
+   },
+   {
+    "french": "la fille noire porte le père vert . le grand roi regarde la grande reine .",
+    "english": "the black girl carries the green father . the big king watches the big queen ."
+   },
+   {
+    "french": "la petite fille porte le garçon blanc . la femme noire cherche le petit garçon . le livre cherche la fille .",
+    "english": "the small girl carries the white boy . the black woman seeks the small boy . the book seeks the girl ."
+   },
+   {
+    "french": "la petite fille regarde le petit garçon . le père blanc voit la grande fille . le livre noir regarde la grande fille .",
+    "english": "the small girl watches the small boy . the white father sees the big girl . the black book watches the big girl ."
+   }
+  ]
+ },
+ "rows": [
+  {
+   "variant": "nn.RNN",
+   "d": 192,
+   "lr": 0.001,
+   "params": 167072,
+   "exact_1_clauses": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "exact_2_clauses": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "exact_3_clauses": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "words_right_1_clauses": {
+    "mean": 47.23,
+    "min": 43.3,
+    "max": 49.33,
+    "seeds": [
+     43.3,
+     49.33,
+     49.06
+    ]
+   },
+   "words_right_2_clauses": {
+    "mean": 31.66,
+    "min": 29.79,
+    "max": 34.19,
+    "seeds": [
+     29.79,
+     30.99,
+     34.19
+    ]
+   },
+   "words_right_3_clauses": {
+    "mean": 24.11,
+    "min": 23.65,
+    "max": 24.54,
+    "seeds": [
+     23.65,
+     24.54,
+     24.14
+    ]
+   },
+   "final_loss": {
+    "mean": 1.17,
+    "min": 1.16,
+    "max": 1.18,
+    "seeds": [
+     1.18,
+     1.16,
+     1.17
+    ]
+   },
+   "seconds": {
+    "mean": 29.99,
+    "min": 28.17,
+    "max": 32.18,
+    "seeds": [
+     28.17,
+     29.63,
+     32.18
+    ]
+   },
+   "outputs": [
+    "the big girl sees the small father .",
+    "the flower seeks the small cake .",
+    "the big book sees the apple . the big book sees the big car .",
+    "the big queen watches the big father . the big queen watches the small book .",
+    "the big girl sees the cake .",
+    "the big queen watches the big father . the big queen watches the small book ."
+   ],
+   "encoder_params": 74112,
+   "ms_16_tokens": 3.8,
+   "ms_64_tokens": 10.1,
+   "ms_256_tokens": 37.2,
+   "ms_1024_tokens": 180.8
+  },
+  {
+   "variant": "nn.LSTM",
+   "d": 96,
+   "lr": 0.01,
+   "params": 158432,
+   "exact_1_clauses": {
+    "mean": 96.33,
+    "min": 94.33,
+    "max": 97.67,
+    "seeds": [
+     94.33,
+     97.67,
+     97.0
+    ]
+   },
+   "exact_2_clauses": {
+    "mean": 33.33,
+    "min": 21.0,
+    "max": 42.67,
+    "seeds": [
+     21.0,
+     36.33,
+     42.67
+    ]
+   },
+   "exact_3_clauses": {
+    "mean": 0.33,
+    "min": 0.33,
+    "max": 0.33,
+    "seeds": [
+     0.33,
+     0.33,
+     0.33
+    ]
+   },
+   "words_right_1_clauses": {
+    "mean": 98.99,
+    "min": 98.3,
+    "max": 99.37,
+    "seeds": [
+     98.3,
+     99.37,
+     99.29
+    ]
+   },
+   "words_right_2_clauses": {
+    "mean": 82.62,
+    "min": 79.14,
+    "max": 84.64,
+    "seeds": [
+     79.14,
+     84.08,
+     84.64
+    ]
+   },
+   "words_right_3_clauses": {
+    "mean": 60.46,
+    "min": 57.58,
+    "max": 62.63,
+    "seeds": [
+     57.58,
+     62.63,
+     61.15
+    ]
+   },
+   "final_loss": {
+    "mean": 0.21,
+    "min": 0.17,
+    "max": 0.24,
+    "seeds": [
+     0.24,
+     0.23,
+     0.17
+    ]
+   },
+   "seconds": {
+    "mean": 35.86,
+    "min": 32.16,
+    "max": 41.8,
+    "seeds": [
+     41.8,
+     33.62,
+     32.16
+    ]
+   },
+   "outputs": [
+    "the green woman carries the king .",
+    "the woman seeks the green king .",
+    "the big cake carries the queen . the big king carries the white queen .",
+    "the black girl carries the green father . the big king watches the big car .",
+    "the small girl carries the white boy . the black woman seeks the small dog . the boy seeks the flower .",
+    "the small girl watches the small boy . the green boy sees the apple . the big book watches the green queen ."
+   ],
+   "encoder_params": 74496,
+   "ms_16_tokens": 2.4,
+   "ms_64_tokens": 10.0,
+   "ms_256_tokens": 37.1,
+   "ms_1024_tokens": 136.9
+  },
+  {
+   "variant": "nn.Transformer",
+   "d": 48,
+   "lr": 0.003,
+   "params": 137024,
+   "exact_1_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "exact_2_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "exact_3_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "words_right_1_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "words_right_2_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "words_right_3_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 63.51,
+    "min": 58.83,
+    "max": 68.9,
+    "seeds": [
+     58.83,
+     62.81,
+     68.9
+    ]
+   },
+   "outputs": [
+    "the green woman carries the king .",
+    "the woman seeks the green king .",
+    "the big cake carries the queen . the small girl sees the book .",
+    "the black girl carries the green father . the big king watches the big queen .",
+    "the small girl carries the white boy . the black woman seeks the small boy . the book seeks the girl .",
+    "the small girl watches the small boy . the white father sees the big girl . the black book watches the big girl ."
+   ],
+   "encoder_params": 56544,
+   "ms_16_tokens": 6.0,
+   "ms_64_tokens": 13.9,
+   "ms_256_tokens": 70.7,
+   "ms_1024_tokens": 773.4
+  }
+ ]
+}

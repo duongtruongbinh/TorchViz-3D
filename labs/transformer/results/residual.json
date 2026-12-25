@@ -1,0 +1,235 @@
+{
+ "setup": {
+  "task": "word by word",
+  "steps": 600,
+  "lr": 0.003,
+  "train": 4000,
+  "test": 1000,
+  "example": "la fille voit le chien et il la cherche",
+  "answer": "the girl sees the dog and it her seeks"
+ },
+ "rows": [
+  {
+   "variant": "2 layers, with residual",
+   "params": 11079,
+   "seconds": {
+    "mean": 9.19,
+    "min": 7.84,
+    "max": 9.99,
+    "seeds": [
+     9.74,
+     9.99,
+     7.84
+    ]
+   },
+   "sentences": {
+    "mean": 99.9,
+    "min": 99.8,
+    "max": 100.0,
+    "seeds": [
+     99.9,
+     99.8,
+     100.0
+    ]
+   },
+   "ambiguous": {
+    "mean": 99.98,
+    "min": 99.97,
+    "max": 100.0,
+    "seeds": [
+     99.97,
+     99.97,
+     100.0
+    ]
+   },
+   "similarity_before_training": 0.2856,
+   "similarity_after_training": -0.0361,
+   "example": "the girl sees the dog and it her seeks"
+  },
+  {
+   "variant": "2 layers, no residual",
+   "params": 11079,
+   "seconds": {
+    "mean": 8.65,
+    "min": 7.49,
+    "max": 10.55,
+    "seeds": [
+     7.92,
+     7.49,
+     10.55
+    ]
+   },
+   "sentences": {
+    "mean": 96.3,
+    "min": 92.9,
+    "max": 99.6,
+    "seeds": [
+     96.4,
+     99.6,
+     92.9
+    ]
+   },
+   "ambiguous": {
+    "mean": 99.82,
+    "min": 99.52,
+    "max": 99.97,
+    "seeds": [
+     99.52,
+     99.97,
+     99.97
+    ]
+   },
+   "similarity_before_training": 1.0,
+   "similarity_after_training": 0.0555,
+   "example": "the girl sees the dog and it her seeks"
+  },
+  {
+   "variant": "4 layers, with residual",
+   "params": 19655,
+   "seconds": {
+    "mean": 14.73,
+    "min": 13.62,
+    "max": 16.2,
+    "seeds": [
+     13.62,
+     14.36,
+     16.2
+    ]
+   },
+   "sentences": {
+    "mean": 99.93,
+    "min": 99.8,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     99.8
+    ]
+   },
+   "ambiguous": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "similarity_before_training": 0.4036,
+   "similarity_after_training": -0.0473,
+   "example": "the girl sees the dog and it her seeks"
+  },
+  {
+   "variant": "4 layers, no residual",
+   "params": 19655,
+   "seconds": {
+    "mean": 13.62,
+    "min": 12.65,
+    "max": 15.51,
+    "seeds": [
+     12.7,
+     15.51,
+     12.65
+    ]
+   },
+   "sentences": {
+    "mean": 1.37,
+    "min": 0.0,
+    "max": 2.2,
+    "seeds": [
+     0.0,
+     1.9,
+     2.2
+    ]
+   },
+   "ambiguous": {
+    "mean": 70.62,
+    "min": 62.33,
+    "max": 81.95,
+    "seeds": [
+     62.33,
+     81.95,
+     67.6
+    ]
+   },
+   "similarity_before_training": 1.0,
+   "similarity_after_training": 0.4687,
+   "example": "the her sees the seeks and and her seeks"
+  },
+  {
+   "variant": "8 layers, with residual",
+   "params": 36807,
+   "seconds": {
+    "mean": 29.47,
+    "min": 26.24,
+    "max": 31.3,
+    "seeds": [
+     31.3,
+     30.86,
+     26.24
+    ]
+   },
+   "sentences": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "ambiguous": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "similarity_before_training": 0.4607,
+   "similarity_after_training": 0.0453,
+   "example": "the girl sees the dog and it her seeks"
+  },
+  {
+   "variant": "8 layers, no residual",
+   "params": 36807,
+   "seconds": {
+    "mean": 25.3,
+    "min": 23.59,
+    "max": 27.1,
+    "seeds": [
+     23.59,
+     27.1,
+     25.22
+    ]
+   },
+   "sentences": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ambiguous": {
+    "mean": 55.48,
+    "min": 55.15,
+    "max": 55.64,
+    "seeds": [
+     55.64,
+     55.64,
+     55.15
+    ]
+   },
+   "similarity_before_training": 1.0,
+   "similarity_after_training": 1.0,
+   "example": "the the the the the the the the the"
+  }
+ ]
+}

@@ -1,0 +1,1158 @@
+{
+ "setup": {
+  "seeds": 3,
+  "steps": 500,
+  "train": 4000,
+  "test_each": 300,
+  "lr": 0.003,
+  "d": 48,
+  "layers": 1,
+  "examples": [
+   {
+    "french": "le garçon noir ne montrera pas la fille car elle est grande",
+    "english": "the black boy will not show the girl because she is big"
+   },
+   {
+    "french": "le gâteau montrera la pomme et elle le cherche",
+    "english": "the cake will show the apple and it seek -s it"
+   },
+   {
+    "french": "la petite reine ne portait pas le chien car il est blanc",
+    "english": "the small queen was not carry -ing the dog because it is white"
+   },
+   {
+    "french": "le livre trouve la fleur et il la gardait",
+    "english": "the book find -s the flower and it was keep -ing it"
+   },
+   {
+    "french": "le roi vert trouve la pomme car elle est verte",
+    "english": "the green king find -s the apple because it is green"
+   },
+   {
+    "french": "le roi trouve la fleur et il la montre",
+    "english": "the king find -s the flower and he show -s it"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "variant": "word",
+   "vocab_size": 48,
+   "source_tokens": 10.3,
+   "params": 72521,
+   "pieces": {
+    "cherche": [
+     "cherche"
+    ],
+    "cherchait": [
+     "cherchait"
+    ],
+    "cherchera": [
+     "cherchera"
+    ],
+    "portait": [
+     "portait"
+    ],
+    "trouve": [
+     "trouve"
+    ],
+    "montrera": [
+     "montrera"
+    ]
+   },
+   "pieces_never_trained": [
+    "cherchera",
+    "montrera",
+    "portait",
+    "trouve"
+   ],
+   "outputs": [
+    "the black boy does not does not because she is big",
+    "the green cake was seek -ing the apple and it seek -s it",
+    "the small queen does not not not because it is white",
+    "the green book was watch -ing the flower and it was keep -ing it",
+    "the green king was seek -ing the apple because it is green",
+    "the king was seek -ing the flower and he show -s it"
+   ],
+   "new_forms": {
+    "mean": 0.22,
+    "min": 0.0,
+    "max": 0.67,
+    "seeds": [
+     0.67,
+     0.0,
+     0.0
+    ]
+   },
+   "cherchera": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "portait": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "trouve": {
+    "mean": 0.98,
+    "min": 0.0,
+    "max": 2.94,
+    "seeds": [
+     2.94,
+     0.0,
+     0.0
+    ]
+   },
+   "montrera": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seen_forms": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 13.45,
+    "min": 12.32,
+    "max": 14.13,
+    "seeds": [
+     12.32,
+     13.9,
+     14.13
+    ]
+   }
+  },
+  {
+   "variant": "character",
+   "vocab_size": 26,
+   "source_tokens": 50.2,
+   "params": 71465,
+   "pieces": {
+    "cherche": [
+     "c",
+     "h",
+     "e",
+     "r",
+     "c",
+     "h",
+     "e"
+    ],
+    "cherchait": [
+     "c",
+     "h",
+     "e",
+     "r",
+     "c",
+     "h",
+     "a",
+     "i",
+     "t"
+    ],
+    "cherchera": [
+     "c",
+     "h",
+     "e",
+     "r",
+     "c",
+     "h",
+     "e",
+     "r",
+     "a"
+    ],
+    "portait": [
+     "p",
+     "o",
+     "r",
+     "t",
+     "a",
+     "i",
+     "t"
+    ],
+    "trouve": [
+     "t",
+     "r",
+     "o",
+     "u",
+     "v",
+     "e"
+    ],
+    "montrera": [
+     "m",
+     "o",
+     "n",
+     "t",
+     "r",
+     "e",
+     "r",
+     "a"
+    ]
+   },
+   "pieces_never_trained": [],
+   "outputs": [
+    "the black boy will not show the girl because she is big",
+    "the cake will show the apple and it seek -s it",
+    "the small queen was not carry -ing the dog because it is white",
+    "the book find -s the flower and it was keep -ing it",
+    "the green king show -s the apple because it is green",
+    "the king will find the flower and he show -s it"
+   ],
+   "new_forms": {
+    "mean": 56.0,
+    "min": 44.0,
+    "max": 74.0,
+    "seeds": [
+     50.0,
+     44.0,
+     74.0
+    ]
+   },
+   "cherchera": {
+    "mean": 45.49,
+    "min": 22.35,
+    "max": 83.53,
+    "seeds": [
+     30.59,
+     22.35,
+     83.53
+    ]
+   },
+   "portait": {
+    "mean": 83.81,
+    "min": 74.29,
+    "max": 95.71,
+    "seeds": [
+     81.43,
+     74.29,
+     95.71
+    ]
+   },
+   "trouve": {
+    "mean": 25.98,
+    "min": 17.65,
+    "max": 41.18,
+    "seeds": [
+     17.65,
+     41.18,
+     19.12
+    ]
+   },
+   "montrera": {
+    "mean": 68.83,
+    "min": 42.86,
+    "max": 92.21,
+    "seeds": [
+     71.43,
+     42.86,
+     92.21
+    ]
+   },
+   "seen_forms": {
+    "mean": 97.22,
+    "min": 96.33,
+    "max": 98.67,
+    "seeds": [
+     96.33,
+     96.67,
+     98.67
+    ]
+   },
+   "final_loss": {
+    "mean": 0.02,
+    "min": 0.01,
+    "max": 0.02,
+    "seeds": [
+     0.02,
+     0.02,
+     0.01
+    ]
+   },
+   "seconds": {
+    "mean": 32.44,
+    "min": 29.42,
+    "max": 34.26,
+    "seeds": [
+     29.42,
+     34.26,
+     33.64
+    ]
+   }
+  },
+  {
+   "variant": "BPE 35",
+   "vocab_size": 37,
+   "source_tokens": 36.8,
+   "params": 71993,
+   "pieces": {
+    "cherche": [
+     "▁c",
+     "h",
+     "er",
+     "c",
+     "h",
+     "e"
+    ],
+    "cherchait": [
+     "▁c",
+     "h",
+     "er",
+     "c",
+     "h",
+     "a",
+     "it"
+    ],
+    "cherchera": [
+     "▁c",
+     "h",
+     "er",
+     "c",
+     "h",
+     "er",
+     "a"
+    ],
+    "portait": [
+     "▁p",
+     "o",
+     "r",
+     "t",
+     "a",
+     "it"
+    ],
+    "trouve": [
+     "▁",
+     "t",
+     "r",
+     "o",
+     "u",
+     "v",
+     "e"
+    ],
+    "montrera": [
+     "▁",
+     "m",
+     "o",
+     "n",
+     "t",
+     "re",
+     "r",
+     "a"
+    ]
+   },
+   "pieces_never_trained": [],
+   "outputs": [
+    "the black boy does not show the flower because it is big",
+    "the cake show -s the apple and it seek -s it",
+    "the small queen was not carry -ing the dog because it is white",
+    "the book carry -s the flower and it was keep -ing it",
+    "the green king carry -s the apple because it is green",
+    "the king show -s the flower and he show -s it"
+   ],
+   "new_forms": {
+    "mean": 52.44,
+    "min": 40.33,
+    "max": 63.0,
+    "seeds": [
+     54.0,
+     40.33,
+     63.0
+    ]
+   },
+   "cherchera": {
+    "mean": 71.76,
+    "min": 40.0,
+    "max": 94.12,
+    "seeds": [
+     81.18,
+     40.0,
+     94.12
+    ]
+   },
+   "portait": {
+    "mean": 92.38,
+    "min": 90.0,
+    "max": 94.29,
+    "seeds": [
+     92.86,
+     90.0,
+     94.29
+    ]
+   },
+   "trouve": {
+    "mean": 35.29,
+    "min": 29.41,
+    "max": 41.18,
+    "seeds": [
+     41.18,
+     35.29,
+     29.41
+    ]
+   },
+   "montrera": {
+    "mean": 9.96,
+    "min": 0.0,
+    "max": 29.87,
+    "seeds": [
+     0.0,
+     0.0,
+     29.87
+    ]
+   },
+   "seen_forms": {
+    "mean": 99.67,
+    "min": 99.67,
+    "max": 99.67,
+    "seeds": [
+     99.67,
+     99.67,
+     99.67
+    ]
+   },
+   "final_loss": {
+    "mean": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "seconds": {
+    "mean": 23.45,
+    "min": 21.88,
+    "max": 24.33,
+    "seeds": [
+     21.88,
+     24.33,
+     24.15
+    ]
+   }
+  },
+  {
+   "variant": "BPE 90",
+   "vocab_size": 60,
+   "source_tokens": 17.8,
+   "params": 73097,
+   "pieces": {
+    "cherche": [
+     "▁cher",
+     "che"
+    ],
+    "cherchait": [
+     "▁cher",
+     "ch",
+     "ait"
+    ],
+    "cherchera": [
+     "▁cher",
+     "ch",
+     "era"
+    ],
+    "portait": [
+     "▁por",
+     "t",
+     "ait"
+    ],
+    "trouve": [
+     "▁trouv",
+     "e"
+    ],
+    "montrera": [
+     "▁mon",
+     "t",
+     "re",
+     "r",
+     "a"
+    ]
+   },
+   "pieces_never_trained": [],
+   "outputs": [
+    "the black boy does not show the girl because she is big",
+    "the cake show -s the apple and it seek -s it",
+    "the small queen was not carry -ing the dog because it is white",
+    "the book find -s the flower and it was keep -ing it",
+    "the green king find -s the apple because it is green",
+    "the king find -s the flower and he show -s it"
+   ],
+   "new_forms": {
+    "mean": 72.67,
+    "min": 72.67,
+    "max": 72.67,
+    "seeds": [
+     72.67,
+     72.67,
+     72.67
+    ]
+   },
+   "cherchera": {
+    "mean": 99.61,
+    "min": 98.82,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     98.82,
+     100.0
+    ]
+   },
+   "portait": {
+    "mean": 99.52,
+    "min": 98.57,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     98.57,
+     100.0
+    ]
+   },
+   "trouve": {
+    "mean": 93.63,
+    "min": 92.65,
+    "max": 95.59,
+    "seeds": [
+     92.65,
+     95.59,
+     92.65
+    ]
+   },
+   "montrera": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seen_forms": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 14.51,
+    "min": 13.36,
+    "max": 16.22,
+    "seeds": [
+     13.94,
+     16.22,
+     13.36
+    ]
+   }
+  },
+  {
+   "variant": "BPE 200",
+   "vocab_size": 48,
+   "source_tokens": 10.3,
+   "params": 72521,
+   "pieces": {
+    "cherche": [
+     "▁cherche"
+    ],
+    "cherchait": [
+     "▁cherchait"
+    ],
+    "cherchera": [
+     "▁cher",
+     "ch",
+     "era"
+    ],
+    "portait": [
+     "▁por",
+     "t",
+     "ait"
+    ],
+    "trouve": [
+     "▁trouv",
+     "e"
+    ],
+    "montrera": [
+     "▁montre",
+     "r",
+     "a"
+    ]
+   },
+   "pieces_never_trained": [
+    "a",
+    "ait",
+    "ch",
+    "e",
+    "era",
+    "r",
+    "t",
+    "▁cher",
+    "▁por",
+    "▁trouv"
+   ],
+   "outputs": [
+    "the black boy does not show the queen because she is big",
+    "the cake show -s the cake and it seek -s it",
+    "the small queen does not not keep the queen because it is white",
+    "the green book was watch -ing the flower and it was keep -ing it",
+    "the green king was seek -ing the apple because it is green",
+    "the king was seek -ing the flower and he show -s it"
+   ],
+   "new_forms": {
+    "mean": 0.11,
+    "min": 0.0,
+    "max": 0.33,
+    "seeds": [
+     0.33,
+     0.0,
+     0.0
+    ]
+   },
+   "cherchera": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "portait": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "trouve": {
+    "mean": 0.49,
+    "min": 0.0,
+    "max": 1.47,
+    "seeds": [
+     1.47,
+     0.0,
+     0.0
+    ]
+   },
+   "montrera": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seen_forms": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 12.37,
+    "min": 11.11,
+    "max": 14.69,
+    "seeds": [
+     11.11,
+     14.69,
+     11.32
+    ]
+   }
+  },
+  {
+   "variant": "WordPiece 90",
+   "vocab_size": 55,
+   "source_tokens": 19.2,
+   "params": 72857,
+   "pieces": {
+    "cherche": [
+     "ch",
+     "##er",
+     "##che"
+    ],
+    "cherchait": [
+     "ch",
+     "##er",
+     "##ch",
+     "##ait"
+    ],
+    "cherchera": [
+     "ch",
+     "##er",
+     "##che",
+     "##r",
+     "##a"
+    ],
+    "portait": [
+     "po",
+     "##r",
+     "##t",
+     "##ait"
+    ],
+    "trouve": [
+     "trouv",
+     "##e"
+    ],
+    "montrera": [
+     "m",
+     "##on",
+     "##t",
+     "##re",
+     "##r",
+     "##a"
+    ]
+   },
+   "pieces_never_trained": [],
+   "outputs": [
+    "the black boy will not show the girl because she is big",
+    "the cake show -s the apple and it seek -s it",
+    "the small queen was not carry -ing the dog because it is white",
+    "the book find -s the flower and it was keep -ing it",
+    "the green king find the apple because it is green",
+    "the king find -s the flower and he show -s it"
+   ],
+   "new_forms": {
+    "mean": 79.56,
+    "min": 72.33,
+    "max": 86.33,
+    "seeds": [
+     86.33,
+     80.0,
+     72.33
+    ]
+   },
+   "cherchera": {
+    "mean": 95.69,
+    "min": 91.76,
+    "max": 97.65,
+    "seeds": [
+     97.65,
+     91.76,
+     97.65
+    ]
+   },
+   "portait": {
+    "mean": 77.14,
+    "min": 40.0,
+    "max": 98.57,
+    "seeds": [
+     98.57,
+     92.86,
+     40.0
+    ]
+   },
+   "trouve": {
+    "mean": 64.71,
+    "min": 55.88,
+    "max": 79.41,
+    "seeds": [
+     58.82,
+     55.88,
+     79.41
+    ]
+   },
+   "montrera": {
+    "mean": 77.06,
+    "min": 67.53,
+    "max": 87.01,
+    "seeds": [
+     87.01,
+     76.62,
+     67.53
+    ]
+   },
+   "seen_forms": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 16.1,
+    "min": 13.99,
+    "max": 17.33,
+    "seeds": [
+     17.33,
+     13.99,
+     16.98
+    ]
+   }
+  },
+  {
+   "variant": "Unigram 50",
+   "vocab_size": 45,
+   "source_tokens": 29.1,
+   "params": 72377,
+   "pieces": {
+    "cherche": [
+     "▁c",
+     "h",
+     "e",
+     "r",
+     "c",
+     "h",
+     "e"
+    ],
+    "cherchait": [
+     "▁c",
+     "h",
+     "e",
+     "r",
+     "c",
+     "h",
+     "a",
+     "i",
+     "t"
+    ],
+    "cherchera": [
+     "▁c",
+     "h",
+     "e",
+     "r",
+     "c",
+     "h",
+     "e",
+     "r",
+     "a"
+    ],
+    "portait": [
+     "▁",
+     "p",
+     "o",
+     "r",
+     "t",
+     "a",
+     "i",
+     "t"
+    ],
+    "trouve": [
+     "▁",
+     "t",
+     "r",
+     "o",
+     "u",
+     "v",
+     "e"
+    ],
+    "montrera": [
+     "▁",
+     "m",
+     "o",
+     "n",
+     "t",
+     "r",
+     "e",
+     "r",
+     "a"
+    ]
+   },
+   "pieces_never_trained": [],
+   "outputs": [
+    "the black boy will not show the girl because she is big",
+    "the cake will show the apple and it seek -s it",
+    "the small queen was not carry -ing the dog because it is white",
+    "the book show -s the flower and it was keep -ing it",
+    "the green king show -s the apple because it is green",
+    "the king watch -s the flower and he show -s it"
+   ],
+   "new_forms": {
+    "mean": 92.78,
+    "min": 84.0,
+    "max": 97.67,
+    "seeds": [
+     84.0,
+     97.67,
+     96.67
+    ]
+   },
+   "cherchera": {
+    "mean": 99.61,
+    "min": 98.82,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     98.82,
+     100.0
+    ]
+   },
+   "portait": {
+    "mean": 97.62,
+    "min": 94.29,
+    "max": 100.0,
+    "seeds": [
+     98.57,
+     100.0,
+     94.29
+    ]
+   },
+   "trouve": {
+    "mean": 71.08,
+    "min": 30.88,
+    "max": 91.18,
+    "seeds": [
+     30.88,
+     91.18,
+     91.18
+    ]
+   },
+   "montrera": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seen_forms": {
+    "mean": 99.67,
+    "min": 99.33,
+    "max": 100.0,
+    "seeds": [
+     99.33,
+     100.0,
+     99.67
+    ]
+   },
+   "final_loss": {
+    "mean": 0.01,
+    "min": 0.0,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.01,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 19.25,
+    "min": 17.57,
+    "max": 21.54,
+    "seeds": [
+     18.65,
+     21.54,
+     17.57
+    ]
+   }
+  },
+  {
+   "variant": "Unigram 70",
+   "vocab_size": 56,
+   "source_tokens": 16.4,
+   "params": 72905,
+   "pieces": {
+    "cherche": [
+     "▁cherche"
+    ],
+    "cherchait": [
+     "▁cherchait"
+    ],
+    "cherchera": [
+     "▁cherche",
+     "r",
+     "a"
+    ],
+    "portait": [
+     "▁",
+     "p",
+     "o",
+     "r",
+     "t",
+     "a",
+     "i",
+     "t"
+    ],
+    "trouve": [
+     "▁",
+     "t",
+     "r",
+     "o",
+     "u",
+     "v",
+     "e"
+    ],
+    "montrera": [
+     "▁",
+     "m",
+     "o",
+     "n",
+     "t",
+     "r",
+     "e",
+     "r",
+     "a"
+    ]
+   },
+   "pieces_never_trained": [
+    "i",
+    "p",
+    "u",
+    "v"
+   ],
+   "outputs": [
+    "the black boy does not show the big girl because she is big",
+    "the cake show -s the apple and it will seek it",
+    "the small queen does not will not show the dog because it is white",
+    "the book will watch the flower and it was keep -ing it",
+    "the green king will watch the apple because it is green",
+    "the king will watch the flower and he show -s it"
+   ],
+   "new_forms": {
+    "mean": 24.22,
+    "min": 12.0,
+    "max": 31.33,
+    "seeds": [
+     29.33,
+     12.0,
+     31.33
+    ]
+   },
+   "cherchera": {
+    "mean": 80.78,
+    "min": 42.35,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     42.35,
+     100.0
+    ]
+   },
+   "portait": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "trouve": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "montrera": {
+    "mean": 5.19,
+    "min": 0.0,
+    "max": 11.69,
+    "seeds": [
+     3.9,
+     0.0,
+     11.69
+    ]
+   },
+   "seen_forms": {
+    "mean": 99.89,
+    "min": 99.67,
+    "max": 100.0,
+    "seeds": [
+     99.67,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 14.89,
+    "min": 12.59,
+    "max": 16.56,
+    "seeds": [
+     16.56,
+     12.59,
+     15.51
+    ]
+   }
+  }
+ ]
+}

@@ -136,8 +136,8 @@ export const LAB_SLIDES = {
     see: [
       'Transformer đúng 100% ở cả ba độ dài',
       'LSTM đúng khoảng 96% với 1 mệnh đề, 33% với 2 mệnh đề, và gần như sai hết với 3 mệnh đề',
-      'RNN không dịch trọn vẹn được câu nào, chỉ đúng khoảng 47% số từ ở câu ngắn nhất',
-      'Chạy trên CPU thì Transformer train lâu hơn LSTM. Tính song song chỉ có lợi rõ khi chạy trên GPU',
+      'Với cùng số bước train, RNN chưa dịch trọn vẹn được câu nào, chỉ đúng khoảng 47% số từ ở câu ngắn nhất',
+      'Các số này đo trên CPU, và ở đó Transformer train lâu hơn LSTM. Lab chưa đo trên GPU',
     ],
   }),
   'lab-decoding': lab(<>Mô hình đã train xong và được giữ nguyên. Lab này chỉ đổi <B>cách chọn từ tiếp theo</B>.</>, {
@@ -338,13 +338,13 @@ export const LAB_SLIDES = {
     output: { t: 'Output', shape: '6 từ', items: ['the', 'girl', 'will', 'seek', 'the', 'dog'], mark: [2, 3] },
     problem: 'Thêm đuôi thì vào động từ, như "cherche", "cherchait", "cherchera"',
     keep: 'Transformer gọi từ thư viện, bộ câu và số bước train',
-    change: 'Tách theo từ, theo ký tự, BPE với ba cỡ từ vựng, WordPiece và Unigram',
+    change: 'Tách theo từ, theo ký tự, WordPiece, BPE với ba cỡ từ vựng và Unigram với hai cỡ',
     metric: 'Tỉ lệ câu đúng trên câu có dạng động từ mới, và số token của mỗi câu',
     see: [
       'Tách theo từ thì từ mới thành <UNK>, gần như không câu nào đúng',
       'Tách theo ký tự đúng khoảng 56%, nhưng mỗi câu dài khoảng 50 token',
       'BPE với từ vựng vừa phải đúng khoảng 73%, mỗi câu chỉ khoảng 18 token',
-      'BPE với từ vựng quá lớn thì giữ nguyên cả từ, nên lại sai như tách theo từ',
+      'Từ vựng quá lớn thì BPE lại sai như tách theo từ, còn Unigram tụt từ khoảng 93% xuống 24%',
     ],
   }),
   'lab-decoder-only': lab(<>Lab này bỏ Encoder. Câu Pháp và câu Anh nối thành một dãy, rồi thêm <B>KV Cache</B> để sinh nhanh hơn.</>, {

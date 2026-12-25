@@ -1,0 +1,400 @@
+{
+ "setup": {
+  "seeds": 3,
+  "steps": 500,
+  "train": 4000,
+  "test": 500,
+  "lr": 0.003,
+  "d": 48,
+  "layers": 1,
+  "examples": [
+   {
+    "french": "la fille verte ne cherche pas le grand roi car elle est verte",
+    "english": "the green girl does not seek the big king because she is green"
+   },
+   {
+    "french": "le gâteau cherche la voiture car il est blanc",
+    "english": "the cake seeks the car because it is white"
+   },
+   {
+    "french": "le père ne porte pas la fille",
+    "english": "the father does not carry the girl"
+   },
+   {
+    "french": "le gâteau regarde la grande reine car elle est verte",
+    "english": "the cake watches the big queen because she is green"
+   },
+   {
+    "french": "le petit livre regarde la petite femme car il est blanc",
+    "english": "the small book watches the small woman because it is white"
+   },
+   {
+    "french": "la voiture noire cherche le père noir car elle est blanche",
+    "english": "the black car seeks the black father because it is white"
+   }
+  ],
+  "word_counts": {
+   "le": 4938,
+   "la": 4911,
+   "ne": 1947,
+   "pas": 1947,
+   "et": 1849,
+   "elle": 1778,
+   "il": 1724,
+   "car": 1653,
+   "est": 1653,
+   "fille": 1643,
+   "garçon": 1605,
+   "porte": 1469,
+   "voit": 1464,
+   "cherche": 1461,
+   "regarde": 1455,
+   "femme": 828,
+   "père": 814,
+   "grande": 716,
+   "petite": 696,
+   "petit": 662,
+   "grand": 662,
+   "roi": 551,
+   "noire": 547,
+   "reine": 543,
+   "vert": 533,
+   "blanche": 530,
+   "verte": 525,
+   "blanc": 523,
+   "noir": 520,
+   "chien": 417,
+   "pomme": 387,
+   "livre": 330,
+   "voiture": 315,
+   "fleur": 284,
+   "gâteau": 283
+  }
+ },
+ "rows": [
+  {
+   "variant": "35 words",
+   "vocab_size": 35,
+   "unk_tokens_percent": 0.0,
+   "sentences_with_unk_percent": 0.0,
+   "dropped_words": [],
+   "params": 71847,
+   "outputs": [
+    "the green girl does not seek the big king because she is green",
+    "the cake seeks the car because it is white",
+    "the father does not carry the girl",
+    "the cake watches the big queen because she is green",
+    "the small book watches the small woman because it is white",
+    "the black car seeks the black father because it is white"
+   ],
+   "exact": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "exact_without_unk": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 13.23,
+    "min": 12.33,
+    "max": 14.25,
+    "seeds": [
+     13.1,
+     12.33,
+     14.25
+    ]
+   }
+  },
+  {
+   "variant": "30 words",
+   "vocab_size": 30,
+   "unk_tokens_percent": 4.2,
+   "sentences_with_unk_percent": 39.4,
+   "dropped_words": [
+    "gâteau",
+    "pomme",
+    "voiture",
+    "livre",
+    "fleur"
+   ],
+   "params": 71607,
+   "outputs": [
+    "the green girl does not seek the big king because she is green",
+    "the cake seeks the apple because it is white",
+    "the father does not carry the girl",
+    "the book watches the big queen because she is green",
+    "the small cake watches the small woman because it is white",
+    "the black flower seeks the black father because it is white"
+   ],
+   "exact": {
+    "mean": 76.93,
+    "min": 76.4,
+    "max": 77.6,
+    "seeds": [
+     76.8,
+     77.6,
+     76.4
+    ]
+   },
+   "exact_with_unk": {
+    "mean": 41.46,
+    "min": 40.1,
+    "max": 43.15,
+    "seeds": [
+     41.12,
+     43.15,
+     40.1
+    ]
+   },
+   "exact_without_unk": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 12.61,
+    "min": 11.66,
+    "max": 13.77,
+    "seeds": [
+     12.4,
+     11.66,
+     13.77
+    ]
+   }
+  },
+  {
+   "variant": "25 words",
+   "vocab_size": 25,
+   "unk_tokens_percent": 10.2,
+   "sentences_with_unk_percent": 70.8,
+   "dropped_words": [
+    "noir",
+    "gâteau",
+    "pomme",
+    "blanche",
+    "voiture",
+    "blanc",
+    "verte",
+    "livre",
+    "chien",
+    "fleur"
+   ],
+   "params": 71367,
+   "outputs": [
+    "the green girl does not seek the big king because she is white",
+    "the cake seeks the apple because it is white",
+    "the father does not carry the girl",
+    "the dog watches the big queen because she is white",
+    "the small dog watches the small woman because it is black",
+    "the black apple seeks the white father because it is white"
+   ],
+   "exact": {
+    "mean": 52.6,
+    "min": 50.4,
+    "max": 54.2,
+    "seeds": [
+     54.2,
+     53.2,
+     50.4
+    ]
+   },
+   "exact_with_unk": {
+    "mean": 33.05,
+    "min": 29.94,
+    "max": 35.31,
+    "seeds": [
+     35.31,
+     33.9,
+     29.94
+    ]
+   },
+   "exact_without_unk": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 13.78,
+    "min": 12.02,
+    "max": 15.66,
+    "seeds": [
+     12.02,
+     15.66,
+     13.67
+    ]
+   }
+  },
+  {
+   "variant": "20 words",
+   "vocab_size": 20,
+   "unk_tokens_percent": 16.9,
+   "sentences_with_unk_percent": 89.6,
+   "dropped_words": [
+    "noir",
+    "grand",
+    "gâteau",
+    "reine",
+    "noire",
+    "roi",
+    "pomme",
+    "blanche",
+    "voiture",
+    "blanc",
+    "verte",
+    "vert",
+    "livre",
+    "chien",
+    "fleur"
+   ],
+   "params": 71127,
+   "outputs": [
+    "the black girl does not seek the big king because she is black",
+    "the king seeks the queen because he is white",
+    "the father does not carry the girl",
+    "the king watches the big queen because she is black",
+    "the small king watches the small woman because he is white",
+    "the black queen seeks the green father because she is black"
+   ],
+   "exact": {
+    "mean": 27.33,
+    "min": 27.0,
+    "max": 27.8,
+    "seeds": [
+     27.8,
+     27.0,
+     27.2
+    ]
+   },
+   "exact_with_unk": {
+    "mean": 18.9,
+    "min": 18.53,
+    "max": 19.42,
+    "seeds": [
+     19.42,
+     18.53,
+     18.75
+    ]
+   },
+   "exact_without_unk": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 12.75,
+    "min": 11.79,
+    "max": 14.12,
+    "seeds": [
+     11.79,
+     14.12,
+     12.32
+    ]
+   }
+  },
+  {
+   "variant": "15 words",
+   "vocab_size": 15,
+   "unk_tokens_percent": 26.3,
+   "sentences_with_unk_percent": 98.4,
+   "dropped_words": [
+    "petite",
+    "petit",
+    "noir",
+    "grand",
+    "père",
+    "gâteau",
+    "reine",
+    "noire",
+    "roi",
+    "pomme",
+    "blanche",
+    "grande",
+    "femme",
+    "voiture",
+    "blanc",
+    "verte",
+    "vert",
+    "livre",
+    "chien",
+    "fleur"
+   ],
+   "params": 70887,
+   "outputs": [
+    "the black girl does not seek the big father because she is black",
+    "the father seeks the woman because he is black",
+    "the father does not carry the girl",
+    "the father watches the big woman because she is black",
+    "the big father watches the big woman because he is black",
+    "the big woman seeks the big father because she is white"
+   ],
+   "exact": {
+    "mean": 9.8,
+    "min": 8.8,
+    "max": 10.4,
+    "seeds": [
+     10.2,
+     8.8,
+     10.4
+    ]
+   },
+   "exact_with_unk": {
+    "mean": 8.33,
+    "min": 7.32,
+    "max": 8.94,
+    "seeds": [
+     8.74,
+     7.32,
+     8.94
+    ]
+   },
+   "exact_without_unk": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 14.98,
+    "min": 12.07,
+    "max": 18.46,
+    "seeds": [
+     14.43,
+     12.07,
+     18.46
+    ]
+   }
+  }
+ ]
+}

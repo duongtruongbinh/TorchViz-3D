@@ -1,0 +1,257 @@
+{
+ "setup": {
+  "seeds": 3,
+  "steps": 500,
+  "train": 4000,
+  "test": 500,
+  "lr": 0.003,
+  "d": 48,
+  "layers": 1,
+  "examples": [
+   {
+    "french": "la fille verte ne gardait pas le grand roi et elle le regardera",
+    "english": "the green girl was not keeping the big king and she will watch him"
+   },
+   {
+    "french": "le petit garçon cherchait la fleur car elle est blanche",
+    "english": "the small boy was seeking the flower because it is white"
+   },
+   {
+    "french": "la pomme verte ne montrait pas le gâteau et il la portera",
+    "english": "the green apple was not showing the cake and it will carry it"
+   },
+   {
+    "french": "le chien porte la petite reine et elle le garde",
+    "english": "the dog carries the small queen and she keeps it"
+   },
+   {
+    "french": "le gâteau ne regarde pas la petite voiture",
+    "english": "the cake does not watch the small car"
+   },
+   {
+    "french": "la voiture garde le chien noir et il la montrait",
+    "english": "the car keeps the black dog and it was showing it"
+   }
+  ],
+  "stopwords_in_data": [
+   "elle",
+   "est",
+   "et",
+   "il",
+   "la",
+   "le",
+   "ne",
+   "pas"
+  ]
+ },
+ "rows": [
+  {
+   "variant": "nothing",
+   "cleaned": [
+    "la fille verte ne gardait pas le grand roi et elle le regardera",
+    "le petit garçon cherchait la fleur car elle est blanche",
+    "la pomme verte ne montrait pas le gâteau et il la portera",
+    "le chien porte la petite reine et elle le garde",
+    "le gâteau ne regarde pas la petite voiture",
+    "la voiture garde le chien noir et il la montrait"
+   ],
+   "outputs": [
+    "the green girl was not keeping the big king and she will watch him",
+    "the small boy was seeking the flower because it is white",
+    "the green apple was not showing the cake and it will carry it",
+    "the dog carries the small queen and she keeps it",
+    "the cake does not watch the small car",
+    "the car keeps the black dog and it was showing it"
+   ],
+   "vocab_size": 48,
+   "source_words": 10.3,
+   "params": 73297,
+   "exact": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "seconds": {
+    "mean": 12.24,
+    "min": 11.08,
+    "max": 13.32,
+    "seeds": [
+     13.32,
+     12.32,
+     11.08
+    ]
+   }
+  },
+  {
+   "variant": "lowercase, no accents",
+   "cleaned": [
+    "la fille verte ne gardait pas le grand roi et elle le regardera",
+    "le petit garcon cherchait la fleur car elle est blanche",
+    "la pomme verte ne montrait pas le gateau et il la portera",
+    "le chien porte la petite reine et elle le garde",
+    "le gateau ne regarde pas la petite voiture",
+    "la voiture garde le chien noir et il la montrait"
+   ],
+   "outputs": [
+    "the green girl was not keeping the big king and she will watch him",
+    "the small boy was seeking the flower because it is white",
+    "the green apple was not showing the cake and it will carry it",
+    "the dog carries the small queen and she keeps it",
+    "the cake does not watch the small car",
+    "the car keeps the black dog and it was showing it"
+   ],
+   "vocab_size": 48,
+   "source_words": 10.3,
+   "params": 73297,
+   "exact": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "final_loss": {
+    "mean": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "seconds": {
+    "mean": 10.87,
+    "min": 9.29,
+    "max": 13.32,
+    "seeds": [
+     13.32,
+     10.01,
+     9.29
+    ]
+   }
+  },
+  {
+   "variant": "stemming",
+   "cleaned": [
+    "la fill vert ne gard pas le grand roi et elle le regard",
+    "le pet garçon cherch la fleur car elle est blanch",
+    "la pomm vert ne montr pas le gâteau et il la port",
+    "le chien port la petit rein et elle le gard",
+    "le gâteau ne regard pas la petit voitur",
+    "la voitur gard le chien noir et il la montr"
+   ],
+   "outputs": [
+    "the green girl will not keep the big king and she was watching him",
+    "the small boy seeks the flower because it is white",
+    "the green apple was not showing the cake and it carries it",
+    "the dog will carry the small queen and she will keep it",
+    "the cake was not watching the small car",
+    "the car was keeping the black dog and it was showing it"
+   ],
+   "vocab_size": 37,
+   "source_words": 10.3,
+   "params": 72769,
+   "exact": {
+    "mean": 30.4,
+    "min": 28.4,
+    "max": 31.4,
+    "seeds": [
+     31.4,
+     31.4,
+     28.4
+    ]
+   },
+   "final_loss": {
+    "mean": 0.11,
+    "min": 0.11,
+    "max": 0.11,
+    "seeds": [
+     0.11,
+     0.11,
+     0.11
+    ]
+   },
+   "seconds": {
+    "mean": 11.98,
+    "min": 10.15,
+    "max": 13.66,
+    "seeds": [
+     12.13,
+     13.66,
+     10.15
+    ]
+   }
+  },
+  {
+   "variant": "no stopwords",
+   "cleaned": [
+    "fille verte gardait grand roi regardera",
+    "petit garçon cherchait fleur car blanche",
+    "pomme verte montrait gâteau portera",
+    "chien porte petite reine garde",
+    "gâteau regarde petite voiture",
+    "voiture garde chien noir montrait"
+   ],
+   "outputs": [
+    "the green girl was keeping the big king and he will watch her",
+    "the small boy was seeking the flower because it is white",
+    "the green apple was showing the cake and it will carry it",
+    "the dog carries the small queen and she keeps it",
+    "the cake watches the small car",
+    "the car keeps the black dog and it was showing it"
+   ],
+   "vocab_size": 40,
+   "source_words": 5.2,
+   "params": 72913,
+   "exact": {
+    "mean": 52.0,
+    "min": 51.2,
+    "max": 52.8,
+    "seeds": [
+     52.8,
+     52.0,
+     51.2
+    ]
+   },
+   "final_loss": {
+    "mean": 0.11,
+    "min": 0.1,
+    "max": 0.11,
+    "seeds": [
+     0.11,
+     0.1,
+     0.11
+    ]
+   },
+   "seconds": {
+    "mean": 11.07,
+    "min": 9.3,
+    "max": 14.35,
+    "seeds": [
+     14.35,
+     9.3,
+     9.54
+    ]
+   }
+  }
+ ]
+}

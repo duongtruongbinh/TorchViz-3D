@@ -1,0 +1,142 @@
+{
+ "setup": {
+  "task": "word by word",
+  "steps": 600,
+  "lr": 0.003,
+  "train": 4000,
+  "test": 1000,
+  "example": "la fille voit le chien et il la cherche",
+  "answer": "the girl sees the dog and it her seeks"
+ },
+ "rows": [
+  {
+   "variant": "none",
+   "params": 55079,
+   "seconds": {
+    "mean": 8.85,
+    "min": 7.96,
+    "max": 10.15,
+    "seeds": [
+     9.78,
+     7.96,
+     10.15,
+     8.16,
+     8.22
+    ]
+   },
+   "sentences": {
+    "mean": 54.1,
+    "min": 54.1,
+    "max": 54.1,
+    "seeds": [
+     54.1,
+     54.1,
+     54.1,
+     54.1,
+     54.1
+    ]
+   },
+   "ambiguous": {
+    "mean": 86.17,
+    "min": 86.17,
+    "max": 86.17,
+    "seeds": [
+     86.17,
+     86.17,
+     86.17,
+     86.17,
+     86.17
+    ]
+   },
+   "shuffle_changes_scores_by": 0.0,
+   "two_la_differ_by": 0.0,
+   "example": "her girl sees the dog and it her seeks"
+  },
+  {
+   "variant": "sine",
+   "params": 55079,
+   "seconds": {
+    "mean": 9.1,
+    "min": 7.83,
+    "max": 11.82,
+    "seeds": [
+     7.83,
+     11.82,
+     9.66,
+     8.13,
+     8.05
+    ]
+   },
+   "sentences": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "ambiguous": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "shuffle_changes_scores_by": 9.46505,
+   "two_la_differ_by": 9.06213,
+   "example": "the girl sees the dog and it her seeks"
+  },
+  {
+   "variant": "learned",
+   "params": 57127,
+   "seconds": {
+    "mean": 8.73,
+    "min": 7.97,
+    "max": 10.59,
+    "seeds": [
+     7.97,
+     8.01,
+     8.65,
+     10.59,
+     8.39
+    ]
+   },
+   "sentences": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "ambiguous": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "shuffle_changes_scores_by": 8.89083,
+   "two_la_differ_by": 8.89532,
+   "example": "the girl sees the dog and it her seeks"
+  }
+ ]
+}
