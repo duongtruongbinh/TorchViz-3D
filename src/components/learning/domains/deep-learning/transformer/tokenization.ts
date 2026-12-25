@@ -1,4 +1,4 @@
-// Tokenizers and model sizes used by lessons 1.5.11 to 1.5.14. React-free, covered by tokenization.test.ts.
+// Tokenizers and model sizes used by the vocabulary, tokenization and real-model lessons. React-free, covered by tokenization.test.ts.
 
 /** Word counts of the small training text. */
 export const BPE_CORPUS: ReadonlyArray<readonly [string, number]> = [['low', 5], ['lower', 2], ['newest', 6], ['widest', 3]];

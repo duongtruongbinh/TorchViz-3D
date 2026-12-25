@@ -1,4 +1,4 @@
-// Lesson 1.5.23: alternative and hybrid architectures (AIO2026 section 3.8)
+// Alternative and hybrid architectures (AIO2026 section 3.8)
 import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName } from './kit';
 import { attentionOrder } from './researchNumbers';
 import { thousands } from './tokenization';

@@ -4,6 +4,7 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Normalization',
   headings: [
+    'Vị trí trong kiến trúc',
     'Các số lớn dần qua nhiều lớp',
     'Đưa về cùng thang đo',
     'LayerNorm trừ trung bình',
@@ -18,19 +19,17 @@ export const lessonMetadata = {
     'Post-LN và Pre-LN',
     'Warmup',
     'RMSNorm',
-    'Dropout',
-    'Label Smoothing',
-    'Khởi tạo trọng số',
     'Khối Encoder đầy đủ',
   ],
   keywords: [
     'LayerNorm',
-    'RMSNorm',
     'Pre-LN',
+    'Post-LN',
     'Warmup',
-    'Dropout',
+    'RMSNorm',
   ],
   conceptIds: [
+    'tr-map-norm',
     'tr-nm-drift',
     'tr-nm-idea',
     'tr-nm-mean',
@@ -45,15 +44,20 @@ export const lessonMetadata = {
     'tr-nm-pre',
     'tr-nm-warmup',
     'tr-nm-rms',
-    'tr-nm-dropout',
-    'tr-nm-smooth',
-    'tr-nm-init',
     'tr-nm-block',
   ],
-  pageCount: 18,
+  pageCount: 16,
 };
 
 <MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-norm" />
+
+</MdxPage>
+
+<MdxPage page={1}>
 
 ## Các số lớn dần qua nhiều lớp
 
@@ -61,7 +65,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={1}>
+<MdxPage page={2}>
 
 ## Đưa về cùng thang đo
 
@@ -69,7 +73,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={2}>
+<MdxPage page={3}>
 
 ## LayerNorm trừ trung bình
 
@@ -77,7 +81,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={4}>
 
 ## LayerNorm tính độ lệch chuẩn
 
@@ -85,7 +89,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={5}>
 
 ## LayerNorm chia cho độ lệch chuẩn
 
@@ -93,7 +97,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={6}>
 
 ## LayerNorm học lại thang đo
 
@@ -101,7 +105,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={7}>
 
 ## Công thức LayerNorm
 
@@ -109,7 +113,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={8}>
 
 ## Mỗi từ chuẩn hóa riêng
 
@@ -117,7 +121,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={9}>
 
 ## BatchNorm và LayerNorm
 
@@ -125,7 +129,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={10}>
 
 ## Vì sao không dùng BatchNorm
 
@@ -133,7 +137,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={11}>
 
 ## Add và Norm
 
@@ -141,7 +145,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={12}>
 
 ## Post-LN và Pre-LN
 
@@ -149,7 +153,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={13}>
 
 ## Warmup
 
@@ -157,7 +161,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={13}>
+<MdxPage page={14}>
 
 ## RMSNorm
 
@@ -165,31 +169,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={14}>
-
-## Dropout
-
-<TransformerVisual slide="nm-dropout" />
-
-</MdxPage>
-
 <MdxPage page={15}>
-
-## Label Smoothing
-
-<TransformerVisual slide="nm-smooth" />
-
-</MdxPage>
-
-<MdxPage page={16}>
-
-## Khởi tạo trọng số
-
-<TransformerVisual slide="nm-init" />
-
-</MdxPage>
-
-<MdxPage page={17}>
 
 ## Khối Encoder đầy đủ
 

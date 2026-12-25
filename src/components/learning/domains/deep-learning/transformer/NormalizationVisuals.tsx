@@ -1,4 +1,4 @@
-// Lesson 1.5.10: Normalization, plus three small training tricks of the original Transformer
+// Normalization, plus three small training tricks of the original Transformer
 import { Arrow, B, Bars, Box, Chain, type Cell, DEEP_BLUE, Down, Fig, Formula, Frame, Grid, MUTED, Plot, Plus, slide, T, TONES, Vec } from './kit';
 import { DEC_TARGET, EN_VOCAB, ENC_R, layerNormSteps, rmsNormSteps, show, smoothLabels } from './transformerNumbers';
 
@@ -262,7 +262,7 @@ export const NORMALIZATION_SLIDES = {
   'nm-pre': slide(<>Nhiều mô hình sau này chuyển LayerNorm vào <B>trước</B> mỗi khối. Đường tắt nhờ đó chạy thẳng, không bị chuẩn hóa chen ngang.</>, <Blocks />),
   'nm-warmup': slide(<>Post-LN khó train ở những bước đầu nên cần <B>warmup</B>, tăng dần learning rate. Theo Xiong và cộng sự (2020), Pre-LN có thể bỏ bước này.</>, <Warmup />),
   'nm-rms': slide(<><B>RMSNorm</B> bỏ bước trừ trung bình, chỉ chia cho độ lớn của vector. Llama dùng cách này.</>, <RmsFig />),
-  'nm-dropout': slide(<>Transformer gốc còn dùng <B>Dropout</B>, tắt ngẫu nhiên một phần giá trị khi train để mô hình không phụ thuộc vào vài ô cố định.</>, <DropoutFig />),
+  'nm-dropout': slide(<>Transformer gốc dùng <B>Dropout</B>, tắt ngẫu nhiên một phần giá trị khi train để mô hình không phụ thuộc vào vài ô cố định.</>, <DropoutFig />),
   'nm-smooth': slide(<><B>Label Smoothing</B> chia một phần nhỏ xác suất của từ đúng cho cả từ vựng, để mô hình bớt tự tin thái quá.</>, <Smoothing />),
   'nm-init': slide(<><B>Khởi tạo trọng số</B> cũng quyết định tín hiệu đi qua nhiều lớp có giữ được độ lớn hay không.</>, <InitFig />),
   'nm-block': slide(<>Ghép lại, một khối Encoder đầy đủ của bài báo gốc gồm <B>bốn bước</B> theo thứ tự này.</>, (

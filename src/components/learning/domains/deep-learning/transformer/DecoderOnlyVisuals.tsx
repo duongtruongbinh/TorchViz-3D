@@ -1,4 +1,4 @@
-// Lesson 1.5.15: decoder-only models, the KV cache and the two bottlenecks (AIO2026 section 1.3)
+// Decoder-only models, the KV cache and the two bottlenecks (AIO2026 section 1.3)
 import { Arrow, B, Box, Chain, DEEP_BLUE, Down, Fig, Frame, Grid, MUTED, slide, Sources, T, Table, Tokens, TONES } from './kit';
 import { kvGigabytes, kvPerToken, LLAMA3_8B } from './researchNumbers';
 import { thousands } from './tokenization';

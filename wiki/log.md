@@ -3,10 +3,13 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
-- **2026-12-25 — Transformer Code Lab nodes.** Added ten lab nodes to chapter
-  1.5, each with one opening page (input, output, what stays, what changes, how
-  it is measured, what to expect). Code and measured results are not written yet.
-  Synced catalog totals (1022 nodes, 570 published). Record:
+- **2026-12-25 — Transformer chapter split and Code Labs.** Split chapter 1.5
+  into 34 shorter lessons with 18 Code Labs between them, vocabulary and
+  tokenizers first. Redrew Word Embedding around a zoom panel on the architecture
+  map, merged the Token Embedding lesson into it, and removed that node. The
+  PyTorch code and measured results of the labs are in `labs/transformer/`. Each
+  lab has an opening page built from those results; the embedding lab also has its
+  code pages. Synced catalog totals (1040 nodes, 588 published). Record:
   [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
 - **2026-12-25 — Transformer chapter review and expansion.** Redid lessons 1.5.1
   to 1.5.7 with numbers computed from one toy model and a complete Encoder block,

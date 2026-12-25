@@ -14,30 +14,6 @@ import {
 // dims 2 and 3 of the 4-dimensional toy: pos / base^(2/4)
 const TOY_WAVE = PE_TOY_BASE ** 0.5;
 
-// Node 4 Slide 1: Stop at swapping words and posing the question (2 bold black swapped sentences)
-export function PosEncOrderProblemSlide({ uid }: { uid: string }) {
-  return (
-    <div className="my-4 w-full space-y-8">
-      <EmbeddingPipelineAnchor uid={uid} active="pos-enc" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-2xl mx-auto" style={{ fontSize: '20px' }}>
-        Khi <strong className="text-[#205089]">đảo thứ tự các từ</strong> trong câu, làm sao để mô hình{' '}
-        <strong className="text-[#205089]">theo dõi được vị trí</strong> của từng từ?
-      </div>
-
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 py-2">
-        <div className="text-2xl sm:text-3xl font-extrabold text-[#030509]">
-          "Je suis étudiant"
-        </div>
-        <div className="text-2xl font-bold text-[#64748B]">↔</div>
-        <div className="text-2xl sm:text-3xl font-extrabold text-[#030509]">
-          "étudiant suis Je"
-        </div>
-      </div>
-    </div>
-  );
-}
-
 // Shared 3 duplicated 4-in -> 4-out horizontal Token Embedding networks (Node 4 Slides 2–11)
 function PosEncNetworksSvg({
   showPosSlots = false,

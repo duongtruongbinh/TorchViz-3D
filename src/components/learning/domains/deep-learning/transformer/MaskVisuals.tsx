@@ -1,4 +1,4 @@
-// Lesson 1.5.9: Masked Self-Attention. One 5 × 5 matrix (row = the word that looks, column = the word looked at) is the anchor.
+// Masked Self-Attention. One 5 × 5 matrix (row = the word that looks, column = the word looked at) is the anchor.
 import { Arrow, B, Box, type Cell, DARK_INK, DEEP_BLUE, Down, Fig, Formula, Frame, Grid, heat, MUTED, slide, T, Tokens, TONES } from './kit';
 import { DEC_INPUT, DEC_SELF, DEC_SELF_UNMASKED, DEC_TARGET, show } from './transformerNumbers';
 

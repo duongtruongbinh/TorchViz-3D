@@ -2,7 +2,7 @@
 title: "Chương 1.5 Transformer: chuỗi Code Lab trên một bài toán chung"
 status: executing
 created: 2026-12-25T21:00:00+07:00
-updated: 2026-12-25T23:30:00+07:00
+updated: 2026-12-25T17:45:00+07:00
 author: Claude Code
 task: "Lên kế hoạch implement Transformer theo flow bài học. Tạo trước các node code lab, trang đầu ghi input, output và điều sẽ thấy. Giữ chung một bài toán, thay dần từng component hoặc hàm kích hoạt để thấy accuracy tăng giảm."
 supersedes:
@@ -89,6 +89,70 @@ Mười lab, đặt ngay sau bài lý thuyết tương ứng. ID kết thúc b�
 | 9. Decoder-only và KV Cache | Decoder-only và hai bottleneck | `transformer-decoder-only-code-lab` | Bỏ Encoder, bật tắt KV cache | Vẫn dịch được; cache cho output y hệt, chạy nhanh hơn |
 | 10. Vị trí và câu dài | Thiết kế bên trong block | `transformer-position-code-lab` | Learned, sin và cos, RoPE; MHA so với GQA | RoPE giữ được nhiều nhất khi câu dài hơn lúc train |
 
+# Bản sửa 2: hộp đen trước, tách nhỏ bài
+
+Người dùng yêu cầu ngày 2026-12-25, hai điều chỉnh trước Phase 2:
+
+- "Cho phép gọi thư viện ở một số lab để tập trung vào hiểu các ý chính đang nói tránh over-engineering."
+- "Cho phép di chuyển, làm lại, tách nhỏ các node hơn nữa để xen kẽ các bài lab thêm vào", đưa vocabulary và tokenization lên sớm rồi cho vào Transformer như một hộp đen, và dùng sub-agent.
+
+Phần này thay bảng ở mục "Các node". Slide giữ nguyên hình và số, chỉ đổi chỗ, trừ các câu nối ở chỗ cắt.
+
+| Phần | Bài (slide lấy từ) | Lab ngay sau |
+|---|---|---|
+| A. Transformer là hộp đen | Từ RNN đến Attention | RNN, LSTM và Transformer (mới) |
+| | Token và Vocabulary (Word Embedding 1, 4, 5, 6, 8 và Vocabulary 1 đến 5) | Vocabulary (mới) |
+| | Tokenization (1 đến 8) | |
+| | Tokenizer trong thực tế (Tokenization 9 đến 13) | Thư viện Tokenizer (mới), Tokenizer và Transformer |
+| | Tiền xử lý văn bản truyền thống | Làm sạch văn bản (mới) |
+| B. Input | Word Embedding (phần còn lại) | |
+| | Token Embedding | Dịch từng từ |
+| | Positional Encoding | Positional Encoding (mới) |
+| C. Attention | Self-Attention (1 đến 20) | |
+| | Query và Key (21 đến 39) | |
+| | Value và công thức Self-Attention (40 đến 53) | Self-Attention |
+| | Residual Connection (Multi-Head 1 đến 15) | Residual Connection (tách ra) |
+| | Multi-Head Attention (16 đến 25) | Multi-Head Attention |
+| | MLP và hàm kích hoạt (Multi-Head 26, 27 và Mô hình thật 8) | Hàm kích hoạt |
+| D. Encoder và Decoder | Encoder - Decoder (1 đến 12, 17 đến 23) | |
+| | Bên trong Decoder (13 đến 16, 24 đến 32) | |
+| | Encoder-Decoder Attention (33 đến 47) | Encoder-Decoder |
+| | Training và Inference (1 đến 11) | |
+| | Cách chọn từ khi dịch (12 đến 18) | Cách chọn từ (mới) |
+| | Masked Self-Attention và Padding Mask | Causal Mask |
+| | Normalization (1 đến 14, 18) | Normalization |
+| | Dropout và Label Smoothing (Normalization 15 đến 17) | Dropout (mới) |
+| E. Mô hình thật | Từ ví dụ nhỏ đến mô hình thật, thêm Weight Tying (Vocabulary 6 đến 8) | |
+| | Decoder-only và hai bottleneck | Decoder-only và KV Cache |
+| | Thiết kế bên trong block (1 đến 6, 11 đến 17) | |
+| | RoPE và ALiBi (7 đến 10) | Vị trí và câu dài |
+| | Tám bài nghiên cứu còn lại giữ nguyên | |
+
+ID cũ giữ cho phần đầu của mỗi bài bị tách, nên đường dẫn cũ vẫn mở được.
+
+Mỗi lab chỉ tự viết đúng phần nó dạy, còn lại gọi thư viện:
+
+| Lab | Gọi thư viện | Tự viết |
+|---|---|---|
+| RNN, LSTM và Transformer | `nn.RNN`, `nn.LSTM`, `nn.Transformer` | Không có |
+| Vocabulary, Tokenizer và Transformer, Làm sạch văn bản | `nn.Transformer`, `tokenizers`, `nltk` | Không có |
+| Thư viện Tokenizer | `tokenizers`, `sentencepiece`, `transformers`, `tiktoken` | Không có |
+| Dịch từng từ | `nn.Embedding`, `nn.Linear` | Không có |
+| Positional Encoding | `nn.TransformerEncoder` | Công thức sin và cos |
+| Self-Attention | `nn.Embedding`, `nn.Linear` | Q, K, V và softmax |
+| Residual, Multi-Head | `nn.MultiheadAttention` | Phép cộng Residual |
+| Hàm kích hoạt | `nn.MultiheadAttention`, `torch.nn.functional` | MLP hai lớp |
+| Encoder-Decoder, Cách chọn từ | `nn.Transformer` | Vòng lặp sinh từng từ |
+| Causal Mask | `nn.Transformer` | Ma trận mask |
+| Normalization | `nn.MultiheadAttention`, `nn.LayerNorm`, `nn.RMSNorm` | Chỗ đặt normalization |
+| Dropout | `nn.Transformer` | Không có |
+| Decoder-only và KV Cache | `F.scaled_dot_product_attention` | Phần lưu và nối K, V |
+| Vị trí và câu dài | `F.scaled_dot_product_attention` | RoPE, phần dùng chung K, V |
+
+**Hình neo.** Người dùng đề nghị dùng hình kiến trúc của bài báo gốc làm neo cho cả chương. `ArchitectureMap.tsx` vẽ lại hình đó theo màu của chương. Bài 1 có thêm slide "Kiến trúc ta sẽ hiểu hết" sau slide 9, và 17 bài mở đầu bằng cùng hình, chỉ sáng khối sắp học.
+
+Cách chia việc: người điều phối viết plan, dữ liệu chung, tách bài, TOC và wiki. Ba sub-agent viết và chạy thí nghiệm cho ba nhóm lab, mỗi người chỉ sửa file của lab mình. Điều "Sẽ thấy" trên trang đầu lấy từ kết quả chạy thật.
+
 # Trang đầu của mỗi lab
 
 Cùng một khung ngắn, theo `learning-lab-authoring.md`, có một câu ví dụ thật:
@@ -101,7 +165,7 @@ Cùng một khung ngắn, theo `learning-lab-authoring.md`, có một câu ví d
 # Quyết định
 
 1. Dữ liệu tự sinh thay vì dữ liệu dịch thật. Biết chắc mỗi loại lỗi do đâu, chạy được trên CPU, không cần tải về. Dữ liệu thật để cho một lab tổng kết sau.
-2. Code gốc nằm ở `labs/transformer/` (`data.py`, `model.py`, `run.py`, `results.json`). Đoạn code trong bài lấy từ đây.
+2. Code gốc nằm ở `labs/transformer/`: `data.py` dùng chung, mỗi lab một file ngắn, và `results.json`. Không viết thư viện mô hình riêng. Đoạn code trong bài lấy từ đây.
 3. Mỗi số trong bài là trung bình 5 seed, kèm khoảng thấp nhất và cao nhất. Một test Node kiểm tra số trong MDX khớp `results.json`.
 4. Khi so sánh, giữ gần bằng số tham số, số bước train và dữ liệu. Chỗ nào không giữ được thì ghi rõ.
 5. Trang đầu của cả mười lab dùng chung một hình và một bảng trong `transformer/LabVisuals.tsx`, vẽ bằng `kit.tsx`. Biểu đồ kết quả dùng lại `Bars` và `Plot` của `kit.tsx`.
@@ -131,6 +195,7 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - Lab tổng kết trên dữ liệu dịch thật với GPU; lab cho MoE, LoRA, quantization, induction head. Có thể làm đợt sau trên cùng bài toán này.
 - Chạy PyTorch trong trình duyệt. Lab chạy ở notebook như các Code Lab hiện có.
 - Bản tiếng Anh, push, mở PR.
+- Trang code trong MDX làm sau khi người dùng xem cấu trúc mới và số liệu.
 
 # Execution log
 
@@ -139,3 +204,25 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-25: Phase 1. Thêm 10 node, mỗi node một trang đầu, hình nằm ở `LabVisuals.tsx`. Cả mười lab dùng chung câu "la fille voit le chien et il la cherche" hoặc biến thể ngắn. Bản vẽ đầu đưa từ đã dịch vào Encoder ở Lab 5, 6 và tách KV Cache thành khối riêng ở Lab 9, đã sửa.
 - 2026-12-25: Vì lab chen vào giữa các bài, cột cuối của slide "Tám nhánh nghiên cứu" đổi sang tên bài, và hai câu "node trước", "node sau" ở bài Masked Self-Attention và Thiết kế bên trong block được sửa.
 - 2026-12-25: Kiểm tra Phase 1: `tsc`, `biome`, 195 test, build, `check:catalog-stats` đều đạt. Đã xem ảnh chụp trong ứng dụng thật của 10 trang lab và hai slide được sửa. Dừng để người dùng xem trước Phase 2.
+- 2026-12-25: Người dùng yêu cầu gọi thư viện, tách nhỏ bài, đưa vocabulary và tokenization lên sớm, dùng sub-agent, thêm hình neo. Ghi thành "Bản sửa 2".
+- 2026-12-25: Tách bài bằng script dời nguyên từng trang. Mọi trang cũ đều còn, mỗi trang nằm đúng một chỗ. Chương có 53 node (35 bài, 18 lab). File MDX đánh số lại theo thứ tự học.
+- 2026-12-25: Sửa câu nối ở chỗ cắt. Các bài đứng trước phần mở hộp không còn nhắc Encoder, Decoder, ma trận embedding. Slide "Neural Network cần dữ liệu dạng số" chỉ còn câu tiếng Pháp và các vector, theo yêu cầu của người dùng.
+- 2026-12-25: Bài Word Embedding có thêm trang đầu "Mỗi token là một từ" và trang 3 "Input và output của Embedding". Trang 3 giữ nửa Encoder của hình neo ở bên trái, bên phải phóng to khối Input Embedding với ba token đi vào và ba vector đi ra (`EmbeddingZoom` trong `ArchitectureMap.tsx`). Bản đồ ở trang 2 giữ nguyên như hình neo gốc.
+- 2026-12-25: Trang 4 "Word Embedding" dùng lại hình phóng to của trang 3, ô chính đổi tên thành Word Embedding, input và output mờ đi. Hình cũ `EmbBlockSvg` (có Transformer và Unembedding) bị xóa vì không còn chỗ dùng.
+- 2026-12-25: Trang 5 "Ý tưởng chính của Word Embedding" cũng dùng hình phóng to, ô Word Embedding thay bằng mạng neural nhỏ (`SmallNetwork`), mỗi từ trong từ vựng có một nút vào, mỗi số của vector là một nút ra. Lớp giải mã mờ ở hình cũ bị bỏ vì khối Embedding kết thúc ở vector.
+- 2026-12-25: Theo yêu cầu người dùng, bài Word Embedding từ trang 6 được làm lại trên khung phóng to (`EmbeddingZoomVisuals.tsx`). Trang 6 đến 9 nói hai bước token, Token ID, vector và cả câu đi vào cùng lúc. Trang 10 đến 15 nói không gian embedding, độ gần, số chiều và PCA. Phần thứ tự từ chuyển sang đầu bài Positional Encoding, thay slide "Theo dõi thứ tự từ". Thanh pipeline ở hai bài sau vẽ Positional Encoding nằm ngoài khối Embedding, khớp hình neo.
+- 2026-12-25: `transformer-embedding-code-lab` đổi thành "Lab không gian Embedding", chuyển lên ngay sau bài Word Embedding (1.5.12), và có đủ trang code. Mục tiêu mới là so một `nn.Embedding(12, 3)` chưa huấn luyện với bảng embedding của `almanach/camembert-base`. Code trong bài đã được chạy nguyên văn. Số từ có hàng xóm gần nhất cùng nhóm là 1/12 (3 chiều, chưa huấn luyện), 0/12 (768 chiều, chưa huấn luyện), 12/12 (pretrained). Trung bình 200 seed của bảng chưa huấn luyện là 2.20 và 2.06, chọn bừa là 2.18. `labs/transformer/embedding.py` được viết lại, lab dịch từng từ cũ không còn.
+- 2026-12-25: Theo góp ý, trang 7 bài Word Embedding bỏ bước tra từ vựng. Mỗi token đi vào một neuron, số trên neuron là Token ID. Thêm trang 9 "Ma trận Embedding" đặt mạng cạnh bảng trọng số, Token ID là index của hàng. Bài có 16 trang.
+- 2026-12-25: Trang 7 và 8 có thêm bảng từ vựng hai cột ID và token, đặt bên phải, ngoài khung phóng to. Trang 8 chỉ tô sáng hàng của "Je".
+- 2026-12-25: Thêm trang 9 lặp lại trang 8 với token "étudiant" (ID 0). Bài Word Embedding có 17 trang.
+- 2026-12-25: Trang "Ma trận Embedding" ghi các số lên cạnh của mạng, vì mỗi hàng của ma trận chính là các weight đi ra từ neuron của token đó.
+- 2026-12-25: Mạng trong bài Word Embedding bỏ dấu "…" và chỉ còn 3 neuron đầu ra. Vector và ma trận trong bài giữ 3 số đầu, lab đi kèm đổi từ 4 sang 3 chiều và chạy lại. Các bài sau vẫn dùng vector 4 số.
+- 2026-12-25: Bỏ trang "Hai bước trong khối" theo yêu cầu. Bài Word Embedding có 16 trang.
+- 2026-12-25: Trang 7 và 8 cũng ghi các số lên cạnh thay vì lên neuron đầu ra, giống trang Ma trận Embedding.
+- 2026-12-25: Trang 5 đến 8 ghi output là "?, ?, ?" để người học đọc vector từ các cạnh.
+- 2026-12-25: Thêm trang 10 "Từ vựng lớn hơn thì nhiều hàng hơn" với ID và weight thật của CamemBERT (32 005 token). Bài Word Embedding có 17 trang.
+- 2026-12-25: Có kết quả của 5 lab (Positional Encoding, Self-Attention, Residual, Multi-Head, hàm kích hoạt). Viết trang đầu theo số thật. Hai điều khác bản chạy thử. Sigmoid không thất bại, nó nhớ 98% khi learning rate lớn hơn. X·Xᵀ chỉ kém khi vector của từ bị giữ cố định, còn khi embedding được học thì nó cũng đúng 100%, nên bài không viết rằng bắt buộc phải có Q, K, V. Residual và hàm kích hoạt chạy 3 seed, các lab khác 5 seed.
+- 2026-12-25: Thêm trang 11 "Mỗi neuron đầu ra là một cột" (768 chiều của CamemBERT). Trang "Số chiều của vector" chuyển lên ngay sau nó. Bài Word Embedding có 18 trang.
+- 2026-12-25: Theo góp ý, trang 15 đến 18 bài Word Embedding đặt ma trận số trong khung phóng to, đồ thị điểm và các mũi tên nằm ngoài khung. Hai chiều đầu của mỗi hàng đúng bằng tọa độ của điểm. Trang PCA dùng số thật của bốn từ trong CamemBERT. Nhãn trục đổi thành "Chiều thứ nhất/hai của vector".
+- 2026-12-25: Theo yêu cầu người dùng, gộp bài Token Embedding vào Word Embedding rồi xóa node `token-embedding-deep-dive`. Sáu trang mới theo khung phóng to nói One-Hot, tổng trọng số, hàm Linear, tính cho "étudiant", lấy thẳng một hàng bằng `nn.Embedding`, và học cùng Transformer. Các ý còn lại của bài cũ (số hàng, số cột, quy mô thật, dùng chung ma trận) đã có sẵn. Bài Word Embedding có 24 trang, chương còn 52 node (34 bài, 18 lab), MDX từ 1.5.14 trở đi lùi một số. Xóa các hình không còn bài nào dùng trong `EmbeddingVisuals.tsx`.
+- 2026-12-25: Đủ kết quả của 18 lab, mọi trang mở đầu lấy số từ `labs/transformer/results`. Những điều khác bản chạy thử. LSTM vẫn đúng khoảng 96% ở câu 1 mệnh đề, chỉ thua khi câu dài. Dropout chỉ tạo khác biệt khi tập train còn 200 câu. Label Smoothing không tăng số câu đúng, chỉ làm mô hình bớt tự tin khi sai. Post-LN học được ở learning rate 0.03 nếu có warmup 80 bước. BPE với từ vựng quá lớn sai như tách theo từ.

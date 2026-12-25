@@ -1,4 +1,4 @@
-// Drawing kit for the Transformer lessons 1.5.8 onward: a slide is one short lead plus one <Fig> built from these parts.
+// Drawing kit for the Transformer lessons: a slide is one short lead plus one <Fig> built from these parts.
 import { InlineMath } from '../../../learningMdxComponents';
 import { B, DARK_INK, DEEP_BLUE, MUTED, SaSlide, SaVec } from './shared';
 

@@ -4,6 +4,7 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Masked Self-Attention',
   headings: [
+    'Vị trí trong kiến trúc',
     'Cả câu đích vào cùng lúc',
     'Nhìn thấy đáp án',
     'Vì sao đó là vấn đề',
@@ -16,16 +17,16 @@ export const lessonMetadata = {
     'Công thức có mask',
     'Khi dịch thì sao',
     'Khối nào cần mask',
+    'Padding Mask',
     'Từ mask đến GPT',
   ],
   keywords: [
     'Causal Mask',
+    'Padding Mask',
     'Self-Attention',
-    'Decoder',
-    'Softmax',
-    'Decoder-only',
   ],
   conceptIds: [
+    'tr-map-mask',
     'tr-mk-input',
     'tr-mk-leak',
     'tr-mk-cheat',
@@ -38,12 +39,21 @@ export const lessonMetadata = {
     'tr-mk-formula',
     'tr-mk-infer',
     'tr-mk-where',
+    'tr-tk-padmask',
     'tr-mk-gpt',
   ],
-  pageCount: 13,
+  pageCount: 15,
 };
 
 <MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-mask" />
+
+</MdxPage>
+
+<MdxPage page={1}>
 
 ## Cả câu đích vào cùng lúc
 
@@ -51,7 +61,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={1}>
+<MdxPage page={2}>
 
 ## Nhìn thấy đáp án
 
@@ -59,7 +69,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={2}>
+<MdxPage page={3}>
 
 ## Vì sao đó là vấn đề
 
@@ -67,7 +77,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={4}>
 
 ## Chặn đường nhìn về phía sau
 
@@ -75,7 +85,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={5}>
 
 ## Causal Mask
 
@@ -83,7 +93,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={6}>
 
 ## Điểm số chưa che
 
@@ -91,7 +101,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={7}>
 
 ## Thay bằng âm vô cực
 
@@ -99,7 +109,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={8}>
 
 ## Softmax sau khi che
 
@@ -107,7 +117,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={9}>
 
 ## Trọng số chú ý có mask
 
@@ -115,7 +125,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={10}>
 
 ## Công thức có mask
 
@@ -123,7 +133,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={11}>
 
 ## Khi dịch thì sao
 
@@ -131,7 +141,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={12}>
 
 ## Khối nào cần mask
 
@@ -139,7 +149,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={13}>
+
+## Padding Mask
+
+<TransformerVisual slide="tk-padmask" />
+
+</MdxPage>
+
+<MdxPage page={14}>
 
 ## Từ mask đến GPT
 

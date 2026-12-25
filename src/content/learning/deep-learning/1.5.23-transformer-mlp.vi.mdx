@@ -1,0 +1,56 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-mlp',
+  locale: 'vi',
+  title: 'MLP và hàm kích hoạt',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Khối MLP',
+    'Residual Connection sau MLP',
+    'ReLU và GELU',
+  ],
+  keywords: [
+    'MLP',
+    'ReLU',
+    'GELU',
+  ],
+  conceptIds: [
+    'tr-map-mlp',
+    'tr-ed-enc-mlp-what',
+    'tr-ed-enc-mlp-res',
+    'tr-rm-activation',
+  ],
+  pageCount: 4,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-mlp" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Khối MLP
+
+<TransformerVisual slide="ed-enc-mlp-what" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Residual Connection sau MLP
+
+<TransformerVisual slide="ed-enc-mlp-res" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## ReLU và GELU
+
+<TransformerVisual slide="rm-activation" />
+
+</MdxPage>

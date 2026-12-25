@@ -1,4 +1,4 @@
-// Lesson 1.5.8: Training and Inference
+// Training and Inference
 import { Arrow, B, Bars, Box, Compare, DARK_INK, DEEP_BLUE, Down, Fig, Frame, Grid, heat, MUTED, Plot, slide, T, Tokens, TONES } from './kit';
 import { argmax, byProbability, DEC_INPUT, DEC_TARGET, decode, EN_VOCAB, FR_WORDS, LOGITS, LOSSES, MEAN_LOSS, PROBS, renormalize, round2, show, TARGET_P, withTemperature } from './transformerNumbers';
 
@@ -190,7 +190,7 @@ function BeamTree() {
   );
 }
 
-// Beam search with width 2 on the toy model: every number is a real run of the Decoder of 1.5.7
+// Beam search with width 2 on the toy model: every number is a real run of the toy Decoder
 type Beam = { words: string[]; p: number };
 const expand = (beams: Beam[]): Beam[] =>
   beams.flatMap((b) => {
@@ -302,7 +302,7 @@ function HeatRow() {
 }
 
 export const TRAINING_SLIDES = {
-  'tg-modes': slide(<>Ở node trước, ta dịch bằng bộ trọng số có sẵn. Bộ trọng số đó được học trong giai đoạn <B>Training</B>.</>, <TwoModes />),
+  'tg-modes': slide(<>Khi tính tay, ta dùng bộ trọng số có sẵn. Bộ trọng số đó được học trong giai đoạn <B>Training</B>.</>, <TwoModes />),
   'tg-pair': slide(<>Mỗi mẫu huấn luyện là <B>một cặp câu</B>, gồm câu nguồn và bản dịch đúng.</>, <TrainFig show="pair" />),
   'tg-shift': slide(<>Input của Decoder là đáp án <B>dịch sang phải một ô</B>. Ở mỗi vị trí, mô hình phải đoán từ kế tiếp.</>, <TrainFig show="shift" />),
   'tg-teacher': slide(<>Nếu mô hình đoán sai, vị trí sau vẫn nhận <B>từ đúng</B>. Cách này gọi là <B>Teacher Forcing</B>.</>, <TrainFig show="shift" wrong />),

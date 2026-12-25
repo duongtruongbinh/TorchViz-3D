@@ -1,4 +1,4 @@
-// Lesson 1.5.16: changes inside the Transformer block (AIO2026 section 3.1)
+// Changes inside the Transformer block (AIO2026 section 3.1)
 import { Arrow, B, Bars, Box, type Cell, DEEP_BLUE, Down, Fig, Frame, Grid, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName } from './kit';
 import { alibi, DEEPSEEK_V2 as V2, kvPerToken, ropeAngle } from './researchNumbers';
 import { thousands } from './tokenization';
@@ -251,11 +251,13 @@ export const BLOCK_DESIGN_SLIDES = {
       {[0, 1, 2, 3].map((i) => <T key={i} x={311 + i * 88} y={240} size={15} weight={600} color={MUTED}>tổng 1</T>)}
     </Fig>
   )),
+  'bd-pos-sources': slide(<>Các nguồn dùng trong node này.</>, <Sources items={[
+    ['Su và cộng sự, 2021', 'RoFormer, giới thiệu RoPE'], ['Press và cộng sự, 2021', 'ALiBi'],
+    ['Chen và cộng sự, 2023', 'Position Interpolation'], ['Peng và cộng sự, 2023', 'YaRN, co từng nhóm tần số theo cách riêng'],
+  ]} />),
   'bd-sources': slide(<>Các nguồn dùng trong node này.</>, <Sources items={[
     ['Shazeer, 2019', 'Multi-Query Attention'], ['Ainslie và cộng sự, 2023', 'GQA'],
-    ['DeepSeek-AI, 2024', 'DeepSeek-V2, giới thiệu MLA'], ['Su và cộng sự, 2021', 'RoFormer, giới thiệu RoPE'],
-    ['Press và cộng sự, 2021', 'ALiBi'], ['Chen và cộng sự, 2023', 'Position Interpolation'],
-    ['Peng và cộng sự, 2023', 'YaRN, co từng nhóm tần số theo cách riêng'], ['Beltagy và cộng sự, 2020', 'Longformer'],
+    ['DeepSeek-AI, 2024', 'DeepSeek-V2, giới thiệu MLA'], ['Beltagy và cộng sự, 2020', 'Longformer'],
     ['Lu và cộng sự, 2025', 'MoBA'], ['Yuan và cộng sự, 2025', 'Native Sparse Attention (NSA)'],
     ['DeepSeek-AI, 2025 và 2026', 'DeepSeek-V3.2 (DSA) và DeepSeek-V4 (CSA, HCA)'], ['Zhu và cộng sự, 2024; Xie và cộng sự, 2025', 'Hyper-Connections và mHC'],
   ]} />),

@@ -96,12 +96,12 @@ export const ENC_EMB: Matrix = [
   [1.1, 0.6, -1.3, 0.9], // suis
   [-0.2, -0.9, 0.9, 0.2], // étudiant
 ];
-/** Token Embedding matrix E of 1.5.2 and 1.5.3, one row per token of FR_VOCAB. */
+/** Token Embedding matrix E of the embedding lessons, one row per token of FR_VOCAB. */
 export const ENC_E: Matrix = [ENC_EMB[2], ENC_EMB[0], ENC_EMB[1], [0.1, -0.7, 0.3, 0.5]];
 export const ENC_PE: Matrix = [0, 1, 2].map((pos) => positionalEncoding(pos));
 export const ENC_X = matadd(ENC_EMB, ENC_PE);
 
-/** Head 1: the head worked out by hand in 1.5.5. */
+/** Head 1: the head worked out by hand in the Self-Attention lessons. */
 export const ENC_HEADS_W: ReadonlyArray<HeadWeights> = [
   {
     q: [[0, 0], [1, -1], [1, 0], [0, 1]],
@@ -247,7 +247,7 @@ export const DEC_SELF = DEC.self;
 export const DEC_ZP = DEC.selfZp;
 export const DEC_R = DEC.r;
 export const CROSS_HEADS = DEC.heads;
-/** One-head view of the Encoder-Decoder Attention (1.5.7 before the other heads are added). */
+/** One-head view of the Encoder-Decoder Attention (before the other heads are added). */
 export const CROSS_ZP_ONE = matmul(CROSS_HEADS[0].z, WO_ONE_HEAD);
 export const CROSS_R_ONE = matadd(DEC_R, CROSS_ZP_ONE);
 export const CROSS_ZP = DEC.crossZp;
@@ -257,7 +257,7 @@ export const DEC_OUT = DEC.mlp.residual;
 export const LOGITS = DEC.logits;
 export const PROBS = DEC.probs;
 
-// ── Training, decoding and normalization (1.5.8 to 1.5.10) ──
+// ── Training, decoding and normalization ──
 
 /** Probability the model gives to the correct word at each of the five positions, and its cross-entropy. */
 export const TARGET_P = DEC_TARGET.map((t, i) => PROBS[i][EN_VOCAB.indexOf(t)]);

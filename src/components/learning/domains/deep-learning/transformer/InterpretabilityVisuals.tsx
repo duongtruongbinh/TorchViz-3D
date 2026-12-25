@@ -1,4 +1,4 @@
-// Lesson 1.5.22: understanding Transformers (AIO2026 section 3.7)
+// Understanding Transformers (AIO2026 section 3.7)
 import { Arrow, B, Bars, Box, DEEP_BLUE, Down, Fig, Frame, Grid, heat, MUTED, slide, Sources, T, Tokens, TONES } from './kit';
 import { CLOSED_BOOK, LOST_IN_THE_MIDDLE } from './researchNumbers';
 

@@ -1,4 +1,4 @@
-// Lesson 1.5.14: from the toy model of this chapter to real Transformers. Counts come from tokenization.ts.
+// From the toy model of this chapter to real Transformers. Counts come from tokenization.ts.
 import { Arrow, B, Bars, Box, DEEP_BLUE, Down, Fig, Frame, Grid, MUTED, Plot, slide, T, Table, TONES } from './kit';
 import { BASE_MODEL, BASE_PARAMS, millions } from './tokenization';
 import { ENC_HEADS_W, ENC_R, EN_VOCAB, FR_VOCAB, PE_TOY_BASE, show } from './transformerNumbers';
@@ -163,14 +163,14 @@ export const REAL_MODEL_SLIDES = {
     ]} />
   )),
   'rm-growth': slide(<>Số tham số thì tăng rất nhanh. Llama 3 8B lớn hơn bản gốc <B>hơn 100 lần</B>.</>, <Growth />),
-  'rm-map': slide(<>Đây là những chỗ chương này đã <B>đơn giản hóa</B>, và node giải thích bản đầy đủ.</>, (
-    <Table size={14.5} head={['Trong ví dụ', 'Trong mô hình thật', 'Xem ở node']} rows={[
+  'rm-map': slide(<>Đây là những chỗ chương này đã <B>đơn giản hóa</B>, và bài giải thích bản đầy đủ.</>, (
+    <Table size={14.5} head={['Trong ví dụ', 'Trong mô hình thật', 'Xem ở bài']} rows={[
       ['Trọng số có sẵn', 'Học từ rất nhiều cặp câu', 'Training và Inference'],
       ['Decoder chạy từng từ', 'Khi train, chạy cả câu cùng lúc với mask', 'Masked Self-Attention'],
-      ['Không có LayerNorm và Dropout', 'Có trong mọi khối', 'Normalization'],
-      ['Hai từ vựng riêng', 'Một từ vựng chung', 'Vocabulary'],
+      ['Không có LayerNorm và Dropout', 'Có trong mọi khối', 'Normalization, Dropout và Label Smoothing'],
+      ['Hai từ vựng riêng', 'Một từ vựng chung', 'Token và Vocabulary'],
       ['Mỗi từ là một token', 'Từ được tách thành mảnh', 'Tokenization'],
-      ['Vector 4 số, một khối', 'Vector 512 số, sáu khối', 'Node này'],
+      ['Vector 4 số, một khối', 'Vector 512 số, sáu khối', 'Bài này'],
       ['Sinh lại cả câu ở mỗi lượt', 'Lưu lại Key và Value cũ', 'Decoder-only và hai bottleneck'],
     ]} />
   )),

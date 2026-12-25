@@ -1,4 +1,4 @@
-// Lesson 1.5.18: scaling laws, pre-training objectives and large-scale training (AIO2026 section 3.3)
+// Scaling laws, pre-training objectives and large-scale training (AIO2026 section 3.3)
 import { B, Bars, Box, DEEP_BLUE, Down, Fig, Frame, MUTED, Plot, slide, Sources, T, Table, Tokens, TONES, type ToneName } from './kit';
 import { weightGigabytes } from './researchNumbers';
 

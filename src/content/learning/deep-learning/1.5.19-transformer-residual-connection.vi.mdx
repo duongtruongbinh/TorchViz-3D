@@ -1,0 +1,175 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-residual-connection',
+  locale: 'vi',
+  title: 'Residual Connection',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Nhìn lại đường đi của câu',
+    'Token Embedding',
+    'Positional Encoding',
+    'Cộng lại thành X',
+    'X vào Self-Attention',
+    'Self-Attention cho ra Z',
+    'X và Z khác kích thước',
+    'Thêm một lớp Linear',
+    'Tính Z phẩy cho "Je"',
+    'Z phẩy cho mọi từ',
+    'Đường tắt Residual Connection',
+    'Cộng X với Z phẩy',
+    'Cộng cho mọi từ',
+    'Đường tắt giữ thông tin gốc',
+    'Đường tắt giúp huấn luyện',
+  ],
+  keywords: [
+    'Residual Connection',
+    'Gradient',
+  ],
+  conceptIds: [
+    'tr-map-residual',
+    'tr-mh-recap-sentence',
+    'tr-mh-recap-emb',
+    'tr-mh-recap-pos',
+    'tr-mh-recap-x',
+    'tr-mh-recap-sa',
+    'tr-mh-recap-z',
+    'tr-mh-size-problem',
+    'tr-mh-wo-idea',
+    'tr-mh-wo-calc',
+    'tr-mh-wo-all',
+    'tr-mh-res-bypass',
+    'tr-mh-res-add',
+    'tr-mh-res-all',
+    'tr-mh-res-keep',
+    'tr-mh-res-grad',
+  ],
+  pageCount: 16,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-residual" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Nhìn lại đường đi của câu
+
+<TransformerVisual slide="mh-recap-sentence" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Token Embedding
+
+<TransformerVisual slide="mh-recap-emb" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Positional Encoding
+
+<TransformerVisual slide="mh-recap-pos" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Cộng lại thành X
+
+<TransformerVisual slide="mh-recap-x" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## X vào Self-Attention
+
+<TransformerVisual slide="mh-recap-sa" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Self-Attention cho ra Z
+
+<TransformerVisual slide="mh-recap-z" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## X và Z khác kích thước
+
+<TransformerVisual slide="mh-size-problem" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Thêm một lớp Linear
+
+<TransformerVisual slide="mh-wo-idea" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Tính Z phẩy cho "Je"
+
+<TransformerVisual slide="mh-wo-calc" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Z phẩy cho mọi từ
+
+<TransformerVisual slide="mh-wo-all" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Đường tắt Residual Connection
+
+<TransformerVisual slide="mh-res-bypass" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Cộng X với Z phẩy
+
+<TransformerVisual slide="mh-res-add" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Cộng cho mọi từ
+
+<TransformerVisual slide="mh-res-all" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Đường tắt giữ thông tin gốc
+
+<TransformerVisual slide="mh-res-keep" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Đường tắt giúp huấn luyện
+
+<TransformerVisual slide="mh-res-grad" />
+
+</MdxPage>

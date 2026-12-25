@@ -1,0 +1,220 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-embedding-code-lab',
+  locale: 'vi',
+  title: 'Lab không gian Embedding',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Embedding chưa huấn luyện',
+    'Vẽ các vector chưa huấn luyện',
+    'Embedding của mô hình pretrained',
+    'Vẽ các vector pretrained',
+    'Đo độ gần bằng cosine',
+    'Đếm từ có hàng xóm cùng nhóm',
+    'Từ gần nhất trong cả từ vựng',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'nn.Embedding',
+    'CamemBERT',
+    'PCA',
+    'Cosine similarity',
+  ],
+  conceptIds: [
+    'tr-lab-embedding',
+    'tr-el-untrained',
+    'tr-el-untrained-plot',
+    'tr-el-pretrained',
+    'tr-el-pretrained-plot',
+    'tr-el-cosine',
+    'tr-el-same-group',
+    'tr-el-neighbours',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-embedding" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Embedding chưa huấn luyện
+
+`nn.Embedding(12, 3)` là một bảng 12 hàng, mỗi hàng 3 số. PyTorch điền vào đó các **số ngẫu nhiên**.
+
+```python
+import torch
+from torch import nn
+
+words = ["je", "tu", "il",
+         "étudiant", "élève", "professeur",
+         "lundi", "mardi", "jeudi",
+         "rouge", "bleu", "vert"]
+
+torch.manual_seed(0)
+small = nn.Embedding(12, 3)      # 12 từ, mỗi từ một vector 3 số
+token_ids = torch.arange(12)     # Token ID là index của từ trong words
+untrained = small(token_ids).detach()
+
+print(untrained.shape)
+print(untrained[0])              # vector của "je"
+```
+
+```text
+torch.Size([12, 3])
+tensor([-1.1258, -1.1524, -0.2506])
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Vẽ các vector chưa huấn luyện
+
+Mỗi màu là một nhóm nghĩa. Các từ cùng màu **nằm rải rác**, vì chưa có gì dạy bảng này nghĩa của từ. "lundi" và "mardi" nằm sát nhau chỉ là tình cờ.
+
+```python
+import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
+
+def draw(vectors):
+    points = PCA(n_components=2).fit_transform(vectors)
+    plt.scatter(points[:, 0], points[:, 1], c=[i // 3 for i in range(12)])
+    for word, point in zip(words, points):
+        plt.annotate(word, point)
+    plt.show()
+
+draw(untrained)
+```
+
+<TransformerVisual slide="el-untrained-plot" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Embedding của mô hình pretrained
+
+CamemBERT là mô hình đã huấn luyện trên văn bản tiếng Pháp. Ta chỉ lấy **bảng embedding** của nó.
+
+```python
+from transformers import AutoModel, AutoTokenizer
+
+name = "almanach/camembert-base"
+tokenizer = AutoTokenizer.from_pretrained(name)
+big = AutoModel.from_pretrained(name).get_input_embeddings()
+
+# CamemBERT viết ▁ trước token đứng đầu một từ
+token_ids = tokenizer.convert_tokens_to_ids(["▁" + word for word in words])
+pretrained = big(torch.tensor(token_ids)).detach()
+
+print(big.weight.shape)          # 32 005 token, mỗi token 768 số
+print(token_ids[:3])             # Token ID của "je", "tu", "il"
+print(pretrained.shape)
+```
+
+```text
+torch.Size([32005, 768])
+[50, 150, 51]
+torch.Size([12, 768])
+```
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Vẽ các vector pretrained
+
+Cùng 12 từ, cùng hàm vẽ. Lần này **mỗi nhóm nghĩa tụ lại một chỗ**.
+
+```python
+draw(pretrained)
+```
+
+<TransformerVisual slide="el-pretrained-plot" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đo độ gần bằng cosine
+
+PCA bỏ bớt thông tin, nên ta đo thẳng trên vector gốc. Ô càng đậm thì hai từ **càng gần nhau**.
+
+```python
+import torch.nn.functional as F
+
+def cosine(vectors):
+    unit = F.normalize(vectors, dim=1)   # đưa mọi vector về độ dài 1
+    return unit @ unit.T                 # tích vô hướng khi đó là cosine
+
+print(cosine(untrained)[7, 8])           # "mardi" và "jeudi"
+print(cosine(pretrained)[7, 8])
+```
+
+```text
+tensor(-0.3350)
+tensor(0.8125)
+```
+
+<TransformerVisual slide="el-cosine" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Đếm từ có hàng xóm cùng nhóm
+
+Với mỗi từ, ta tìm từ gần nó nhất rồi xem có cùng nhóm nghĩa không. Bảng `wide` có đủ 768 chiều nhưng **chưa huấn luyện**.
+
+```python
+def same_group(vectors):
+    near = cosine(vectors).fill_diagonal_(-1).argmax(dim=1)
+    return (near // 3 == torch.arange(12) // 3).sum().item()
+
+wide = nn.Embedding(12, 768)(torch.arange(12)).detach()
+
+print(same_group(untrained), same_group(wide), same_group(pretrained))
+```
+
+```text
+1 0 12
+```
+
+Chỉ bảng pretrained đúng cả 12 từ. Hai bảng kia được 1 và 0 từ, trong khi chọn bừa trung bình cũng được khoảng 2 từ. Vậy thứ kéo các từ gần nghĩa lại với nhau là **huấn luyện**, không phải số chiều.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Từ gần nhất trong cả từ vựng
+
+Tìm trong toàn bộ 32 005 token, những token gần "étudiant" nhất đều là **biến thể hoặc từ gần nghĩa** của nó.
+
+```python
+table = F.normalize(big.weight.detach(), dim=1)
+word_id = token_ids[words.index("étudiant")]
+scores, ids = (table @ table[word_id]).topk(7)
+
+for score, i in zip(scores[1:], ids[1:]):    # bỏ chính từ "étudiant"
+    print(tokenizer.convert_ids_to_tokens(i.item()), round(score.item(), 2))
+```
+
+```text
+▁étudiants 0.72
+▁étudiante 0.69
+étudiant 0.66
+▁Étudiant 0.66
+Etudiant 0.58
+▁enseignant 0.52
+```
+
+"enseignant" nghĩa là giáo viên.
+
+</MdxPage>

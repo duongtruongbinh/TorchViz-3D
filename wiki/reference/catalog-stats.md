@@ -10,7 +10,7 @@ Single source of truth: the typed domain TOCs under `src/content/learning/`.
 | `programming-foundation` | placeholder | 12 | 80 | 0 |
 | `linear-algebra` | active | 8 | 59 | 59 |
 | `fundamentals` | placeholder | 7 | 101 | 89 |
-| `deep-learning` | partial | 10 | 89 | 59 |
+| `deep-learning` | partial | 10 | 107 | 77 |
 | `cv` | partial | 2 | 19 | 14 |
 | `nlp` | placeholder | 9 | 65 | 0 |
 | `llm-ai-engineering` | active | 12 | 158 | 49 |
@@ -26,4 +26,4 @@ Single source of truth: the typed domain TOCs under `src/content/learning/`.
 | `research-papers` | active | 7 | 53 | 53 |
 | `ai-projects` | active | 4 | 11 | 8 |
 
-**Totals:** 18 domains · 120 tracks · 1022 lesson nodes · 570 published · 452 placeholders.
+**Totals:** 18 domains · 120 tracks · 1040 lesson nodes · 588 published · 452 placeholders.

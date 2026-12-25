@@ -10,10 +10,6 @@ export const lessonMetadata = {
     'Grouped-Query Attention',
     'Multi-head Latent Attention',
     'So sánh kích thước cache',
-    'RoPE xoay vector theo vị trí',
-    'RoPE chỉ quan tâm khoảng cách',
-    'ALiBi trừ điểm theo khoảng cách',
-    'Đọc văn bản dài hơn lúc train',
     'Chỉ nhìn các từ gần',
     'Để mô hình tự chọn',
     'Ba cách chọn',
@@ -23,11 +19,10 @@ export const lessonMetadata = {
     'Nguồn',
   ],
   keywords: [
+    'Multi-Query Attention',
     'GQA',
     'MLA',
-    'RoPE',
     'Sparse Attention',
-    'Hyper-Connections',
   ],
   conceptIds: [
     'tr-bd-map',
@@ -36,10 +31,6 @@ export const lessonMetadata = {
     'tr-bd-gqa',
     'tr-bd-mla',
     'tr-bd-cache',
-    'tr-bd-rope',
-    'tr-bd-rope-rel',
-    'tr-bd-alibi',
-    'tr-bd-context',
     'tr-bd-window',
     'tr-bd-sparse',
     'tr-bd-sparse-table',
@@ -48,7 +39,7 @@ export const lessonMetadata = {
     'tr-bd-mhc',
     'tr-bd-sources',
   ],
-  pageCount: 17,
+  pageCount: 13,
 };
 
 <MdxPage page={0}>
@@ -101,45 +92,13 @@ export const lessonMetadata = {
 
 <MdxPage page={6}>
 
-## RoPE xoay vector theo vị trí
-
-<TransformerVisual slide="bd-rope" />
-
-</MdxPage>
-
-<MdxPage page={7}>
-
-## RoPE chỉ quan tâm khoảng cách
-
-<TransformerVisual slide="bd-rope-rel" />
-
-</MdxPage>
-
-<MdxPage page={8}>
-
-## ALiBi trừ điểm theo khoảng cách
-
-<TransformerVisual slide="bd-alibi" />
-
-</MdxPage>
-
-<MdxPage page={9}>
-
-## Đọc văn bản dài hơn lúc train
-
-<TransformerVisual slide="bd-context" />
-
-</MdxPage>
-
-<MdxPage page={10}>
-
 ## Chỉ nhìn các từ gần
 
 <TransformerVisual slide="bd-window" />
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={7}>
 
 ## Để mô hình tự chọn
 
@@ -147,7 +106,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={8}>
 
 ## Ba cách chọn
 
@@ -155,7 +114,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={13}>
+<MdxPage page={9}>
 
 ## Nén cache theo chiều dài câu
 
@@ -163,7 +122,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={14}>
+<MdxPage page={10}>
 
 ## Nhiều đường residual
 
@@ -171,7 +130,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={15}>
+<MdxPage page={11}>
 
 ## Giữ việc trộn ổn định
 
@@ -179,7 +138,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={16}>
+<MdxPage page={12}>
 
 ## Nguồn
 

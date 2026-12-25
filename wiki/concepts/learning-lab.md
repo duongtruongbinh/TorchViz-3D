@@ -24,8 +24,8 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 18 domains, 120 tracks, and 1022 lesson nodes. Five hundred
-seventy Vietnamese-first lessons have authored content: fifty-nine in `deep-learning`,
+The catalog contains 18 domains, 120 tracks, and 1040 lesson nodes. Five hundred
+eighty-eight Vietnamese-first lessons have authored content: seventy-seven in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
@@ -282,24 +282,28 @@ is bounded at 5000 passes. The worked convergence example fixes bias to zero
 and converges in two stochastic passes or three batch passes. Authored exercises
 do not need a TorchViz Workspace entry point.
 
-The Transformer chapter (`self-attention-and-transformer`, lessons 1.5.1 to
-1.5.24, 402 slides) lives in `domains/deep-learning/transformer/`.
-`TransformerVisuals.tsx` maps every slide id to a figure. Lessons 1.5.1 to 1.5.7
-keep one file per topic plus `shared.tsx`; lessons 1.5.8 to 1.5.24 have one
-`*Visuals.tsx` file each, exporting a `*_SLIDES` record, and draw only with
-`kit.tsx` (capsules, boxes, arrows, grids, bars, tables, sources). Numbers are
-never typed into a figure when they can be computed: `transformerNumbers.ts` runs
-the toy model ("Je suis étudiant" to "I am a student") step by step from
-two-decimal values, `tokenization.ts` runs BPE, WordPiece and the parameter
-count, and `researchNumbers.ts` covers the research lessons. Each has tests.
-Numbers made up for a picture say so on the slide. Thousands use a no-break
-space and decimals a point.
+The Transformer chapter (`self-attention-and-transformer`, 34 lessons and 18
+Code Labs) lives in `domains/deep-learning/transformer/`. It treats the model as
+a black box first (vocabulary, tokenizers, text cleaning), then opens it block by
+block. `ArchitectureMap.tsx` redraws figure 1 of the 2017 paper; it is the anchor
+of the chapter, and lessons open with a `map-*` slide that lights up only their
+own blocks. `TransformerVisuals.tsx` maps every slide id to a figure. The older
+visuals keep one file per topic plus `shared.tsx`; the newer ones export a
+`*_SLIDES` record and draw only with `kit.tsx` (capsules, boxes, arrows, grids,
+bars, tables, sources). A lesson may take slides from several files, so refer to
+lessons by title, not by number.
 
-Ten Code Lab nodes (`transformer-*-code-lab`) sit between those lessons and reuse
-one French to English sentence set, each swapping one component. `LabVisuals.tsx`
-draws their opening page from one data record per lab. In the MDX folder they are
-the files 1.5.25 to 1.5.34; the order learners see comes from the table of
-contents, so refer to lessons by title, not by number.
+Numbers are never typed into a figure when they can be computed:
+`transformerNumbers.ts` runs the toy model ("Je suis étudiant" to "I am a
+student") step by step from two-decimal values, `tokenization.ts` runs BPE,
+WordPiece and the parameter count, and `researchNumbers.ts` covers the research
+lessons. Each has tests. Numbers made up for a picture say so on the slide.
+Thousands use a no-break space and decimals a point.
+
+Code Labs (`transformer-*-code-lab`) follow the lesson they test and reuse one
+French to English sentence set, each changing one thing. `LabVisuals.tsx` draws
+their opening page from one data record per lab. The PyTorch code and its
+measured results are in `labs/transformer/` (`results/*.json`).
 
 Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
 `decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and

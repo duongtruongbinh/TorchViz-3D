@@ -56,7 +56,7 @@ import {
   transpose,
 } from './transformerNumbers';
 
-// ───────────────── Node 1.5.7: Encoder and Decoder ─────────────────
+// ───────────────── Encoder and Decoder ─────────────────
 const ED_ENC_BANDS = ['Token Embedding', 'Positional Encoding', 'Self-Attention', 'Residual Connection', 'MLP', 'Residual Connection'] as const;
 const ED_ENC_BAND_Y = [118, 170, 222, 274, 326, 378] as const;
 
@@ -201,7 +201,7 @@ function EdArchSvg({
   );
 }
 
-// ── Node 1.5.7 (part 2): one reusable unit per word, then the Decoder's first unit ──
+// ── Part 2: one reusable unit per word, then the Decoder's first unit ──
 const ED_UNIT_BANDS_ENC = ['Token Embedding', 'Positional Encoding', 'Q, K, V', 'Self-Attention', 'Residual Connection', 'MLP', 'Residual Connection'] as const;
 
 const ED_UNIT_BANDS_DEC = ['Token Embedding', 'Positional Encoding', 'Self-Attention', 'Residual Connection'] as const;
@@ -482,7 +482,7 @@ function EdWeightsDiffSvg() {
   );
 }
 
-// ── Node 1.5.7 (part 3): Encoder-Decoder attention, Multi-Head, MLP, Linear + Softmax ──
+// ── Part 3: Encoder-Decoder attention, Multi-Head, MLP, Linear + Softmax ──
 // Everything below follows the first Decoder token, <EOS> (row 0 of every Decoder matrix).
 const CROSS = CROSS_HEADS[0]; // one head for the hand computation; the Multi-Head slide adds the other two
 const first = (m: ReadonlyArray<ReadonlyArray<number>>): readonly string[] => showRows([m[0]])[0];
@@ -968,7 +968,7 @@ export type EdSlideId =
 export function EdStepSlide({ id, uid }: { id: EdSlideId; uid: string }) {
   switch (id) {
     case 'ed-enc-mlp-what':
-      return <SaSlide lead={<>Còn một khối cuối là <B>MLP</B>, gồm hai lớp Linear với hàm kích hoạt ReLU ở giữa. Nó xử lý <B>từng từ riêng lẻ</B>.</>}><EdMlpSvg uid={uid} stage="what" enc /></SaSlide>;
+      return <SaSlide lead={<>Khối <B>MLP</B> gồm hai lớp Linear với hàm kích hoạt ReLU ở giữa. Nó xử lý <B>từng từ riêng lẻ</B>.</>}><EdMlpSvg uid={uid} stage="what" enc /></SaSlide>;
     case 'ed-enc-mlp-res':
       return <SaSlide lead={<>Đầu ra của MLP lại được cộng <B>Residual Connection</B>. Kết quả là <B>output của Encoder</B> mà Decoder sẽ dùng.</>}><EdMlpSvg uid={uid} stage="res" enc /></SaSlide>;
     case 'ed-encoder-intro':
@@ -996,7 +996,7 @@ export function EdStepSlide({ id, uid }: { id: EdSlideId; uid: string }) {
     case 'ed-ar-summary':
       return <SaSlide lead={<>Cách làm này gọi là <B>Auto-regressive</B>, từ vừa sinh ra trở thành input để <B>dự đoán từ kế tiếp</B>.</>}><EdArSvg uid={uid} step={4} summary /></SaSlide>;
     case 'ed-dec-embed':
-      return <SaSlide lead={<>Quay lại bước đầu tiên. Token đầu vào đi qua <B>Token Embedding</B>, lần này với bộ từ vựng của <B>tiếng Anh</B>.</>}><EdArchSvg uid={uid} dec="embed" embedStep={1} /></SaSlide>;
+      return <SaSlide lead={<>Token đầu vào của Decoder cũng đi qua <B>Token Embedding</B>, lần này với bộ từ vựng của <B>tiếng Anh</B>.</>}><EdArchSvg uid={uid} dec="embed" embedStep={1} /></SaSlide>;
     case 'ed-dec-onehot':
       return <SaSlide lead={<>Đặt <B>1</B> cho {'<EOS>'} và <B>0</B> cho mọi từ còn lại, ta được 4 số biểu diễn {'<EOS>'}.</>}><EdArchSvg uid={uid} dec="embed" embedStep={3} /></SaSlide>;
     case 'ed-unit-one':

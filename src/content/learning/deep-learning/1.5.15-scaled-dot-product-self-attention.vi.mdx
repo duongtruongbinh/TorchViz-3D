@@ -1,0 +1,225 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'scaled-dot-product-self-attention',
+  locale: 'vi',
+  title: 'Self-Attention',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Câu hỏi đặt ra',
+    'Vì sao cần Self-Attention',
+    'Mã hóa từng từ theo độ tương đồng',
+    'Liên kết thường gặp trong dữ liệu',
+    'Điểm tương đồng cao tác động lớn hơn',
+    'Cùng một từ, hai ngữ cảnh khác nhau',
+    'Làm sao học quan hệ giữa các từ',
+    'Đầu ra của Node trước',
+    'Mỗi từ là một vector',
+    'Dot Product là hàng nhân cột',
+    'Nhân từng cặp rồi cộng lại',
+    '"Je" với "suis"',
+    '"Je" với "étudiant"',
+    'Hàng "Je" của ma trận điểm',
+    'Ma trận điểm có hai vấn đề',
+    'Vấn đề 1: đường chéo lớn nhất',
+    'Vấn đề 2: ma trận đối xứng',
+    'Tìm ở các từ khác',
+    'Quan hệ thường chỉ một chiều',
+    'Ta cần ma trận điểm như thế nào',
+  ],
+  keywords: [
+    'Self-Attention',
+    'Dot Product',
+  ],
+  conceptIds: [
+    'tr-map-self-attention',
+    'tr-sa-it-question',
+    'tr-attention-intuition',
+    'tr-sa-encode-each',
+    'tr-sa-association',
+    'tr-sa-similarity-impact',
+    'tr-sa-polysemy-mole',
+    'tr-sa-dot-product-question',
+    'tr-sa-input-nn',
+    'tr-sa-input-x',
+    'tr-sa-dot-setup',
+    'tr-sa-dot-sum',
+    'tr-sa-dot-suis',
+    'tr-sa-dot-etudiant',
+    'tr-sa-dot-scores',
+    'tr-sa-matrix-full',
+    'tr-sa-problem-diag',
+    'tr-sa-problem-sym',
+    'tr-sa-self-skip',
+    'tr-sa-problem-oneway',
+    'tr-sa-matrix-wish',
+  ],
+  pageCount: 21,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-self-attention" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Câu hỏi đặt ra
+
+<TransformerVisual slide="sa-it-question" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Vì sao cần Self-Attention
+
+<TransformerVisual slide="attention-intuition" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Mã hóa từng từ theo độ tương đồng
+
+<TransformerVisual slide="sa-encode-each" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Liên kết thường gặp trong dữ liệu
+
+<TransformerVisual slide="sa-association" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Điểm tương đồng cao tác động lớn hơn
+
+<TransformerVisual slide="sa-similarity-impact" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Cùng một từ, hai ngữ cảnh khác nhau
+
+<TransformerVisual slide="sa-polysemy-mole" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Làm sao học quan hệ giữa các từ
+
+<TransformerVisual slide="sa-dot-product-question" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Đầu ra của Node trước
+
+<TransformerVisual slide="sa-input-nn" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Mỗi từ là một vector
+
+<TransformerVisual slide="sa-input-x" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Dot Product là hàng nhân cột
+
+<TransformerVisual slide="sa-dot-setup" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Nhân từng cặp rồi cộng lại
+
+<TransformerVisual slide="sa-dot-sum" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## "Je" với "suis"
+
+<TransformerVisual slide="sa-dot-suis" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## "Je" với "étudiant"
+
+<TransformerVisual slide="sa-dot-etudiant" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Hàng "Je" của ma trận điểm
+
+<TransformerVisual slide="sa-dot-scores" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Ma trận điểm có hai vấn đề
+
+<TransformerVisual slide="sa-matrix-full" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Vấn đề 1: đường chéo lớn nhất
+
+<TransformerVisual slide="sa-problem-diag" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Vấn đề 2: ma trận đối xứng
+
+<TransformerVisual slide="sa-problem-sym" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Tìm ở các từ khác
+
+<TransformerVisual slide="sa-self-skip" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Quan hệ thường chỉ một chiều
+
+<TransformerVisual slide="sa-problem-oneway" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Ta cần ma trận điểm như thế nào
+
+<TransformerVisual slide="sa-matrix-wish" />
+
+</MdxPage>

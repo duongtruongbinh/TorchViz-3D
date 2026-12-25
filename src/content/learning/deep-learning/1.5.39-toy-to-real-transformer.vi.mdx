@@ -4,6 +4,7 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Từ ví dụ nhỏ đến mô hình thật',
   headings: [
+    'Vị trí trong kiến trúc',
     'Ví dụ và mô hình thật',
     'Vector dài hơn',
     'Tám head',
@@ -11,7 +12,9 @@ export const lessonMetadata = {
     'Sáu khối mỗi bên',
     'Nhân embedding với căn của 512',
     'Cơ số của Positional Encoding',
-    'ReLU và GELU',
+    'Ba ma trận phụ thuộc từ vựng',
+    'Weight Tying',
+    'Lớp cuối dùng lại embedding',
     'Đếm tham số',
     'Ba mô hình thật',
     'Mô hình ngày càng lớn',
@@ -25,6 +28,7 @@ export const lessonMetadata = {
     'Positional Encoding',
   ],
   conceptIds: [
+    'tr-map-done',
     'tr-rm-gap',
     'tr-rm-width',
     'tr-rm-heads',
@@ -32,16 +36,26 @@ export const lessonMetadata = {
     'tr-rm-layers',
     'tr-rm-scale',
     'tr-rm-pe',
-    'tr-rm-activation',
+    'tr-vc-three',
+    'tr-vc-tie',
+    'tr-vc-tie-how',
     'tr-rm-params',
     'tr-rm-models',
     'tr-rm-growth',
     'tr-rm-map',
   ],
-  pageCount: 12,
+  pageCount: 15,
 };
 
 <MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-done" />
+
+</MdxPage>
+
+<MdxPage page={1}>
 
 ## Ví dụ và mô hình thật
 
@@ -49,7 +63,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={1}>
+<MdxPage page={2}>
 
 ## Vector dài hơn
 
@@ -57,7 +71,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={2}>
+<MdxPage page={3}>
 
 ## Tám head
 
@@ -65,7 +79,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={4}>
 
 ## MLP rộng gấp bốn
 
@@ -73,7 +87,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={5}>
 
 ## Sáu khối mỗi bên
 
@@ -81,7 +95,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={6}>
 
 ## Nhân embedding với căn của 512
 
@@ -89,7 +103,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={7}>
 
 ## Cơ số của Positional Encoding
 
@@ -97,15 +111,31 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={8}>
 
-## ReLU và GELU
+## Ba ma trận phụ thuộc từ vựng
 
-<TransformerVisual slide="rm-activation" />
+<TransformerVisual slide="vc-three" />
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={9}>
+
+## Weight Tying
+
+<TransformerVisual slide="vc-tie" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Lớp cuối dùng lại embedding
+
+<TransformerVisual slide="vc-tie-how" />
+
+</MdxPage>
+
+<MdxPage page={11}>
 
 ## Đếm tham số
 
@@ -113,7 +143,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={12}>
 
 ## Ba mô hình thật
 
@@ -121,7 +151,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={13}>
 
 ## Mô hình ngày càng lớn
 
@@ -129,7 +159,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={14}>
 
 ## Những chỗ đã đơn giản hóa
 

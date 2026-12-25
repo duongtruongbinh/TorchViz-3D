@@ -23,7 +23,7 @@ import {
 } from './shared';
 import { ENC_EMB, ENC_HEADS, ENC_PE, ENC_R, ENC_R_ONE, ENC_ZP, ENC_ZP_ONE, showRows, showWeights, WO_ONE_HEAD } from './transformerNumbers';
 
-// ───────────────── Node 1.5.6: recap of the encoder path, then Residual Connection ─────────────────
+// ───────────────── recap of the encoder path, then Residual Connection ─────────────────
 // One column per word (StatQuest layout), flow top → bottom. `stage` reveals one more band per slide.
 const MH_EMB: SaRows = showRows(ENC_EMB, 1);
 const MH_PE: SaRows = showRows(ENC_PE);

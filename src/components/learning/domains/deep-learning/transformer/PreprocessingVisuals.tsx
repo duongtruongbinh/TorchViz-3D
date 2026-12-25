@@ -1,4 +1,4 @@
-// Lesson 1.5.13: classic text preprocessing and why Transformers mostly skip it
+// Classic text preprocessing and why Transformers mostly skip it
 import { B, Box, Chain, Compare, DEEP_BLUE, Down, Fig, Grid, MUTED, slide, T, Tokens, TONES, type ToneName } from './kit';
 
 const RED = TONES.red.text;
@@ -81,12 +81,12 @@ function BagOfWords({ merged }: { merged: boolean }) {
 
 function SubwordKeeps() {
   return (
-    <Fig h={250} label="Tokenizer theo mảnh từ giữ cả gốc và đuôi, Self-Attention kết hợp chúng">
+    <Fig h={250} label="Tokenizer theo mảnh từ giữ cả gốc và đuôi, Transformer kết hợp chúng">
       <Tokens x={171} y={10} items={['The', 'students', 'were', 'studying']} w={132} gap={10} h={42} size={16} />
       {[237, 379, 521, 663].map((x) => <Down key={x} x={x} y1={56} y2={86} />)}
       <Tokens x={171} y={90} items={['The', 'student', '##s', 'were', 'study', '##ing']} w={86} gap={8} h={42} tones={['sky', 'green', 'orange', 'sky', 'green', 'orange']} />
       <Down x={450} y1={138} y2={168} />
-      <Box x={171} y={172} w={556} h={50} t="Self-Attention kết hợp gốc, đuôi và ngữ cảnh" tone="blue" size={16} />
+      <Box x={171} y={172} w={556} h={50} t="Transformer kết hợp gốc, đuôi và ngữ cảnh" tone="blue" size={16} />
     </Fig>
   );
 }
@@ -101,7 +101,7 @@ export const PREPROCESSING_SLIDES = {
     <Fig h={226} label="Ba cột student, students và student's gộp thành một cột"><BagOfWords merged={false} /><BagOfWords merged /></Fig>
   )),
   'pp-harm': slide(<>Nhưng làm sạch cũng <B>xóa thông tin</B>. Nếu danh sách stopword có "không", nghĩa của câu bị đảo ngược.</>, <Stopwords bad />),
-  'pp-modern': slide(<>Transformer thường bỏ qua các bước này. Tokenizer giữ lại <B>cả gốc lẫn đuôi</B>, còn Self-Attention tự học cách dùng chúng.</>, <SubwordKeeps />),
+  'pp-modern': slide(<>Transformer thường bỏ qua các bước này. Tokenizer giữ lại <B>cả gốc lẫn đuôi</B>, còn mô hình tự học cách dùng chúng.</>, <SubwordKeeps />),
   'pp-when': slide(<>Các bước cũ vẫn có ích khi mô hình <B>chỉ đếm từ</B>.</>, (
     <Compare cols={[
       { t: 'Vẫn nên làm sạch', tone: 'orange', rows: [['Bài toán', 'Tìm kiếm theo từ khóa, phân loại bằng TF-IDF (đếm từ có trọng số)'], ['Lý do', 'Mỗi dạng từ là một đặc trưng riêng']] },

@@ -1,39 +1,9 @@
 import { useId } from 'react';
 import {
-  EmbBlockBreakdownSlide,
-  EmbIntroWordEmbeddingSlide,
-  EmbNodeWrapupSlide,
-  EmbOneHotExplainSlide,
-  EmbOrderProblemSlide,
-  EmbPositionalNeedSlide,
-  EmbSimpleNnIdeaSlide,
   EmbTextToNumbersSlide,
   EmbTokenConceptSlide,
-  EmbTokenIdLimitSlide,
-  EmbTokenIdStepSlide,
   EmbTokenLevelsSlide,
-  EmbTokenParallelSlide,
-  EmbTokenVectorStepSlide,
-  EmbTrainedJointlySlide,
   EmbVocabularySlide,
-  TokEmbAnyLengthSlide,
-  TokEmbBackpropOptimizeSlide,
-  TokEmbChooseDimSlide,
-  TokEmbDimScaleSlide,
-  TokEmbEtudiantInputSlide,
-  TokEmbEtudiantLinearSlide,
-  TokEmbEtudiantRepresentationSlide,
-  TokEmbForwardPassSlide,
-  TokEmbInitActivationSlide,
-  TokEmbJeRepresentationSlide,
-  TokEmbLearnEBridgeSlide,
-  TokEmbLinearOutputSlide,
-  TokEmbMatrixToNnSlide,
-  TokEmbNeuronPurposeSlide,
-  TokEmbRecapSlide,
-  TokEmbReuseAllSlide,
-  TokEmbSimpleNnSlide,
-  TokEmbVocabScaleSlide,
 } from './transformer/EmbeddingVisuals';
 import {
   type EdSlideId,
@@ -54,7 +24,6 @@ import {
   PosEncIntroSlide,
   PosEncMiddleUnchangedSlide,
   PosEncOrangeExampleSlide,
-  PosEncOrderProblemSlide,
   PosEncRepeatNoteSlide,
   PosEncSinCosSlide,
   PosEncSwapEmbSamePeSlide,
@@ -106,9 +75,12 @@ import { INTERPRETABILITY_SLIDES } from './transformer/InterpretabilityVisuals';
 import { ALTERNATIVES_SLIDES } from './transformer/AlternativesVisuals';
 import { DIRECTIONS_SLIDES } from './transformer/DirectionsVisuals';
 import { LAB_SLIDES } from './transformer/LabVisuals';
+import { MAP_SLIDES } from './transformer/ArchitectureMap';
+import { EMBEDDING_LAB_SLIDES } from './transformer/EmbeddingLabVisuals';
+import { EMBEDDING_ZOOM_SLIDES } from './transformer/EmbeddingZoomVisuals';
 import type { SlideFn } from './transformer/kit';
 
-// Lessons 1.5.8 onward: one table of slides per lesson
+// Lessons drawn with kit.tsx: one table of slides per file
 const LESSON_SLIDES = {
   ...TRAINING_SLIDES,
   ...MASK_SLIDES,
@@ -128,6 +100,9 @@ const LESSON_SLIDES = {
   ...ALTERNATIVES_SLIDES,
   ...DIRECTIONS_SLIDES,
   ...LAB_SLIDES,
+  ...MAP_SLIDES,
+  ...EMBEDDING_ZOOM_SLIDES,
+  ...EMBEDDING_LAB_SLIDES,
 };
 const isLessonSlide = (slide: string): slide is keyof typeof LESSON_SLIDES => slide in LESSON_SLIDES;
 
@@ -143,42 +118,9 @@ export type TransformerSlide =
   | 'rnn-to-transformer'
   | 'machine-translation-intro'
   | 'emb-text-to-numbers'
-  | 'emb-intro-word-embedding'
-  | 'emb-simple-nn-idea'
   | 'emb-vocabulary'
   | 'emb-token-concept'
   | 'emb-token-levels'
-  | 'emb-block-breakdown'
-  | 'emb-token-id-step'
-  | 'emb-token-id-limit'
-  | 'emb-token-vector-step'
-  | 'emb-token-parallel'
-  | 'emb-order-problem'
-  | 'emb-trained-jointly'
-  | 'emb-onehot-explain'
-  | 'emb-positional-need'
-  | 'emb-node-wrapup'
-  | 'tok-emb-simple-nn'
-  | 'tok-emb-learn-e-bridge'
-  | 'tok-emb-map-rows'
-  | 'tok-emb-map-weights'
-  | 'tok-emb-map-cols'
-  | 'tok-emb-vocab-scale'
-  | 'tok-emb-forward-pass'
-  | 'tok-emb-choose-dim'
-  | 'tok-emb-dim-scale'
-  | 'tok-emb-neuron-purpose'
-  | 'tok-emb-init-activation'
-  | 'tok-emb-linear-output'
-  | 'tok-emb-je-representation'
-  | 'tok-emb-etudiant-input'
-  | 'tok-emb-etudiant-linear'
-  | 'tok-emb-etudiant-representation'
-  | 'tok-emb-recap'
-  | 'tok-emb-reuse-all'
-  | 'tok-emb-any-length'
-  | 'tok-emb-backprop-optimize'
-  | 'pos-enc-order-problem'
   | 'pos-enc-intro'
   | 'pos-enc-add-slots'
   | 'pos-enc-sin-cos'
@@ -235,78 +177,12 @@ export function TransformerVisual({ slide, assetPath }: { slide: TransformerSlid
       return <MachineTranslationIntroSlide uid={uid} />;
     case 'emb-text-to-numbers':
       return <EmbTextToNumbersSlide uid={uid} />;
-    case 'emb-intro-word-embedding':
-      return <EmbIntroWordEmbeddingSlide uid={uid} />;
-    case 'emb-simple-nn-idea':
-      return <EmbSimpleNnIdeaSlide />;
     case 'emb-vocabulary':
       return <EmbVocabularySlide uid={uid} />;
     case 'emb-token-concept':
       return <EmbTokenConceptSlide />;
     case 'emb-token-levels':
       return <EmbTokenLevelsSlide />;
-    case 'emb-block-breakdown':
-      return <EmbBlockBreakdownSlide uid={uid} />;
-    case 'emb-token-id-step':
-      return <EmbTokenIdStepSlide uid={uid} />;
-    case 'emb-token-id-limit':
-      return <EmbTokenIdLimitSlide uid={uid} />;
-    case 'emb-token-vector-step':
-      return <EmbTokenVectorStepSlide uid={uid} />;
-    case 'emb-token-parallel':
-      return <EmbTokenParallelSlide uid={uid} />;
-    case 'emb-trained-jointly':
-      return <EmbTrainedJointlySlide uid={uid} />;
-    case 'emb-onehot-explain':
-      return <EmbOneHotExplainSlide uid={uid} />;
-    case 'emb-order-problem':
-      return <EmbOrderProblemSlide uid={uid} />;
-    case 'emb-positional-need':
-      return <EmbPositionalNeedSlide uid={uid} />;
-    case 'emb-node-wrapup':
-      return <EmbNodeWrapupSlide uid={uid} />;
-    case 'tok-emb-simple-nn':
-      return <TokEmbSimpleNnSlide uid={uid} />;
-    case 'tok-emb-learn-e-bridge':
-      return <TokEmbLearnEBridgeSlide uid={uid} />;
-    case 'tok-emb-map-rows':
-      return <TokEmbMatrixToNnSlide uid={uid} focus="rows" />;
-    case 'tok-emb-map-weights':
-      return <TokEmbMatrixToNnSlide uid={uid} focus="weights" />;
-    case 'tok-emb-map-cols':
-      return <TokEmbMatrixToNnSlide uid={uid} focus="cols" />;
-    case 'tok-emb-vocab-scale':
-      return <TokEmbVocabScaleSlide uid={uid} />;
-    case 'tok-emb-forward-pass':
-      return <TokEmbForwardPassSlide uid={uid} />;
-    case 'tok-emb-choose-dim':
-      return <TokEmbChooseDimSlide uid={uid} />;
-    case 'tok-emb-dim-scale':
-      return <TokEmbDimScaleSlide uid={uid} />;
-    case 'tok-emb-neuron-purpose':
-      return <TokEmbNeuronPurposeSlide uid={uid} />;
-    case 'tok-emb-init-activation':
-      return <TokEmbInitActivationSlide uid={uid} />;
-    case 'tok-emb-linear-output':
-      return <TokEmbLinearOutputSlide uid={uid} />;
-    case 'tok-emb-je-representation':
-      return <TokEmbJeRepresentationSlide uid={uid} />;
-    case 'tok-emb-etudiant-input':
-      return <TokEmbEtudiantInputSlide uid={uid} />;
-    case 'tok-emb-etudiant-linear':
-      return <TokEmbEtudiantLinearSlide uid={uid} />;
-    case 'tok-emb-etudiant-representation':
-      return <TokEmbEtudiantRepresentationSlide uid={uid} />;
-    case 'tok-emb-recap':
-      return <TokEmbRecapSlide uid={uid} />;
-    case 'tok-emb-reuse-all':
-      return <TokEmbReuseAllSlide uid={uid} />;
-    case 'tok-emb-any-length':
-      return <TokEmbAnyLengthSlide uid={uid} />;
-    case 'tok-emb-backprop-optimize':
-      return <TokEmbBackpropOptimizeSlide uid={uid} />;
-    case 'pos-enc-order-problem':
-      return <PosEncOrderProblemSlide uid={uid} />;
     case 'pos-enc-intro':
       return <PosEncIntroSlide uid={uid} />;
     case 'pos-enc-add-slots':

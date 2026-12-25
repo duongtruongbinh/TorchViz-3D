@@ -1,4 +1,4 @@
-// First page of the ten Code Labs of chapter 1.5: input, output, the one part that changes, what to expect.
+// First page of the Code Labs of chapter 1.5: input, output, the one part that changes, what to expect.
 // Every lab reuses one sentence, so the reader only has to look at the part that changed.
 import { Arrow, B, Box, Chain, chainH, Down, Fig, MUTED, slide, T, Table, Tokens, type ToneName } from './kit';
 
@@ -7,6 +7,8 @@ type Lab = {
   input: Row;
   /** Encoder-Decoder labs: words already translated enter `blocks[0]`, the Encoder output enters `blocks[cross]`. */
   decoder?: { row: Row; cross: number };
+  /** Lab that compares whole models: `blocks` stand side by side, with one line each on how they read. */
+  fork?: readonly string[];
   /** Blocks from top to bottom; `changed` are the indices this lab swaps. */
   blocks: readonly string[];
   changed: readonly number[];
@@ -44,7 +46,7 @@ function TokenRow({ row, y }: { row: Row; y: number }) {
     <g>
       <T x={X0 - 14} y={y + 15} anchor="end" weight={800}>{row.t}</T>
       <T x={X0 - 14} y={y + 34} anchor="end" size={13.5} weight={600} color={MUTED}>{row.shape}</T>
-      <Tokens x={x} y={y} items={row.items} w={w} gap={gap} h={38} size={14.5} tones={row.items.map((_, i) => (row.mark?.includes(i) ? MARK : 'plain'))} />
+      <Tokens x={x} y={y} items={row.items} w={w} gap={gap} h={38} size={w < 52 ? 13 : 14.5} tones={row.items.map((_, i) => (row.mark?.includes(i) ? MARK : 'plain'))} />
     </g>
   );
 }
@@ -81,79 +83,208 @@ function LabFigure({ lab }: { lab: Lab }) {
   );
 }
 
-function LabIntro({ lab }: { lab: Lab }) {
+function ForkFigure({ lab, notes }: { lab: Lab; notes: readonly string[] }) {
+  const n = lab.blocks.length;
+  const w = (SPAN - 16 * (n - 1)) / n;
+  const xs = lab.blocks.map((_, i) => X0 + i * (w + 16));
   return (
-    <div className="space-y-6">
-      <LabFigure lab={lab} />
-      <Table head={['Trong lab này', '']} rows={[
-        ...(lab.problem ? [['Bài toán', lab.problem]] : []),
-        ['Giữ nguyên', lab.keep],
-        ['Thay đổi', lab.change],
-        ['Đo bằng', lab.metric],
-        ['Sẽ thấy', <ul key="see" className="list-disc pl-5" style={{ margin: 0 }}>{lab.see.map((s) => <li key={s} style={{ fontSize: 'inherit', lineHeight: 'inherit', margin: '2px 0' }}>{s}</li>)}</ul>],
-      ]} />
-    </div>
+    <Fig h={256} label={`Input ${lab.input.items.join(' ')}, đi qua ${lab.blocks.join(' và ')}, output ${lab.output.items.join(' ')}`}>
+      <TokenRow row={lab.input} y={6} />
+      {xs.map((x, i) => (
+        <g key={x}>
+          <Down x={x + w / 2} y1={48} y2={82} />
+          <Box x={x} y={86} w={w} h={64} t={lab.blocks[i]} sub={notes[i]} tone="orange" strong />
+          <Down x={x + w / 2} y1={154} y2={188} />
+        </g>
+      ))}
+      <TokenRow row={lab.output} y={192} />
+    </Fig>
   );
 }
+
+export function LabTable({ rows }: { rows: Pick<Lab, 'problem' | 'keep' | 'change' | 'metric' | 'see'> }) {
+  return (
+    <Table head={['Trong\u00a0lab\u00a0này', '']} rows={[
+      ...(rows.problem ? [['Bài toán', rows.problem]] : []),
+      ['Giữ nguyên', rows.keep],
+      ['Thay đổi', rows.change],
+      ['Đo bằng', rows.metric],
+      ['Sẽ thấy', <ul key="see" className="list-disc pl-5" style={{ margin: 0 }}>{rows.see.map((s) => <li key={s} style={{ fontSize: 'inherit', lineHeight: 'inherit', margin: '2px 0' }}>{s}</li>)}</ul>],
+    ]} />
+  );
+}
+
+const LabIntro = ({ lab }: { lab: Lab }) => (
+  <div className="space-y-6">
+    {lab.fork ? <ForkFigure lab={lab} notes={lab.fork} /> : <LabFigure lab={lab} />}
+    <LabTable rows={lab} />
+  </div>
+);
 
 const lab = (lead: React.ReactNode, data: Lab) => slide(lead, <LabIntro lab={data} />);
 
 export const LAB_SLIDES = {
-  'lab-embedding': lab(<>Bắt đầu bằng mô hình nhỏ nhất. Nó chỉ tra <B>Token Embedding</B> rồi đoán một từ tiếng Anh cho mỗi từ tiếng Pháp.</>, {
-    input: GLOSS_IN,
-    blocks: ['Token Embedding', 'Linear và Softmax'],
+  'lab-rnn': lab(<>Ba mô hình cùng dịch một bộ câu. Lab này xem mô hình nào còn dịch đúng khi <B>câu dài ra</B>.</>, {
+    input: { t: 'Input', shape: '7 từ', items: ['la', 'femme', 'ne', 'regarde', 'pas', 'le', 'livre'] },
+    blocks: ['RNN', 'LSTM', 'Transformer'],
+    fork: ['đọc từng từ', 'đọc từng từ, có cổng nhớ', 'đọc cả câu cùng lúc'],
+    changed: [0, 1, 2],
+    output: { t: 'Output', shape: '7 từ', items: ['the', 'woman', 'does', 'not', 'watch', 'the', 'book'] },
+    keep: 'Bộ câu, số bước train và gần bằng số tham số. Cả ba mô hình gọi từ thư viện',
+    change: 'RNN, LSTM và Transformer. RNN và LSTM chỉ giao cho Decoder một vector tóm tắt cả câu',
+    metric: `${SENTENCES}, với câu có 1, 2 và 3 mệnh đề`,
+    see: [
+      'Transformer đúng 100% ở cả ba độ dài',
+      'LSTM đúng khoảng 96% với 1 mệnh đề, 33% với 2 mệnh đề, và gần như sai hết với 3 mệnh đề',
+      'RNN không dịch trọn vẹn được câu nào, chỉ đúng khoảng 47% số từ ở câu ngắn nhất',
+      'Chạy trên CPU thì Transformer train lâu hơn LSTM. Tính song song chỉ có lợi rõ khi chạy trên GPU',
+    ],
+  }),
+  'lab-decoding': lab(<>Mô hình đã train xong và được giữ nguyên. Lab này chỉ đổi <B>cách chọn từ tiếp theo</B>.</>, {
+    input: { t: 'Input', shape: '6 từ', items: ['la', 'pomme', 'verte', 'cherche', 'le', 'gâteau'], mark: [3] },
+    blocks: ['Transformer đã train xong', 'Cách chọn từ tiếp theo'],
+    changed: [1],
+    output: { t: 'Output', shape: '6 từ', items: ['the', 'green', 'apple', 'seeks', 'the', 'cake'], mark: [3] },
+    problem: 'Một từ có nhiều cách dịch đúng. "cherche" là "seeks" (40%), "is seeking" (30%) hoặc "is looking for" (30%)',
+    keep: 'Mô hình và các câu dùng để test',
+    change: 'Greedy, Beam Search, Temperature 0.5, 1 và 1.5, rồi thêm Top-k và Top-p',
+    metric: 'Tỉ lệ bản dịch hợp lệ, và số bản dịch khác nhau khi sinh 10 lần',
+    see: [
+      'Greedy luôn viết cùng một câu, và chỉ ra bản dịch có xác suất cao nhất ở khoảng 43% số câu. Beam Search được khoảng 80%',
+      'Temperature 1 cho gần 4 bản dịch khác nhau, khoảng 96% là hợp lệ',
+      'Temperature 1.5 thì chỉ còn khoảng 48% hợp lệ. Thêm Top-p 0.9 thì lên lại 99%',
+    ],
+  }),
+  'lab-dropout': lab(<>Chỉ có 200 câu để train nên mô hình dễ học thuộc. Lab này thêm <B>Dropout</B> và <B>Label Smoothing</B>.</>, {
+    input: PAIR_IN,
+    blocks: ['Transformer của PyTorch', 'Dropout', 'Linear và Softmax', 'Loss có Label Smoothing'],
+    changed: [1, 3],
+    output: { ...PAIR_OUT, mark: undefined },
+    problem: 'Dịch như các lab trước, nhưng tập train chỉ có 200 câu',
+    keep: 'Mô hình, 200 câu train và số bước train',
+    change: 'Dropout 0, 0.1 và 0.3. Sau đó bỏ Dropout và dùng Label Smoothing 0.1',
+    metric: 'Tỉ lệ câu đúng trên câu đã train và câu chưa gặp, và xác suất mô hình gán cho từ nó chọn',
+    see: [
+      'Cả bốn cách đều đúng 100% trên câu đã train',
+      'Trên câu chưa gặp, không có Dropout thì đúng khoảng 82%, Dropout 0.1 đúng khoảng 92%, Dropout 0.3 đúng khoảng 90%',
+      'Label Smoothing không làm tăng số câu đúng ở đây, nhưng khi sai mô hình bớt tự tin hơn, từ khoảng 80% xuống 61%',
+    ],
+  }),
+  'lab-vocabulary': lab(<>Mô hình chỉ biết các từ có trong <B>từ vựng</B>. Lab này bỏ dần các từ ít gặp rồi xem bản dịch còn đúng bao nhiêu.</>, {
+    input: { t: 'Input', shape: '9 từ', items: ['le', 'gâteau', 'cherche', 'la', 'voiture', 'car', 'il', 'est', 'blanc'], mark: [1, 4] },
+    blocks: ['Vocabulary', 'Transformer của PyTorch'],
     changed: [0],
-    output: GLOSS_OUT,
-    keep: 'Bộ câu Pháp, Anh dùng chung cho cả mười lab',
-    change: 'Số chiều của vector, từ 2 đến 64',
+    output: { t: 'Output', shape: '9 từ', items: ['the', 'cake', 'seeks', 'the', 'car', 'because', 'it', 'is', 'white'], mark: [1, 4] },
+    keep: 'Transformer gọi từ thư viện, bộ câu và số bước train',
+    change: 'Từ vựng tiếng Pháp giữ 35, 30, 25, 20 rồi 15 từ hay gặp nhất. Từ bị bỏ thành <UNK>',
     metric: SENTENCES,
     see: [
-      'Vector 2 chiều quá nhỏ để phân biệt các từ',
-      'Từ khoảng 4 chiều trở lên, tăng thêm không giúp dịch đúng hơn',
-      'Lỗi còn lại nằm ở các từ đổi nghĩa theo câu, như "il" và "la"',
+      'Đủ 35 từ thì đúng 100%. Còn 30, 25, 20, 15 từ thì lần lượt khoảng 77%, 53%, 27%, 10%',
+      'Câu không chứa <UNK> thì vẫn đúng hết',
+      'Với 30 từ, "voiture" thành <UNK> và mô hình đoán nhầm là "apple"',
+    ],
+  }),
+  'lab-tokenizer-libraries': lab(<>Lab này đưa cùng một câu qua các <B>tokenizer thật</B>, rồi so các mảnh nhận được.</>, {
+    input: { t: 'Input', shape: '11 từ', items: ['cậu', 'bé', 'đang', 'tìm', 'chiếc', 'xe', 'màu', 'đen', 'nhưng', 'không', 'thấy'], mark: [0, 7] },
+    blocks: ['Tokenizer'],
+    changed: [0],
+    output: { t: 'Output', shape: '13 token', items: ['c', 'ậu', 'bé', 'đang', 'tìm', 'chiếc', 'xe', 'màu', 'đ', 'en', 'nhưng', 'không', 'thấy'], mark: [0, 1, 8, 9] },
+    problem: 'Tách ba câu tiếng Việt, tiếng Pháp và tiếng Anh. Lab này không train mô hình nào. Output ở trên là của o200k_base',
+    keep: 'Ba câu',
+    change: 'BPE, WordPiece, Unigram tự train trên câu tiếng Pháp, rồi tokenizer có sẵn của GPT và BERT',
+    metric: 'Số token của mỗi câu',
+    see: [
+      'Câu tiếng Việt thành 40 token với tokenizer của GPT-2, 24 với cl100k_base và 13 với o200k_base',
+      'Câu tiếng Anh luôn là 13 token với cả ba',
+      'Tokenizer chỉ train trên tiếng Pháp gặp chữ "ậ" thì trả về [UNK]',
+    ],
+  }),
+  'lab-preprocessing': lab(<>Lab này <B>làm sạch</B> câu tiếng Pháp trước khi dịch, để xem bước đó giúp hay làm mất thông tin.</>, {
+    input: { t: 'Input', shape: '8 từ', items: ['le', 'gâteau', 'ne', 'regarde', 'pas', 'la', 'petite', 'voiture'], mark: [2, 4] },
+    blocks: ['Làm sạch văn bản', 'Transformer của PyTorch'],
+    changed: [0],
+    output: { t: 'Output', shape: '8 từ', items: ['the', 'cake', 'does', 'not', 'watch', 'the', 'small', 'car'], mark: [2, 3] },
+    keep: 'Transformer gọi từ thư viện, bộ câu và số bước train',
+    change: 'Không làm gì, viết thường và bỏ dấu, Stemming, bỏ Stopword',
+    metric: SENTENCES,
+    see: [
+      'Không làm gì thì đúng 100%',
+      'Stemming cắt đuôi động từ nên mất thì của câu, chỉ còn đúng khoảng 30%',
+      'Bỏ Stopword thì mất cả "ne" và "pas", câu phủ định thành câu khẳng định, còn đúng khoảng 52%',
+      'Viết thường và bỏ dấu không ảnh hưởng ở đây, vì bộ câu này không có hai từ nào chỉ khác nhau ở dấu',
+    ],
+  }),
+  'lab-positional-encoding': lab(<>Mô hình dịch mỗi từ tiếng Pháp sang một từ tiếng Anh. Hai chữ "la" trong câu này khác nghĩa nhau, chỉ có <B>vị trí</B> giúp phân biệt.</>, {
+    input: { ...GLOSS_IN, mark: [0, 7] },
+    blocks: ['Token Embedding', 'Positional Encoding', 'Encoder của PyTorch', 'Linear và Softmax'],
+    changed: [1],
+    output: { ...GLOSS_OUT, mark: [0, 7] },
+    problem: 'Dịch từng từ một, chưa cần đúng thứ tự tiếng Anh',
+    keep: 'Encoder một lớp gọi từ thư viện, dữ liệu và số bước train',
+    change: 'Không có vị trí, vị trí sin và cos, vị trí tự học',
+    metric: SENTENCES,
+    see: [
+      'Không có vị trí thì hai chữ "la" luôn nhận cùng một bản dịch, chỉ khoảng 54% số câu đúng',
+      'Không có vị trí, đảo thứ tự từ thì output chỉ đảo theo',
+      'Thêm vị trí thì đúng 100%, sin và cos hay tự học đều như nhau',
     ],
   }),
   'lab-self-attention': lab(<>Dịch đúng "il" và "la" cần nhìn các từ khác. Lab này tự viết <B>Self-Attention</B>.</>, {
     input: GLOSS_IN,
-    blocks: ['Token Embedding', 'Positional Encoding', 'Self-Attention', 'Linear và Softmax'],
+    blocks: ['Token Embedding, giữ cố định', 'Positional Encoding', 'Self-Attention', 'Linear và Softmax'],
     changed: [1, 2],
     output: GLOSS_OUT,
-    keep: 'Dữ liệu và cách train của lab trước',
-    change: 'Bật tắt từng khối. Tính điểm bằng X·Xᵀ, rồi bằng Q·Kᵀ',
-    metric: `${SENTENCES}, và riêng các từ "il", "elle", "le", "la"`,
+    keep: 'Vector của các từ lấy ngẫu nhiên rồi giữ cố định, để chỉ attention được học',
+    change: 'Bật tắt vị trí và attention. Sau đó bỏ Q, K, V, rồi bỏ phép chia cho √d',
+    metric: `${SENTENCES}, trung bình 5 lần train`,
     see: [
-      'Chỉ thêm Positional Encoding thì gần như không giúp gì',
-      'Chỉ thêm Self-Attention thì hai chữ "la" vẫn bị dịch giống nhau',
-      'Có cả hai, số câu đúng tăng mạnh',
-      'X·Xᵀ kém xa Q·Kᵀ',
+      'Chỉ có vị trí thì đúng khoảng 35% số câu, chỉ có attention thì khoảng 42%',
+      'Có cả hai thì đúng khoảng 71%',
+      'Bỏ Q, K, V thì lùi về khoảng 35%, bỏ phép chia cho √d thì còn khoảng 49%',
+      'Nếu cho cả vector của từ được học, mô hình không có Q, K, V cũng dịch đúng hết bài toán nhỏ này',
     ],
   }),
-  'lab-multi-head': lab(<>Lab này chia Self-Attention thành <B>nhiều head</B>, rồi thử xếp nhiều lớp.</>, {
-    input: GLOSS_IN,
-    blocks: ['Token Embedding và vị trí', 'Multi-Head Attention', 'Residual Connection', 'Linear và Softmax'],
-    changed: [1, 2],
-    output: GLOSS_OUT,
-    keep: 'Dữ liệu, số chiều của vector và tổng số tham số',
-    change: '1, 2, 4 rồi 8 head. Sau đó xếp 8 lớp, có và không có Residual Connection',
+  'lab-residual': lab(<>Lab này xếp nhiều lớp Self-Attention, rồi bỏ <B>Residual Connection</B> để xem mạng sâu còn học được không.</>, {
+    input: { ...GLOSS_IN, mark: undefined },
+    blocks: ['Token Embedding và vị trí', 'Self-Attention, nhiều lớp', 'Residual Connection', 'Linear và Softmax'],
+    changed: [2],
+    output: { ...GLOSS_OUT, mark: undefined },
+    keep: 'Dữ liệu, số bước train, và số tham số ở mỗi độ sâu',
+    change: '2, 4 rồi 8 lớp, có và không có Residual Connection',
     metric: SENTENCES,
     see: [
-      'Cùng số tham số, nhiều head dịch đúng nhiều câu hơn',
-      'Mạng 8 lớp không có Residual Connection gần như không học được',
+      'Có Residual Connection thì cả ba độ sâu đều đúng gần 100%',
+      'Bỏ đi thì mạng 2 lớp vẫn học được, mạng 4 lớp chỉ đúng khoảng 1%, mạng 8 lớp không đúng câu nào',
+      'Không có Residual Connection, vector của các từ gần như giống hệt nhau ngay từ trước khi train',
     ],
   }),
-  'lab-activation': lab(<>MLP có ích nhờ <B>hàm kích hoạt</B>. Lab này so sánh sáu lựa chọn.</>, {
-    input: { t: 'Input', shape: '[batch, 5]', items: ['le', 'roi', 'prend', 'le', 'train'], mark: [2] },
-    blocks: ['Token Embedding và vị trí', 'Self-Attention', 'MLP', 'Linear và Softmax'],
-    changed: [2],
-    output: { t: 'Output', shape: '[batch, 5, vocab]', items: ['the', 'king', 'takes', 'the', 'train'], mark: [2] },
-    problem: 'Thêm các động từ đổi nghĩa theo danh từ. "prend le train" là takes, còn "prend le café" là has',
-    keep: 'Kiến trúc của lab trước và số lớp',
-    change: 'Không có hàm kích hoạt, sigmoid, tanh, ReLU, GELU, SwiGLU',
-    metric: 'Tỉ lệ cặp động từ và danh từ được dịch đúng',
+  'lab-multi-head': lab(<>Lab này chia Self-Attention thành <B>nhiều head</B> mà không thêm tham số nào.</>, {
+    input: GLOSS_IN,
+    blocks: ['Token Embedding và vị trí', 'Multi-Head Attention', 'Linear và Softmax'],
+    changed: [1],
+    output: GLOSS_OUT,
+    keep: 'Dữ liệu, số chiều của vector và tổng số tham số',
+    change: '1, 2, 4 rồi 8 head',
+    metric: `${SENTENCES}, sau 300 và 1000 bước train`,
     see: [
-      'Không có hàm kích hoạt thì mô hình không nhớ hết các cặp',
-      'Sigmoid gần như không giúp',
-      'Tanh, ReLU, GELU và SwiGLU nhớ được gần hết',
+      'Nhiều head hơn thì học nhanh hơn. Sau 300 bước, 1 head đúng khoảng 87% số câu, 8 head đúng 100%',
+      'Sau 1000 bước, từ 2 head trở lên đều đúng 100%, 1 head đúng khoảng 95%',
+      'Với 1 head, kết quả phụ thuộc nhiều vào lần khởi tạo ngẫu nhiên',
+    ],
+  }),
+  'lab-activation': lab(<>MLP có ích nhờ <B>hàm kích hoạt</B>. Lab này xem mỗi hàm giúp MLP nhớ được bao nhiêu.</>, {
+    input: { t: 'Input', shape: '[batch, 2]', items: ['động từ 5', 'danh từ 17'] },
+    blocks: ['Token Embedding', 'Self-Attention', 'MLP', 'Linear và Softmax'],
+    changed: [2],
+    output: { t: 'Output', shape: '[batch, 8]', items: ['nghĩa 5'] },
+    problem: 'Nhớ một bảng bịa ra ngẫu nhiên. Mỗi cặp động từ và danh từ có một trong 8 nghĩa, tất cả 3\u00a0072 cặp',
+    keep: 'Embedding, attention và số bước train',
+    change: 'Không có MLP, MLP không có hàm kích hoạt, rồi sigmoid, tanh, ReLU, GELU, SwiGLU',
+    metric: 'Tỉ lệ cặp nhớ đúng, mỗi hàm dùng learning rate tốt nhất của nó',
+    see: [
+      'MLP không có hàm kích hoạt nhớ khoảng 82%, gần như không hơn việc bỏ hẳn MLP',
+      'Tanh, ReLU, GELU và SwiGLU đều nhớ gần 100%',
+      'Sigmoid nhớ khoảng 98% nhưng cần learning rate lớn hơn',
     ],
   }),
   'lab-seq2seq': lab(<>Dịch từng từ cho ra "it her seeks". Lab này thêm <B>Decoder</B> để viết đúng thứ tự.</>, {
@@ -162,12 +293,12 @@ export const LAB_SLIDES = {
     blocks: ['Decoder', 'Linear và Softmax'],
     changed: [0],
     output: PAIR_OUT,
-    keep: 'Bộ câu Pháp, và Encoder ghép từ các lab trước',
-    change: 'Thêm Decoder. Sau đó bỏ Positional Encoding để so sánh',
+    keep: 'Bộ câu, số bước train và gần bằng số tham số',
+    change: 'Chỉ có Encoder, rồi Encoder kèm Decoder',
     metric: `${SENTENCES}, khi mô hình tự viết từng từ`,
     see: [
-      'Mô hình dịch đúng cả thứ tự từ',
-      'Bỏ Positional Encoding thì phần lớn câu bị sai',
+      'Chỉ có Encoder thì đúng 11% số câu, đó là những câu có thứ tự từ giống hệt tiếng Anh',
+      'Thêm Decoder thì đúng 100%, kể cả câu phải đổi thứ tự hoặc thêm từ',
     ],
   }),
   'lab-mask': lab(<>Lab này bỏ <B>Causal Mask</B> để xem chuyện gì xảy ra khi Decoder nhìn thấy đáp án.</>, {
@@ -176,12 +307,13 @@ export const LAB_SLIDES = {
     blocks: ['Masked Self-Attention', 'Encoder-Decoder Attention và MLP', 'Linear và Softmax'],
     changed: [0],
     output: { ...PAIR_OUT, mark: undefined },
-    keep: 'Mô hình, dữ liệu và số bước train của lab trước',
+    keep: 'Mô hình, dữ liệu và số bước train',
     change: 'Có mask và không có mask',
     metric: 'Tỉ lệ từ đúng khi được cho sẵn đáp án, và tỉ lệ câu đúng khi tự viết từng từ',
     see: [
-      'Khi được cho sẵn đáp án, hai mô hình đều đúng gần hết',
-      'Khi tự viết, mô hình không có mask sai phần lớn câu',
+      'Khi được cho sẵn đáp án, cả hai mô hình đều đúng 100% số từ',
+      'Khi tự viết, mô hình có mask đúng 100% số câu, mô hình không có mask chỉ đúng khoảng 17%',
+      'Mô hình không có mask viết "the king watches the girl watches the girl"',
     ],
   }),
   'lab-normalization': lab(<>Lab này thử bỏ, thay và dời chỗ <B>Normalization</B>, ở hai mức learning rate.</>, {
@@ -190,27 +322,29 @@ export const LAB_SLIDES = {
     changed: [2],
     output: GLOSS_OUT,
     keep: 'Mạng 6 lớp, dữ liệu và số bước train',
-    change: 'Không có, Post-LN, Pre-LN, RMSNorm. Learning rate 0.01 và 0.03, không có warmup',
+    change: 'Không có, Post-LN, Pre-LN, RMSNorm. Learning rate 0.01 và 0.03. Cuối cùng thêm warmup cho Post-LN',
     metric: `Loss lúc train và ${SENTENCES.toLowerCase()}`,
     see: [
       'Learning rate 0.01 thì cả bốn cách đều học được, kể cả khi không có Normalization',
       'Learning rate 0.03 thì loss bị nổ nếu không có Normalization, còn Post-LN không học được',
-      'Pre-LN và RMSNorm vẫn học tốt',
+      'Pre-LN và RMSNorm vẫn đúng khoảng 90%',
+      'Post-LN học lại được, đúng khoảng 99%, nếu tăng dần learning rate trong 80 bước đầu',
     ],
   }),
   'lab-tokenization': lab(<>Từ "cherchera" không có trong tập train, nhưng "cherche" và đuôi "era" thì có. Lab này thay <B>cách tách từ</B>.</>, {
-    input: { t: 'Input', shape: 'văn bản', items: ['la', 'fille', 'cherchera', 'le', 'chien'], mark: [2] },
-    blocks: ['Tokenizer', 'Encoder', 'Decoder', 'Linear và Softmax'],
+    input: { t: 'Input', shape: '5 từ', items: ['la', 'fille', 'cherchera', 'le', 'chien'], mark: [2] },
+    blocks: ['Tokenizer', 'Transformer của PyTorch'],
     changed: [0],
-    output: { t: 'Output', shape: '[batch, 7, vocab]', items: ['the', 'girl', 'will', 'seek', 'the', 'dog', '<EOS>'], mark: [2, 3] },
+    output: { t: 'Output', shape: '6 từ', items: ['the', 'girl', 'will', 'seek', 'the', 'dog'], mark: [2, 3] },
     problem: 'Thêm đuôi thì vào động từ, như "cherche", "cherchait", "cherchera"',
-    keep: 'Encoder và Decoder',
-    change: 'Tách theo từ, theo ký tự và theo BPE',
-    metric: 'Tỉ lệ câu đúng trên câu có dạng động từ mới, và số token của input',
+    keep: 'Transformer gọi từ thư viện, bộ câu và số bước train',
+    change: 'Tách theo từ, theo ký tự, BPE với ba cỡ từ vựng, WordPiece và Unigram',
+    metric: 'Tỉ lệ câu đúng trên câu có dạng động từ mới, và số token của mỗi câu',
     see: [
-      'Tách theo từ thì từ mới thành <UNK>, câu nào có từ đó cũng sai',
-      'Tách theo ký tự dịch được từ mới, nhưng input dài hơn nhiều',
-      'BPE có input ngắn hơn ký tự và vẫn dịch được phần lớn từ mới',
+      'Tách theo từ thì từ mới thành <UNK>, gần như không câu nào đúng',
+      'Tách theo ký tự đúng khoảng 56%, nhưng mỗi câu dài khoảng 50 token',
+      'BPE với từ vựng vừa phải đúng khoảng 73%, mỗi câu chỉ khoảng 18 token',
+      'BPE với từ vựng quá lớn thì giữ nguyên cả từ, nên lại sai như tách theo từ',
     ],
   }),
   'lab-decoder-only': lab(<>Lab này bỏ Encoder. Câu Pháp và câu Anh nối thành một dãy, rồi thêm <B>KV Cache</B> để sinh nhanh hơn.</>, {
@@ -225,7 +359,7 @@ export const LAB_SLIDES = {
     see: [
       'Không có Encoder, mô hình vẫn dịch đúng',
       'Có cache hay không thì output giống hệt nhau',
-      'Dãy càng dài, cache càng tiết kiệm thời gian',
+      'Sinh 50 token, cache nhanh hơn khoảng 3 lần. Sinh 500 token, nhanh hơn khoảng 16 lần',
     ],
   }),
   'lab-position': lab(<>Lab này train trên câu ngắn rồi test trên câu dài hơn, để so sánh các cách ghi <B>vị trí</B>.</>, {
@@ -237,9 +371,9 @@ export const LAB_SLIDES = {
     change: 'Vị trí học được, sin và cos, RoPE. Sau đó cho 8 head dùng chung 8, 2 rồi 1 cặp Key, Value',
     metric: 'Tỉ lệ câu đúng. Train câu có 1 và 2 mệnh đề, test thêm câu có 3 mệnh đề',
     see: [
-      'Cả ba cách đều kém đi khi câu dài hơn lúc train',
-      'RoPE giữ được nhiều câu đúng nhất',
-      'Dùng chung Key, Value làm cache nhỏ đi mà số câu đúng gần như không đổi',
+      'Câu dài như lúc train thì cả ba cách đều đúng gần hết',
+      'Câu 3 mệnh đề thì vị trí học được đúng khoảng 8%, sin và cos khoảng 15%, RoPE khoảng 80%',
+      'Dùng chung một cặp Key, Value thì cache nhỏ đi 8 lần, câu 1 mệnh đề vẫn đúng 100%',
     ],
   }),
 };

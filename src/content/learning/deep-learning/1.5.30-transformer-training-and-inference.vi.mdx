@@ -4,6 +4,7 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Training và Inference',
   headings: [
+    'Vị trí trong kiến trúc',
     'Hai giai đoạn của mô hình',
     'Dữ liệu là các cặp câu',
     'Input dịch sang phải một ô',
@@ -15,22 +16,15 @@ export const lessonMetadata = {
     'Cập nhật trọng số',
     'Inference chạy từng lượt',
     'So sánh hai giai đoạn',
-    'Greedy',
-    'Greedy có thể bỏ lỡ',
-    'Beam Search',
-    'Temperature',
-    'Top-k',
-    'Top-p',
-    'Chọn cách nào',
   ],
   keywords: [
+    'Training',
+    'Inference',
     'Teacher Forcing',
     'Cross-Entropy',
-    'Greedy',
-    'Beam Search',
-    'Temperature',
   ],
   conceptIds: [
+    'tr-map-training',
     'tr-tg-modes',
     'tr-tg-pair',
     'tr-tg-shift',
@@ -42,18 +36,19 @@ export const lessonMetadata = {
     'tr-tg-grad',
     'tr-tg-infer',
     'tr-tg-compare',
-    'tr-tg-greedy',
-    'tr-tg-beam-why',
-    'tr-tg-beam',
-    'tr-tg-temperature',
-    'tr-tg-topk',
-    'tr-tg-topp',
-    'tr-tg-summary',
   ],
-  pageCount: 18,
+  pageCount: 12,
 };
 
 <MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-training" />
+
+</MdxPage>
+
+<MdxPage page={1}>
 
 ## Hai giai đoạn của mô hình
 
@@ -61,7 +56,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={1}>
+<MdxPage page={2}>
 
 ## Dữ liệu là các cặp câu
 
@@ -69,7 +64,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={2}>
+<MdxPage page={3}>
 
 ## Input dịch sang phải một ô
 
@@ -77,7 +72,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={4}>
 
 ## Teacher Forcing
 
@@ -85,7 +80,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={5}>
 
 ## Cả câu trong một lượt
 
@@ -93,7 +88,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={6}>
 
 ## Đọc xác suất của từ đúng
 
@@ -101,7 +96,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={7}>
 
 ## Cross-Entropy
 
@@ -109,7 +104,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={8}>
 
 ## Loss của cả câu
 
@@ -117,7 +112,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={9}>
 
 ## Cập nhật trọng số
 
@@ -125,7 +120,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={10}>
 
 ## Inference chạy từng lượt
 
@@ -133,66 +128,10 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={11}>
 
 ## So sánh hai giai đoạn
 
 <TransformerVisual slide="tg-compare" />
-
-</MdxPage>
-
-<MdxPage page={11}>
-
-## Greedy
-
-<TransformerVisual slide="tg-greedy" />
-
-</MdxPage>
-
-<MdxPage page={12}>
-
-## Greedy có thể bỏ lỡ
-
-<TransformerVisual slide="tg-beam-why" />
-
-</MdxPage>
-
-<MdxPage page={13}>
-
-## Beam Search
-
-<TransformerVisual slide="tg-beam" />
-
-</MdxPage>
-
-<MdxPage page={14}>
-
-## Temperature
-
-<TransformerVisual slide="tg-temperature" />
-
-</MdxPage>
-
-<MdxPage page={15}>
-
-## Top-k
-
-<TransformerVisual slide="tg-topk" />
-
-</MdxPage>
-
-<MdxPage page={16}>
-
-## Top-p
-
-<TransformerVisual slide="tg-topp" />
-
-</MdxPage>
-
-<MdxPage page={17}>
-
-## Chọn cách nào
-
-<TransformerVisual slide="tg-summary" />
 
 </MdxPage>

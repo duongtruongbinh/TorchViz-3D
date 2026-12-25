@@ -1,4 +1,4 @@
-// Lesson 1.5.24: where to start doing research (AIO2026 section 3.9 and table 1)
+// Where to start doing research (AIO2026 section 3.9 and table 1)
 import { B, Box, Chain, DEEP_BLUE, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName } from './kit';
 
 type Mark = [number, string, ToneName];

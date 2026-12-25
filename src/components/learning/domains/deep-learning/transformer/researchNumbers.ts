@@ -1,4 +1,4 @@
-// Small calculations behind the research lessons 1.5.15 to 1.5.24. React-free, covered by researchNumbers.test.ts.
+// Small calculations behind the research lessons. React-free, covered by researchNumbers.test.ts.
 import { round2 } from './transformerNumbers.ts';
 
 /** Numbers stored per token and per layer when K and V of `kvHeads` heads are cached. */

@@ -1,4 +1,4 @@
-// Lesson 1.5.19: post-training and reasoning (AIO2026 section 3.4)
+// Post-training and reasoning (AIO2026 section 3.4)
 import { Arrow, B, Bars, Box, Chain, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, Table, TONES } from './kit';
 import { groupAdvantage, loraParams, weightGigabytes } from './researchNumbers';
 import { millions, thousands } from './tokenization';

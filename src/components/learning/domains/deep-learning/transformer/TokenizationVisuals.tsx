@@ -1,4 +1,4 @@
-// Lesson 1.5.12: Tokenization. The BPE and WordPiece numbers come from running both algorithms on four words (tokenization.ts).
+// Tokenization. The BPE and WordPiece numbers come from running both algorithms on four words (tokenization.ts).
 import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Frame, Grid, MUTED, slide, T, Table, Tokens, TONES, type ToneName } from './kit';
 import { applyBpe, BPE_STEPS, countPairs, utf8, wordPieceScores } from './tokenization';
 
@@ -186,9 +186,44 @@ function PadMask() {
   );
 }
 
+const PRUNE: ReadonlyArray<{ rows: number; pieces: readonly string[]; dropped: readonly string[] }> = [
+  { rows: 30, pieces: ['play', 'ing', 'pla', 'yin'], dropped: [] },
+  { rows: 29, pieces: ['play', 'ing', 'pla'], dropped: ['yin'] },
+  { rows: 28, pieces: ['play', 'ing'], dropped: ['pla'] },
+];
+
+/** The mirror image of the BPE picture: the vocabulary shrinks, the split of the word stays the same. */
+function Prune() {
+  return (
+    <div>
+      <Fig h={262} label="Từ vựng 30 dòng bỏ yin còn 29 dòng, bỏ pla còn 28 dòng, playing vẫn được tách thành play và ing">
+        <T x={190} y={22} size={16} weight={800} color={TONES.sky.text}>Từ vựng</T>
+        <T x={655} y={22} size={16} weight={800} color={TONES.sky.text}>Từ "playing"</T>
+        {PRUNE.map(({ rows, pieces, dropped }, i) => {
+          const y = 44 + i * 78;
+          return (
+            <g key={rows}>
+              <Box x={30} y={y} w={84} h={38} t="a … z" tone="gray" rx={10} />
+              {[...pieces, ...dropped].map((t, k) => (
+                <Box key={t} x={120 + k * 64} y={y} w={58} h={38} t={t} tone={dropped.includes(t) ? 'red' : 'gray'} dash={dropped.includes(t)} rx={10} />
+              ))}
+              <T x={400} y={y + 25} anchor="start" size={15} color={MUTED}>{rows} dòng</T>
+              <Arrow pts={[[482, y + 19], [560, y + 19]]} />
+              <Box x={585} y={y} w={66} h={38} t="play" tone="sky" rx={10} />
+              <Box x={657} y={y} w={66} h={38} t="ing" tone="sky" rx={10} />
+              <T x={800} y={y + 25} anchor="start" size={15} color={MUTED}>2 token</T>
+            </g>
+          );
+        })}
+      </Fig>
+      <p className="mt-2 text-center text-[#64748B]" style={{ fontSize: '14px' }}>Ví dụ chỉ để minh họa. Ô đỏ nét đứt là mảnh vừa bị bỏ.</p>
+    </div>
+  );
+}
+
 export const TOKENIZATION_SLIDES = {
   'tk-word': slide(<>Cách tách dễ nhất là <B>theo từ</B>. Nhưng một từ mô hình chưa gặp khi train sẽ thành <B>{'<UNK>'}</B>, tức không rõ là gì.</>, <ThreeWays upto={1} />),
-  'tk-char': slide(<>Tách <B>theo ký tự</B> thì không còn từ lạ, nhưng câu dài ra rất nhiều.</>, <ThreeWays upto={2} />),
+  'tk-char': slide(<>Tách <B>theo ký tự</B> thì không còn từ lạ, nhưng mỗi câu cần nhiều token hơn hẳn.</>, <ThreeWays upto={2} />),
   'tk-sub': slide(<>Tách <B>theo mảnh từ</B> (subword) nằm ở giữa, và hầu hết mô hình ngôn ngữ dùng cách này.</>, <ThreeWays upto={3} />),
   'tk-corpus': slide(<><B>Byte Pair Encoding</B> (BPE) tự học các mảnh từ. Nó bắt đầu bằng cách tách mọi từ trong dữ liệu thành ký tự.</>, (
     <Fig h={250} label="Bốn từ trong dữ liệu huấn luyện được tách thành ký tự"><Corpus step={0} x={210} /></Fig>
@@ -201,11 +236,12 @@ export const TOKENIZATION_SLIDES = {
   'tk-new': slide(<>Gặp từ mới "lowest", ta áp dụng lại đúng các lần gộp đó. Từ chưa từng thấy vẫn tách được thành <B>hai mảnh quen thuộc</B>.</>, <NewWord />),
   'tk-byte': slide(<>GPT-2 chạy BPE trên <B>byte</B> thay vì ký tự. Mọi chữ viết đều là chuỗi byte nên không còn {'<UNK>'}.</>, <Bytes />),
   'tk-wordpiece': slide(<><B>WordPiece</B> của BERT chấm điểm khác. Nó ưu tiên cặp <B>hiếm khi đi riêng</B>, nên ở đây chọn i + d thay vì e + s.</>, <WordPieceFig />),
+  'tk-unigram': slide(<><B>Unigram</B> của T5 đi ngược lại. Nó bắt đầu từ một từ vựng rất lớn rồi <B>bỏ dần mảnh ít có ích</B>, đến khi còn đúng số dòng ta đặt trước.</>, <Prune />),
   'tk-marks': slide(<>Mảnh từ cần nhớ chỗ ngắt để ghép lại thành câu. Mỗi bộ tách từ có <B>ký hiệu riêng</B>.</>, <Marks />),
   'tk-special': slide(<>Ngoài mảnh từ, từ vựng còn có vài <B>token đặc biệt</B> chỉ để điều khiển mô hình.</>, (
     <Table head={['Token', 'Viết đầy đủ', 'Công dụng']} rows={[
-      ['<SOS>', 'start of sequence', 'Báo Decoder bắt đầu sinh. Chương này dùng luôn <EOS> cho việc đó.'],
-      ['<EOS>', 'end of sequence', 'Báo câu đã hết, Decoder dừng lại.'],
+      ['<SOS>', 'start of sequence', 'Báo mô hình bắt đầu viết câu dịch. Chương này dùng luôn <EOS> cho việc đó.'],
+      ['<EOS>', 'end of sequence', 'Báo câu đã hết, mô hình dừng lại.'],
       ['<PAD>', 'padding', 'Lấp chỗ trống để các câu trong batch dài bằng nhau.'],
       ['<UNK>', 'unknown', 'Thay cho phần không có trong từ vựng.'],
     ]} />
