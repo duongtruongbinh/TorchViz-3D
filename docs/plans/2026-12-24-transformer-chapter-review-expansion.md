@@ -123,6 +123,18 @@ Vaswani 2017 (shared BPE vocabulary, three-way shared embeddings, label smoothin
 Clark 2019, Voita 2019 and Michel 2019 claims in 1.5.6; vocabulary sizes of GPT-2 and Llama 3; every number and model name taken from the PDF.
 Each checked claim is logged here with its source.
 
+Checked 2026-12-25 by reading the papers, code and configs (arXiv number or file in brackets):
+
+- **Transformer 2017** (1706.03762): N=6, d_model 512, h=8, d_k=64, d_ff 2048; about 37,000 shared tokens; three-way shared embeddings times √d_model; ReLU MLP;
+  Post-LN `LayerNorm(x + Sublayer(x))`; dropout 0.1; label smoothing 0.1; warmup 4000; beam 4; base 10000; learned positions "nearly identical". Base model 65M by the paper, 62,984,192 by our count.
+- **GPT-2**: layers 12/24/36/48, d_model 768/1024/1280/1600 (paper), heads 12/16/20/25 (HF configs), vocabulary 50,257, 1024 learned positions, Pre-LN, GELU and tied embeddings (`model.py`), 124,439,808 parameters for the small model.
+- **Llama 3 8B** (2407.21783, `llama/model.py`; full config read from two ungated mirrors): 32 layers, 4096, 32 heads, 8 KV heads, MLP 14336, vocabulary 128,256, RoPE base 500,000, RMSNorm.
+- **Heads**: Clark 2019 (1906.04341), Voita 2019 (1905.09418, 38 of 48 heads removed for 0.15 BLEU), Michel 2019 (1905.10650). The claims in 1.5.6 hold.
+- **Tokenization**: BPE from Gage 1994, adapted by Sennrich (1508.07909); WordPiece from Schuster and Nakajima 2012; the freq-ratio score comes from the Hugging Face course; SentencePiece (1808.06226) writes a space as U+2581; `bert-base-uncased` has 30,522 entries.
+- **Normalization**: LayerNorm (1607.06450), BatchNorm (1502.03167), RMSNorm (1910.07467), Xiong 2020 (2002.04745) on gradients at initialization and warmup.
+- **Decoding**: top-p (1904.09751), top-k (1805.04833), teacher forcing named by Williams and Zipser 1989. **Stemming**: Porter 1980, studies → studi.
+- **AIO2026 sections 1.3 to 3.4**: no wrong number, year or name found. Slides use the tighter wording of the papers where the PDF simplifies.
+
 # Phases
 
 Each phase ends with typecheck, tests, screenshots of the changed slides, a follow-up entry in this file, and a stop for user review.
@@ -162,3 +174,5 @@ Each phase ends with typecheck, tests, screenshots of the changed slides, a foll
   1.5.5 has 53 slides (the K highlight is merged into the database slide), 1.5.6 has 27 (MLP and its residual moved in), 1.5.7 has 47
   (two slides moved out, `ed-par-mlp` added). The horizontal strip became a vertical map on the left. "Word Embedding" in the Decoder is now
   "Token Embedding" like everywhere else. One wording was wrong and is fixed: the diagonal of X·Xᵀ is not "always" the largest, it only is in this example.
+- 2026-12-25: Phase 5 done. Lessons 1.5.8 (18 slides), 1.5.9 (13) and 1.5.10 (18) added, drawn with the new `transformer/kit.tsx`.
+  Temperature, beam search, cross-entropy, the unmasked attention, LayerNorm and RMSNorm are computed from the same toy model, 3 more tests cover them.

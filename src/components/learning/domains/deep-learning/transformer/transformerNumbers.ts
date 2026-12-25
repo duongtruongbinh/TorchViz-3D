@@ -14,17 +14,19 @@ export const matmul = (a: Matrix, b: Matrix): number[][] =>
   a.map((row) => b[0].map((_, j) => round2(row.reduce((sum, v, k) => sum + v * b[k][j], 0))));
 export const matadd = (a: Matrix, b: Matrix): number[][] => a.map((row, i) => row.map((v, j) => round2(v + b[i][j])));
 export const transpose = (a: Matrix): number[][] => a[0].map((_, j) => a.map((row) => row[j]));
-/** Rounded to two decimals with the largest-remainder rule, so every printed row adds up to exactly 1. */
-export const softmax = (row: ReadonlyArray<number>): number[] => {
-  const max = Math.max(...row);
-  const exps = row.map((v) => Math.exp(v - max));
-  const total = exps.reduce((s, v) => s + v, 0);
-  const hundredths = exps.map((v) => (100 * v) / total);
+/** Shares of a whole, rounded to two decimals with the largest-remainder rule, so every printed row adds up to exactly 1. */
+const toShares = (values: ReadonlyArray<number>): number[] => {
+  const total = values.reduce((s, v) => s + v, 0);
+  const hundredths = values.map((v) => (100 * v) / total);
   const out = hundredths.map((v) => Math.floor(v + 1e-9));
   const missing = 100 - out.reduce((s, v) => s + v, 0);
   const byRemainder = hundredths.map((v, i) => ({ i, rest: v - out[i] })).sort((x, y) => y.rest - x.rest);
   for (const { i } of byRemainder.slice(0, missing)) out[i] += 1;
   return out.map((v) => v / 100);
+};
+export const softmax = (row: ReadonlyArray<number>): number[] => {
+  const max = Math.max(...row);
+  return toShares(row.map((v) => Math.exp(v - max)));
 };
 export const argmax = (row: ReadonlyArray<number>): number => row.indexOf(Math.max(...row));
 const relu = (a: Matrix): number[][] => a.map((row) => row.map((v) => Math.max(0, v)));
@@ -156,26 +158,20 @@ export const ENC_MLP = runMlp(ENC_R, ENC_MLP_W1, ENC_MLP_W2);
 /** Output of the Encoder block: what the Decoder reads. */
 export const ENC_OUT = ENC_MLP.residual;
 
-// ── Decoder (all five steps; row t is the Decoder reading DEC_INPUT[0..t]) ──
+// ── Decoder ──
 
-export const DEC_EMB: Matrix = [
-  [0.35, -0.42, 0.81, 0.12], // <EOS>
-  [-0.6, -0.3, -1.2, 0.3], // I
-  [0.9, -0.9, 0.3, -0.6], // am
-  [-1.2, -0.6, 0.6, 0.6], // a
-  [-0.9, -1.2, -1.2, 1.2], // student
-];
-export const DEC_PE: Matrix = DEC_INPUT.map((_, pos) => positionalEncoding(pos));
-export const DEC_X = matadd(DEC_EMB, DEC_PE);
+const DEC_WORD_EMB: Record<string, ReadonlyArray<number>> = {
+  '<EOS>': [0.35, -0.42, 0.81, 0.12],
+  I: [-0.6, -0.3, -1.2, 0.3],
+  am: [0.9, -0.9, 0.3, -0.6],
+  a: [-1.2, -0.6, 0.6, 0.6],
+  student: [-0.9, -1.2, -1.2, 1.2],
+};
 export const DEC_SELF_W: HeadWeights = {
   q: [[0, 1], [0, -1], [1, 0], [1, 0]],
   k: [[0, 1], [1, 0], [0, 1], [-1, 0]],
   v: [[0, 1], [1, 0], [1, 0], [0, -1]],
 };
-export const DEC_SELF = runHead(DEC_X, DEC_X, DEC_SELF_W, true);
-export const DEC_ZP = matmul(DEC_SELF.z, WO_ONE_HEAD);
-export const DEC_R = matadd(DEC_X, DEC_ZP);
-
 export const CROSS_HEADS_W: ReadonlyArray<HeadWeights> = [
   {
     q: [[0, 0], [-0.5, -1], [-1, 0.5], [-1, -0.5]],
@@ -193,11 +189,6 @@ export const CROSS_HEADS_W: ReadonlyArray<HeadWeights> = [
     v: [[-0.5, 0], [0, -0.5], [0, -1], [1, 1]],
   },
 ];
-export const CROSS_HEADS = CROSS_HEADS_W.map((w) => runHead(DEC_R, ENC_OUT, w));
-/** One-head view of the Encoder-Decoder Attention (1.5.7 before the other heads are added). */
-export const CROSS_ZP_ONE = matmul(CROSS_HEADS[0].z, WO_ONE_HEAD);
-export const CROSS_R_ONE = matadd(DEC_R, CROSS_ZP_ONE);
-
 const CROSS_WO: Matrix = [
   [1, 1, -0.5, -0.5],
   [0, 0, 1, 0],
@@ -206,9 +197,6 @@ const CROSS_WO: Matrix = [
   [0, -0.5, 0, 0],
   [-0.5, 0, 0, 0],
 ];
-export const CROSS_ZP = matmul(concat(CROSS_HEADS.map((h) => h.z)), CROSS_WO);
-export const CROSS_R = matadd(DEC_R, CROSS_ZP);
-
 const DEC_MLP_W1: Matrix = [
   [0, -1, -1, 0, 1, 1, 1, 1],
   [0, 0, 0, 1, 1, 0, -1, 1],
@@ -225,9 +213,6 @@ const DEC_MLP_W2: Matrix = [
   [0, 0, 0, -0.5],
   [-0.5, 0, 0, 0],
 ];
-export const DEC_MLP = runMlp(CROSS_R, DEC_MLP_W1, DEC_MLP_W2);
-export const DEC_OUT = DEC_MLP.residual;
-
 /** Final Linear (4 → 5, one column per word of EN_VOCAB), fitted on the five steps with weight decay, then rounded. */
 export const OUT_W: Matrix = [
   [0.9, -0.2, 0.3, -0.4, -0.6],
@@ -236,5 +221,74 @@ export const OUT_W: Matrix = [
   [-1.8, 0.8, -0.2, 0.3, 0.9],
 ];
 export const OUT_B = [0.4, -1.4, 2, 0.5, -1.5] as const;
-export const LOGITS = matmul(DEC_OUT, OUT_W).map((row) => row.map((v, j) => round2(v + OUT_B[j])));
-export const PROBS = LOGITS.map(softmax);
+
+/** The whole Decoder for any English prefix. Row t only depends on tokens 0..t (causal mask). */
+export function decode(tokens: ReadonlyArray<string>) {
+  const emb: Matrix = tokens.map((t) => DEC_WORD_EMB[t]);
+  const pe: Matrix = tokens.map((_, pos) => positionalEncoding(pos));
+  const x = matadd(emb, pe);
+  const self = runHead(x, x, DEC_SELF_W, true);
+  const selfZp = matmul(self.z, WO_ONE_HEAD);
+  const r = matadd(x, selfZp);
+  const heads = CROSS_HEADS_W.map((w) => runHead(r, ENC_OUT, w));
+  const crossZp = matmul(concat(heads.map((h) => h.z)), CROSS_WO);
+  const crossR = matadd(r, crossZp);
+  const mlp = runMlp(crossR, DEC_MLP_W1, DEC_MLP_W2);
+  const logits = matmul(mlp.residual, OUT_W).map((row) => row.map((v, j) => round2(v + OUT_B[j])));
+  return { emb, pe, x, self, selfZp, r, heads, crossZp, crossR, mlp, logits, probs: logits.map(softmax) };
+}
+
+/** Row t is the Decoder reading DEC_INPUT[0..t], the five steps of "I am a student <EOS>". */
+const DEC = decode(DEC_INPUT);
+export const DEC_EMB = DEC.emb;
+export const DEC_PE = DEC.pe;
+export const DEC_X = DEC.x;
+export const DEC_SELF = DEC.self;
+export const DEC_ZP = DEC.selfZp;
+export const DEC_R = DEC.r;
+export const CROSS_HEADS = DEC.heads;
+/** One-head view of the Encoder-Decoder Attention (1.5.7 before the other heads are added). */
+export const CROSS_ZP_ONE = matmul(CROSS_HEADS[0].z, WO_ONE_HEAD);
+export const CROSS_R_ONE = matadd(DEC_R, CROSS_ZP_ONE);
+export const CROSS_ZP = DEC.crossZp;
+export const CROSS_R = DEC.crossR;
+export const DEC_MLP = DEC.mlp;
+export const DEC_OUT = DEC.mlp.residual;
+export const LOGITS = DEC.logits;
+export const PROBS = DEC.probs;
+
+// ── Training, decoding and normalization (1.5.8 to 1.5.10) ──
+
+/** Probability the model gives to the correct word at each of the five positions, and its cross-entropy. */
+export const TARGET_P = DEC_TARGET.map((t, i) => PROBS[i][EN_VOCAB.indexOf(t)]);
+export const LOSSES = TARGET_P.map((p) => round2(-Math.log(p)));
+export const MEAN_LOSS = round2(LOSSES.reduce((s, v) => s + v, 0) / LOSSES.length);
+
+/** Label smoothing as in the original paper: (1 − ε) on the correct word plus ε spread over the whole vocabulary. */
+export const smoothLabels = (target: number, size: number, eps = 0.1): number[] =>
+  Array.from({ length: size }, (_, i) => round2((i === target ? 1 - eps : 0) + eps / size));
+
+export const withTemperature = (logits: ReadonlyArray<number>, t: number): number[] => softmax(logits.map((v) => v / t));
+/** Keeps the listed entries and rescales them to 1 (top-k and top-p). */
+export const renormalize = (p: ReadonlyArray<number>, keep: ReadonlyArray<number>): number[] =>
+  toShares(p.map((v, i) => (keep.includes(i) ? v : 0)));
+export const byProbability = (p: ReadonlyArray<number>): number[] => p.map((_, i) => i).sort((a, b) => p[b] - p[a]);
+
+/** The Decoder Self-Attention scores without the causal mask: what each position would look at. */
+export const DEC_SELF_UNMASKED = DEC_SELF.scores.map(softmax);
+
+/** LayerNorm of one vector, step by step from the displayed numbers (γ = 1, β = 0, ε left out). */
+export function layerNormSteps(v: ReadonlyArray<number>) {
+  const mean = round2(v.reduce((s, a) => s + a, 0) / v.length);
+  const centered = v.map((a) => round2(a - mean));
+  const squares = centered.map((a) => round2(a * a));
+  const variance = round2(squares.reduce((s, a) => s + a, 0) / v.length);
+  const std = round2(Math.sqrt(variance));
+  return { mean, centered, squares, variance, std, out: centered.map((a) => round2(a / std)) };
+}
+export function rmsNormSteps(v: ReadonlyArray<number>) {
+  const squares = v.map((a) => round2(a * a));
+  const meanSquare = round2(squares.reduce((s, a) => s + a, 0) / v.length);
+  const rms = round2(Math.sqrt(meanSquare));
+  return { squares, meanSquare, rms, out: v.map((a) => round2(a / rms)) };
+}

@@ -50,3 +50,26 @@ test('the toy Transformer translates "Je suis étudiant" to "I am a student <EOS
 test('Encoder-Decoder Attention of <EOS> looks at "Je" the most', () => {
   assert.equal(N.argmax(N.CROSS_HEADS[0].attn[0]), 0);
 });
+
+test('training numbers of 1.5.8 follow from the probabilities of 1.5.7', () => {
+  assert.deepEqual(N.TARGET_P, [0.73, 0.83, 0.96, 0.91, 0.91]);
+  assert.deepEqual(N.LOSSES, [0.31, 0.19, 0.04, 0.09, 0.09]);
+  assert.equal(N.MEAN_LOSS, 0.14);
+  assert.deepEqual(N.smoothLabels(2, 5), [0.02, 0.02, 0.92, 0.02, 0.02]);
+  const p = N.withTemperature(N.LOGITS[0], 2);
+  for (const keep of [[1, 2], [1, 2, 4]]) assert.ok(Math.abs(N.renormalize(p, keep).reduce((s, v) => s + v, 0) - 1) < 1e-9);
+});
+
+test('without the causal mask <EOS> would see the word it has to predict (1.5.9)', () => {
+  assert.equal(N.DEC_SELF_UNMASKED[0][1], 0.35);
+  assert.deepEqual(N.DEC_SELF.attn[0], [1, 0, 0, 0, 0]);
+});
+
+test('LayerNorm and RMSNorm of 1.5.10 end with the promised scale', () => {
+  for (const row of N.ENC_R) {
+    const { out } = N.layerNormSteps(row);
+    assert.ok(Math.abs(out.reduce((s, v) => s + v, 0) / 4) < 0.02);
+    assert.ok(Math.abs(out.reduce((s, v) => s + v * v, 0) / 4 - 1) < 0.03);
+    assert.ok(Math.abs(N.rmsNormSteps(row).out.reduce((s, v) => s + v * v, 0) / 4 - 1) < 0.03);
+  }
+});

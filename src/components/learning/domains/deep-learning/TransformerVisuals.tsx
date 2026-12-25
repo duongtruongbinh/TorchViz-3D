@@ -88,6 +88,19 @@ import {
   SaStepSlide,
 } from './transformer/SelfAttentionVisuals';
 
+import { MASK_SLIDES } from './transformer/MaskVisuals';
+import { NORMALIZATION_SLIDES } from './transformer/NormalizationVisuals';
+import { TRAINING_SLIDES } from './transformer/TrainingVisuals';
+import type { SlideFn } from './transformer/kit';
+
+// Lessons 1.5.8 onward: one table of slides per lesson
+const LESSON_SLIDES = {
+  ...TRAINING_SLIDES,
+  ...MASK_SLIDES,
+  ...NORMALIZATION_SLIDES,
+};
+const isLessonSlide = (slide: string): slide is keyof typeof LESSON_SLIDES => slide in LESSON_SLIDES;
+
 export type TransformerSlide =
   | 'intro-prose'
   | 'rnn-overview'
@@ -163,10 +176,12 @@ export type TransformerSlide =
   | 'sa-dot-product-question'
   | SaSlideId
   | MhSlideId
-  | EdSlideId;
+  | EdSlideId
+  | keyof typeof LESSON_SLIDES;
 
 export function TransformerVisual({ slide, assetPath }: { slide: TransformerSlide; assetPath?: string }) {
   const uid = useId().replaceAll(':', '');
+  if (isLessonSlide(slide)) return (LESSON_SLIDES[slide] as SlideFn)(uid);
   switch (slide) {
     case 'intro-prose':
       return <IntroProseSlide assetPath={assetPath} />;
