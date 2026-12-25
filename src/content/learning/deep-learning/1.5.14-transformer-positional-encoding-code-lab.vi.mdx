@@ -226,8 +226,11 @@ Khi cộng thêm vị trí, cùng một từ ở hai chỗ sẽ có **hai vector
 Chạy lại đúng phép so sánh lúc nãy cho cả hai mô hình.
 
 ```python
-print(compare_dog(no_position))
-print(compare_dog(sine))
+# So output của "dog" trong hai câu
+#   "the dog sees the girl"
+#   "the girl sees the dog"
+print(compare_dog(no_position))      # không có vị trí
+print(compare_dog(sine))             # có vị trí sin và cos
 ```
 
 ```text
@@ -248,7 +251,7 @@ Bảng vị trí cũng có thể là **weight**. Nó bắt đầu bằng số ng
 ```python
 learned = train(lambda: nn.Parameter(torch.randn(32, D)))
 print(translate_words(learned, sentence))
-print(compare_dog(learned))
+print(compare_dog(learned))          # vẫn so "dog" trong hai câu ở trang trước
 ```
 
 ```text

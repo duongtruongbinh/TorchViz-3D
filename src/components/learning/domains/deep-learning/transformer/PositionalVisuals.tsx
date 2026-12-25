@@ -940,6 +940,18 @@ export function PosEncSwapSetupSlide({ uid }: { uid: string }) {
   );
 }
 
+/** The original sentence on the left, the swapped one on the right. */
+const BeforeAfter = (rows: { dimRow?: 0 | 1 | 2; highlightRow?: 0 | 1 | 2 }) => (
+  <div className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-2">
+    {[false, true].map((swapped) => (
+      <div key={String(swapped)}>
+        <div className="mb-3 text-center text-[17px] font-bold text-[#030509]">{swapped ? '"étudiant suis Je"' : '"Je suis étudiant"'}</div>
+        <PosEncSumNetworksSvg swapped={swapped} compact {...rows} />
+      </div>
+    ))}
+  </div>
+);
+
 // Node 4 Slide 17: Token Embeddings swap with words, Positional Encoding stays the exact same
 export function PosEncSwapEmbSamePeSlide({ uid }: { uid: string }) {
   return (
@@ -953,14 +965,7 @@ export function PosEncSwapEmbSamePeSlide({ uid }: { uid: string }) {
         <strong className="text-[#205089]">giữ nguyên</strong>.
       </div>
 
-      <div className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-2">
-        {[false, true].map((swapped) => (
-          <div key={String(swapped)}>
-            <div className="mb-3 text-center text-[17px] font-bold text-[#030509]">{swapped ? '"étudiant suis Je"' : '"Je suis étudiant"'}</div>
-            <PosEncSumNetworksSvg swapped={swapped} compact dimRow={1} />
-          </div>
-        ))}
-      </div>
+      <BeforeAfter dimRow={1} />
     </div>
   );
 }
@@ -977,7 +982,7 @@ export function PosEncMiddleUnchangedSlide({ uid }: { uid: string }) {
         <strong className="text-[#205089]">giữ nguyên</strong>.
       </div>
 
-      <PosEncSumNetworksSvg swapped highlightRow={1} />
+      <BeforeAfter highlightRow={1} />
     </div>
   );
 }
