@@ -387,7 +387,36 @@ const chapters: LearningTocTrackSeed[] = [
         status: 'available',
         contentStatus: 'published',
       },
-      'modern-transformer-variants',
+      {
+        id: 'decoder-only-and-bottlenecks',
+        title: { en: 'Decoder-only Models and Two Bottlenecks', vi: 'Decoder-only và hai bottleneck' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'modern-transformer-variants',
+        title: { en: 'Design Inside the Block', vi: 'Thiết kế bên trong block' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'mixture-of-experts',
+        title: { en: 'Mixture of Experts', vi: 'Mixture of Experts' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'scaling-and-pre-training',
+        title: { en: 'Scaling and Pre-training', vi: 'Scaling và pre-training' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'post-training-and-reasoning',
+        title: { en: 'Post-training and Reasoning', vi: 'Post-training và reasoning' },
+        status: 'available',
+        contentStatus: 'published',
+      },
     ],
   },
   {
