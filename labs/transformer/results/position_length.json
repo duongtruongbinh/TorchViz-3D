@@ -1,0 +1,295 @@
+{
+ "setup": {
+  "train": 6000,
+  "test": 400,
+  "steps": 900,
+  "d": 48,
+  "layers": 2,
+  "lr": 0.002,
+  "longest_training_sentence": 29,
+  "longest_test_sentence": 42,
+  "examples": [
+   {
+    "french": "la fleur cherche le gâteau . le père noir voit la femme et il la voit . le garçon cherche la reine car il est vert",
+    "correct": "the flower seeks the cake . the father black sees the woman and he her sees . the boy seeks the queen because he is green",
+    "learned": "the flower seeks the cake . the father black sees the woman and he her sees . the boy seeks the queen because he is green",
+    "sine and cosine": "the flower seeks the cake . the father black sees the woman and he her sees . the boy seeks her queen because he is green",
+    "RoPE": "the flower seeks the cake . the father black sees the woman and he her sees . the boy seeks the queen because he is green"
+   },
+   {
+    "french": "le livre regarde la voiture et elle le porte . le grand gâteau ne porte pas la femme et elle ne le regarde pas . la petite femme cherche le livre car il est vert",
+    "correct": "the book watches the car and it it carries . the big cake does carry not the woman and she does it watch not . the small woman seeks the book because it is green",
+    "learned": "the book watches the car and it it carries . the big cake does carry not the woman and she does it watch not . her small woman seeks the book because it is green",
+    "sine and cosine": "the book watches the car and it it carries . the big cake does carry not the woman and she does it watch not . her small woman seeks it book because it is green",
+    "RoPE": "the book watches the car and it it carries . the big cake does carry not the woman and she does it watch not . the small woman seeks the book because it is green"
+   },
+   {
+    "french": "la fleur regarde le chien noir et elle le cherche . le roi blanc cherche la petite reine car il est blanc . le garçon ne cherche pas la reine car il est petit",
+    "correct": "the flower watches the dog black and it it seeks . the king white seeks the small queen because he is white . the boy does seek not the queen because he is small",
+    "learned": "the flower watches the dog black and it it seeks . the king white seeks the small queen because he is white . him boy does seeks not the queen because it is small",
+    "sine and cosine": "the flower watches the dog black and it it seeks . the king white seeks the small queen because he is white . the boy does seek not the queen because he is small",
+    "RoPE": "the flower watches the dog black and she it seeks . the king white seeks the small queen because he is white . the boy does seek not the queen because he is small"
+   },
+   {
+    "french": "le petit père porte la fille et elle ne le porte pas . la reine porte le livre vert car il est grand . la voiture porte le livre noir car elle est grande",
+    "correct": "the small father carries the girl and she does him carry not . the queen carries the book green because it is big . the car carries the book black because it is big",
+    "learned": "the small father carries the girl and she does him carry not . the queen carries the book green because it is big . her car carries the book black because she is big",
+    "sine and cosine": "the small father carries the girl and she does him carry not . the queen carries the book green because it is big . the car carries it book black because she is big",
+    "RoPE": "the small father carries the girl and she does him carry not . the queen carries the book green because it is big . the car carries the book black because it is big"
+   },
+   {
+    "french": "le roi porte la pomme car il est blanc . la petite femme ne voit pas le grand gâteau car elle est noire . la petite pomme ne cherche pas le grand livre car il est grand",
+    "correct": "the king carries the apple because he is white . the small woman does see not the big cake because she is black . the small apple does seek not the big book because it is big",
+    "learned": "the king carries the apple because it is white . the small woman does see not the big cake because it is black . it small apple does seeks not the big book because it is big",
+    "sine and cosine": "the king carries the apple because he is white . the small woman does see not the big cake because she is black . the small apple does seek not the big book because it is big",
+    "RoPE": "the king carries the apple because it is white . the small woman does see not the big cake because she is black . the small apple does seek not the big book because it is big"
+   },
+   {
+    "french": "la petite reine porte le petit livre et elle ne le regarde pas . le petit père cherche la fille et elle ne le porte pas . la femme cherche le garçon",
+    "correct": "the small queen carries the small book and she does it watch not . the small father seeks the girl and she does him carry not . the woman seeks the boy",
+    "learned": "the small queen carries the small book and she does the watch not . the small father seeks the girl and she does him carry not . the woman seek the boy",
+    "sine and cosine": "the small queen carries the small book and she does it watch not . the small father seeks the girl and she does him carry not . her woman seeks him boy",
+    "RoPE": "the small queen carries the small book and she does it watch not . the small father seeks the girl and she does him carry not . the woman seeks the boy"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "variant": "learned",
+   "exact_1_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "exact_2_clauses": {
+    "mean": 98.92,
+    "min": 98.5,
+    "max": 99.5,
+    "seeds": [
+     98.5,
+     99.5,
+     98.75
+    ]
+   },
+   "exact_3_clauses": {
+    "mean": 8.17,
+    "min": 6.25,
+    "max": 11.75,
+    "seeds": [
+     6.25,
+     11.75,
+     6.5
+    ]
+   },
+   "words_3_clauses": {
+    "mean": 93.46,
+    "min": 93.13,
+    "max": 93.93,
+    "seeds": [
+     93.13,
+     93.93,
+     93.32
+    ]
+   },
+   "seconds": {
+    "mean": 30.59,
+    "min": 29.41,
+    "max": 31.35,
+    "seeds": [
+     31.01,
+     31.35,
+     29.41
+    ]
+   },
+   "params": 63160
+  },
+  {
+   "variant": "sine and cosine",
+   "exact_1_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "exact_2_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "exact_3_clauses": {
+    "mean": 15.25,
+    "min": 14.5,
+    "max": 15.75,
+    "seeds": [
+     14.5,
+     15.5,
+     15.75
+    ]
+   },
+   "words_3_clauses": {
+    "mean": 94.12,
+    "min": 93.71,
+    "max": 94.51,
+    "seeds": [
+     93.71,
+     94.15,
+     94.51
+    ]
+   },
+   "seconds": {
+    "mean": 31.5,
+    "min": 28.88,
+    "max": 35.69,
+    "seeds": [
+     29.92,
+     35.69,
+     28.88
+    ]
+   },
+   "params": 60088
+  },
+  {
+   "variant": "RoPE",
+   "exact_1_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "exact_2_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "exact_3_clauses": {
+    "mean": 79.67,
+    "min": 73.5,
+    "max": 83.75,
+    "seeds": [
+     81.75,
+     83.75,
+     73.5
+    ]
+   },
+   "words_3_clauses": {
+    "mean": 99.29,
+    "min": 99.06,
+    "max": 99.44,
+    "seeds": [
+     99.38,
+     99.44,
+     99.06
+    ]
+   },
+   "seconds": {
+    "mean": 37.26,
+    "min": 36.48,
+    "max": 38.22,
+    "seeds": [
+     38.22,
+     37.08,
+     36.48
+    ]
+   },
+   "params": 60088
+  },
+  {
+   "variant": "8 K,V heads for 8 Q heads",
+   "exact_1_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 8.66,
+    "min": 7.23,
+    "max": 9.86,
+    "seeds": [
+     8.89,
+     9.86,
+     7.23
+    ]
+   },
+   "params": 104680,
+   "cache_numbers_per_word": 256
+  },
+  {
+   "variant": "2 K,V heads for 8 Q heads",
+   "exact_1_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 7.99,
+    "min": 6.79,
+    "max": 10.12,
+    "seeds": [
+     7.06,
+     6.79,
+     10.12
+    ]
+   },
+   "params": 92392,
+   "cache_numbers_per_word": 64
+  },
+  {
+   "variant": "1 K,V heads for 8 Q heads",
+   "exact_1_clauses": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 6.76,
+    "min": 6.65,
+    "max": 6.97,
+    "seeds": [
+     6.66,
+     6.97,
+     6.65
+    ]
+   },
+   "params": 90344,
+   "cache_numbers_per_word": 32
+  }
+ ]
+}

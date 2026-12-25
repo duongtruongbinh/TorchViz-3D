@@ -1,0 +1,581 @@
+{
+ "setup": {
+  "train": 12000,
+  "test": 200,
+  "steps": 700,
+  "samples": 10,
+  "options": {
+   "seeks": [
+    [
+     "seeks",
+     0.4
+    ],
+    [
+     "is seeking",
+     0.3
+    ],
+    [
+     "is looking for",
+     0.3
+    ]
+   ],
+   "does_not_seek": [
+    [
+     "does not seek",
+     0.4
+    ],
+    [
+     "is not seeking",
+     0.3
+    ],
+    [
+     "is not looking for",
+     0.3
+    ]
+   ],
+   "car": [
+    [
+     "car",
+     0.7
+    ],
+    [
+     "automobile",
+     0.3
+    ]
+   ],
+   "small": [
+    [
+     "small",
+     0.6
+    ],
+    [
+     "little",
+     0.4
+    ]
+   ]
+  },
+  "params": 241836,
+  "train_seconds": 28.2,
+  "valid_translations_per_sentence": 3.98,
+  "sentences": [
+   {
+    "french": "la fille verte ne cherche pas le grand roi car elle est verte",
+    "valid": {
+     "the green girl does not seek the big king because she is green": 0.4,
+     "the green girl is not seeking the big king because she is green": 0.3,
+     "the green girl is not looking for the big king because she is green": 0.3
+    }
+   },
+   {
+    "french": "la pomme verte cherche le gâteau",
+    "valid": {
+     "the green apple seeks the cake": 0.4,
+     "the green apple is seeking the cake": 0.3,
+     "the green apple is looking for the cake": 0.3
+    }
+   },
+   {
+    "french": "la reine voit le grand livre et il la cherche",
+    "valid": {
+     "the queen sees the big book and it seeks her": 0.4,
+     "the queen sees the big book and it is seeking her": 0.3,
+     "the queen sees the big book and it is looking for her": 0.3
+    }
+   },
+   {
+    "french": "la reine regarde le gâteau car il est petit",
+    "valid": {
+     "the queen watches the cake because it is small": 0.6,
+     "the queen watches the cake because it is little": 0.4
+    }
+   }
+  ],
+  "examples": [
+   {
+    "variant": "greedy",
+    "outputs": [
+     {
+      "the green girl is not seeking the big king because she is green": 10
+     },
+     {
+      "the green apple is looking for the cake": 10
+     },
+     {
+      "the queen sees the big book and it is looking for her": 10
+     },
+     {
+      "the queen watches the cake because it is small": 10
+     }
+    ]
+   },
+   {
+    "variant": "beam 4",
+    "outputs": [
+     {
+      "the green girl is not seeking the big king because she is green": 10
+     },
+     {
+      "the green apple is looking for the cake": 10
+     },
+     {
+      "the queen sees the big book and it seeks her": 10
+     },
+     {
+      "the queen watches the cake because it is small": 10
+     }
+    ]
+   },
+   {
+    "variant": "T 0.5",
+    "outputs": [
+     {
+      "the green girl is not looking for the big king because she is green": 4,
+      "the green girl is not seeking the big king because she is green": 3,
+      "the green girl does not seek the big king because she is green": 3
+     },
+     {
+      "the green apple is looking for the cake": 6,
+      "the green apple is seeking the cake": 4
+     },
+     {
+      "the queen sees the big book and it is looking for her": 5,
+      "the queen sees the big book and it is seeking her": 3,
+      "the queen sees the big book and it seeks her": 2
+     },
+     {
+      "the queen watches the cake because it is small": 8,
+      "the queen watches the cake because it is little": 2
+     }
+    ]
+   },
+   {
+    "variant": "T 1.0",
+    "outputs": [
+     {
+      "the green girl is not looking for the big king because she is green": 3,
+      "the green girl does not seek the big king because she is green": 2,
+      "the green girl is not seeking the big king because she is green": 2,
+      "the green girl seeks the big king because she is green": 1,
+      "the green girl is not looking for the big king because": 1,
+      "the green girl is not looking for the big king dog because she is green": 1
+     },
+     {
+      "the green apple is seeking the cake": 6,
+      "the green apple seeks the cake": 2,
+      "the green apple is for the cake": 1,
+      "the green apple is looking for the cake": 1
+     },
+     {
+      "the queen sees the big book and it seeks her": 6,
+      "the queen sees the big book and it is seeking her": 2,
+      "the queen sees the big book and it is looking for her": 1,
+      "the girl sees the big book and it is looking for her": 1
+     },
+     {
+      "the queen watches the cake because it is small": 8,
+      "the queen watches the cake because it is little": 2
+     }
+    ]
+   },
+   {
+    "variant": "T 1.5",
+    "outputs": [
+     {
+      "the green girl is not seeking the big king because she is green": 2,
+      "the green girl is not looking for the big king because she is green": 2,
+      "the green girl is not seeking small for the big king because she watches him": 1,
+      "the green girl does not seek the big king because she is not seek it is green": 1,
+      "the green girl does not seek it is green king because she is green": 1,
+      "the green girl does not seek it is green carry because white": 1,
+      "the green girl seek the big king because she is green": 1,
+      "the green girl": 1
+     },
+     {
+      "the green apple seeks the cake": 5,
+      "the green apple is looking for the cake": 2,
+      "the green apple is seeking the cake": 1,
+      "the green apple is seeking the": 1,
+      "car the green apple is looking for the cake": 1
+     },
+     {
+      "the queen sees the big book and it is seeking her": 2,
+      "the queen sees the big book and it seeks her": 1,
+      "the queen sees the big sees the big book": 1,
+      "the she sees the big book and it is looking for her": 1,
+      "it looking for the big book and it is the": 1,
+      "the queen sees the big book and it seek her": 1,
+      "the queen sees the he seeks it and it": 1,
+      "her carries the big book and it seek the big flower": 1
+     },
+     {
+      "the queen watches the cake because it is small": 4,
+      "the queen watches the cake because it carries it is little seeks": 1,
+      "the queen watches the cake because it is it is little": 1,
+      "because the queen watches the cake because it": 1,
+      "the queen watches the cake because it is little": 1,
+      "the queen watches small cake because it is small": 1,
+      "the boy watches the carries the cake because it is little flower because it is small": 1
+     }
+    ]
+   },
+   {
+    "variant": "T 1.5, top-k 3",
+    "outputs": [
+     {
+      "the green girl does not seek the big king because she is green": 4,
+      "the green girl is not seeking the big king because she is green": 3,
+      "the green girl is not looking for the big king because she is green": 2,
+      "the green carries the big king because she is green": 1
+     },
+     {
+      "the green apple is seeking the cake": 3,
+      "the green apple is looking for the cake": 3,
+      "the green apple does not seek the cake": 1,
+      "the green apple is seeking the flower": 1,
+      "looking the green apple": 1,
+      "the green apple seeks the cake is looking for the": 1
+     },
+     {
+      "the queen sees the big book and it seeks her": 7,
+      "the queen sees the big book and it is seeking her": 2,
+      "the queen sees the big book and it is looking for her": 1
+     },
+     {
+      "the queen watches the cake because it is little": 5,
+      "the queen watches the cake because it is small": 4,
+      "the queen watches the cake because it is girl": 1
+     }
+    ]
+   },
+   {
+    "variant": "T 1.5, top-p 0.9",
+    "outputs": [
+     {
+      "the green girl does not seek the big king because she is green": 4,
+      "the green girl is not seeking the big king because she is green": 2,
+      "the green girl is not looking for the big king because she is green": 2,
+      "the green girl does not carry the big king because she is green": 1,
+      "the green girl seeks the big king because she is green": 1
+     },
+     {
+      "the green apple is looking for the cake": 4,
+      "the green apple is seeking the cake": 4,
+      "the green apple seeks the cake": 2
+     },
+     {
+      "the queen sees the big book and it is looking for her": 4,
+      "the queen sees the big book and it is seeking her": 3,
+      "the queen sees the big book and it seeks her": 3
+     },
+     {
+      "the queen watches the cake because it is small": 6,
+      "the queen watches the cake because it is little": 4
+     }
+    ]
+   }
+  ]
+ },
+ "rows": [
+  {
+   "variant": "greedy",
+   "valid": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "different": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "seeds": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "different_and_valid": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "seeds": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "most_likely": {
+    "mean": 43.33,
+    "min": 43.0,
+    "max": 44.0,
+    "seeds": [
+     44.0,
+     43.0,
+     43.0
+    ]
+   }
+  },
+  {
+   "variant": "beam 4",
+   "valid": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "different": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "seeds": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "different_and_valid": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0,
+    "seeds": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "most_likely": {
+    "mean": 79.67,
+    "min": 71.5,
+    "max": 88.0,
+    "seeds": [
+     71.5,
+     79.5,
+     88.0
+    ]
+   }
+  },
+  {
+   "variant": "T 0.5",
+   "valid": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "different": {
+    "mean": 3.12,
+    "min": 3.03,
+    "max": 3.21,
+    "seeds": [
+     3.03,
+     3.13,
+     3.21
+    ]
+   },
+   "different_and_valid": {
+    "mean": 3.12,
+    "min": 3.03,
+    "max": 3.21,
+    "seeds": [
+     3.03,
+     3.13,
+     3.21
+    ]
+   },
+   "most_likely": {
+    "mean": 43.05,
+    "min": 41.8,
+    "max": 43.75,
+    "seeds": [
+     43.6,
+     41.8,
+     43.75
+    ]
+   }
+  },
+  {
+   "variant": "T 1.0",
+   "valid": {
+    "mean": 95.82,
+    "min": 95.7,
+    "max": 95.9,
+    "seeds": [
+     95.9,
+     95.85,
+     95.7
+    ]
+   },
+   "different": {
+    "mean": 3.74,
+    "min": 3.72,
+    "max": 3.75,
+    "seeds": [
+     3.72,
+     3.73,
+     3.75
+    ]
+   },
+   "different_and_valid": {
+    "mean": 3.32,
+    "min": 3.31,
+    "max": 3.33,
+    "seeds": [
+     3.31,
+     3.32,
+     3.33
+    ]
+   },
+   "most_likely": {
+    "mean": 39.97,
+    "min": 38.4,
+    "max": 41.35,
+    "seeds": [
+     41.35,
+     40.15,
+     38.4
+    ]
+   }
+  },
+  {
+   "variant": "T 1.5",
+   "valid": {
+    "mean": 48.12,
+    "min": 46.65,
+    "max": 48.95,
+    "seeds": [
+     46.65,
+     48.75,
+     48.95
+    ]
+   },
+   "different": {
+    "mean": 7.71,
+    "min": 7.63,
+    "max": 7.87,
+    "seeds": [
+     7.87,
+     7.65,
+     7.63
+    ]
+   },
+   "different_and_valid": {
+    "mean": 2.54,
+    "min": 2.53,
+    "max": 2.54,
+    "seeds": [
+     2.54,
+     2.54,
+     2.53
+    ]
+   },
+   "most_likely": {
+    "mean": 20.8,
+    "min": 20.4,
+    "max": 21.35,
+    "seeds": [
+     20.65,
+     21.35,
+     20.4
+    ]
+   }
+  },
+  {
+   "variant": "T 1.5, top-k 3",
+   "valid": {
+    "mean": 88.7,
+    "min": 87.3,
+    "max": 90.75,
+    "seeds": [
+     87.3,
+     90.75,
+     88.05
+    ]
+   },
+   "different": {
+    "mean": 4.33,
+    "min": 4.18,
+    "max": 4.45,
+    "seeds": [
+     4.45,
+     4.18,
+     4.37
+    ]
+   },
+   "different_and_valid": {
+    "mean": 3.21,
+    "min": 3.17,
+    "max": 3.27,
+    "seeds": [
+     3.19,
+     3.27,
+     3.17
+    ]
+   },
+   "most_likely": {
+    "mean": 37.43,
+    "min": 36.4,
+    "max": 38.3,
+    "seeds": [
+     36.4,
+     38.3,
+     37.6
+    ]
+   }
+  },
+  {
+   "variant": "T 1.5, top-p 0.9",
+   "valid": {
+    "mean": 99.07,
+    "min": 98.95,
+    "max": 99.25,
+    "seeds": [
+     99.25,
+     98.95,
+     99.0
+    ]
+   },
+   "different": {
+    "mean": 3.43,
+    "min": 3.42,
+    "max": 3.44,
+    "seeds": [
+     3.42,
+     3.44,
+     3.44
+    ]
+   },
+   "different_and_valid": {
+    "mean": 3.34,
+    "min": 3.33,
+    "max": 3.35,
+    "seeds": [
+     3.34,
+     3.33,
+     3.35
+    ]
+   },
+   "most_likely": {
+    "mean": 41.35,
+    "min": 41.25,
+    "max": 41.5,
+    "seeds": [
+     41.5,
+     41.25,
+     41.3
+    ]
+   }
+  }
+ ]
+}

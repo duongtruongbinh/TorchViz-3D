@@ -359,7 +359,7 @@ export const LAB_SLIDES = {
     see: [
       'Không có Encoder, mô hình vẫn dịch đúng',
       'Có cache hay không thì output giống hệt nhau',
-      'Sinh 50 token, cache nhanh hơn khoảng 3 lần. Sinh 500 token, nhanh hơn khoảng 16 lần',
+      'Sinh 50 token, cache nhanh hơn khoảng 3 lần. Sinh 500 token, nhanh hơn khoảng 17 lần',
     ],
   }),
   'lab-position': lab(<>Lab này train trên câu ngắn rồi test trên câu dài hơn, để so sánh các cách ghi <B>vị trí</B>.</>, {

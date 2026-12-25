@@ -1,0 +1,244 @@
+{
+ "setup": {
+  "train": 4000,
+  "test": 400,
+  "steps": 500,
+  "d": 64,
+  "layers": "5, or 2 + 2",
+  "lr": 0.002,
+  "kinds": {
+   "same": 44,
+   "order": 74,
+   "extra": 282
+  },
+  "examples": [
+   {
+    "french": "la fleur porte le petit livre",
+    "correct": "the flower carries the small book",
+    "encoder only": "the flower carries the small book",
+    "encoder + decoder": "the flower carries the small book",
+    "no positions": "the small book carries the flower"
+   },
+   {
+    "french": "la pomme garde le grand livre car elle est petite",
+    "correct": "the apple keeps the big book because it is small",
+    "encoder only": "the apple keeps the big book because it is small",
+    "encoder + decoder": "the apple keeps the big book because it is small",
+    "no positions": "the big book keeps the apple because it is small"
+   },
+   {
+    "french": "la reine cherche le livre car elle est verte",
+    "correct": "the queen seeks the book because she is green",
+    "encoder only": "the queen seeks the book because she is green",
+    "encoder + decoder": "the queen seeks the book because she is green",
+    "no positions": "the queen seeks the book because she is green"
+   },
+   {
+    "french": "le chien porte la petite reine et elle le garde",
+    "correct": "the dog carries the small queen and she keeps it",
+    "encoder only": "the dog carries the small queen and she it keeps",
+    "encoder + decoder": "the dog carries the small queen and she keeps it",
+    "no positions": "the small queen keeps the dog and she carries it"
+   },
+   {
+    "french": "le gâteau ne regarde pas la petite voiture",
+    "correct": "the cake does not watch the small car",
+    "encoder only": "the cake does watch not the small car",
+    "encoder + decoder": "the cake does not watch the small car",
+    "no positions": "the cake does not watch the small car"
+   },
+   {
+    "french": "le livre blanc montre la grande voiture et il ne la garde pas",
+    "correct": "the white book shows the big car and it does not keep it",
+    "encoder only": "the book white shows the big car and it does it keep not",
+    "encoder + decoder": "the white book shows the big car and it does not keep it",
+    "no positions": "the big car does not keep the white book and it shows it"
+   },
+   {
+    "french": "la fille verte ne gardait pas le grand roi et elle le regardera",
+    "correct": "the green girl was not keeping the big king and she will watch him",
+    "encoder only": "the girl green does keeping not the big king and she him watch",
+    "encoder + decoder": "the green girl was not keeping the big king and she will watch him",
+    "no positions": "the big king was keeping the green girl and she will not watch him"
+   },
+   {
+    "french": "le petit garçon cherchait la fleur car elle est blanche",
+    "correct": "the small boy was seeking the flower because it is white",
+    "encoder only": "the small boy seeking the flower because it is white",
+    "encoder + decoder": "the small boy was seeking the flower because it is white",
+    "no positions": "the small boy was seeking the flower because it is white"
+   },
+   {
+    "french": "la pomme verte ne montrait pas le gâteau et il la portera",
+    "correct": "the green apple was not showing the cake and it will carry it",
+    "encoder only": "the apple green does showing not the cake and it it carry",
+    "encoder + decoder": "the green apple was not showing the cake and it will carry it",
+    "no positions": "the cake was not showing the green apple and it will carry it"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "variant": "encoder only",
+   "exact": {
+    "mean": 11.0,
+    "min": 11.0,
+    "max": 11.0,
+    "seeds": [
+     11.0,
+     11.0,
+     11.0
+    ]
+   },
+   "same": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "order": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "extra": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "seconds": {
+    "mean": 28.37,
+    "min": 25.96,
+    "max": 32.16,
+    "seeds": [
+     32.16,
+     26.99,
+     25.96
+    ]
+   },
+   "params": 256177
+  },
+  {
+   "variant": "encoder + decoder",
+   "exact": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "same": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "order": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "extra": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "seconds": {
+    "mean": 24.22,
+    "min": 23.21,
+    "max": 25.84,
+    "seeds": [
+     23.62,
+     23.21,
+     25.84
+    ]
+   },
+   "params": 243121
+  },
+  {
+   "variant": "no positions",
+   "exact": {
+    "mean": 33.75,
+    "min": 32.5,
+    "max": 36.25,
+    "seeds": [
+     36.25,
+     32.5,
+     32.5
+    ]
+   },
+   "same": {
+    "mean": 43.94,
+    "min": 38.64,
+    "max": 47.73,
+    "seeds": [
+     47.73,
+     45.45,
+     38.64
+    ]
+   },
+   "order": {
+    "mean": 38.74,
+    "min": 35.14,
+    "max": 40.54,
+    "seeds": [
+     40.54,
+     35.14,
+     40.54
+    ]
+   },
+   "extra": {
+    "mean": 30.85,
+    "min": 29.43,
+    "max": 33.33,
+    "seeds": [
+     33.33,
+     29.79,
+     29.43
+    ]
+   },
+   "seconds": {
+    "mean": 24.1,
+    "min": 21.78,
+    "max": 25.65,
+    "seeds": [
+     24.86,
+     25.65,
+     21.78
+    ]
+   },
+   "params": 243121
+  }
+ ]
+}

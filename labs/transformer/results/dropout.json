@@ -1,0 +1,308 @@
+{
+ "setup": {
+  "train": 200,
+  "test": 400,
+  "steps": 400,
+  "d": 64,
+  "layers": "2 + 2",
+  "lr": 0.002
+ },
+ "rows": [
+  {
+   "variant": "dropout 0, smoothing 0",
+   "train_loss": {
+    "mean": 0.01,
+    "min": 0.01,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.01,
+     0.01
+    ]
+   },
+   "train_exact": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "test_loss": {
+    "mean": 0.06,
+    "min": 0.05,
+    "max": 0.07,
+    "seeds": [
+     0.07,
+     0.05,
+     0.07
+    ]
+   },
+   "test_exact": {
+    "mean": 81.58,
+    "min": 78.0,
+    "max": 87.0,
+    "seeds": [
+     79.75,
+     87.0,
+     78.0
+    ]
+   },
+   "confidence_when_right": {
+    "mean": 98.42,
+    "min": 98.33,
+    "max": 98.5,
+    "seeds": [
+     98.5,
+     98.43,
+     98.33
+    ]
+   },
+   "confidence_when_wrong": {
+    "mean": 79.56,
+    "min": 78.53,
+    "max": 80.47,
+    "seeds": [
+     79.68,
+     78.53,
+     80.47
+    ]
+   },
+   "seconds": {
+    "mean": 25.79,
+    "min": 23.55,
+    "max": 28.59,
+    "seeds": [
+     28.59,
+     23.55,
+     25.23
+    ]
+   },
+   "params": 241191
+  },
+  {
+   "variant": "dropout 0.1, smoothing 0",
+   "train_loss": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0,
+    "seeds": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "train_exact": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "test_loss": {
+    "mean": 0.03,
+    "min": 0.02,
+    "max": 0.03,
+    "seeds": [
+     0.03,
+     0.02,
+     0.02
+    ]
+   },
+   "test_exact": {
+    "mean": 92.17,
+    "min": 89.5,
+    "max": 93.75,
+    "seeds": [
+     89.5,
+     93.25,
+     93.75
+    ]
+   },
+   "confidence_when_right": {
+    "mean": 99.14,
+    "min": 99.13,
+    "max": 99.15,
+    "seeds": [
+     99.13,
+     99.15,
+     99.14
+    ]
+   },
+   "confidence_when_wrong": {
+    "mean": 78.93,
+    "min": 74.93,
+    "max": 82.48,
+    "seeds": [
+     82.48,
+     74.93,
+     79.38
+    ]
+   },
+   "seconds": {
+    "mean": 38.89,
+    "min": 37.72,
+    "max": 39.65,
+    "seeds": [
+     39.3,
+     39.65,
+     37.72
+    ]
+   },
+   "params": 241191
+  },
+  {
+   "variant": "dropout 0.3, smoothing 0",
+   "train_loss": {
+    "mean": 0.01,
+    "min": 0.0,
+    "max": 0.01,
+    "seeds": [
+     0.01,
+     0.0,
+     0.0
+    ]
+   },
+   "train_exact": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "test_loss": {
+    "mean": 0.03,
+    "min": 0.02,
+    "max": 0.04,
+    "seeds": [
+     0.04,
+     0.02,
+     0.02
+    ]
+   },
+   "test_exact": {
+    "mean": 90.33,
+    "min": 86.75,
+    "max": 92.5,
+    "seeds": [
+     86.75,
+     91.75,
+     92.5
+    ]
+   },
+   "confidence_when_right": {
+    "mean": 99.0,
+    "min": 98.97,
+    "max": 99.03,
+    "seeds": [
+     98.97,
+     99.01,
+     99.03
+    ]
+   },
+   "confidence_when_wrong": {
+    "mean": 74.36,
+    "min": 70.06,
+    "max": 79.86,
+    "seeds": [
+     79.86,
+     70.06,
+     73.16
+    ]
+   },
+   "seconds": {
+    "mean": 37.44,
+    "min": 36.34,
+    "max": 38.3,
+    "seeds": [
+     36.34,
+     38.3,
+     37.68
+    ]
+   },
+   "params": 241191
+  },
+  {
+   "variant": "dropout 0, smoothing 0.1",
+   "train_loss": {
+    "mean": 0.11,
+    "min": 0.11,
+    "max": 0.11,
+    "seeds": [
+     0.11,
+     0.11,
+     0.11
+    ]
+   },
+   "train_exact": {
+    "mean": 100.0,
+    "min": 100.0,
+    "max": 100.0,
+    "seeds": [
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "test_loss": {
+    "mean": 0.18,
+    "min": 0.16,
+    "max": 0.18,
+    "seeds": [
+     0.18,
+     0.16,
+     0.18
+    ]
+   },
+   "test_exact": {
+    "mean": 81.92,
+    "min": 77.75,
+    "max": 87.0,
+    "seeds": [
+     81.0,
+     87.0,
+     77.75
+    ]
+   },
+   "confidence_when_right": {
+    "mean": 87.47,
+    "min": 87.44,
+    "max": 87.49,
+    "seeds": [
+     87.44,
+     87.49,
+     87.48
+    ]
+   },
+   "confidence_when_wrong": {
+    "mean": 60.68,
+    "min": 56.78,
+    "max": 62.7,
+    "seeds": [
+     62.7,
+     56.78,
+     62.56
+    ]
+   },
+   "seconds": {
+    "mean": 23.57,
+    "min": 22.31,
+    "max": 25.22,
+    "seeds": [
+     22.31,
+     23.19,
+     25.22
+    ]
+   },
+   "params": 241191
+  }
+ ]
+}
