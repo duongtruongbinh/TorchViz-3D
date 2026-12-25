@@ -3,12 +3,16 @@ import {
   EmbeddingPipelineAnchor,
   LinearActivationBox,
 } from './EmbeddingVisuals';
+import { FR_VOCAB, PE_TOY_BASE } from './transformerNumbers.ts';
 import {
   DARK_INK,
   DEEP_BLUE,
   MUTED,
   SA_WORD_COLORS,
 } from './shared';
+
+// dims 2 and 3 of the 4-dimensional toy: pos / base^(2/4)
+const TOY_WAVE = PE_TOY_BASE ** 0.5;
 
 // Node 4 Slide 1: Stop at swapping words and posing the question (2 bold black swapped sentences)
 export function PosEncOrderProblemSlide({ uid }: { uid: string }) {
@@ -52,7 +56,7 @@ function PosEncNetworksSvg({
     if (highlightDim === undefined) return true;
     return Array.isArray(highlightDim) ? highlightDim.includes(d) : highlightDim === d;
   };
-  const vocab = ['Je', 'suis', 'étudiant', '<EOS>'] as const;
+  const vocab = FR_VOCAB;
   const peColors = ['#16A34A', '#EA580C', '#2563EB', '#DC2626'] as const;
 
   const copies: ReadonlyArray<{
@@ -60,20 +64,20 @@ function PosEncNetworksSvg({
     activeIdx: number;
     vals: readonly [string, string, string, string];
   }> = [
-    { token: 'Je', activeIdx: 0, vals: ['0.2', '−0.1', '1.2', '−0.4'] },
-    { token: 'suis', activeIdx: 1, vals: ['1.1', '0.6', '−1.3', '0.9'] },
-    { token: 'étudiant', activeIdx: 2, vals: ['−0.2', '−0.9', '0.9', '0.2'] },
+    { token: 'Je', activeIdx: 1, vals: ['0.2', '−0.1', '1.2', '−0.4'] },
+    { token: 'suis', activeIdx: 2, vals: ['1.1', '0.6', '−1.3', '0.9'] },
+    { token: 'étudiant', activeIdx: 0, vals: ['−0.2', '−0.9', '0.9', '0.2'] },
   ];
 
   const cardW = showPosSlots ? 404 : 304;
   const viewW = showPosSlots ? 420 : 320;
 
-  const renderHorizontalNet = (copy: (typeof copies)[number], yOffset: number) => {
+  const renderHorizontalNet = (copy: (typeof copies)[number], posIdx: number, yOffset: number) => {
     const rowY = (i: number) => yOffset + 12 + i * 24;
-    const tokenLit = highlightTokenIdx === undefined || highlightTokenIdx === copy.activeIdx;
+    const tokenLit = highlightTokenIdx === undefined || highlightTokenIdx === posIdx;
     return (
       <g key={copy.token} opacity={tokenLit ? 1 : 0.25}>
-        <rect x="44" y={yOffset - 2} width={cardW} height="104" rx="12" fill="#FFFFFF" stroke={highlightTokenIdx === copy.activeIdx ? DEEP_BLUE : '#E2E8F0'} strokeWidth={highlightTokenIdx === copy.activeIdx ? 2 : 1.3} />
+        <rect x="44" y={yOffset - 2} width={cardW} height="104" rx="12" fill="#FFFFFF" stroke={highlightTokenIdx === posIdx ? DEEP_BLUE : '#E2E8F0'} strokeWidth={highlightTokenIdx === posIdx ? 2 : 1.3} />
 
         {/* Full connections: 4 inputs -> 4 Linear boxes */}
         {vocab.map((lbl, i) =>
@@ -142,13 +146,13 @@ function PosEncNetworksSvg({
           const cy = rowY(j) + 2;
           const dimIdx = j as 0 | 1 | 2 | 3;
           const dimLit = isDimLit(dimIdx);
-          const filledVal = fillDimValues?.[dimIdx]?.[copy.activeIdx];
-          const tintBgs = ['#F0FDF4', '#FFF7ED', '#EFF6FF', '#FEF2F2'] as const;
+          const filledVal = fillDimValues?.[dimIdx]?.[posIdx];
+          const tintBgs = ['#DDF5E5', '#FDE9D7', '#DFE9FD', '#FBE0E0'] as const;
           return (
             <g key={`${copy.token}-out-${j}`}>
               <LinearActivationBox cx={232} cy={cy} size={19} stroke={DEEP_BLUE} />
               <line x1="244" y1={cy} x2="278" y2={cy} stroke={DEEP_BLUE} strokeWidth="1.4" />
-              <rect x="282" y={cy - 9} width="54" height="18" rx="4.5" fill="#EFF6FF" stroke={DEEP_BLUE} strokeWidth="1.4" />
+              <rect x="280" y={cy - 10} width="58" height="20" rx="9" fill="#E3EEFA" />
               <text x="309" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={DEEP_BLUE} fontFamily="monospace">
                 {val}
               </text>
@@ -164,8 +168,8 @@ function PosEncNetworksSvg({
                     height="18"
                     rx="4.5"
                     fill={filledVal ? tintBgs[j] : '#FFFFFF'}
-                    stroke={peColors[j]}
-                    strokeWidth={highlightDim !== undefined && dimLit ? 2.2 : 1.8}
+                    stroke={filledVal ? 'none' : peColors[j]}
+                    strokeWidth="1.8"
                   />
                   {filledVal && (
                     <text
@@ -192,7 +196,7 @@ function PosEncNetworksSvg({
   return (
     <svg
       viewBox={`36 0 ${viewW} ${showRepeatRow ? 514 : 364}`}
-      className={showPosSlots ? 'w-full max-w-2xl mx-auto h-auto' : 'w-full max-w-lg mx-auto h-auto'}
+      className={showPosSlots ? 'w-full max-w-lg mx-auto h-auto' : 'w-full max-w-lg mx-auto h-auto'}
       role="img"
       aria-label={showPosSlots ? 'Ba mạng Token Embedding 4 đầu vào 4 đầu ra cộng thêm ô Positional Encoding' : 'Ba mạng Token Embedding 4 đầu vào 4 đầu ra chạy theo flow ngang'}
     >
@@ -203,7 +207,7 @@ function PosEncNetworksSvg({
         <text x="408" y="16" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={DEEP_BLUE}>Pos Enc</text>
       )}
 
-      {copies.map((copy, idx) => renderHorizontalNet(copy, 26 + idx * 114))}
+      {copies.map((copy, idx) => renderHorizontalNet(copy, idx, 26 + idx * 114))}
 
       {showRepeatRow && (
         <g>
@@ -211,7 +215,7 @@ function PosEncNetworksSvg({
           {(() => {
             const yOffset = 398;
             const rowY = (i: number) => yOffset + 12 + i * 24;
-            const repVals: readonly [string, string, string, string] = ['0.91', '0.41', '−0.04', '1.00'];
+            const repVals: readonly [string, string, string, string] = ['0.91', '0.41', '0.04', '1.00'];
             const repEmb: readonly [string, string, string, string] = ['0.2', '−0.1', '1.2', '−0.4'];
             return (
               <g>
@@ -248,18 +252,18 @@ function PosEncNetworksSvg({
                 {repEmb.map((val, j) => {
                   const cy = rowY(j) + 2;
                   const dimLit = j === 0;
-                  const tintBgs = ['#F0FDF4', '#FFF7ED', '#EFF6FF', '#FEF2F2'] as const;
+                  const tintBgs = ['#DDF5E5', '#FDE9D7', '#DFE9FD', '#FBE0E0'] as const;
                   return (
                     <g key={`rep-out-${j}`}>
                       <LinearActivationBox cx={232} cy={cy} size={19} stroke={DEEP_BLUE} />
                       <line x1="244" y1={cy} x2="278" y2={cy} stroke={DEEP_BLUE} strokeWidth="1.4" />
-                      <rect x="282" y={cy - 9} width="54" height="18" rx="4.5" fill="#EFF6FF" stroke={DEEP_BLUE} strokeWidth="1.4" />
+                      <rect x="280" y={cy - 10} width="58" height="20" rx="9" fill="#E3EEFA" />
                       <text x="309" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={DEEP_BLUE} fontFamily="monospace">
                         {val}
                       </text>
                       <g opacity={dimLit ? 1 : 0.25}>
                         <text x="358" y={cy + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DARK_INK}>+</text>
-                        <rect x="380" y={cy - 9} width="56" height="18" rx="4.5" fill={tintBgs[j]} stroke={peColors[j]} strokeWidth={dimLit ? 2.2 : 1.8} />
+                        <rect x="379" y={cy - 10} width="58" height="20" rx="9" fill={tintBgs[j]} />
                         <text x="408" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="800" fill={peColors[j]} fontFamily="monospace">
                           {repVals[j]}
                         </text>
@@ -331,8 +335,8 @@ function PosEncWavesSvg({
     yMid: number;
     fn: (pos: number) => number;
   }> = [
-    { dim: 3, label: 'dim 3 · cos', color: '#DC2626', tint: '#FEF2F2', yMid: 52, fn: (p) => Math.cos(p / 3.2) },
-    { dim: 2, label: 'dim 2 · sin', color: '#2563EB', tint: '#EFF6FF', yMid: 126, fn: (p) => Math.sin(p / 3.2) },
+    { dim: 3, label: 'dim 3 · cos', color: '#DC2626', tint: '#FEF2F2', yMid: 52, fn: (p) => Math.cos(p / TOY_WAVE) },
+    { dim: 2, label: 'dim 2 · sin', color: '#2563EB', tint: '#EFF6FF', yMid: 126, fn: (p) => Math.sin(p / TOY_WAVE) },
     { dim: 1, label: 'dim 1 · cos', color: '#EA580C', tint: '#FFF7ED', yMid: 200, fn: (p) => Math.cos(p / 1) },
     { dim: 0, label: 'dim 0 · sin', color: '#16A34A', tint: '#F0FDF4', yMid: 274, fn: (p) => Math.sin(p / 1) },
   ];
@@ -499,7 +503,7 @@ function PosEncWavesSvg({
                 <line x1={repeatX1} y1={repeatY} x2={repeatX2} y2={repeatY} stroke="#16A34A" strokeWidth="1.8" strokeDasharray="5 3" />
                 <circle cx={repeatX1} cy={repeatY} r="5" fill="#16A34A" stroke="#FFFFFF" strokeWidth="2" />
                 <circle cx={repeatX2} cy={repeatY} r="5" fill="#16A34A" stroke="#FFFFFF" strokeWidth="2" />
-                <rect x={(repeatX1 + repeatX2) / 2 - 42} y={repeatY - 22} width="84" height="18" rx="5" fill="#F0FDF4" stroke="#16A34A" strokeWidth="1.3" />
+                <rect x={(repeatX1 + repeatX2) / 2 - 50} y={repeatY - 22} width="100" height="18" rx="5" fill="#F0FDF4" stroke="#16A34A" strokeWidth="1.3" />
                 <text x={(repeatX1 + repeatX2) / 2} y={repeatY - 9.5} textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#16A34A" fontFamily="monospace">
                   y ≈ 0.91 (lặp)
                 </text>
@@ -519,20 +523,20 @@ export function PosEncSinCosSlide({ uid }: { uid: string }) {
       <EmbeddingPipelineAnchor uid={uid} active="pos-enc" />
 
       <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Cách phổ biến nhất để tạo giá trị vị trí là dùng các hàm tuần hoàn{' '}
-        <strong className="text-[#205089]">Sin</strong> và <strong className="text-[#205089]">Cos</strong> với tần số khác nhau
-        cho từng chiều.
+        Giá trị vị trí lấy từ các hàm <strong className="text-[#205089]">Sin</strong> và{' '}
+        <strong className="text-[#205089]">Cos</strong>, mỗi cặp chiều một tần số. Ví dụ 4 chiều này dùng cơ số 10 cho dễ
+        nhìn; <strong className="text-[#205089]">bài báo gốc dùng 10000</strong>.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots />
         </div>
         <div className="space-y-4">
           <PosEncWavesSvg />
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm sm:text-base text-[#030509]">
-            <InlineMath formula="PE_{(pos, 2i)} = \sin\!\left(\frac{pos}{10000^{2i/d}}\right)" />
-            <InlineMath formula="PE_{(pos, 2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d}}\right)" />
+            <InlineMath formula="PE_{(pos, 2i)} = \sin\!\left(\frac{pos}{10^{2i/d}}\right)" />
+            <InlineMath formula="PE_{(pos, 2i+1)} = \cos\!\left(\frac{pos}{10^{2i/d}}\right)" />
           </div>
         </div>
       </div>
@@ -558,7 +562,7 @@ export function PosEncFreqIntroSlide({ uid }: { uid: string }) {
         <InlineMath formula="-1" /> đến <InlineMath formula="+1" />) tương ứng với từng chiều của vector.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots />
         </div>
@@ -581,7 +585,7 @@ export function PosEncXAxisIntroSlide({ uid }: { uid: string }) {
         <strong className="text-[#205089]">vị trí của từng từ</strong> trong câu (<InlineMath formula="pos = 0, 1, 2, \dots" />).
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots />
         </div>
@@ -607,7 +611,7 @@ export function PosEncGreenExampleSlide({ uid }: { uid: string }) {
         <strong className="text-[#16A34A] font-mono">0.91</strong>.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots highlightDim={0} fillDimValues={{ 0: PE_FILLED_ALL[0] }} />
         </div>
@@ -632,7 +636,7 @@ export function PosEncOrangeExampleSlide({ uid }: { uid: string }) {
         <strong className="text-[#EA580C] font-mono">−0.42</strong>.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg
             showPosSlots
@@ -659,7 +663,7 @@ export function PosEncFillRemainingSlide({ uid }: { uid: string }) {
         <strong className="text-[#DC2626]">đỏ</strong>) để điền đầy đủ toàn bộ bảng vị trí.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots highlightDim={[2, 3]} fillDimValues={PE_FILLED_ALL} />
         </div>
@@ -682,7 +686,7 @@ export function PosEncToken0SliceSlide({ uid }: { uid: string }) {
         là <strong className="text-[#205089]">4 tọa độ y</strong> tại <InlineMath formula="pos = 0" />.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots highlightTokenIdx={0} fillDimValues={PE_FILLED_ALL} />
         </div>
@@ -705,7 +709,7 @@ export function PosEncAllTokensSliceSlide({ uid }: { uid: string }) {
         của <strong className="text-[#205089]">"suis"</strong> và <strong className="text-[#205089]">"étudiant"</strong>.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots fillDimValues={PE_FILLED_ALL} />
         </div>
@@ -724,14 +728,11 @@ export function PosEncRepeatNoteSlide({ uid }: { uid: string }) {
       <EmbeddingPipelineAnchor uid={uid} active="pos-enc" />
 
       <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Vì sóng <strong className="text-[#205089]">Sin</strong> và <strong className="text-[#205089]">Cos</strong> có tính{' '}
-        <strong className="text-[#205089]">tuần hoàn</strong>, khi câu đủ dài, hai vị trí nguyên khác nhau (ví dụ{' '}
-        <strong className="text-[#16A34A] font-mono">pos = 2</strong> và{' '}
-        <strong className="text-[#16A34A] font-mono">pos = 20</strong>) vẫn có thể nhận giá trị gần như trùng nhau trên một
-        chiều sóng (<strong className="text-[#16A34A] font-mono">≈ 0.91</strong>).
+        Sin và Cos <strong className="text-[#205089]">tuần hoàn</strong>, nên hai vị trí cách xa nhau có thể gần trùng giá trị
+        trên một chiều, như <strong className="text-[#16A34A]">vị trí 2 và 20</strong> cùng xấp xỉ 0.91.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots highlightDim={0} fillDimValues={PE_FILLED_ALL} showRepeatRow />
         </div>
@@ -754,7 +755,7 @@ export function PosEncWiderWavesSlide({ uid }: { uid: string }) {
         <strong className="text-[#205089]">giãn rộng hơn</strong> (chu kỳ dài hơn, ít lặp lại hơn).
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots highlightDim={[2, 3]} fillDimValues={PE_FILLED_ALL} />
         </div>
@@ -777,7 +778,7 @@ export function PosEncUniqueSequenceSlide({ uid }: { uid: string }) {
         có một <strong className="text-[#205089]">chuỗi giá trị vị trí duy nhất</strong>.
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] items-center gap-6 px-1 max-w-6xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <div>
           <PosEncNetworksSvg showPosSlots fillDimValues={PE_FILLED_ALL} />
         </div>
@@ -805,9 +806,9 @@ export function PosEncSumNetworksSvg({
   plainPos?: boolean; // one calm colour for all Pos Enc blocks (the Self-Attention slides)
   fadeInputs?: boolean; // fade everything left of '=' so only the Input Vector stands out
 }) {
-  const vocab = ['Je', 'suis', 'étudiant', '<EOS>'] as const;
+  const vocab = FR_VOCAB;
   const peColors = plainPos ? ([DEEP_BLUE, DEEP_BLUE, DEEP_BLUE, DEEP_BLUE] as const) : (['#16A34A', '#EA580C', '#2563EB', '#DC2626'] as const);
-  const tintBgs = plainPos ? (['#EFF6FF', '#EFF6FF', '#EFF6FF', '#EFF6FF'] as const) : (['#F0FDF4', '#FFF7ED', '#EFF6FF', '#FEF2F2'] as const);
+  const tintBgs = plainPos ? (['#EFF6FF', '#EFF6FF', '#EFF6FF', '#EFF6FF'] as const) : (['#DDF5E5', '#FDE9D7', '#DFE9FD', '#FBE0E0'] as const);
 
   const peByPos: readonly [
     readonly [string, string, string, string],
@@ -826,14 +827,14 @@ export function PosEncSumNetworksSvg({
     sum: readonly [string, string, string, string];
   }> = swapped
     ? [
-        { token: 'étudiant', activeIdx: 2, emb: ['−0.2', '−0.9', '0.9', '0.2'], sum: ['−0.20', '0.10', '0.90', '1.20'] },
-        { token: 'suis', activeIdx: 1, emb: ['1.1', '0.6', '−1.3', '0.9'], sum: ['1.94', '1.14', '−0.99', '1.85'] },
-        { token: 'Je', activeIdx: 0, emb: ['0.2', '−0.1', '1.2', '−0.4'], sum: ['1.11', '−0.52', '1.79', '0.41'] },
+        { token: 'étudiant', activeIdx: 0, emb: ['−0.2', '−0.9', '0.9', '0.2'], sum: ['−0.20', '0.10', '0.90', '1.20'] },
+        { token: 'suis', activeIdx: 2, emb: ['1.1', '0.6', '−1.3', '0.9'], sum: ['1.94', '1.14', '−0.99', '1.85'] },
+        { token: 'Je', activeIdx: 1, emb: ['0.2', '−0.1', '1.2', '−0.4'], sum: ['1.11', '−0.52', '1.79', '0.41'] },
       ]
     : [
-        { token: 'Je', activeIdx: 0, emb: ['0.2', '−0.1', '1.2', '−0.4'], sum: ['0.20', '0.90', '1.20', '0.60'] },
-        { token: 'suis', activeIdx: 1, emb: ['1.1', '0.6', '−1.3', '0.9'], sum: ['1.94', '1.14', '−0.99', '1.85'] },
-        { token: 'étudiant', activeIdx: 2, emb: ['−0.2', '−0.9', '0.9', '0.2'], sum: ['0.71', '−1.32', '1.49', '1.01'] },
+        { token: 'Je', activeIdx: 1, emb: ['0.2', '−0.1', '1.2', '−0.4'], sum: ['0.20', '0.90', '1.20', '0.60'] },
+        { token: 'suis', activeIdx: 2, emb: ['1.1', '0.6', '−1.3', '0.9'], sum: ['1.94', '1.14', '−0.99', '1.85'] },
+        { token: 'étudiant', activeIdx: 0, emb: ['−0.2', '−0.9', '0.9', '0.2'], sum: ['0.71', '−1.32', '1.49', '1.01'] },
       ];
 
   return (
@@ -907,14 +908,14 @@ export function PosEncSumNetworksSvg({
                 <g key={`${copy.token}-sum-out-${j}`}>
                   <LinearActivationBox cx={232} cy={cy} size={19} stroke={DEEP_BLUE} />
                   <line x1="244" y1={cy} x2="278" y2={cy} stroke={DEEP_BLUE} strokeWidth="1.4" />
-                  <rect x="282" y={cy - 9} width="54" height="18" rx="4.5" fill="#EFF6FF" stroke={DEEP_BLUE} strokeWidth="1.4" />
+                  <rect x="280" y={cy - 10} width="58" height="20" rx="9" fill="#E3EEFA" />
                   <text x="309" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={DEEP_BLUE} fontFamily="monospace">
                     {val}
                   </text>
                   <text x="358" y={cy + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DARK_INK}>
                     +
                   </text>
-                  <rect x="380" y={cy - 9} width="56" height="18" rx="4.5" fill={tintBgs[j]} stroke={peColors[j]} strokeWidth="1.8" />
+                  <rect x="379" y={cy - 10} width="58" height="20" rx="9" fill={tintBgs[j]} />
                   <text x="408" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="800" fill={peColors[j]} fontFamily="monospace">
                     {peVals[j]}
                   </text>
@@ -931,7 +932,7 @@ export function PosEncSumNetworksSvg({
                     <text x="458" y={cy + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DEEP_BLUE}>
                       =
                     </text>
-                    <rect x="480" y={cy - 9} width="64" height="18" rx="4.5" fill={wordColors ? SA_WORD_COLORS[posIdx].fill : '#EFF6FF'} stroke={wordColors ? SA_WORD_COLORS[posIdx].stroke : DEEP_BLUE} strokeWidth="1.8" />
+                    <rect x="478" y={cy - 10} width="68" height="20" rx="9" fill={wordColors ? SA_WORD_COLORS[posIdx].fill : '#D3E3F5'} />
                     <text x="512" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="800" fill={wordColors ? SA_WORD_COLORS[posIdx].text : DEEP_BLUE} fontFamily="monospace">
                       {val}
                     </text>
@@ -1024,8 +1025,8 @@ export function PosEncFlowWrapupSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-8">
       <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Vậy là ta đã hoàn tất toàn bộ luồng <strong className="text-[#205089]">Embedding</strong> — chuyển câu đầu vào thành
-        ma trận <InlineMath formula="X \in \mathbb{R}^{n \times d}" /> sẵn sàng đưa vào{' '}
+        Vậy là ta đã hoàn tất toàn bộ luồng <strong className="text-[#205089]">Embedding</strong>. Câu đầu vào giờ là
+        ma trận <InlineMath formula="X \in \mathbb{R}^{n \times d}" />, sẵn sàng đưa vào{' '}
         <strong className="text-[#205089]">Transformer</strong>.
       </div>
 

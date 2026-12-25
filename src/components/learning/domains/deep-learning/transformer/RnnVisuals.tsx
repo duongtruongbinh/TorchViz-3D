@@ -17,7 +17,7 @@ export function IntroProseSlide({ assetPath }: { assetPath?: string }) {
         <p>
           Từ các <strong className="text-[#205089]">LLM</strong> quen thuộc như ChatGPT, Claude, Gemini đến thế hệ{' '}
           <strong className="text-[#205089]">Chatbot</strong> và <strong className="text-[#205089]">AI Agent</strong> có thể tự
-          lập kế hoạch, gọi công cụ và giải quyết tác vụ nhiều bước — hầu hết các hệ thống AI phổ biến hiện nay đều chạy trên một
+          lập kế hoạch, gọi công cụ và giải quyết tác vụ nhiều bước. Hầu hết các hệ thống AI phổ biến hiện nay đều chạy trên một
           kiến trúc nền tảng chung: <strong className="text-[#205089]">Transformer</strong>.
         </p>
         <p>
@@ -110,9 +110,9 @@ function RnnUnrolledSvg({
       yOffset: number;
       muted?: boolean;
     }> = [
-      { x: 350, inLabel: 'xₜ₋₂', outLabel: 'oₜ₋₁', scale: 1.12, yOffset: 8 },
-      { x: 520, inLabel: 'xₜ₋₁', outLabel: 'oₜ', scale: 0.94, yOffset: -8 },
-      { x: 656, inLabel: 'xₜ', outLabel: 'oₜ₊₁', scale: 0.72, yOffset: -22, muted: true },
+      { x: 350, inLabel: 'xₜ₋₂', outLabel: 'oₜ₋₂', scale: 1.12, yOffset: 8 },
+      { x: 520, inLabel: 'xₜ₋₁', outLabel: 'oₜ₋₁', scale: 0.94, yOffset: -8 },
+      { x: 656, inLabel: 'xₜ', outLabel: 'oₜ', scale: 0.72, yOffset: -22, muted: true },
     ];
 
     return (
@@ -174,7 +174,7 @@ function RnnUnrolledSvg({
 
   const unrolledXs = [330, 500, 670];
   const inLabels = ['xₜ₋₂', 'xₜ₋₁', 'xₜ'];
-  const outLabels = ['oₜ₋₁', 'oₜ', 'oₜ₊₁'];
+  const outLabels = ['oₜ₋₂', 'oₜ₋₁', 'oₜ'];
 
   return (
     <svg viewBox="0 0 740 270" className="w-full max-w-4xl mx-auto h-auto" role="img" aria-label="Sơ đồ trải phẳng mạng hồi quy RNN theo thời gian">
@@ -592,13 +592,13 @@ export function RnnParallelizationSlide({ uid }: { uid: string }) {
 
             {/* Gate pills */}
             <rect x="64" y="128" width="64" height="20" rx="5" fill="#FEF08A" />
-            <text x="96" y="142" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={DARK_INK}>forget gate</text>
+            <text x="96" y="142" textAnchor="middle" fontSize="10" fontWeight="700" fill={DARK_INK}>forget gate</text>
 
-            <rect x="136" y="128" width="56" height="20" rx="5" fill="#FEF08A" />
-            <text x="164" y="142" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={DARK_INK}>input gate</text>
+            <rect x="132" y="128" width="64" height="20" rx="5" fill="#FEF08A" />
+            <text x="164" y="142" textAnchor="middle" fontSize="10" fontWeight="700" fill={DARK_INK}>input gate</text>
 
-            <rect x="248" y="128" width="60" height="20" rx="5" fill="#FEF08A" />
-            <text x="278" y="142" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={DARK_INK}>output gate</text>
+            <rect x="244" y="128" width="68" height="20" rx="5" fill="#FEF08A" />
+            <text x="278" y="142" textAnchor="middle" fontSize="10" fontWeight="700" fill={DARK_INK}>output gate</text>
 
             {/* Tanh boxes */}
             <rect x="198" y="128" width="36" height="20" rx="4" fill="#FFFFFF" stroke={DARK_INK} strokeWidth="1.6" />
@@ -667,10 +667,10 @@ export function RnnParallelizationSlide({ uid }: { uid: string }) {
 
             {/* Gate pills */}
             <rect x="118" y="128" width="64" height="20" rx="5" fill="#FEF08A" />
-            <text x="150" y="142" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={DARK_INK}>reset gate</text>
+            <text x="150" y="142" textAnchor="middle" fontSize="10" fontWeight="700" fill={DARK_INK}>reset gate</text>
 
             <rect x="192" y="128" width="68" height="20" rx="5" fill="#FEF08A" />
-            <text x="226" y="142" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={DARK_INK}>update gate</text>
+            <text x="226" y="142" textAnchor="middle" fontSize="10" fontWeight="700" fill={DARK_INK}>update gate</text>
 
             {/* Tanh box */}
             <rect x="302" y="128" width="36" height="20" rx="4" fill="#FFFFFF" stroke={DARK_INK} strokeWidth="1.6" />
@@ -738,7 +738,7 @@ export function RnnToTransformerBridgeSlide({ uid }: { uid: string }) {
       </div>
 
       <div className="max-w-3xl mx-auto space-y-5">
-        {rows.map((row) => (
+        {rows.map((row, i) => (
           <div
             key={row.category}
             className="grid grid-cols-1 md:grid-cols-[100px_165px_36px_1fr] gap-3 items-center border-b border-[#E2E8F0] pb-4 last:border-b-0"
@@ -747,9 +747,9 @@ export function RnnToTransformerBridgeSlide({ uid }: { uid: string }) {
             <div className="text-[15px] font-medium text-[#64748B] opacity-75">{row.before}</div>
             <svg viewBox="0 0 36 20" className="w-8 h-5 hidden md:block" aria-hidden="true">
               <defs>
-                <ArrowMarker id={`${arrId}-${row.category}`} color={DEEP_BLUE} />
+                <ArrowMarker id={`${arrId}-${i}`} color={DEEP_BLUE} />
               </defs>
-              <line x1="2" y1="10" x2="28" y2="10" stroke={DEEP_BLUE} strokeWidth="2.2" markerEnd={`url(#${arrId}-${row.category})`} />
+              <line x1="2" y1="10" x2="28" y2="10" stroke={DEEP_BLUE} strokeWidth="2.2" markerEnd={`url(#${arrId}-${i})`} />
             </svg>
             <div className="space-y-0.5">
               <div className="text-base font-bold text-[#205089]">{row.after}</div>

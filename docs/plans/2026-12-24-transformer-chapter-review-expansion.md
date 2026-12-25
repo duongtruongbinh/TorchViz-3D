@@ -2,7 +2,7 @@
 title: "Chapter 1.5 Transformer: full review, consistent numbers, and 17 new nodes"
 status: approved
 created: 2026-12-24T20:00:00+07:00
-updated: 2026-12-24T21:00:00+07:00
+updated: 2026-12-25T09:00:00+07:00
 author: Claude Code
 task: "Review and redo every slide of 1.5.1 to 1.5.7, add the missing MLP / second residual to the flow, recompute the made-up numbers, then add new nodes: Training and Inference, Masked Self-Attention, Normalization, the simplified-away topics, and the current research directions from the AIO2026 Module 6 reading."
 supersedes:
@@ -152,3 +152,9 @@ Each phase ends with typecheck, tests, screenshots of the changed slides, a foll
 
 - 2026-12-24 — Full PDF read, all 190 slides rendered and reviewed, constants recomputed. Plan stored as draft. No other repo file changed.
 - 2026-12-24: User approved the plan, including the baseline commit without pushing, and asked for all 8 phases to run without the per-phase stop. The follow-up entry per phase stays.
+- 2026-12-25: Phase 1 done (`d6572890`). The user's own edit of `0.1-why-deep-learning.vi.mdx` was left out of every commit.
+- 2026-12-25: Phase 2 done (`c2dc4a03`). `transformerNumbers.ts` computes every number of the chapter step by step from two-decimal values,
+  7 tests cover it. The 8,032-line visuals file is split into six modules plus `shared.tsx`; the rendered markup of all 189 slides was identical before and after.
+- 2026-12-25: Phase 3 done. W1 to W5 fixed. Extra findings, also fixed: the matrix E of 1.5.2 and 1.5.3 used other numbers than the Token Embedding of 1.5.4;
+  the position-20 value of dimension 2 had the wrong sign; two arrowheads of 1.5.1 slide 9 were missing (marker ids contained spaces);
+  question marks removed from slide titles. Network and waves in 1.5.4 are stacked instead of side by side, so the numbers are readable.

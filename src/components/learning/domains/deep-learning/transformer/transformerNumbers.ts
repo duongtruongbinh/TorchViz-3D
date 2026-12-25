@@ -86,6 +86,8 @@ export const ENC_EMB: Matrix = [
   [1.1, 0.6, -1.3, 0.9], // suis
   [-0.2, -0.9, 0.9, 0.2], // étudiant
 ];
+/** Token Embedding matrix E of 1.5.2 and 1.5.3, one row per token of FR_VOCAB. */
+export const ENC_E: Matrix = [ENC_EMB[2], ENC_EMB[0], ENC_EMB[1], [0.1, -0.7, 0.3, 0.5]];
 export const ENC_PE: Matrix = [0, 1, 2].map((pos) => positionalEncoding(pos));
 export const ENC_X = matadd(ENC_EMB, ENC_PE);
 

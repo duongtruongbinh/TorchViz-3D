@@ -1,18 +1,70 @@
+import { ENC_E, showRows } from './transformerNumbers.ts';
 import { InlineMath } from '../../../learningMdxComponents';
 import {
   ArrowMarker,
+  B,
   BORDER,
   DARK_INK,
   DEEP_BLUE,
   MUTED,
+  SaLeadText,
 } from './shared';
+
+const E = showRows(ENC_E, 1);
+const E_TEXT = E.map((r) => `[${r[0]}, ${r[1]}, …]`);
+
+type EFocus = 'none' | 'rows' | 'weights' | 'cols' | 'je';
+
+// Matrix E (4 × d): one soft capsule per token, the same figure on every slide that shows E.
+function EmbMatrixE({ x = 0, y = 0, focus, opacity = 1 }: { x?: number; y?: number; focus: EFocus; opacity?: number }) {
+  const colX = [92, 152, 212] as const;
+  return (
+    <g transform={`translate(${x}, ${y})`} opacity={opacity}>
+      <text x="136" y="16" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={DEEP_BLUE}>Ma trận E (4 × d)</text>
+      {E.map((row, i) => {
+        const ry = 28 + i * 38;
+        const rowOn = focus === 'none' || focus === 'rows' || focus === 'weights' || focus === 'cols' || i === 1;
+        const numOn = (c: number) => focus === 'none' || focus === 'weights' || (focus === 'cols' && c < 2) || (focus === 'je' && i === 1);
+        const idOn = focus === 'none' || focus === 'rows' || (focus === 'je' && i === 1);
+        return (
+          <g key={i} opacity={rowOn ? 1 : 0.35}>
+            <text x="28" y={ry + 21} textAnchor="middle" fontSize="13" fontWeight="800" fill={idOn ? DEEP_BLUE : MUTED} opacity={idOn ? 1 : 0.5}>{i}</text>
+            <rect x="52" y={ry} width="214" height="32" rx="13" fill={focus === 'je' && i === 1 ? '#DCEAF7' : '#EFF4FA'} />
+            {[0, 1, 2].map((c) => (
+              <text key={c} x={colX[c]} y={ry + 21} textAnchor="middle" fontSize="13.5" fontWeight="700" fill={numOn(c) ? DEEP_BLUE : MUTED} opacity={numOn(c) ? 1 : 0.4} style={{ fontVariantNumeric: 'tabular-nums' }}>{row[c]}</text>
+            ))}
+            <text x="248" y={ry + 21} textAnchor="middle" fontSize="13.5" fontWeight="700" fill={MUTED} opacity="0.6">…</text>
+          </g>
+        );
+      })}
+      {focus === 'rows' && <rect x="10" y="24" width="36" height="150" rx="13" fill="none" stroke={DEEP_BLUE} strokeWidth="2" />}
+      {focus === 'cols' && [0, 1].map((c) => <rect key={c} x={colX[c] - 28} y="24" width="56" height="150" rx="13" fill="none" stroke={DEEP_BLUE} strokeWidth="2" />)}
+    </g>
+  );
+}
+
+// Matrix E on top, the network it corresponds to below
+function EmbMatrixAboveNet({ uid, focus, link, children }: { uid: string; focus: EFocus; link?: string; children: React.ReactNode }) {
+  const arr = `tr-e2net-${focus}-${uid}`;
+  return (
+    <div className="mx-auto w-full max-w-4xl space-y-1">
+      <svg viewBox="0 0 700 226" className="w-full h-auto" role="img" aria-label="Ma trận E và phần tương ứng trong mạng bên dưới">
+        <defs><ArrowMarker id={arr} color={DEEP_BLUE} /></defs>
+        <EmbMatrixE x={214} y={0} focus={focus} />
+        <line x1="372" y1="184" x2="372" y2="220" stroke={DEEP_BLUE} strokeWidth="2.2" markerEnd={`url(#${arr})`} />
+        {link && <text x="388" y="206" fontSize="13" fontWeight="700" fill={DEEP_BLUE}>{link}</text>}
+      </svg>
+      {children}
+    </div>
+  );
+}
 
 function EmbTextToNumbersSvg({ uid, showEmbeddingBlock = false }: { uid: string; showEmbeddingBlock?: boolean }) {
   const arrId = `tr-emb1-${showEmbeddingBlock ? 'e' : 'n'}-${uid}`;
   const frRows: ReadonlyArray<[string, string]> = [
-    ['Je', '[0.12, −0.45, …]'],
-    ['suis', '[−0.31, 0.72, …]'],
-    ['étudiant', '[0.64, 0.19, …]'],
+    ['Je', E_TEXT[1]],
+    ['suis', E_TEXT[2]],
+    ['étudiant', E_TEXT[0]],
   ];
 
   if (showEmbeddingBlock) {
@@ -121,14 +173,10 @@ export function EmbTextToNumbersSlide({ uid }: { uid: string }) {
 // Node 2 Slide 2: Two-column intro to Word Embedding (text left, diagram with Embedding block right)
 export function EmbIntroWordEmbeddingSlide({ uid }: { uid: string }) {
   return (
-    <div className="my-4 w-full grid grid-cols-1 md:grid-cols-[1fr_1.55fr] items-center gap-8 px-2">
-      <div className="text-left font-normal text-[#030509] leading-relaxed" style={{ fontSize: '19px' }}>
-        Có nhiều cách để chuyển từ ngữ thành con số, nhưng với <strong className="text-[#205089]">Neural Network</strong>,
-        phương pháp phổ biến nhất được gọi là <strong className="text-[#205089]">Word Embedding</strong>.
-      </div>
-      <div>
-        <EmbTextToNumbersSvg uid={uid} showEmbeddingBlock />
-      </div>
+    <div className="my-4 w-full space-y-5">
+
+      <SaLeadText><B>Word Embedding</B> là cách phổ biến nhất để mạng neural đổi mỗi từ thành một vector số.</SaLeadText>
+      <EmbTextToNumbersSvg uid={uid} showEmbeddingBlock />
     </div>
   );
 }
@@ -275,8 +323,7 @@ export function EmbTokenConceptSlide() {
   return (
     <div className="my-4 w-full space-y-6">
       <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Mỗi phần tử trong <strong className="text-[#205089]">Vocabulary</strong> — dù là một từ, một phần của từ hay ký hiệu
-        đặc biệt như <strong className="text-[#205089]">&lt;EOS&gt;</strong> — đều được gọi chung là{' '}
+        Mỗi phần tử trong <strong className="text-[#205089]">Vocabulary</strong> (một từ, một phần của từ hay ký hiệu đặc biệt như <strong className="text-[#205089]">&lt;EOS&gt;</strong> ) đều được gọi chung là{' '}
         <strong className="text-[#205089]">Token</strong>.
       </div>
 
@@ -414,9 +461,9 @@ export function EmbeddingPipelineAnchor({
     x: number;
     w: number;
   }> = [
-    { id: 'token-id', num: '1', label: 'Token ID', desc1: 'Tra cứu chỉ số', desc2: 'trong Vocabulary', x: 184, w: 110 },
-    { id: 'token-emb', num: '2', label: 'Token Embedding', desc1: 'Ánh xạ ID thành', desc2: 'dense vector ℝᵈ', x: 320, w: 142 },
-    { id: 'pos-enc', num: '3', label: 'Positional Encoding', desc1: 'Cộng thêm thông tin', desc2: 'thứ tự vị trí', x: 488, w: 140 },
+    { id: 'token-id', num: '1', label: 'Token ID', desc1: 'Tra cứu chỉ số', desc2: 'trong Vocabulary', x: 182, w: 92 },
+    { id: 'token-emb', num: '2', label: 'Token Embedding', desc1: 'Ánh xạ ID thành', desc2: 'dense vector ℝᵈ', x: 296, w: 140 },
+    { id: 'pos-enc', num: '3', label: 'Positional Encoding', desc1: 'Cộng thêm thông tin', desc2: 'thứ tự vị trí', x: 460, w: 170 },
   ];
 
   const cyList = [2, 26, 50, 74] as const;
@@ -489,18 +536,18 @@ export function EmbeddingPipelineAnchor({
 
       {/* Internal arrows */}
       <line
-        x1="296"
+        x1="276"
         y1="38"
-        x2="315"
+        x2="292"
         y2="38"
         stroke={active === 'all' || active === 'token-emb' ? DEEP_BLUE : '#CBD5E1'}
         strokeWidth="1.8"
         markerEnd={`url(#${active === 'all' || active === 'token-emb' ? arrBlue : arrGray})`}
       />
       <line
-        x1="464"
+        x1="438"
         y1="38"
-        x2="483"
+        x2="456"
         y2="38"
         stroke={active === 'all' || active === 'pos-enc' ? DEEP_BLUE : '#CBD5E1'}
         strokeWidth="1.8"
@@ -896,22 +943,22 @@ function EmbTokenVectorSvg({
   }> = [
     {
       token: 'Je',
-      id: 4,
+      id: 1,
       tokStripes: ['#64748B', '#CBD5E1', '#475569', '#E2E8F0', '#334155', '#94A3B8', '#CBD5E1', '#475569'],
     },
     {
       token: 'suis',
-      id: 6,
+      id: 2,
       tokStripes: ['#CBD5E1', '#334155', '#94A3B8', '#475569', '#E2E8F0', '#64748B', '#334155', '#94A3B8'],
     },
     {
       token: 'étudiant',
-      id: 2,
+      id: 0,
       tokStripes: ['#475569', '#94A3B8', '#E2E8F0', '#334155', '#64748B', '#CBD5E1', '#475569', '#334155'],
     },
     {
       token: '<EOS>',
-      id: 7,
+      id: 3,
       special: true,
       tokStripes: ['#334155', '#CBD5E1', '#64748B', '#94A3B8', '#334155', '#E2E8F0', '#64748B', '#CBD5E1'],
     },
@@ -1008,7 +1055,7 @@ function EmbTokenVectorSvg({
             <line x1="468" y1={cy} x2="584" y2={cy} stroke={DEEP_BLUE} strokeWidth="2" markerEnd={`url(#${arrId})`} />
 
             <EmbeddingStripeBar x={596} y={y} stripes={r.tokStripes} />
-            <text x="634" y={cy + 5} fontSize="14.5" fontWeight="700" fill={DEEP_BLUE}>x{i + 1} ∈ ℝᵈ</text>
+            <text x="634" y={cy + 5} fontSize="14.5" fontWeight="700" fill={DEEP_BLUE}>{`x${'₁₂₃₄'[i]} ∈ ℝᵈ`}</text>
           </g>
         );
       })}
@@ -1019,15 +1066,8 @@ function EmbTokenVectorSvg({
 export function EmbTokenVectorStepSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Mỗi <strong className="text-[#205089]">Token ID</strong> được ánh xạ sang một{' '}
-        <strong className="text-[#205089]">dense vector</strong> giàu ngữ nghĩa (ví dụ{' '}
-        <strong className="text-[#205089]">768 chiều</strong> trong <strong className="text-[#205089]">GPT-2</strong>) để các từ
-        gần nghĩa nằm gần nhau — gọi là <strong className="text-[#205089]">Token Embedding</strong>.
-      </div>
-
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
+      <SaLeadText>Mỗi Token ID được đổi thành một <B>dense vector</B> (768 số trong GPT-2). Sau khi huấn luyện, các từ gần nghĩa nằm gần nhau. Bước này gọi là <B>Token Embedding</B>.</SaLeadText>
       <EmbTokenVectorSvg uid={uid} />
     </div>
   );
@@ -1061,12 +1101,6 @@ function EmbMatrixBreakdownSvg({
   const arrBlue = `tr-ej-b-${focus}-${uid}`;
   const arrGray = `tr-ej-g-${focus}-${uid}`;
   const oneHot = [0, 1, 0, 0] as const;
-  const eRows: ReadonlyArray<{ idx: number; vals: string; active?: boolean }> = [
-    { idx: 0, vals: ' 0.64   0.19  −0.52   …' },
-    { idx: 1, vals: ' 0.12  −0.45   0.88   …', active: true },
-    { idx: 2, vals: '−0.31   0.72   0.05   …' },
-    { idx: 3, vals: ' 0.09  −0.73   0.33   …' },
-  ];
   const jeStripes = ['#64748B', '#CBD5E1', '#475569', '#E2E8F0', '#334155', '#94A3B8', '#CBD5E1', '#475569'];
 
   const isMatrixFocus = focus === 'matrix';
@@ -1160,51 +1194,8 @@ function EmbMatrixBreakdownSvg({
       {/* Multiply symbol */}
       <text x="236" y="234" textAnchor="middle" fontSize="22" fontWeight="700" fill="#94A3B8" opacity="0.45">×</text>
 
-      {/* Bottom row: Middle — Learnable matrix E (8 x d) */}
-      <g>
-        <text x="388" y="110" textAnchor="middle" fontSize="13" fontWeight="700" fill={DEEP_BLUE} opacity={isMatrixFocus ? 1 : 0.28}>Ma trận E (4 × d)</text>
-        <rect x="260" y="120" width="256" height="158" rx="10" fill="#FFFFFF" stroke={isMatrixFocus ? DEEP_BLUE : BORDER} strokeWidth={isMatrixFocus ? 2 : 1.6} opacity={isMatrixFocus ? 1 : 0.28} />
-        {eRows.map((row) => {
-          const y = 128 + row.idx * 36;
-          const highlightRow = Boolean(row.active);
-          return (
-            <g key={row.idx} opacity={highlightRow ? 1 : (isMatrixFocus ? 0.5 : 0.2)}>
-              <rect
-                x="268"
-                y={y}
-                width="240"
-                height="23"
-                rx="5"
-                fill={highlightRow ? '#EFF6FF' : '#FFFFFF'}
-                stroke={highlightRow ? DEEP_BLUE : 'none'}
-                strokeWidth={highlightRow ? 1.6 : 0}
-              />
-              <text
-                x="284"
-                y={y + 16}
-                textAnchor="middle"
-                fontSize="11.5"
-                fontWeight="800"
-                fill={row.active ? DEEP_BLUE : MUTED}
-                fontFamily="monospace"
-              >
-                {row.idx}
-              </text>
-              <text
-                x="400"
-                y={y + 16}
-                textAnchor="middle"
-                fontSize="12"
-                fontWeight={row.active ? '700' : '500'}
-                fill={row.active ? DEEP_BLUE : DARK_INK}
-                fontFamily="monospace"
-              >
-                {row.vals}
-              </text>
-            </g>
-          );
-        })}
-      </g>
+      {/* Bottom row: middle, the learnable matrix E (4 x d) */}
+      <EmbMatrixE x={254} y={92} focus={isMatrixFocus ? 'weights' : 'je'} opacity={isMatrixFocus ? 1 : 0.6} />
 
       {/* Equals symbol */}
       <text x="540" y="234" textAnchor="middle" fontSize="22" fontWeight="700" fill={isOneHotFocus ? DEEP_BLUE : '#94A3B8'} opacity={isOneHotFocus ? 1 : 0.45}>=</text>
@@ -1216,7 +1207,7 @@ function EmbMatrixBreakdownSvg({
         <g transform="translate(572, 212)">
           <EmbeddingStripeBar x={0} y={0} stripes={jeStripes} />
         </g>
-        <text x="608" y="233" fontSize="12" fontWeight={isOneHotFocus ? '700' : '600'} fill={isOneHotFocus ? DEEP_BLUE : MUTED} fontFamily="monospace">[0.12, −0.45, …]</text>
+        <text x="608" y="233" fontSize="12" fontWeight={isOneHotFocus ? '700' : '600'} fill={isOneHotFocus ? DEEP_BLUE : MUTED} fontFamily="monospace">{E_TEXT[1]}</text>
       </g>
     </svg>
   );
@@ -1339,7 +1330,7 @@ function EmbSwapSentencesView({
       </div>
       {!showPos && (
         <div className="text-center text-sm font-semibold text-[#64748B]">
-          Đảo vị trí từ nhưng các hàng độc lập — vector từ <span className="text-[#205089]">giữ nguyên</span>
+          Đảo vị trí từ nhưng vector của từng từ <span className="text-[#205089]">giữ nguyên</span>
         </div>
       )}
     </div>
@@ -1352,7 +1343,7 @@ export function EmbOrderProblemSlide({ uid }: { uid: string }) {
     <div className="my-4 w-full space-y-5">
       <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
         Vì các từ được xử lý <strong className="text-[#205089]">song song</strong> và{' '}
-        <strong className="text-[#205089]">độc lập</strong>, mỗi hàng không có thông tin của hàng khác — đảo vị trí vẫn
+        <strong className="text-[#205089]">độc lập</strong>, mỗi hàng không có thông tin của hàng khác. Đảo vị trí vẫn
         tạo ra <strong className="text-[#205089]">cùng một tập vector</strong>.
       </div>
 
@@ -1386,7 +1377,7 @@ export function EmbNodeWrapupSlide({ uid }: { uid: string }) {
       <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
         Từ chuỗi Input Vector hoàn chỉnh ở đầu ra khối{' '}
         <strong className="text-[#205089]">Embedding</strong>, dữ liệu đã sẵn sàng đi vào
-        Transformer — cách xây dựng chi tiết Token Embedding và Positional Encoding sẽ được giải thích ở các node sau.
+        Transformer. Cách xây dựng chi tiết Token Embedding và Positional Encoding sẽ được giải thích ở các node sau.
       </div>
 
       <EmbeddingPipelineAnchor uid={uid} active="all" showStepMeta showOutputMatrix />
@@ -1458,6 +1449,7 @@ function TokEmbNetworkSvg({
   mapFocus,
   activeToken = 'je',
   showSharedWeights = false,
+  resultFrame = false,
 }: {
   uid: string;
   stage: 'arch' | 'onehot' | 'dim' | 'full' | 'init' | 'output';
@@ -1467,6 +1459,7 @@ function TokEmbNetworkSvg({
   mapFocus?: 'rows' | 'weights' | 'cols';
   activeToken?: 'je' | 'etudiant';
   showSharedWeights?: boolean;
+  resultFrame?: boolean; // frame the outputs as one vector
 }) {
   const arrBlue = `tr-net-b-${stage}-${activeToken}-${uid}`;
   const arrGray = `tr-net-g-${stage}-${activeToken}-${uid}`;
@@ -1478,12 +1471,12 @@ function TokEmbNetworkSvg({
   const activeLabel = isEtudiant ? 'étudiant' : 'Je';
   const weightSpecs: ReadonlyArray<[number, string, string, string, 'pos' | 'neg']> = isEtudiant
     ? [
-        [outYs[0], '× 0.64', 'e₁', '0.64', 'pos'],
-        [outYs[1], '× 0.19', 'e₂', '0.19', 'pos'],
+        [outYs[0], `× ${E[0][0]}`, 'e₁', E[0][0], 'neg'],
+        [outYs[1], `× ${E[0][1]}`, 'e₂', E[0][1], 'neg'],
       ]
     : [
-        [outYs[0], '× 1.87', 'e₁', '1.87', 'pos'],
-        [outYs[1], '× −0.78', 'e₂', '−0.78', 'neg'],
+        [outYs[0], `× ${E[1][0]}`, 'e₁', E[1][0], 'pos'],
+        [outYs[1], `× ${E[1][1]}`, 'e₂', E[1][1], 'neg'],
       ];
 
   const showOneHot = stage !== 'arch' && stage !== 'dim';
@@ -1592,9 +1585,9 @@ function TokEmbNetworkSvg({
       {showSharedWeights &&
         showWeights &&
         [
-          { idx: 0, label: '× 0.64' },
-          { idx: 2, label: '× −0.31' },
-          { idx: 3, label: '× 0.09' },
+          { idx: 0, label: `× ${E[0][0]}` },
+          { idx: 2, label: `× ${E[2][0]}` },
+          { idx: 3, label: `× ${E[3][0]}` },
         ]
           .map(({ idx, label }) => ({ cx: 204, cy: nodeY(idx) + 0.3 * (outYs[0] - nodeY(idx)), label }))
           .map(({ cx, cy, label }) => (
@@ -1683,7 +1676,7 @@ function TokEmbNetworkSvg({
             markerEnd={`url(#${focusOutput ? arrBlue : arrGray})`}
           />
 
-          {/* Output box (e1/e2 or numeric 1.87 / -0.78) */}
+          {/* Output box (e1/e2 or the numbers of the active row) */}
           <g opacity={focusOutput ? 1 : 0.35}>
             <rect
               x="554"
@@ -1709,6 +1702,13 @@ function TokEmbNetworkSvg({
           </g>
         </g>
       ))}
+
+      {resultFrame && (
+        <g>
+          <rect x="544" y={outYs[0] - 30} width="124" height={outYs[1] - outYs[0] + 60} rx="16" fill="none" stroke="#B45309" strokeWidth="2.4" />
+          <text x="606" y={outYs[1] + 54} textAnchor="middle" fontSize="14" fontWeight="800" fill="#B45309">{`vector của "${activeLabel}"`}</text>
+        </g>
+      )}
 
       {/* 4 individual white bordered input cells (0 / 1 when One-Hot is active) */}
       {vocabLabels.map((lbl, idx) => {
@@ -1787,7 +1787,7 @@ function TokEmbNetworkSvg({
           {/* Source sentence "Je suis étudiant" on the left of the Input column */}
           <rect
             x="-178"
-            y="96"
+            y="40"
             width="42"
             height="32"
             rx="7"
@@ -1795,16 +1795,16 @@ function TokEmbNetworkSvg({
             stroke={DEEP_BLUE}
             strokeWidth="2"
           />
-          <text x="-157" y="117" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DEEP_BLUE}>
+          <text x="-157" y="61" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DEEP_BLUE}>
             Je
           </text>
-          <text x="-126" y="117" textAnchor="start" fontSize="14.5" fontWeight="600" fill={MUTED} opacity="0.45">
+          <text x="-126" y="61" textAnchor="start" fontSize="14.5" fontWeight="600" fill={MUTED} opacity="0.45">
             suis étudiant
           </text>
 
           {/* Clean arrow from "Je" down and right to "Je" in the Vocabulary column */}
           <path
-            d={`M -157 128 L -157 ${nodeY(1) - 10} Q -157 ${nodeY(1)} -147 ${nodeY(1)} L 86 ${nodeY(1)}`}
+            d={`M -157 74 V ${nodeY(1)} H 66`}
             fill="none"
             stroke={DEEP_BLUE}
             strokeWidth="2.2"
@@ -1830,7 +1830,7 @@ function TokEmbNetworkSvg({
             strokeLinejoin="round"
           />
           <text x="690" y="180" textAnchor="start" fontSize="13.5" fontWeight="800" fill={DEEP_BLUE}>
-            d = 768–4,096
+            d = 768–4.096
           </text>
         </g>
       )}
@@ -1840,263 +1840,31 @@ function TokEmbNetworkSvg({
 
 // Node 3 Slide 3: Combined bridge — Ma trận E (4 x d) -> arrow -> Neural Net (MLP)
 export function TokEmbLearnEBridgeSlide({ uid }: { uid: string }) {
-  const arrId = `tr-le-nn-${uid}`;
-  const eRows: ReadonlyArray<{ idx: number; vals: string; active?: boolean }> = [
-    { idx: 0, vals: ' 0.64   0.19  −0.52   …' },
-    { idx: 1, vals: ' 0.12  −0.45   0.88   …', active: true },
-    { idx: 2, vals: '−0.31   0.72   0.05   …' },
-    { idx: 3, vals: ' 0.09  −0.73   0.33   …' },
-  ];
-
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Tiếp theo, chúng ta sẽ đi qua một ví dụ đơn giản về cách học ma trận{' '}
-        <InlineMath formula="E" /> này. Ta sẽ dùng một lớp <strong className="text-[#205089]">MLP</strong> đơn giản để minh họa
-        — lớp này được khai báo và <strong className="text-[#205089]">backprop chung</strong> với{' '}
-        <strong className="text-[#205089]">Transformer</strong> sau này.
-      </div>
-
-      <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[248px_88px_1fr] items-center gap-3 px-1">
-        {/* Left: Ma trận E (4 x d) */}
-        <svg viewBox="0 0 268 190" className="w-full max-w-[260px] mx-auto h-auto" role="img" aria-label="Ma trận E kích thước 4 x d">
-          <text x="134" y="18" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={DEEP_BLUE}>
-            Ma trận E (4 × d)
-          </text>
-          <rect x="6" y="28" width="256" height="148" rx="10" fill="#FFFFFF" stroke={DEEP_BLUE} strokeWidth="2.2" />
-          {eRows.map((row) => {
-            const y = 36 + row.idx * 34;
-            return (
-              <g key={row.idx} opacity={row.active ? 1 : 0.7}>
-                <rect
-                  x="14"
-                  y={y}
-                  width="240"
-                  height="22"
-                  rx="5"
-                  fill={row.active ? '#EFF6FF' : '#FFFFFF'}
-                  stroke={row.active ? DEEP_BLUE : 'none'}
-                  strokeWidth={row.active ? 1.5 : 0}
-                />
-                <text x="30" y={y + 15.5} textAnchor="middle" fontSize="12" fontWeight="800" fill={row.active ? DEEP_BLUE : MUTED} fontFamily="monospace">
-                  {row.idx}
-                </text>
-                <text x="146" y={y + 15.5} textAnchor="middle" fontSize="12" fontWeight={row.active ? '700' : '500'} fill={row.active ? DEEP_BLUE : DARK_INK} fontFamily="monospace">
-                  {row.vals}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Middle: Arrow from Ma trận E -> MLP Neural Network */}
-        <svg viewBox="0 0 92 60" className="hidden lg:block w-full h-auto" role="img" aria-label="Mũi tên chuyển từ Ma trận E sang mạng MLP">
-          <defs>
-            <ArrowMarker id={arrId} color={DEEP_BLUE} />
-          </defs>
-          <line x1="8" y1="30" x2="80" y2="30" stroke={DEEP_BLUE} strokeWidth="2.4" markerEnd={`url(#${arrId})`} />
-        </svg>
-
-        {/* Right: Simple MLP Neural Net */}
-        <div>
-          <TokEmbNetworkSvg uid={uid} stage="arch" />
-        </div>
-      </div>
+      <SaLeadText>Ma trận <InlineMath formula="E" /> chính là trọng số của một mạng <B>một lớp Linear</B>, được huấn luyện cùng Transformer.</SaLeadText>
+      <EmbMatrixAboveNet uid={uid} focus="none"><TokEmbNetworkSvg uid={uid} stage="arch" /></EmbMatrixAboveNet>
     </div>
   );
 }
 
 // Shared Ma trận E (4 x d) -> arrows -> TokEmbNetworkSvg view for Node 3 Slides 4–7
-export function TokEmbMatrixToNnSlide({
-  uid,
-  focus,
-}: {
-  uid: string;
-  focus: 'rows' | 'weights' | 'cols' | 'activate';
-}) {
-  const arrBlue = `tr-e2nn-b-${focus}-${uid}`;
-  const arrGray = `tr-e2nn-g-${focus}-${uid}`;
-  const eRows: ReadonlyArray<{ idx: number; c0: string; c1: string; rest: string }> = [
-    { idx: 0, c0: ' 0.64', c1: ' 0.19', rest: '…' },
-    { idx: 1, c0: ' 0.12', c1: '−0.45', rest: '…' },
-    { idx: 2, c0: '−0.31', c1: ' 0.72', rest: '…' },
-    { idx: 3, c0: ' 0.09', c1: '−0.73', rest: '…' },
-  ];
-
-  const isRows = focus === 'rows';
-  const isWeights = focus === 'weights';
-  const isCols = focus === 'cols';
-  const isActivate = focus === 'activate';
-
+export function TokEmbMatrixToNnSlide({ uid, focus }: { uid: string; focus: 'rows' | 'weights' | 'cols' | 'activate' }) {
+  const lead = {
+    rows: <><B>4 hàng</B> của ma trận <InlineMath formula="E" /> ứng với <B>4 nút đầu vào</B>, mỗi nút là một từ trong Vocabulary.</>,
+    weights: <>Các số trong <InlineMath formula="E" /> là <B>trọng số</B> trên những đường nối đi vào nút tổng Σ.</>,
+    activate: <>Khi "Je" đi vào mạng, chỉ <B>hàng "Je"</B> của <InlineMath formula="E" /> và các trọng số của nó được dùng.</>,
+    cols: <>Số <B>cột</B> của <InlineMath formula="E" /> bằng số <B>neuron đầu ra</B>. Ở đây vẽ <InlineMath formula="d = 2" /> cho dễ nhìn.</>,
+  }[focus];
+  const link = { rows: 'hàng → nút đầu vào', weights: 'số → đường nối', activate: 'hàng "Je"', cols: 'cột → neuron đầu ra' }[focus];
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        {isRows && (
-          <>
-            <strong className="text-[#205089]">4 hàng</strong> của ma trận <InlineMath formula="E" /> tương ứng với{' '}
-            <strong className="text-[#205089]">4 nút đầu vào</strong> đại diện cho từng từ trong{' '}
-            <strong className="text-[#205089]">Vocabulary</strong>.
-          </>
-        )}
-        {isWeights && (
-          <>
-            Các giá trị trong ma trận <InlineMath formula="E" /> chính là{' '}
-            <strong className="text-[#205089]">trọng số</strong> trên các đường nối đi vào nút tổng{' '}
-            <strong className="text-[#205089]">Σ</strong>.
-          </>
-        )}
-        {isActivate && (
-          <>
-            Khi một từ đi vào (ví dụ <strong className="text-[#205089]">"Je"</strong>), chỉ hàng và các{' '}
-            <strong className="text-[#205089]">trọng số tương ứng</strong> với từ đó được kích hoạt.
-          </>
-        )}
-        {isCols && (
-          <>
-            <strong className="text-[#205089]">d cột</strong> của ma trận <InlineMath formula="E" /> tương ứng với{' '}
-            <strong className="text-[#205089]">d neuron đầu ra</strong> (ở đây chọn <InlineMath formula="d = 2" /> cho dễ quan sát).
-          </>
-        )}
-      </div>
-
-      <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[248px_104px_1fr] items-center gap-3 px-1">
-        {/* Left: Ma trận E (4 x d) with component focus highlight */}
-        <svg viewBox="0 0 268 190" className="w-full max-w-[260px] mx-auto h-auto" role="img" aria-label="Ma trận E kích thước 4 x d với thành phần đang được giải thích nổi bật">
-          <text x="134" y="18" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={DEEP_BLUE}>
-            Ma trận E (4 × d)
-          </text>
-          <rect
-            x="6"
-            y="28"
-            width="256"
-            height="148"
-            rx="10"
-            fill="#FFFFFF"
-            stroke={isWeights ? DEEP_BLUE : BORDER}
-            strokeWidth={isWeights ? 2.2 : 1.6}
-          />
-
-          {/* Row-index column highlight (0–3) */}
-          {isRows && (
-            <rect x="14" y="34" width="34" height="136" rx="6" fill="#EFF6FF" stroke={DEEP_BLUE} strokeWidth="1.8" />
-          )}
-
-          {/* Weights area highlight */}
-          {isWeights && (
-            <rect x="56" y="34" width="196" height="136" rx="6" fill="#EFF6FF" stroke={DEEP_BLUE} strokeWidth="1.5" strokeDasharray="4 3" />
-          )}
-
-          {/* Single active row (Je, id 1) highlight ("Je") */}
-          {isActivate && (
-            <rect x="14" y="68" width="240" height="25" rx="6" fill="#EFF6FF" stroke={DEEP_BLUE} strokeWidth="2" />
-          )}
-
-          {/* Column highlights (d columns) */}
-          {isCols && (
-            <>
-              <rect x="64" y="34" width="66" height="136" rx="6" fill="#EFF6FF" stroke={DEEP_BLUE} strokeWidth="1.8" />
-              <rect x="138" y="34" width="66" height="136" rx="6" fill="#EFF6FF" stroke={DEEP_BLUE} strokeWidth="1.8" />
-            </>
-          )}
-
-          {eRows.map((row) => {
-            const y = 36 + row.idx * 34;
-            const isJeRow = row.idx === 1;
-            const rowLitIdx = isRows || (isActivate && isJeRow);
-            const rowLitVal = isWeights || isCols || (isActivate && isJeRow);
-            return (
-              <g key={row.idx}>
-                <text
-                  x="31"
-                  y={y + 15.5}
-                  textAnchor="middle"
-                  fontSize="12"
-                  fontWeight={rowLitIdx ? '800' : '600'}
-                  fill={rowLitIdx ? DEEP_BLUE : MUTED}
-                  opacity={rowLitIdx ? 1 : 0.25}
-                  fontFamily="monospace"
-                >
-                  {row.idx}
-                </text>
-                <text
-                  x="97"
-                  y={y + 15.5}
-                  textAnchor="middle"
-                  fontSize="12"
-                  fontWeight={rowLitVal ? '700' : '500'}
-                  fill={rowLitVal ? DEEP_BLUE : DARK_INK}
-                  opacity={rowLitVal ? 1 : 0.25}
-                  fontFamily="monospace"
-                >
-                  {row.c0}
-                </text>
-                <text
-                  x="171"
-                  y={y + 15.5}
-                  textAnchor="middle"
-                  fontSize="12"
-                  fontWeight={rowLitVal ? '700' : '500'}
-                  fill={rowLitVal ? DEEP_BLUE : DARK_INK}
-                  opacity={rowLitVal ? 1 : 0.25}
-                  fontFamily="monospace"
-                >
-                  {row.c1}
-                </text>
-                <text
-                  x="228"
-                  y={y + 15.5}
-                  textAnchor="middle"
-                  fontSize="12"
-                  fontWeight="600"
-                  fill={isActivate && isJeRow ? DEEP_BLUE : MUTED}
-                  opacity={isWeights || (isActivate && isJeRow) ? 0.9 : 0.25}
-                  fontFamily="monospace"
-                >
-                  {row.rest}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Middle: Mapping arrows (only active arrow highlighted) */}
-        <svg viewBox="0 0 112 220" className="hidden lg:block w-full h-auto" role="img" aria-label="Mũi tên ánh xạ thành phần tương ứng từ Ma trận E sang mạng neural">
-          <defs>
-            <ArrowMarker id={arrBlue} color={DEEP_BLUE} />
-            <ArrowMarker id={arrGray} color="#94A3B8" />
-          </defs>
-
-          <g opacity={isRows ? 1 : 0.22}>
-            <text x="56" y="40" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={isRows ? DEEP_BLUE : MUTED}>4 hàng</text>
-            <line x1="8" y1="50" x2="100" y2="50" stroke={isRows ? DEEP_BLUE : '#94A3B8'} strokeWidth={isRows ? 2.2 : 1.5} strokeDasharray="4 3" markerEnd={`url(#${isRows ? arrBlue : arrGray})`} />
-          </g>
-
-          <g opacity={isWeights || isActivate ? 1 : 0.22}>
-            <text x="56" y="106" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={isWeights || isActivate ? DEEP_BLUE : MUTED}>
-              {isActivate ? 'kích hoạt' : 'trọng số'}
-            </text>
-            <line x1="8" y1="116" x2="100" y2="116" stroke={isWeights || isActivate ? DEEP_BLUE : '#94A3B8'} strokeWidth={isWeights || isActivate ? 2.2 : 1.5} strokeDasharray="4 3" markerEnd={`url(#${isWeights || isActivate ? arrBlue : arrGray})`} />
-          </g>
-
-          <g opacity={isCols ? 1 : 0.22}>
-            <text x="56" y="172" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={isCols ? DEEP_BLUE : MUTED}>d cột</text>
-            <line x1="8" y1="182" x2="100" y2="182" stroke={isCols ? DEEP_BLUE : '#94A3B8'} strokeWidth={isCols ? 2.2 : 1.5} strokeDasharray="4 3" markerEnd={`url(#${isCols ? arrBlue : arrGray})`} />
-          </g>
-        </svg>
-
-        {/* Right: Existing Slide 3 network with matching focus dimming */}
-        <div>
-          {isActivate ? (
-            <TokEmbNetworkSvg uid={uid} stage="onehot" />
-          ) : (
-            <TokEmbNetworkSvg uid={uid} stage="arch" mapFocus={focus} />
-          )}
-        </div>
-      </div>
+      <SaLeadText>{lead}</SaLeadText>
+      <EmbMatrixAboveNet uid={uid} focus={focus === 'activate' ? 'je' : focus} link={link}>
+        {focus === 'activate' ? <TokEmbNetworkSvg uid={uid} stage="onehot" /> : <TokEmbNetworkSvg uid={uid} stage="arch" mapFocus={focus} />}
+      </EmbMatrixAboveNet>
     </div>
   );
 }
@@ -2111,17 +1879,8 @@ export function TokEmbVocabScaleSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr] items-center gap-8 px-2">
-        <div className="text-left font-normal text-[#030509] leading-relaxed" style={{ fontSize: '19px' }}>
-          Trong thực tế, số nút đầu vào bằng kích thước Vocabulary — thường lên đến 50K–128K token như{' '}
-          <strong className="text-[#205089]">GPT-2 (50,257)</strong> hay{' '}
-          <strong className="text-[#205089]">Llama 3 (128,256)</strong>.
-        </div>
-        <div>
-          <TokEmbNetworkSvg uid={uid} stage="arch" showVocabEllipsis />
-        </div>
-      </div>
+      <SaLeadText>Số nút đầu vào bằng <B>kích thước Vocabulary</B>, tới 50.257 token ở GPT-2 và 128.256 ở Llama 3.</SaLeadText>
+      <TokEmbNetworkSvg uid={uid} stage="arch" showVocabEllipsis />
     </div>
   );
 }
@@ -2136,11 +1895,7 @@ export function TokEmbChooseDimSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Chúng ta sẽ bắt đầu tính tay một ví dụ đơn giản.
-      </div>
-
+      <SaLeadText>Ta tính tay cho từ đầu tiên, <B>"Je"</B>.</SaLeadText>
       <TokEmbNetworkSvg uid={uid} stage="full" showSourceSentence />
     </div>
   );
@@ -2151,17 +1906,8 @@ export function TokEmbDimScaleSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr] items-center gap-8 px-2">
-        <div>
-          <TokEmbNetworkSvg uid={uid} stage="dim" showOutputEllipsis />
-        </div>
-        <div className="text-left font-normal text-[#030509] leading-relaxed" style={{ fontSize: '19px' }}>
-          Trong thực tế, số neurons này thường lớn hơn nhiều — chẳng hạn{' '}
-          <strong className="text-[#205089]">768</strong> ở <strong className="text-[#205089]">GPT-2</strong> hay{' '}
-          <strong className="text-[#205089]">4,096</strong> ở <strong className="text-[#205089]">Llama 3</strong>.
-        </div>
-      </div>
+      <SaLeadText>Mô hình thật dùng nhiều neuron đầu ra hơn hẳn: <B>768</B> ở GPT-2 small, <B>4.096</B> ở Llama 3 8B.</SaLeadText>
+      <TokEmbNetworkSvg uid={uid} stage="dim" showOutputEllipsis />
     </div>
   );
 }
@@ -2221,29 +1967,18 @@ export function TokEmbInitActivationSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Đầu tiên, ta khởi tạo các <strong className="text-[#205089]">trọng số ngẫu nhiên</strong> trên từng đường nối và chọn
-        hàm kích hoạt <strong className="text-[#205089]">Linear</strong> cho lớp đầu ra.
-      </div>
-
+      <SaLeadText>Các đường nối từ "Je" mang <B>hàng "Je" của E</B>. Lớp đầu ra dùng hàm kích hoạt <B>Linear</B>, tức giữ nguyên giá trị.</SaLeadText>
       <TokEmbNetworkSvg uid={uid} stage="init" />
     </div>
   );
 }
 
-// Node 3 Slide 5: Horizontal continuation — Sigma + Linear (y = x) -> exact weights [1.87, -0.78]
+// Node 3 Slide 5: Horizontal continuation — Sigma + Linear (y = x) -> the weights of the active word
 export function TokEmbLinearOutputSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Khi đi qua nút tổng <strong className="text-[#205089]">Σ</strong> và hàm kích hoạt{' '}
-        <strong className="text-[#205089]">Linear</strong>, mọi nhánh nhân với <strong className="text-[#205089]">0</strong> đều
-        bị triệt tiêu nên đầu ra chính bằng <strong className="text-[#205089]">trọng số</strong> của từ đang bật.
-      </div>
-
+      <SaLeadText>Nhánh nào nhân với 0 cũng bằng 0, nên đầu ra chính là <B>trọng số của "Je"</B>.</SaLeadText>
       <TokEmbNetworkSvg uid={uid} stage="output" />
     </div>
   );
@@ -2254,16 +1989,8 @@ export function TokEmbJeRepresentationSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr] items-center gap-8 px-2">
-        <div>
-          <TokEmbNetworkSvg uid={uid} stage="output" />
-        </div>
-        <div className="text-left font-normal text-[#030509] leading-relaxed" style={{ fontSize: '19px' }}>
-          Những giá trị đầu ra này hợp thành một vector đại diện cho từ{' '}
-          <strong className="text-[#205089]">"Je"</strong>.
-        </div>
-      </div>
+      <SaLeadText>Hai số đầu ra hợp thành <B>vector của "Je"</B>.</SaLeadText>
+      <TokEmbNetworkSvg uid={uid} stage="output" resultFrame />
     </div>
   );
 }
@@ -2273,13 +2000,7 @@ export function TokEmbEtudiantInputSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Tương tự, ta tính toán cho từ <strong className="text-[#205089]">"étudiant"</strong> bằng cách đặt đầu vào tại{' '}
-        <strong className="text-[#205089]">étudiant = 1</strong>, những vị trí còn lại{' '}
-        <strong className="text-[#205089]">= 0</strong>.
-      </div>
-
+      <SaLeadText>Với <B>"étudiant"</B>, ta bật nút "étudiant" lên 1 và để các nút còn lại bằng 0.</SaLeadText>
       <TokEmbNetworkSvg uid={uid} stage="onehot" activeToken="etudiant" />
     </div>
   );
@@ -2290,12 +2011,7 @@ export function TokEmbEtudiantLinearSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Ta tính tổng các nhánh đi vào nút <strong className="text-[#205089]">Σ</strong> và đưa qua hàm kích hoạt{' '}
-        <strong className="text-[#205089]">Linear</strong>.
-      </div>
-
+      <SaLeadText>Lần này đầu ra là <B>trọng số của "étudiant"</B>.</SaLeadText>
       <TokEmbNetworkSvg uid={uid} stage="output" activeToken="etudiant" />
     </div>
   );
@@ -2304,23 +2020,11 @@ export function TokEmbEtudiantLinearSlide({ uid }: { uid: string }) {
 // Node 3 Slide 17: Recap with both completed networks stacked left + high-level summary text right
 export function TokEmbRecapSlide({ uid }: { uid: string }) {
   return (
-    <div className="my-4 w-full space-y-4">
+    <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] items-center gap-6 px-2">
-        <div className="space-y-3">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-2">
-            <TokEmbNetworkSvg uid={`${uid}-je`} stage="output" />
-          </div>
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-2">
-            <TokEmbNetworkSvg uid={`${uid}-et`} stage="output" activeToken="etudiant" />
-          </div>
-        </div>
-        <div className="text-left font-normal text-[#030509] leading-relaxed" style={{ fontSize: '19px' }}>
-          Vậy là ta đã nắm được <strong className="text-[#205089]">high-level idea</strong> cách chuyển từ{' '}
-          <strong className="text-[#205089]">text</strong> sang <strong className="text-[#205089]">số</strong>.
-        </div>
-      </div>
+      <SaLeadText><B>Cùng một mạng</B>, bật nút nào thì ra vector của từ đó.</SaLeadText>
+      <TokEmbNetworkSvg uid={`${uid}-je`} stage="output" />
+      <TokEmbNetworkSvg uid={`${uid}-et`} stage="output" activeToken="etudiant" />
     </div>
   );
 }
@@ -2330,22 +2034,8 @@ export function TokEmbReuseAllSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Ta <strong className="text-[#205089]">dùng chung cùng một bộ trọng số</strong> (cùng{' '}
-        <strong className="text-[#205089]">ma trận <InlineMath formula="E" /></strong>) cho mọi từ trong từ điển — mạng cho{' '}
-        <strong className="text-[#205089]">"Je"</strong> và <strong className="text-[#205089]">"étudiant"</strong> chỉ khác
-        nhau ở đầu vào <strong className="text-[#205089]">One-Hot</strong>.
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.55fr] items-center gap-6 px-1 max-w-6xl mx-auto">
-        <div>
-          <EmbTokenVectorSvg uid={`${uid}-reuse`} />
-        </div>
-        <div className="rounded-xl border border-[#CBD5E1] bg-white p-1.5">
-          <TokEmbNetworkSvg uid={`${uid}-je`} stage="output" showSharedWeights />
-        </div>
-      </div>
+      <SaLeadText>Mọi từ <B>dùng chung ma trận</B> <InlineMath formula="E" />, chỉ khác nhau ở đầu vào One-Hot.</SaLeadText>
+      <TokEmbNetworkSvg uid={`${uid}-je`} stage="output" showSharedWeights />
     </div>
   );
 }
@@ -2354,16 +2044,8 @@ export function TokEmbEtudiantRepresentationSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr] items-center gap-8 px-2">
-        <div>
-          <TokEmbNetworkSvg uid={uid} stage="output" activeToken="etudiant" />
-        </div>
-        <div className="text-left font-normal text-[#030509] leading-relaxed" style={{ fontSize: '19px' }}>
-          Những giá trị đầu ra này hợp thành một vector đại diện cho từ{' '}
-          <strong className="text-[#205089]">"étudiant"</strong>.
-        </div>
-      </div>
+      <SaLeadText>Hai số này hợp thành <B>vector của "étudiant"</B>.</SaLeadText>
+      <TokEmbNetworkSvg uid={uid} stage="output" activeToken="etudiant" resultFrame />
     </div>
   );
 }
@@ -2373,17 +2055,8 @@ export function TokEmbAnyLengthSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.55fr] items-center gap-6 px-1 max-w-6xl mx-auto">
-        <div className="text-left font-normal text-[#030509] leading-relaxed" style={{ fontSize: '19px' }}>
-          Điều này giúp chúng ta <strong className="text-[#205089]">linh hoạt</strong> với câu đầu vào có{' '}
-          <strong className="text-[#205089]">độ dài khác nhau</strong> — chỉ cần dùng lại cùng một{' '}
-          <strong className="text-[#205089]">ma trận Embedding</strong>.
-        </div>
-        <div className="rounded-xl border border-[#CBD5E1] bg-white p-1.5">
-          <TokEmbNetworkSvg uid={`${uid}-anylen`} stage="output" showSharedWeights />
-        </div>
-      </div>
+      <SaLeadText>Nhờ dùng chung <InlineMath formula="E" />, câu <B>dài ngắn khác nhau</B> đều xử lý được. Thêm một từ chỉ là thêm một lần tra bảng.</SaLeadText>
+      <EmbTokenVectorSvg uid={`${uid}-anylen`} />
     </div>
   );
 }
@@ -2398,10 +2071,10 @@ export function TokEmbBackpropOptimizeSlide({ uid }: { uid: string }) {
     { idx: 3, vals: '−0.77   0.18   …' },
   ];
   const learnedRows: ReadonlyArray<{ idx: number; vals: string }> = [
-    { idx: 0, vals: ' 0.64   0.19   …' },
-    { idx: 1, vals: ' 0.12  −0.45   …' },
-    { idx: 2, vals: '−0.31   0.72   …' },
-    { idx: 3, vals: ' 0.09  −0.73   …' },
+    { idx: 0, vals: `${E[0][0]}  ${E[0][1]}  …` },
+    { idx: 1, vals: `${E[1][0]}  ${E[1][1]}  …` },
+    { idx: 2, vals: `${E[2][0]}  ${E[2][1]}  …` },
+    { idx: 3, vals: `${E[3][0]}  ${E[3][1]}  …` },
   ];
 
   return (
