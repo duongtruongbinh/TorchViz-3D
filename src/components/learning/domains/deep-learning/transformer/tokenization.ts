@@ -45,8 +45,11 @@ export function trainBpe(merges: number, corpus = BPE_CORPUS) {
 export const BPE_STEPS = trainBpe(4);
 
 /** Apply the learned merges, in order, to a word that may be new. */
-export const applyBpe = (word: string, steps = BPE_STEPS): string[][] =>
-  steps.slice(1).reduce<string[][]>((acc, { merged }) => [...acc, mergeParts(acc[acc.length - 1], merged!.a, merged!.b)], [[...word]]);
+export const applyBpe = (word: string, steps = BPE_STEPS): string[][] => {
+  const out = [[...word]];
+  for (const { merged } of steps.slice(1)) out.push(mergeParts(out[out.length - 1], merged!.a, merged!.b));
+  return out;
+};
 
 /** WordPiece ranking of the Hugging Face course: count(ab) / (count(a) × count(b)). */
 export function wordPieceScores(splits = splitChars()) {

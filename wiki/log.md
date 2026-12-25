@@ -3,6 +3,13 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-25 — Transformer chapter review and expansion.** Redid lessons 1.5.1
+  to 1.5.7 with numbers computed from one toy model and a complete Encoder block,
+  and added seventeen lessons (1.5.8 to 1.5.24) on training, masking,
+  normalization, tokenization, real models and eight research branches. Split the
+  visuals into `domains/deep-learning/transformer/`. Synced catalog totals (1012
+  nodes, 560 published). Record:
+  [docs/plans/2026-12-24-transformer-chapter-review-expansion.md](../docs/plans/2026-12-24-transformer-chapter-review-expansion.md).
 - **2026-12-21 — Learning Lab light-only shell and reuse cleanup.** Replaced the
   `getLearningLabTheme(theme)` factory with the static `LEARNING_LAB_THEME`,
   removing unreachable dark branches and the shell `theme` prop; routed direct

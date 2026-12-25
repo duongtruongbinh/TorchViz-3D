@@ -121,16 +121,14 @@ function Activation() {
 function Params() {
   const { attention, mlp, embedding, encoder, decoder, total } = BASE_PARAMS;
   return (
-    <>
-      <Table head={['Phần', 'Cách đếm', 'Số tham số']} hl={2} rows={[
-        ['Attention trong một khối', `4 ma trận ${D} × ${D}`, millions(attention)],
-        ['MLP trong một khối', `2 ma trận ${D} × ${FF}`, millions(mlp)],
-        ['Embedding dùng chung', `37 000 × ${D}`, millions(embedding)],
-        [`Encoder, ${N} khối`, `${N} × (1 Attention + 1 MLP)`, millions(encoder)],
-        [`Decoder, ${N} khối`, `${N} × (2 Attention + 1 MLP)`, millions(decoder)],
-        ['Tổng', 'Embedding + Encoder + Decoder', <B key="t">{millions(total)}</B>],
-      ]} />
-    </>
+    <Table head={['Phần', 'Cách đếm', 'Số tham số']} hl={2} rows={[
+      ['Attention trong một khối', `4 ma trận ${D} × ${D}`, millions(attention)],
+      ['MLP trong một khối', `2 ma trận ${D} × ${FF}`, millions(mlp)],
+      ['Embedding dùng chung', `37 000 × ${D}`, millions(embedding)],
+      [`Encoder, ${N} khối`, `${N} × (1 Attention + 1 MLP)`, millions(encoder)],
+      [`Decoder, ${N} khối`, `${N} × (2 Attention + 1 MLP)`, millions(decoder)],
+      ['Tổng', 'Embedding + Encoder + Decoder', <B key="t">{millions(total)}</B>],
+    ]} />
   );
 }
 

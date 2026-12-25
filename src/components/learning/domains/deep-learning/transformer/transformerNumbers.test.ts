@@ -4,7 +4,11 @@ import * as N from './transformerNumbers.ts';
 
 const close = (actual: N.Matrix, expected: N.Matrix, tol: number, label: string) => {
   assert.equal(actual.length, expected.length, label);
-  actual.forEach((row, i) => row.forEach((v, j) => assert.ok(Math.abs(v - expected[i][j]) <= tol + 1e-9, `${label}[${i}][${j}] ${v} vs ${expected[i][j]}`)));
+  actual.forEach((row, i) => {
+    row.forEach((v, j) => {
+      assert.ok(Math.abs(v - expected[i][j]) <= tol + 1e-9, `${label}[${i}][${j}] ${v} vs ${expected[i][j]}`);
+    });
+  });
 };
 
 test('Encoder input matches the values taught in 1.5.4 and 1.5.5', () => {
@@ -25,7 +29,11 @@ test('every displayed attention row adds up to one, and the mask hides the futur
   for (const h of [...N.ENC_HEADS, N.DEC_SELF, ...N.CROSS_HEADS]) {
     for (const row of h.attn) assert.ok(Math.abs(row.reduce((s, v) => s + v, 0) - 1) < 1e-9);
   }
-  N.DEC_SELF.attn.forEach((row, i) => row.forEach((v, j) => j > i && assert.equal(v, 0)));
+  N.DEC_SELF.attn.forEach((row, i) => {
+    row.slice(i + 1).forEach((v) => {
+      assert.equal(v, 0);
+    });
+  });
 });
 
 test('residuals chain through the Encoder and the Decoder', () => {

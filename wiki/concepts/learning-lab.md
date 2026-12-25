@@ -1,7 +1,7 @@
 ---
 title: Learning Lab
 type: Active Subsystem
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 # Learning Lab
@@ -24,8 +24,8 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 18 domains, 120 tracks, and 995 lesson nodes. Five hundred
-thirty-nine Vietnamese-first lessons have authored content: twenty-eight in `deep-learning`,
+The catalog contains 18 domains, 120 tracks, and 1012 lesson nodes. Five hundred
+sixty Vietnamese-first lessons have authored content: forty-nine in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
@@ -72,7 +72,7 @@ original Figures 2–5 and the cross-model analysis map in Table 1. Appendix
 findings are included where cited as evidence; the lessons do not reproduce the
 full appendices, bibliography or acknowledgments. The paragraph coverage ledger
 is maintained in the existing Spurious Forgetting curriculum plan.
-The other 456 nodes are navigable placeholders and render one shared localized
+The other 452 nodes are navigable placeholders and render one shared localized
 "content in progress" message. They do not carry legacy theory or practice
 payloads. These headline counts are verified against the typed catalog by
 `npm run check:catalog-stats`; see
@@ -281,6 +281,19 @@ already-correct initial parameters take zero passes. Interactive convergence
 is bounded at 5000 passes. The worked convergence example fixes bias to zero
 and converges in two stochastic passes or three batch passes. Authored exercises
 do not need a TorchViz Workspace entry point.
+
+The Transformer chapter (`self-attention-and-transformer`, lessons 1.5.1 to
+1.5.24, 402 slides) lives in `domains/deep-learning/transformer/`.
+`TransformerVisuals.tsx` maps every slide id to a figure. Lessons 1.5.1 to 1.5.7
+keep one file per topic plus `shared.tsx`; lessons 1.5.8 to 1.5.24 have one
+`*Visuals.tsx` file each, exporting a `*_SLIDES` record, and draw only with
+`kit.tsx` (capsules, boxes, arrows, grids, bars, tables, sources). Numbers are
+never typed into a figure when they can be computed: `transformerNumbers.ts` runs
+the toy model ("Je suis étudiant" to "I am a student") step by step from
+two-decimal values, `tokenization.ts` runs BPE, WordPiece and the parameter
+count, and `researchNumbers.ts` covers the research lessons. Each has tests.
+Numbers made up for a picture say so on the slide. Thousands use a no-break
+space and decimals a point.
 
 Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
 `decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and

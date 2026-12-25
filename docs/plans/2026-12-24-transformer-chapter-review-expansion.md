@@ -1,6 +1,6 @@
 ---
 title: "Chapter 1.5 Transformer: full review, consistent numbers, and 17 new nodes"
-status: approved
+status: done
 created: 2026-12-24T20:00:00+07:00
 updated: 2026-12-25T09:00:00+07:00
 author: Claude Code
@@ -188,3 +188,6 @@ Each phase ends with typecheck, tests, screenshots of the changed slides, a foll
 - 2026-12-25: Phase 7, second batch done. Lessons 1.5.20 (15 slides), 1.5.21 (14), 1.5.22 (9), 1.5.23 (13) and 1.5.24 (10) added.
   The 4-bit rounding, patch counts and the multiplication count of both orders are computed in `researchNumbers.ts` with 2 more tests. Janus (2410.13848, first author Wu) was added to the sources.
   Similarities in the CLIP slides, the attention-sink map and the Mamba write amounts are made up for illustration and say so on the slide. The lint warning on `rnn-long-range` is a false positive.
+- 2026-12-25: Phase 8 done. All 24 lessons (402 slides) were opened and captured in the running app, no runtime errors, and every capture was looked at.
+  Fixed on the way: thousands in 1.5.3 were written with a point. Two catalog count tests updated (995 to 1012 lessons, 456 to 452 placeholders; the first was already off by one before this work).
+  Typecheck, all 195 tests, the production build and `check:catalog-stats` pass. Wiki page, log and stats updated.

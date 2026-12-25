@@ -1830,7 +1830,7 @@ function TokEmbNetworkSvg({
             strokeLinejoin="round"
           />
           <text x="690" y="180" textAnchor="start" fontSize="13.5" fontWeight="800" fill={DEEP_BLUE}>
-            d = 768–4.096
+            d = 768–4096
           </text>
         </g>
       )}
@@ -1879,7 +1879,7 @@ export function TokEmbVocabScaleSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-      <SaLeadText>Số nút đầu vào bằng <B>kích thước Vocabulary</B>, tới 50.257 token ở GPT-2 và 128.256 ở Llama 3.</SaLeadText>
+      <SaLeadText>Số nút đầu vào bằng <B>kích thước Vocabulary</B>, tới 50 257 token ở GPT-2 và 128 256 ở Llama 3.</SaLeadText>
       <TokEmbNetworkSvg uid={uid} stage="arch" showVocabEllipsis />
     </div>
   );
@@ -1906,7 +1906,7 @@ export function TokEmbDimScaleSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-5">
       <EmbeddingPipelineAnchor uid={uid} active="token-emb" />
-      <SaLeadText>Mô hình thật dùng nhiều neuron đầu ra hơn hẳn: <B>768</B> ở GPT-2 small, <B>4.096</B> ở Llama 3 8B.</SaLeadText>
+      <SaLeadText>Mô hình thật dùng nhiều neuron đầu ra hơn hẳn: <B>768</B> ở GPT-2 small, <B>4096</B> ở Llama 3 8B.</SaLeadText>
       <TokEmbNetworkSvg uid={uid} stage="dim" showOutputEllipsis />
     </div>
   );
