@@ -74,11 +74,11 @@ export const DIRECTIONS_SLIDES = {
     [2025, 'DeepSeek-R1, Native Sparse Attention, Qwen3-Next, Kimi Linear', 'violet'], [2026, 'DeepSeek-V4, Mamba-3', 'blue'],
   ]} />),
   'dr-map': slide(<>AIO2026 chia nghiên cứu về Transformer thành <B>tám nhánh</B>. Bạn đã gặp cả tám trong các node trước.</>, (
-    <Table head={['Nhánh', 'Câu hỏi chính', 'Node']} rows={[
-      ['Thiết kế block', 'Làm attention rẻ và nhìn xa hơn', '1.5.16'], ['Mixture of Experts', 'Nhiều tham số mà mỗi từ chỉ dùng một ít', '1.5.17'],
-      ['Scaling', 'Dùng bao nhiêu tham số và dữ liệu', '1.5.18'], ['Post-training', 'Dạy mô hình làm theo yêu cầu và suy luận', '1.5.19'],
-      ['Inference', 'Chạy nhanh và tốn ít bộ nhớ', '1.5.20'], ['Vision và multimodal', 'Đưa ảnh và âm thanh vào', '1.5.21'],
-      ['Hiểu Transformer', 'Bên trong mô hình đang làm gì', '1.5.22'], ['Kiến trúc thay thế', 'Thay attention bằng thứ rẻ hơn', '1.5.23'],
+    <Table head={['Nhánh', 'Câu hỏi chính', 'Xem ở bài']} rows={[
+      ['Thiết kế block', 'Làm attention rẻ và nhìn xa hơn', 'Thiết kế bên trong block'], ['Mixture of Experts', 'Nhiều tham số mà mỗi từ chỉ dùng một ít', 'Mixture of Experts'],
+      ['Scaling', 'Dùng bao nhiêu tham số và dữ liệu', 'Scaling và pre-training'], ['Post-training', 'Dạy mô hình làm theo yêu cầu và suy luận', 'Post-training và reasoning'],
+      ['Inference', 'Chạy nhanh và tốn ít bộ nhớ', 'Inference và serving'], ['Vision và multimodal', 'Đưa ảnh và âm thanh vào', 'Vision và multimodal'],
+      ['Hiểu Transformer', 'Bên trong mô hình đang làm gì', 'Hiểu Transformer'], ['Kiến trúc thay thế', 'Thay attention bằng thứ rẻ hơn', 'Kiến trúc thay thế và lai'],
     ]} />
   )),
   'dr-cheap': slide(<>Không phải nghiên cứu nào cũng cần cụm GPU lớn. Vài công trình có ảnh hưởng đã làm trên <B>mô hình có sẵn</B>.</>, (

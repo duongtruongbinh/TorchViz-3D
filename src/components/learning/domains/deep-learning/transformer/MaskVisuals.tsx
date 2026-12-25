@@ -152,7 +152,7 @@ export const MASK_SLIDES = {
       </Fig>
     </>
   )),
-  'mk-infer': slide(<>Khi dịch, các từ phía sau chưa có nên <B>không có gì để che</B>. Lượt đầu chỉ có {'<EOS>'} với trọng số 1.0, đúng như node trước.</>, <Growing />),
+  'mk-infer': slide(<>Khi dịch, các từ phía sau chưa có nên <B>không có gì để che</B>. Lượt đầu chỉ có {'<EOS>'} với trọng số 1.0.</>, <Growing />),
   'mk-where': slide(<>Trong Transformer gốc, chỉ <B>Self-Attention của Decoder</B> cần mask này.</>, <Where />),
   'mk-gpt': slide(<>Bỏ Encoder và giữ lại phần Decoder có mask, ta được mô hình <B>decoder-only</B> như GPT, chuyên đoán từ kế tiếp.</>, <DecoderOnlyFig />),
 };

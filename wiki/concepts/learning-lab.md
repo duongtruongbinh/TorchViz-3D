@@ -24,8 +24,8 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 18 domains, 120 tracks, and 1012 lesson nodes. Five hundred
-sixty Vietnamese-first lessons have authored content: forty-nine in `deep-learning`,
+The catalog contains 18 domains, 120 tracks, and 1022 lesson nodes. Five hundred
+seventy Vietnamese-first lessons have authored content: fifty-nine in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
@@ -294,6 +294,12 @@ two-decimal values, `tokenization.ts` runs BPE, WordPiece and the parameter
 count, and `researchNumbers.ts` covers the research lessons. Each has tests.
 Numbers made up for a picture say so on the slide. Thousands use a no-break
 space and decimals a point.
+
+Ten Code Lab nodes (`transformer-*-code-lab`) sit between those lessons and reuse
+one French to English sentence set, each swapping one component. `LabVisuals.tsx`
+draws their opening page from one data record per lab. In the MDX folder they are
+the files 1.5.25 to 1.5.34; the order learners see comes from the table of
+contents, so refer to lessons by title, not by number.
 
 Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
 `decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and

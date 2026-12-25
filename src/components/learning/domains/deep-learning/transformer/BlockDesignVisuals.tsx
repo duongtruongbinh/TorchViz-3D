@@ -10,7 +10,7 @@ function BlockMap() {
     ['Self-Attention', 'green', 'dùng chung K, V và nhìn ít token hơn'],
     ['+', 'plain', 'nhiều đường residual thay vì một'],
     ['LayerNorm', 'amber', ''],
-    ['MLP', 'orange', 'chia thành nhiều chuyên gia, xem ở node sau'],
+    ['MLP', 'orange', 'thay bằng Mixture of Experts, có bài riêng'],
   ] as const;
   return (
     <Fig h={336} label="Các bộ phận của khối Transformer và hướng thay đổi của chúng">

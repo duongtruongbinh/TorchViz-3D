@@ -105,6 +105,7 @@ import { VISION_SLIDES } from './transformer/VisionVisuals';
 import { INTERPRETABILITY_SLIDES } from './transformer/InterpretabilityVisuals';
 import { ALTERNATIVES_SLIDES } from './transformer/AlternativesVisuals';
 import { DIRECTIONS_SLIDES } from './transformer/DirectionsVisuals';
+import { LAB_SLIDES } from './transformer/LabVisuals';
 import type { SlideFn } from './transformer/kit';
 
 // Lessons 1.5.8 onward: one table of slides per lesson
@@ -126,6 +127,7 @@ const LESSON_SLIDES = {
   ...INTERPRETABILITY_SLIDES,
   ...ALTERNATIVES_SLIDES,
   ...DIRECTIONS_SLIDES,
+  ...LAB_SLIDES,
 };
 const isLessonSlide = (slide: string): slide is keyof typeof LESSON_SLIDES => slide in LESSON_SLIDES;
 

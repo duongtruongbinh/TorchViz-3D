@@ -322,6 +322,12 @@ const chapters: LearningTocTrackSeed[] = [
         contentStatus: 'published',
       },
       {
+        id: 'transformer-embedding-code-lab',
+        title: { en: 'Word-by-word Translation Lab', vi: 'Lab dịch từng từ' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
         id: 'positional-encoding-deep-dive',
         title: { en: 'Positional Encoding', vi: 'Positional Encoding' },
         status: 'available',
@@ -334,8 +340,26 @@ const chapters: LearningTocTrackSeed[] = [
         contentStatus: 'published',
       },
       {
+        id: 'transformer-self-attention-code-lab',
+        title: { en: 'Self-Attention Lab', vi: 'Lab Self-Attention' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
         id: 'multi-head-attention-positional-encoding',
         title: { en: 'Multi-Head Attention', vi: 'Multi-Head Attention' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'transformer-multi-head-code-lab',
+        title: { en: 'Multi-Head and Residual Lab', vi: 'Lab Multi-Head và Residual' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'transformer-activation-code-lab',
+        title: { en: 'Activation Function Lab', vi: 'Lab hàm kích hoạt' },
         status: 'available',
         contentStatus: 'published',
       },
@@ -352,14 +376,32 @@ const chapters: LearningTocTrackSeed[] = [
         contentStatus: 'published',
       },
       {
+        id: 'transformer-seq2seq-code-lab',
+        title: { en: 'Encoder-Decoder Lab', vi: 'Lab Encoder-Decoder' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
         id: 'masked-self-attention',
         title: { en: 'Masked Self-Attention', vi: 'Masked Self-Attention' },
         status: 'available',
         contentStatus: 'published',
       },
       {
+        id: 'transformer-mask-code-lab',
+        title: { en: 'Causal Mask Lab', vi: 'Lab Causal Mask' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
         id: 'transformer-normalization',
         title: { en: 'Normalization', vi: 'Normalization' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'transformer-normalization-code-lab',
+        title: { en: 'Normalization Lab', vi: 'Lab Normalization' },
         status: 'available',
         contentStatus: 'published',
       },
@@ -372,6 +414,12 @@ const chapters: LearningTocTrackSeed[] = [
       {
         id: 'transformer-tokenization',
         title: { en: 'Tokenization', vi: 'Tokenization' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'transformer-tokenization-code-lab',
+        title: { en: 'Tokenization Lab', vi: 'Lab Tokenization' },
         status: 'available',
         contentStatus: 'published',
       },
@@ -394,8 +442,20 @@ const chapters: LearningTocTrackSeed[] = [
         contentStatus: 'published',
       },
       {
+        id: 'transformer-decoder-only-code-lab',
+        title: { en: 'Decoder-only and KV Cache Lab', vi: 'Lab Decoder-only và KV Cache' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
         id: 'modern-transformer-variants',
         title: { en: 'Design Inside the Block', vi: 'Thiết kế bên trong block' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'transformer-position-code-lab',
+        title: { en: 'Position and Long Sentences Lab', vi: 'Lab vị trí và câu dài' },
         status: 'available',
         contentStatus: 'published',
       },
