@@ -723,6 +723,24 @@ function PosCells({ x, y, pos }: { x: number; y: number; pos: number }) {
   );
 }
 
+/** The same three words in two orders, and who has to run away. */
+const SameWords = () => (
+  <Fig w={680} h={208} max="max-w-3xl" label="Mèo đuổi chuột thì chuột phải chạy trốn, chuột đuổi mèo thì mèo phải chạy trốn">
+    <T x={193} y={18} size={16}>Câu</T>
+    <T x={546} y={18} size={16}>Nghĩa</T>
+    {SWAP.map((words, s) => {
+      const y = 38 + s * 90;
+      return (
+        <g key={words[0]}>
+          {words.map((t, i) => <Box key={t} x={26 + i * 114} y={y} w={104} h={56} t={t} tone={WORD_TONE[t]} size={19} />)}
+          <Arrow pts={[[376, y + 28], [426, y + 28]]} />
+          <T x={546} y={y + 34} size={18} color={TONES[WORD_TONE[words[2]]].text}>{words[2]} phải chạy trốn</T>
+        </g>
+      );
+    })}
+  </Fig>
+);
+
 /** Swapping two words changes the meaning but not the vectors. */
 function SwapWords() {
   return (
@@ -793,6 +811,7 @@ export const EMBEDDING_ZOOM_SLIDES = {
   'emb-cosine': slide(<>Ta đo độ gần bằng <B>góc giữa hai vector</B>. Góc càng nhỏ thì cosine càng gần 1.</>, <Angles />),
   'emb-dims': slide(<>Ví dụ của ta chỉ dùng <B>3 chiều</B> cho dễ nhìn. Mô hình thật dùng hàng trăm đến hàng nghìn chiều, để có đủ chỗ ghi nghĩa của từ.</>, <Dims />),
   'emb-pca': slide(<>Không vẽ được 768 chiều. <B>PCA</B> nén mỗi vector còn 2 số để vẽ lên mặt phẳng, và cố giữ lại phần khác nhau nhiều nhất.</>, <ToPlane />),
-  'emb-order-problem': slide(<>Đổi chỗ hai từ thì câu đổi nghĩa, nhưng mỗi từ vẫn ra <B>đúng vector cũ</B>. Embedding không biết thứ tự.</>, <SwapWords />),
+  'emb-not-enough': slide(<>Embedding cho biết nghĩa của từng từ, nhưng thế thôi chưa đủ. Cùng ba từ mà đổi <B>thứ tự</B> thì câu đổi nghĩa.</>, <SameWords />),
+  'emb-order-problem': slide(<>Đưa hai câu đó qua Embedding thì mỗi từ vẫn ra <B>đúng vector cũ</B>. Embedding không biết từ nào đứng trước.</>, <SwapWords />),
   'emb-positional-need': slide(<>Ta cộng vào mỗi vector một phần riêng của <B>vị trí</B>. Giờ "mèo" ở đầu câu khác "mèo" ở cuối câu.</>, <AddPosition />),
 };

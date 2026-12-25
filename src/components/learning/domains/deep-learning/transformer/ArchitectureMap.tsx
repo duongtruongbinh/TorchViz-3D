@@ -122,7 +122,7 @@ export const MAP_SLIDES = {
   )),
   'map-text': map(<>Ta bắt đầu ở dưới cùng. Câu chữ phải được <B>đổi thành số</B> trước khi vào Transformer.</>, ['enc-in', 'dec-in']),
   'map-embedding': map(<>Khối đầu tiên là <B>Embedding</B>. Nó đổi mỗi token thành một vector.</>, ['enc-emb', 'dec-emb']),
-  'map-position': map(<><B>Positional Encoding</B> được cộng vào ngay sau Embedding, trước khi vào các khối lớn.</>, ['enc-pe', 'dec-pe']),
+  'map-position': map(<>Do đó chúng ta cần <B>Positional Encoding</B> để ghi thêm vị trí của từng từ. Nó được cộng vào ngay sau Embedding.</>, ['enc-pe', 'dec-pe']),
   'map-self-attention': map(<><B>Self-Attention</B> là phần tính bên trong khối Multi-Head Attention này.</>, ['enc-att']),
   'map-residual': map(<>Các đường vòng qua mỗi khối là <B>Residual Connection</B>. Chúng tạo ra phần "Add" trong ô Add & Norm.</>, ['enc-res', 'dec-res', 'cross-res']),
   'map-multi-head': map(<>Ta đã có một Self-Attention. Khối trong hình chạy nhiều cái như vậy cùng lúc, nên có tên <B>Multi-Head</B>.</>, ['enc-att']),

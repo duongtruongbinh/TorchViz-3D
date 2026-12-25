@@ -4,8 +4,9 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Positional Encoding',
   headings: [
-    'Vị trí trong kiến trúc',
+    'Vấn đề khi chỉ có Embedding',
     'Embedding không biết thứ tự',
+    'Vị trí trong kiến trúc',
     'Cộng thêm vị trí',
     'Positional Encoding',
     'Cộng thêm giá trị vị trí',
@@ -33,8 +34,9 @@ export const lessonMetadata = {
     'Sequence Order',
   ],
   conceptIds: [
-    'tr-map-position',
+    'tr-emb-not-enough',
     'tr-emb-order-problem',
+    'tr-map-position',
     'tr-emb-positional-need',
     'tr-pos-enc-intro',
     'tr-pos-enc-add-slots',
@@ -55,14 +57,14 @@ export const lessonMetadata = {
     'tr-pos-enc-middle-unchanged',
     'tr-pos-enc-flow-wrapup',
   ],
-  pageCount: 21,
+  pageCount: 22,
 };
 
 <MdxPage page={0}>
 
-## Vị trí trong kiến trúc
+## Vấn đề khi chỉ có Embedding
 
-<TransformerVisual slide="map-position" />
+<TransformerVisual slide="emb-not-enough" />
 
 </MdxPage>
 
@@ -76,13 +78,21 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-position" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
 ## Cộng thêm vị trí
 
 <TransformerVisual slide="emb-positional-need" />
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={4}>
 
 ## Positional Encoding
 
@@ -90,7 +100,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={5}>
 
 ## Cộng thêm giá trị vị trí
 
@@ -98,7 +108,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={6}>
 
 ## Dùng hàm Sin và Cos
 
@@ -106,7 +116,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={7}>
 
 ## Trục y cho giá trị vị trí
 
@@ -114,7 +124,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={8}>
 
 ## Trục x cho biết vị trí từ
 
@@ -122,7 +132,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={9}>
 
 ## Ví dụ với đường sóng xanh lá
 
@@ -130,7 +140,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={10}>
 
 ## Ví dụ với đường sóng màu cam
 
@@ -138,7 +148,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={11}>
 
 ## Điền 2 đường sóng còn lại
 
@@ -146,7 +156,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={12}>
 
 ## Góc nhìn theo token đầu tiên
 
@@ -154,7 +164,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={13}>
 
 ## Các token còn lại
 
@@ -162,7 +172,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={13}>
+<MdxPage page={14}>
 
 ## Lưu ý về tính tuần hoàn
 
@@ -170,7 +180,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={14}>
+<MdxPage page={15}>
 
 ## Bước sóng giãn rộng ở chiều cao hơn
 
@@ -178,7 +188,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={15}>
+<MdxPage page={16}>
 
 ## Mỗi từ có một chuỗi vị trí duy nhất
 
@@ -186,7 +196,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={16}>
+<MdxPage page={17}>
 
 ## Cộng vào Token Embedding
 
@@ -194,7 +204,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={17}>
+<MdxPage page={18}>
 
 ## Thử đổi lại thứ tự câu
 
@@ -202,7 +212,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={18}>
+<MdxPage page={19}>
 
 ## Đổi Token Emb, giữ nguyên Position
 
@@ -210,7 +220,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={19}>
+<MdxPage page={20}>
 
 ## Từ thứ 2 không đổi vị trí
 
@@ -218,7 +228,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={20}>
+<MdxPage page={21}>
 
 ## Tổng kết luồng Embedding hoàn chỉnh
 
