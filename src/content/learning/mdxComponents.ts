@@ -16,6 +16,7 @@ export const DEEP_LEARNING_MDX_COMPONENT_NAMES = [
   'InceptionBottleneckDiagram',
   'IrisExperimentsDiagram',
   'IrisScatterPlot',
+  'LabSetup',
   'LossFunctionDiagram',
   'OptimizationDiagram',
   'PaddingStrideExplorer',

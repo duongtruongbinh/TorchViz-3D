@@ -43,30 +43,30 @@ export const lessonMetadata = {
 
 Các lab trước train trên 4 000 câu. Ở đây ta chỉ giữ **200 câu** để mô hình dễ học thuộc.
 
+<LabSetup parts="sentences translator fit score" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py"]:
-    urlretrieve(repo + name, name)
-
-from common import Vocab, pairs
-from data import make
-
 train = make(200, seed=0)                          # chỉ 200 câu
 test = make(400, seed=1, exclude=train)
 
+print(len(train), len(test))
+```
+
+```text
+200 400
+```
+
+<CodeToggle title="Đổi các câu thành Token ID">
+
+```python
 every = train + make(2000, seed=2)                 # chỉ dùng để có đủ từ vựng
 en_vocab = Vocab([english for english, _, _ in every])
 vi_vocab = Vocab([vietnamese for _, _, vietnamese in every])
 src, tgt = pairs(train, en_vocab, vi_vocab)
 test_src, test_tgt = pairs(test, en_vocab, vi_vocab)
-print(src.shape, test_src.shape)
 ```
 
-```text
-torch.Size([200, 15]) torch.Size([400, 15])
-```
+</CodeToggle>
 
 </MdxPage>
 
@@ -79,7 +79,6 @@ Hàm này có sẵn chỗ cho Dropout và Label Smoothing, nhưng lần đầu t
 ```python
 import torch
 import torch.nn.functional as F
-from common import Translator, exact, fit, translate
 
 def train_model(dropout=0.0, smoothing=0.0):
     torch.manual_seed(0)
@@ -87,7 +86,8 @@ def train_model(dropout=0.0, smoothing=0.0):
     loss = lambda i: F.cross_entropy(model(src[i], tgt[i, :-1]).flatten(0, 1),
                                      tgt[i, 1:].flatten(), ignore_index=0,
                                      label_smoothing=smoothing)
-    fit(model, loss, len(src), steps=400)
+    fit(model, loss, len(src), steps=400)                    # vòng lặp train
+    # translate viết từng từ, exact đếm phần trăm câu đúng
     seen = exact(translate(model, src, tgt.shape[1]), tgt)
     new = exact(translate(model, test_src, test_tgt.shape[1]), test_tgt)
     print(f"câu đã train {seen:.1f}%, câu mới {new:.1f}%")

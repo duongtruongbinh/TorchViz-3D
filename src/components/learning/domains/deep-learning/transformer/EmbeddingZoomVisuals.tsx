@@ -641,7 +641,7 @@ function Dims() {
   );
 }
 
-/** Four words of CamemBERT: weights 1, 2 and 768 of their rows, and where PCA puts them (labs/transformer/results/embedding.json). */
+/** Four words of CamemBERT: weights 1, 2 and 768 of their rows, and where PCA over 12 words puts them. */
 const PCA_WORDS: ReadonlyArray<{ t: string; tone: ToneName; v: readonly string[]; at: readonly [number, number] }> = [
   { t: 'je', tone: 'green', v: ['0.03', '−0.01', '…', '0.02'], at: [0.517, -0.094] },
   { t: 'étudiant', tone: 'violet', v: ['−0.10', '0.05', '…', '−0.24'], at: [0.717, -1.667] },

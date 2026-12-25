@@ -302,11 +302,13 @@ Thousands use a no-break space and decimals a point.
 
 Code Labs (`transformer-*-code-lab`) follow the lesson they test and reuse one
 English to Vietnamese sentence set, each changing one thing. `LabVisuals.tsx` draws
-their opening page from one data record per lab. The PyTorch code and its
-measured results are in `labs/transformer/` (`results/*.json`): `data.py` makes the
-sentences, `common.py` holds the model and training loop, `gloss.py` runs the word
-by word labs and `task.py` the full translation labs. Opening pages quote the
-average over several seeds, code pages quote one run. On the code pages,
+their opening page from one data record per lab, with numbers taken from the
+outputs of the code pages. All Python lives on the pages, there is no separate code
+folder. `<LabSetup parts="..." />` shows the shared code of a lab (sentences,
+vocabulary, training loop, scoring) in one closed block, assembled from the named
+parts in `transformer/labCode.ts`. `<CodeToggle title="...">` around a Python fence
+closes a cell the reader runs but need not read, such as a plot or scoring helper.
+Both can be copied while closed. On the code pages,
 `<TransformerVisual slide="..." anchor />` repeats the lesson figure, smaller and
 without its lead sentence, before the code that checks what the figure claims.
 Code on a page is run verbatim before its output is pasted.

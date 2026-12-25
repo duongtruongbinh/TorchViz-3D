@@ -43,14 +43,14 @@ export const lessonMetadata = {
 
 Bộ câu này được chọn lại cho giống văn bản thật, vài từ **rất hay gặp** và nhiều từ hiếm.
 
+<LabSetup parts="skewed task" />
+
 ```python
-from urllib.request import urlretrieve
+from collections import Counter
 
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "task.py", "vocabulary.py"]:
-    urlretrieve(repo + name, name)
-
-from vocabulary import train, test, frequency
+train = make_skewed(4000, seed=0)
+test = make_skewed(500, seed=1, exclude=train)
+frequency = Counter(word for english, _, _ in train for word in english)
 
 print(len(frequency), "từ tiếng Anh khác nhau")
 print(frequency.most_common(4))       # hay gặp nhất
@@ -99,8 +99,6 @@ print(keep(30)(sentence.split()))
 `Task` đổi câu thành Token ID rồi gọi Transformer của PyTorch. Ta train **hai mô hình**, một với đủ 40 từ và một với 30 từ.
 
 ```python
-from task import Task
-
 def train_with(n):
     task = Task(train, test, cut=keep(n))
     return task, task.train()

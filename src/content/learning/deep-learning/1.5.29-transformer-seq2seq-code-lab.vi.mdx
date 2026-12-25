@@ -44,15 +44,9 @@ export const lessonMetadata = {
 
 Tiếng Việt đặt tính từ **sau** danh từ, và số từ của hai câu có thể khác nhau.
 
+<LabSetup parts="sentences count task" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "task.py"]:
-    urlretrieve(repo + name, name)
-
-from data import make
-
 train = make(4000, seed=0, tenses=True)
 test = make(400, seed=1, tenses=True, exclude=train)
 
@@ -89,16 +83,21 @@ the cat pulled the big fairy because it is black
 
 Encoder cho ra **một vector cho mỗi từ** tiếng Anh, nên nó chỉ viết được đúng một từ tiếng Việt ở mỗi chỗ.
 
-```python
-import torch
-from torch import nn
-import torch.nn.functional as F
-from common import Vocab, count, fit, pad, positions
+<CodeToggle title="Đổi các câu thành Token ID">
 
+```python
 en_vocab = Vocab([english for english, _, _ in train])
 vi_vocab = Vocab([gloss + vi for _, gloss, vi in train])
 src = pad([en_vocab.encode(english) for english, _, _ in train])
 word_by_word = pad([vi_vocab.encode(gloss) for _, gloss, _ in train])
+```
+
+</CodeToggle>
+
+```python
+import torch
+from torch import nn
+import torch.nn.functional as F
 
 class EncoderOnly(nn.Module):
     def __init__(self, d=64):
@@ -117,7 +116,7 @@ torch.manual_seed(0)
 encoder_only = EncoderOnly()
 loss = lambda i: F.cross_entropy(encoder_only(src[i]).flatten(0, 1), word_by_word[i].flatten(),
                                  ignore_index=0)
-fit(encoder_only, loss, len(src), steps=500)
+fit(encoder_only, loss, len(src), steps=500)            # vòng lặp train
 print(count(encoder_only), "tham số")
 ```
 
@@ -164,8 +163,6 @@ Decoder viết từng từ một. Từ vừa viết được **đưa lại làm 
 `Translator` gói `nn.Transformer` của PyTorch. Vòng lặp viết câu thì ta tự làm.
 
 ```python
-from common import EOS, Translator
-
 translator = Translator(len(en_vocab), len(vi_vocab), d=64, layers=2)   # nn.Transformer
 print(count(translator), "tham số")
 
@@ -197,8 +194,6 @@ Hai mô hình có **số tham số gần bằng nhau**, nên khác biệt không
 Ta train mô hình có Decoder trên đúng bộ câu đó, với cùng số bước.
 
 ```python
-from task import Task
-
 task = Task(train, test)
 vi_vocab, en_vocab = task.vi, task.en
 translator = task.train(lambda: Translator(len(en_vocab), len(vi_vocab), d=64, layers=2),

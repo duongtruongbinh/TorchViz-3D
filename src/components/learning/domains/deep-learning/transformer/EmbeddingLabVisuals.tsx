@@ -1,10 +1,9 @@
-// Code Lab on the embedding space. Every number comes from labs/transformer/embedding.py.
-import results from '../../../../../../labs/transformer/results/embedding.json';
+// Code Lab on the embedding space. The plotted numbers are the output of its code pages.
+import results from './embeddingLab.json';
 import { B, Box, DEEP_BLUE, Down, Fig, slide, T, type ToneName, TONES } from './kit';
 import { LabSplit } from './LabVisuals';
 
-const WORDS = results.setup.words;
-const [UNTRAINED, PRETRAINED] = results.rows;
+const { words: WORDS, untrained: UNTRAINED, pretrained: PRETRAINED } = results;
 const GROUP_TONES: readonly ToneName[] = ['green', 'violet', 'sky', 'orange'];
 const groupOf = (i: number) => Math.floor(i / 3);
 

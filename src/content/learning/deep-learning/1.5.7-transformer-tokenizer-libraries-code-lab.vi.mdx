@@ -51,15 +51,9 @@ export const lessonMetadata = {
 
 Các tokenizer tự train trong lab này chỉ được xem **câu tiếng Anh** của ta. Câu tiếng Việt dùng để thử thứ chúng chưa từng gặp.
 
+<LabSetup parts="sentences" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py"]:
-    urlretrieve(repo + name, name)
-
-from data import make
-
 corpus = [" ".join(english) for english, _, _ in make(4000, seed=0, tenses=True)]
 english = "the boy is looking for the black car but does not see it"
 vietnamese = "cậu bé đang tìm chiếc xe màu đen nhưng không thấy"

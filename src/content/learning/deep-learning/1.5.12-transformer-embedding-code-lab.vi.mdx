@@ -85,6 +85,8 @@ Theo bài lý thuyết, lúc chưa huấn luyện thì từ gần nghĩa vẫn *
 
 Ta vẽ bảng ngẫu nhiên vừa tạo. Mỗi màu là một nhóm nghĩa.
 
+<CodeToggle title="Hàm vẽ các vector bằng PCA">
+
 ```python
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
@@ -95,7 +97,11 @@ def draw(vectors):
     for word, point in zip(words, points):
         plt.annotate(word, point)
     plt.show()
+```
 
+</CodeToggle>
+
+```python
 draw(untrained)
 ```
 

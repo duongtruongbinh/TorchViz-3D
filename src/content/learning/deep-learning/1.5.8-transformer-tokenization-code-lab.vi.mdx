@@ -46,15 +46,9 @@ export const lessonMetadata = {
 
 Tập train có "follows" và "following", có cả "helped", nhưng **chưa bao giờ** có "followed". Tập test thì câu nào cũng có một dạng mới như vậy.
 
+<LabSetup parts="sentences task" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "task.py"]:
-    urlretrieve(repo + name, name)
-
-from data import make
-
 train = make(4000, seed=0, tenses=True)
 test = make(300, seed=2, tenses=True, new_form=True)     # câu nào cũng có một dạng động từ mới
 
@@ -81,8 +75,6 @@ Từ chưa gặp lúc train thì **không có trong từ vựng**.
 Hàm này train một Transformer với cách tách cho trước, rồi đo trên tập test.
 
 ```python
-from task import Task
-
 sentence = "the girl followed the black dog"
 
 def try_tokenizer(name, cut):

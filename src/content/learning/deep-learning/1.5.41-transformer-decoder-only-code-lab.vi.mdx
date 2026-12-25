@@ -45,18 +45,12 @@ Mô hình decoder-only không có Encoder, nên câu tiếng Anh phải nằm **
 
 <TransformerVisual slide="do-drop" anchor />
 
+<LabSetup parts="sentences vocab positions fit" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py"]:
-    urlretrieve(repo + name, name)
-
 import torch
-from common import EOS, PAD, Vocab, pad
-from data import make
 
-train = make(4000, seed=0)
+train = make(4000, seed=0)                               # make tạo các câu khác nhau
 test = make(300, seed=1, exclude=train)
 
 texts = [english + ["<SEP>"] + vietnamese for english, _, vietnamese in train]
@@ -87,7 +81,6 @@ Mỗi khối gồm Masked Self-Attention và MLP. Phần cache **chưa dùng t�
 ```python
 from torch import nn
 import torch.nn.functional as F
-from common import positions
 
 class Block(nn.Module):
     def __init__(self, d, heads=4):
@@ -135,13 +128,11 @@ Dịch lúc này chỉ là **viết tiếp** dãy đang có.
 <TransformerVisual slide="do-loop" anchor />
 
 ```python
-from common import fit
-
 torch.manual_seed(0)
 model = DecoderOnly(len(vocab))
 loss = lambda i: F.cross_entropy(model(ids[i, :-1]).flatten(0, 1), target[i].flatten(),
                                    ignore_index=PAD)
-fit(model, loss, len(ids), steps=500)
+fit(model, loss, len(ids), steps=500)                    # vòng lặp train
 
 @torch.no_grad()
 def write(model, prompt, n, stop=None):

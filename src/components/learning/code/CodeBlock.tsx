@@ -9,10 +9,11 @@
 //
 // Extras are opt-in: line numbers, separate whitespace gutters (only for the
 // whitespace lesson), a header trailing slot (answer toggle, callouts), and a
-// copy button. No `language` prop — only Python is bundled.
+// copy button. `toggleLabel` starts the block closed, for code the reader has to
+// run but not read; Copy works while it is closed. No `language` prop — only Python is bundled.
 
-import { Check, Copy, Terminal } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, ChevronRight, Copy, Terminal } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { prepareCodeBlockCopySource } from './codeBlockCopy';
 import { highlightPython, type PythonTokens } from './pythonHighlighter';
 import { cx } from '../theme';
@@ -35,6 +36,8 @@ export interface CodeBlockProps {
   showWhitespace?: boolean;
   /** Extra node rendered on the header's trailing side (answer toggle, etc.). */
   headerTrailing?: ReactNode;
+  /** Start closed behind this label. The code can be copied without opening it. */
+  toggleLabel?: string;
   /** Show a copy button. Defaults to true for code, false for output. */
   copyable?: boolean;
   themeClasses: LearningThemeClasses;
@@ -145,8 +148,11 @@ export function CodeBlock({
   showWhitespace = false,
   headerTrailing,
   copyable,
+  toggleLabel,
   themeClasses,
 }: CodeBlockProps) {
+  const [open, setOpen] = useState(!toggleLabel);
+  const bodyId = useId();
   const isOutput = variant === 'output';
   const rawSource = Array.isArray(code) ? code.join('\n') : String(code ?? '');
   const copySource = prepareCodeBlockCopySource(rawSource, isOutput);
@@ -157,8 +163,19 @@ export function CodeBlock({
 
   return (
     <div className="overflow-hidden rounded-lg border border-white/12 bg-[#0B1220] shadow-[inset_0_0_0_1px_rgba(168,184,200,0.10)]">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2.5">
-        {isOutput ? (
+      <div className={cx('flex items-center justify-between gap-3 px-4 py-2.5', open && 'border-b border-white/10')}>
+        {toggleLabel ? (
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls={bodyId}
+            className={cx('flex min-w-0 flex-1 items-center gap-2 rounded-md text-left text-sm font-semibold text-[#DCE8F4]', themeClasses.focusRing)}
+          >
+            <ChevronRight className={cx('h-4 w-4 shrink-0 text-[#9CC7EF] transition-transform', open && 'rotate-90')} strokeWidth={2} aria-hidden="true" />
+            {toggleLabel}
+          </button>
+        ) : isOutput ? (
           <span className="flex items-center gap-2 text-[0.68rem] font-black uppercase tracking-[0.09em] text-[#A8B8C8]">
             <Terminal className="h-4 w-4 text-[#9CC7EF]" strokeWidth={1.8} aria-hidden="true" />
             Output
@@ -178,7 +195,7 @@ export function CodeBlock({
         </span>
       </div>
 
-      <pre className="overflow-x-auto px-4 py-4 leading-7 text-[#E8F1FA] md:px-5">
+      <pre id={bodyId} hidden={!open} className="overflow-x-auto px-4 py-4 leading-7 text-[#E8F1FA] md:px-5">
         <code>
           {isOutput
             ? <span className="whitespace-pre-wrap break-words font-mono text-[0.82rem] text-[#CFE2F7]">{renderOutputText(rawSource)}</span>

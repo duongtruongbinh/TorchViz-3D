@@ -42,17 +42,11 @@ Vector 32 chiều được chia đều cho các head, rồi output của chúng 
 
 PyTorch làm sẵn việc này. Ta chỉ đổi số head.
 
+<LabSetup parts="positions count gloss" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "gloss.py"]:
-    urlretrieve(repo + name, name)
-
 import torch
 from torch import nn
-from common import count, positions
-from gloss import EN, VI, run, translate_words
 
 D = 32
 
@@ -95,9 +89,10 @@ Mỗi head bắt đầu từ **trọng số ngẫu nhiên khác nhau**.
 Ta train mỗi mô hình 5 lần, mỗi lần khởi tạo khác nhau, và dừng sớm ở 300 bước.
 
 ```python
+# run train 5 lần rồi trả về phần trăm câu đúng của từng lần
 for heads in (1, 2, 4, 8):
-    row, _ = run(lambda: WordTranslator(heads), steps=300, lr=2e-2)
-    print(f"{heads} head:", [round(s, 1) for s in row["sentences"]])
+    scores, _ = run(lambda: WordTranslator(heads), steps=300, lr=2e-2)
+    print(f"{heads} head:", [round(s, 1) for s in scores])
 ```
 
 ```text

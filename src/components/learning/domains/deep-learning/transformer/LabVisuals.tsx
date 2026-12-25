@@ -1,6 +1,6 @@
 // First page of the Code Labs of chapter 1.5: input, output, the one part that changes, what to expect.
 // Every lab reuses one sentence, so the reader only has to look at the part that changed.
-import { Arrow, B, Box, chainH, DARK_INK, Down, Fig, MUTED, slide, Table, type ToneName } from './kit';
+import { Arrow, B, Box, chainH, DARK_INK, Down, Fig, MUTED, slide, T, Table, type ToneName, TONES } from './kit';
 
 type Row = { t: string; shape: string; items: readonly string[]; mark?: readonly number[] };
 type Lab = {
@@ -172,6 +172,42 @@ const LabIntro = ({ lab }: { lab: Lab }) => (
   </LabSplit>
 );
 
+/** Share of sentences translated without a mistake, as printed on the length page of the RNN lab. */
+const RNN_SCORES = [
+  { t: 'Câu có 1 mệnh đề', scores: [0, 99.7, 100] },
+  { t: 'Câu có 2 mệnh đề', scores: [0, 34, 100] },
+  { t: 'Câu có 3 mệnh đề', scores: [0, 0.3, 100] },
+] as const;
+
+const RNN_MODELS: ReadonlyArray<readonly [string, ToneName]> = [['RNN', 'gray'], ['LSTM', 'red'], ['Transformer', 'green']];
+
+/** One panel per sentence length, one bar per model. */
+function RnnSummary() {
+  const [top, full, bar, step, panel] = [62, 200, 56, 88, 310];
+  const base = top + full;
+  return (
+    <Fig w={900} h={base + 32} label={`Phần trăm câu dịch đúng mọi từ. ${RNN_SCORES.map(({ t, scores }) => `${t} ${RNN_MODELS.map(([name], i) => `${name} ${scores[i]}%`).join(', ')}`).join('. ')}`}>
+      {RNN_SCORES.map(({ t, scores }, k) => (
+        <g key={t} transform={`translate(${k * panel}, 0)`}>
+          <T x={140} y={16} size={16}>{t}</T>
+          <line x1={0} y1={base} x2={280} y2={base} stroke="#CBD5E1" strokeWidth="1.6" />
+          {RNN_MODELS.map(([name, tone], i) => {
+            const x = 140 + (i - 1) * step;
+            const h = (full * scores[i]) / 100;
+            return (
+              <g key={name}>
+                <rect x={x - bar / 2} y={base - h} width={bar} height={h} rx={Math.min(8, h / 2)} fill={TONES[tone].stroke} opacity={0.75} />
+                <T x={x} y={base - h - 9} color={TONES[tone].text}>{`${scores[i]}%`}</T>
+                <T x={x} y={base + 24} color={TONES[tone].text}>{name}</T>
+              </g>
+            );
+          })}
+        </g>
+      ))}
+    </Fig>
+  );
+}
+
 const lab = (lead: React.ReactNode, data: Lab) => slide(lead, <LabIntro lab={data} />);
 
 export const LAB_SLIDES = {
@@ -186,24 +222,24 @@ export const LAB_SLIDES = {
     metric: `${SENTENCES}, với câu có 1, 2 và 3 mệnh đề`,
     see: [
       'Transformer đúng 100% ở cả ba độ dài',
-      'LSTM đúng gần 100% với 1 mệnh đề, khoảng 51% với 2 mệnh đề, và gần như sai hết với 3 mệnh đề',
-      'Với cùng số bước train, RNN chưa dịch trọn vẹn được câu nào, chỉ đúng khoảng 31% số từ ở câu ngắn nhất',
-      'Các số này đo trên CPU, và ở đó Transformer train lâu hơn LSTM. Lab chưa đo trên GPU',
+      'LSTM đúng gần 100% với 1 mệnh đề, 34% với 2 mệnh đề, và gần như sai hết với 3 mệnh đề',
+      'Với cùng số bước train, RNN chưa dịch trọn vẹn được câu nào',
+      'Thời gian train đo trên CPU, và ở đó Transformer lâu hơn LSTM. Lab chưa đo trên GPU',
     ],
   }),
   'lab-decoding': lab(<>Mô hình đã train xong và được giữ nguyên. Lab này chỉ đổi <B>cách chọn từ tiếp theo</B>.</>, {
-    input: { t: 'Input', shape: '6 từ', items: ['the', 'girl', 'likes', 'the', 'big', 'car'], mark: [2] },
+    input: { t: 'Input', shape: '5 từ', items: ['the', 'girl', 'likes', 'the', 'king'], mark: [2] },
     blocks: ['Transformer đã train xong', 'Cách chọn từ tiếp theo'],
     changed: [1],
-    output: { t: 'Output', shape: '6 từ', items: ['cô', 'gái', 'thích', 'chiếc', 'xe', 'to'], mark: [2] },
+    output: { t: 'Output', shape: '5 từ', items: ['cô', 'gái', 'thích', 'ông', 'vua'], mark: [2] },
     problem: 'Một từ có nhiều cách dịch đúng. "likes" là "thích" (40%), "yêu quý" (30%) hoặc "yêu mến" (30%)',
     keep: 'Mô hình và các câu dùng để test',
-    change: 'Greedy, Beam Search, Temperature 0.5, 1 và 1.5, rồi thêm Top-k và Top-p',
-    metric: 'Tỉ lệ bản dịch hợp lệ, và số bản dịch khác nhau khi sinh 10 lần',
+    change: 'Greedy, Beam Search, Temperature 0.5, 1 và 1.5, rồi thêm Top-p',
+    metric: 'Tỉ lệ câu tìm ra bản dịch tốt nhất, rồi tỉ lệ bản dịch hợp lệ khi bốc 1\u00a0000 lần',
     see: [
-      'Greedy luôn viết cùng một câu, và chỉ ra bản dịch có xác suất cao nhất ở khoảng 52% số câu. Beam Search được khoảng 92%',
-      'Sinh 10 lần với Temperature 1 thì có trung bình 3.5 bản dịch khác nhau, khoảng 96% là hợp lệ',
-      'Temperature 1.5 thì chỉ còn khoảng 51% hợp lệ. Thêm Top-p 0.9 thì lên lại 97%',
+      'Greedy tìm ra bản dịch có xác suất cao nhất ở 52% số câu, Beam Search ở 90%',
+      'Temperature 0.5 chỉ ra 3 bản dịch và đều hợp lệ',
+      'Temperature 1.5 ra 281 bản dịch khác nhau, chỉ 69% số lần bốc là hợp lệ. Thêm Top-p 0.9 thì lên lại 100%',
     ],
   }),
   'lab-dropout': lab(<>Chỉ có 200 câu để train nên mô hình dễ học thuộc. Lab này thêm <B>Dropout</B> và <B>Label Smoothing</B>.</>, {
@@ -217,8 +253,8 @@ export const LAB_SLIDES = {
     metric: 'Tỉ lệ câu đúng trên câu đã train và câu chưa gặp, và xác suất mô hình gán cho từ nó chọn',
     see: [
       'Cả bốn cách đều đúng 100% trên câu đã train',
-      'Trên câu chưa gặp, không có Dropout thì đúng khoảng 88%, Dropout 0.1 và 0.3 đều đúng khoảng 98%',
-      'Label Smoothing không làm tăng số câu đúng ở đây, nhưng khi sai mô hình bớt tự tin hơn, từ khoảng 70% xuống 50%',
+      'Trên câu chưa gặp, không có Dropout thì đúng 89.5%, có Dropout thì khoảng 97%',
+      'Label Smoothing không làm tăng số câu đúng ở đây, nhưng khi sai mô hình bớt tự tin hơn, từ 75% xuống 53%',
     ],
   }),
   'lab-vocabulary': lab(<>Mô hình chỉ biết các từ có trong <B>từ vựng</B>. Lab này bỏ dần các từ ít gặp rồi xem bản dịch còn đúng bao nhiêu.</>, {
@@ -230,7 +266,7 @@ export const LAB_SLIDES = {
     change: 'Từ vựng tiếng Anh giữ đủ 40 từ, rồi chỉ giữ 35, 30, 25, 20 từ hay gặp nhất. Từ bị bỏ thành <UNK>',
     metric: SENTENCES,
     see: [
-      'Đủ 40 từ thì đúng 100%. Còn 35, 30, 25, 20 từ thì lần lượt khoảng 92%, 66%, 47%, 33%',
+      'Đủ 40 từ thì đúng 100%. Còn 35, 30, 25, 20 từ thì lần lượt khoảng 92%, 65%, 48%, 35%',
       'Câu không chứa <UNK> thì vẫn đúng hết',
       'Với 30 từ, "cake" thành <UNK> và mô hình đoán nhầm thành "chiếc xe"',
     ],
@@ -260,8 +296,8 @@ export const LAB_SLIDES = {
     metric: SENTENCES,
     see: [
       'Không làm gì thì đúng 100%',
-      'Stemming cắt đuôi động từ nên mất thì của câu, còn đúng khoảng 76%',
-      'Bỏ Stopword thì mất cả "is" và "not", câu phủ định thành câu khẳng định, còn đúng khoảng 56%',
+      'Stemming cắt đuôi động từ nên mất thì của câu, còn đúng khoảng 77%',
+      'Bỏ Stopword thì mất cả "is" và "not", câu phủ định thành câu khẳng định, còn đúng khoảng 55%',
     ],
   }),
   'lab-positional-encoding': lab(<>Mô hình dịch mỗi từ tiếng Anh sang một từ tiếng Việt. Hai chữ "the" trong câu này phải dịch khác nhau, chỉ có <B>vị trí</B> giúp phân biệt.</>, {
@@ -275,7 +311,7 @@ export const LAB_SLIDES = {
     metric: SENTENCES,
     see: [
       'Không có vị trí thì hai chữ "the" luôn nhận cùng một bản dịch, không câu nào đúng',
-      'Không có vị trí, đảo thứ tự từ thì output chỉ đảo theo',
+      'Không có vị trí, đưa một từ từ đầu câu xuống cuối câu thì output của nó vẫn y như cũ',
       'Thêm vị trí thì đúng 100%, sin và cos hay tự học đều như nhau',
     ],
   }),
@@ -286,11 +322,11 @@ export const LAB_SLIDES = {
     output: GLOSS_OUT,
     keep: 'Vector của các từ lấy ngẫu nhiên rồi giữ cố định, để chỉ attention được học',
     change: 'Bật tắt vị trí và attention. Sau đó bỏ Q, K, V, rồi bỏ phép chia cho √d',
-    metric: `${SENTENCES}, trung bình 5 lần train`,
+    metric: SENTENCES,
     see: [
-      'Chỉ có vị trí hoặc chỉ có attention thì không câu nào đúng. Có cả hai thì đúng gần 100%',
+      'Chỉ có vị trí hoặc chỉ có attention thì không câu nào đúng. Có cả hai thì đúng 100%',
       'Đọc trọng số thì thấy mỗi chữ "the" nhìn danh từ của nó, còn "her" nhìn "girl"',
-      'Bỏ Q, K, V thì lùi về 0%. Bỏ phép chia cho √d thì trung bình chỉ còn khoảng 16%',
+      'Bỏ Q, K, V thì lùi về 0%. Bỏ phép chia cho √d thì 3 trong 5 lần train không đúng câu nào',
       'Nếu cho cả vector của từ được học, mô hình không có Q, K, V cũng dịch đúng hết bài toán nhỏ này',
     ],
   }),
@@ -305,7 +341,7 @@ export const LAB_SLIDES = {
     see: [
       'Có Residual Connection thì cả ba độ sâu đều đúng gần 100%',
       'Bỏ đi thì mạng 2 lớp vẫn học được, còn mạng 4 lớp và 8 lớp không đúng câu nào',
-      'Mạng 8 lớp không có Residual Connection viết "cô cô cô cô" cho cả câu, vì vector của các từ gần như giống hệt nhau',
+      'Mạng 8 lớp không có Residual Connection viết cùng một từ cho cả câu, vì vector của các từ gần như giống hệt nhau',
     ],
   }),
   'lab-multi-head': lab(<>Lab này chia Self-Attention thành <B>nhiều head</B> mà không thêm tham số nào.</>, {
@@ -315,11 +351,11 @@ export const LAB_SLIDES = {
     output: GLOSS_OUT,
     keep: 'Dữ liệu, số chiều của vector và tổng số tham số',
     change: '1, 2, 4 rồi 8 head',
-    metric: `${SENTENCES}, sau 300 và 1000 bước train`,
+    metric: `${SENTENCES}, 5 lần train, mỗi lần 300 bước`,
     see: [
-      'Sau 300 bước, 1 head có lần đúng 100%, có lần chỉ đúng khoảng 10%, tùy lần khởi tạo ngẫu nhiên',
+      'Với 1 head, có lần đúng 100%, có lần chỉ đúng khoảng 10%, tùy lần khởi tạo ngẫu nhiên',
       'Từ 2 head trở lên thì lần nào cũng đúng gần 100%',
-      'Sau 1000 bước thì 1 head cũng đúng gần 100%',
+      'Các head nhìn vào những từ khác nhau khi dịch chữ "her"',
     ],
   }),
   'lab-activation': lab(<>MLP có ích nhờ <B>hàm kích hoạt</B>. Lab này xem mỗi hàm giúp MLP nhớ được bao nhiêu.</>, {
@@ -330,11 +366,11 @@ export const LAB_SLIDES = {
     problem: 'Nhớ một bảng bịa ra ngẫu nhiên. Mỗi cặp động từ và danh từ có một trong 8 nghĩa, tất cả 3\u00a0072 cặp',
     keep: 'Embedding, attention và số bước train',
     change: 'Không có MLP, MLP không có hàm kích hoạt, rồi sigmoid, tanh, ReLU, GELU, SwiGLU',
-    metric: 'Tỉ lệ cặp nhớ đúng, mỗi hàm dùng learning rate tốt nhất của nó',
+    metric: 'Tỉ lệ cặp nhớ đúng',
     see: [
-      'MLP không có hàm kích hoạt nhớ khoảng 82%, gần như không hơn việc bỏ hẳn MLP',
+      'MLP không có hàm kích hoạt nhớ khoảng 80%, không hơn việc bỏ hẳn MLP',
       'Tanh, ReLU, GELU và SwiGLU đều nhớ gần 100%',
-      'Sigmoid nhớ khoảng 98% nhưng cần learning rate lớn hơn',
+      'Sigmoid nhớ khoảng 93%, tăng learning rate thì lên khoảng 97%',
     ],
   }),
   'lab-seq2seq': lab(<>Dịch từng từ cho ra "con đen chó". Lab này thêm <B>Decoder</B> để viết đúng thứ tự.</>, {
@@ -362,8 +398,8 @@ export const LAB_SLIDES = {
     metric: 'Tỉ lệ từ đúng khi được cho sẵn đáp án, và tỉ lệ câu đúng khi tự viết từng từ',
     see: [
       'Khi được cho sẵn đáp án, cả hai mô hình đều đúng 100% số từ',
-      'Khi tự viết, mô hình có mask đúng 100% số câu, mô hình không có mask chỉ đúng khoảng 3%',
-      'Với câu "the girl calls the red dog", mô hình không có mask viết "con chó đỏ gọi con chó đỏ"',
+      'Khi tự viết, mô hình có mask đúng 100% số câu, mô hình không có mask chỉ đúng khoảng 2%',
+      'Với câu đúng là "cậu bé gọi con chó to", mô hình không có mask viết "con chó gọi cậu bé to"',
     ],
   }),
   'lab-normalization': lab(<>Lab này thử bỏ, thay và dời chỗ <B>Normalization</B>, ở hai mức learning rate.</>, {
@@ -373,12 +409,11 @@ export const LAB_SLIDES = {
     output: GLOSS_OUT,
     keep: 'Mạng 6 lớp, dữ liệu và số bước train',
     change: 'Không có, Post-LN, Pre-LN, RMSNorm. Learning rate 0.01 và 0.03. Cuối cùng thêm warmup cho Post-LN',
-    metric: `Loss lúc train và ${SENTENCES.toLowerCase()}`,
+    metric: SENTENCES,
     see: [
-      'Learning rate 0.01 thì cả bốn cách đều học được, kể cả khi không có Normalization',
-      'Learning rate 0.03 thì loss bị nổ nếu không có Normalization, còn Post-LN không học được',
-      'Pre-LN đúng trung bình 95%, RMSNorm 87%, nhưng có lần train chỉ được khoảng 75%',
-      'Post-LN học lại được, lần nào cũng đúng 100%, nếu tăng dần learning rate trong 80 bước đầu',
+      'Learning rate 0.01 thì cả ba cách đều học được, kể cả khi không có Normalization',
+      'Learning rate 0.03 thì chỉ còn Pre-LN và RMSNorm học được',
+      'Post-LN đúng lại 100% nếu tăng dần learning rate trong 80 bước đầu',
     ],
   }),
   'lab-tokenization': lab(<>Từ "followed" không có trong tập train, nhưng "follows" và đuôi "ed" thì có. Lab này thay <B>cách tách từ</B>.</>, {
@@ -388,13 +423,13 @@ export const LAB_SLIDES = {
     output: { t: 'Output', shape: '7 từ', items: ['cô', 'gái', 'đã', 'theo', 'con', 'chó', 'đen'], mark: [2, 3] },
     problem: 'Động từ có thêm các đuôi, như "follows", "following", "followed"',
     keep: 'Transformer gọi từ thư viện, bộ câu và số bước train',
-    change: 'Tách theo từ, theo ký tự, WordPiece, BPE với ba cỡ từ vựng và Unigram với hai cỡ',
+    change: 'Tách theo từ, theo ký tự, BPE với ba cỡ từ vựng và Unigram',
     metric: 'Tỉ lệ câu đúng trên câu có dạng động từ mới, và số token của mỗi câu',
     see: [
-      'Tách theo từ thì từ mới thành <UNK>, gần như không câu nào đúng',
-      'Tách theo ký tự đúng khoảng 63%, nhưng mỗi câu dài khoảng 48 token',
-      'BPE với từ vựng vừa phải đúng khoảng 95%, mỗi câu chỉ khoảng 14 token',
-      'Từ vựng quá lớn thì BPE tụt còn khoảng 31%. Unigram đúng khoảng 69% với 35 dòng và 97% với 55 dòng',
+      'Tách theo từ thì từ mới thành <UNK>, không câu nào đúng',
+      'Tách theo ký tự đúng 62%, nhưng mỗi câu dài khoảng 48 token',
+      'BPE 90 dòng đúng khoảng 90%, mỗi câu chỉ khoảng 14 token',
+      'BPE 200 dòng tụt còn khoảng 8%. Unigram 55 dòng đúng khoảng 99%',
     ],
   }),
   'lab-decoder-only': lab(<>Lab này bỏ Encoder. Câu tiếng Anh và câu tiếng Việt nối thành một dãy, rồi thêm <B>KV Cache</B> để sinh nhanh hơn.</>, {
@@ -409,7 +444,7 @@ export const LAB_SLIDES = {
     see: [
       'Không có Encoder, mô hình vẫn dịch đúng 100%',
       'Có cache hay không thì output giống hệt nhau',
-      'Sinh 50 token, cache nhanh hơn khoảng 3 lần. Sinh 500 token, nhanh hơn khoảng 17 lần',
+      'Sinh 50 token, cache nhanh hơn khoảng 3 lần. Sinh 500 token, nhanh hơn khoảng 16 lần',
     ],
   }),
   'lab-position': lab(<>Lab này train trên câu ngắn rồi test trên câu dài hơn, để so sánh các cách ghi <B>vị trí</B>.</>, {
@@ -422,8 +457,9 @@ export const LAB_SLIDES = {
     metric: 'Tỉ lệ câu đúng. Train câu có 1 và 2 mệnh đề, test thêm câu có 3 mệnh đề',
     see: [
       'Câu dài như lúc train thì cả ba cách đều đúng gần hết',
-      'Câu 3 mệnh đề thì vị trí học được đúng khoảng 8%, sin và cos khoảng 15%, RoPE khoảng 94%',
-      'Dùng chung một cặp Key, Value thì cache nhỏ đi 8 lần, câu 1 mệnh đề vẫn đúng gần 100%',
+      'Câu 3 mệnh đề thì vị trí tự học đúng khoảng 9%, sin và cos khoảng 22%, RoPE khoảng 93%',
+      'Dùng chung một cặp Key, Value thì cache nhỏ đi 8 lần, câu 1 mệnh đề vẫn đúng 100%',
     ],
   }),
+  'lab-rnn-end': slide(<>Câu ngắn thì LSTM gần ngang. Câu dài ra thì Transformer <B>dịch tốt hơn hẳn</B>.</>, <RnnSummary />),
 };

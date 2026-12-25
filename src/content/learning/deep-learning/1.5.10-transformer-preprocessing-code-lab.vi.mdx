@@ -41,20 +41,14 @@ export const lessonMetadata = {
 
 Hàm dưới đây làm sạch câu, train một Transformer nhỏ rồi dịch thử. Trước hết ta **để nguyên câu** để có mốc so sánh.
 
+<LabSetup parts="sentences task" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "task.py"]:
-    urlretrieve(repo + name, name)
-
-from data import make
-from task import Task
-
 train = make(4000, seed=0, tenses=True)
 test = make(500, seed=1, tenses=True, exclude=train)
 
 def try_cleaning(clean, *sentences):
+    # Task đổi câu thành Token ID, train một Transformer nhỏ rồi chấm
     task = Task(train, test, cut=clean)
     model = task.train()
     print(f"Câu đúng: {task.score(model)}%")

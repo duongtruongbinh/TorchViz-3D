@@ -47,13 +47,9 @@ Mỗi từ chỉ được nhìn **các từ trước nó** và chính nó.
 
 Trong code, ô được nhìn là 0 và ô bị che là âm vô cực.
 
+<LabSetup parts="sentences task" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "task.py"]:
-    urlretrieve(repo + name, name)
-
 import math
 import torch
 
@@ -113,13 +109,9 @@ Lúc train, Decoder nhận **cả câu đúng** cùng một lúc. Không có mas
 Hai mô hình giống hệt nhau, chỉ khác **có đưa mask vào** hay không.
 
 ```python
-from common import Translator, fit, seq2seq_loss, translate, exact
-from data import make
-from task import Task
-
 train = make(4000, seed=0)
 test = make(400, seed=1, exclude=train)
-task = Task(train, test)
+task = Task(train, test)                 # đổi các câu thành Token ID
 
 def train_with(causal):                  # causal=False thì nn.Transformer không nhận mask
     torch.manual_seed(0)

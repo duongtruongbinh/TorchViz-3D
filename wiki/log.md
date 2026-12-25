@@ -3,10 +3,15 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-26 — Code Lab code moved onto the pages.** Removed the `labs/` folder.
+  Shared Python is in `transformer/labCode.ts` and appears on each lab as a closed
+  `LabSetup` block, helper cells sit in the new shared `CodeToggle`. The labs no
+  longer download files. Opening pages now quote the outputs shown in the lab. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
 - **2026-12-26 — Transformer Code Labs in English and Vietnamese.** Changed the
   shared lab task from French to English into English to Vietnamese, reran every
   lab, and wrote the code pages of all 18 labs with lesson figures as anchors.
-  Added `labs/transformer/task.py` for the full translation labs. Record:
+  Record:
   [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
 - **2026-12-25 — Transformer chapter split and Code Labs.** Split chapter 1.5
   into 34 shorter lessons with 18 Code Labs between them, vocabulary and

@@ -184,6 +184,17 @@ Câu mẫu chung là "the girl sees the black dog and it follows her". Dịch t�
 3. Sửa trang mở đầu theo số mới, viết trang code cho 16 lab còn lại, làm lại hai lab mẫu.
 4. Câu "Je suis étudiant" của các bài lý thuyết giữ nguyên.
 
+# Bản sửa 5: bỏ thư mục `labs/`, đưa hết code lên trang
+
+Người dùng yêu cầu không có thư mục riêng cho code lab. Phần cần học thì hiện sẵn, phần còn lại nằm trong khối bấm để mở. Mục này thay cho quyết định 2 và 3 ở dưới, và cho cách tải file ở "Bản sửa 3".
+
+1. Code phụ trợ (tạo câu, từ vựng, vòng lặp train, Translator) gom vào một file `transformer/labCode.ts`, chia thành phần nhỏ. `<LabSetup parts="..." />` hiện đúng các phần lab đó cần trong một khối đóng sẵn, có nút Copy mà không cần mở. Một nguồn duy nhất, không chép vào 17 file MDX.
+2. `<CodeToggle title="...">` bọc một đoạn code trong trang, dùng cho hàm vẽ, hàm chấm điểm và phần mô hình không phải ý chính.
+3. Trang không còn tải file từ GitHub, nên chạy được ngay, không phải chờ merge vào `main`.
+4. Số ở trang mở đầu lấy từ chính output của các trang code, vì các script đo nhiều seed không còn. Bỏ những ý không có trang nào chứng minh. Bản cũ của script và kết quả nhiều seed còn ở commit `5cee65be`.
+5. Số để vẽ hình của lab không gian Embedding chuyển vào thư mục của component.
+6. Xóa `labs/`. Chạy lại nguyên văn mọi trang, lấy code thẳng từ MDX, rồi so với output trong bài.
+
 # Trang đầu của mỗi lab
 
 Cùng một khung ngắn, theo `learning-lab-authoring.md`, có một câu ví dụ thật:
@@ -266,3 +277,11 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-26: Những điều khác bản tiếng Pháp. Không có vị trí thì đúng 0% thay vì 54%, vì câu nào cũng có hai chữ "the" dịch khác nhau. Không có Causal Mask thì còn khoảng 3% thay vì 17%. RoPE đúng 94% ở câu dài hơn lúc train.
 - 2026-12-26: Câu ví dụ "followed" ở lab Encoder-Decoder đổi thành "called", vì "followed" là dạng cố tình không cho vào tập train. Hình neo của bài RNN và bài Self-Attention nay cũng ẩn câu dẫn khi dùng trong lab (`SaLeadText`).
 - 2026-12-26: Kiểm tra: `tsc`, `biome`, 195 test, build, `check:catalog-stats` đều đạt. Đã xem ảnh chụp trong ứng dụng của mọi trang 18 lab. Số giây ở lab RNN và lab Decoder-only được đo lại lúc máy không chạy việc khác. Chưa thử đường tải file từ `main`, vì nhánh chưa merge.
+- 2026-12-26: Người dùng yêu cầu "Phần code labs đừng tạo thư mục riêng, cái nào cần show thì cứ show code, cái nào không cần thì cứ để toggle ẩn code đi lên web ấy". Đã làm theo "Bản sửa 5".
+- 2026-12-26: Thêm `transformer/labCode.ts`, `transformer/LabSetup.tsx`, component chung `CodeToggle` và thuộc tính `toggleLabel` của `CodeBlock`. 17 lab có khối "Chạy khối này trước". Lab không gian Embedding không cần khối đó. Hàm vẽ PCA, hàm liệt kê bản dịch, đoạn train của lab cách chọn từ, mô hình 6 khối của lab Normalization và các đoạn đổi câu thành Token ID nằm trong khối bấm để mở.
+- 2026-12-26: `run` trả thẳng danh sách điểm, `fit` trả số giây, bỏ những phần chỉ phục vụ script đo. Trang mở đầu đổi sang số có trong lab. Đã bỏ các ý không trang nào chứng minh, gồm WordPiece, Top-k, mốc 1000 bước của Multi-Head và 31% số từ của RNN.
+- 2026-12-26: Đã xóa `labs/`. `labCode.test.ts` kiểm mọi lab không tải file ngoài và mọi hàm dùng chung đều được định nghĩa trên trang.
+- 2026-12-26: Người dùng không hiểu bảng điểm ở lab RNN ("Kiểm tra xem dịch đúng bao nhiêu từ trong tập từ cho sẵn?"). Bảng ở lab RNN và lab vị trí nay có tên cột, câu dẫn nói rõ là đếm câu đúng mọi từ.
+- 2026-12-26: Theo yêu cầu, lab RNN thêm trang "Vài câu dịch sai", trang "Sai từ mệnh đề nào" và trang "Nhận xét". RNN sai cả ở câu đã train nên chưa học được bài này. LSTM đúng 82% mệnh đề đầu, 2.7% mệnh đề thứ hai, 0.7% mệnh đề thứ ba. Đo thêm ngoài trang: cho sẵn các mệnh đề trước viết đúng thì LSTM vẫn chỉ đúng 3.3% ở mệnh đề thứ hai và 11.3% ở mệnh đề thứ ba, nên lỗi không phải do sai lan từ mệnh đề đầu. Bỏ câu "các từ cũ bị pha loãng dần" và hình của nó khỏi trang so độ dài, vì lab này cho thấy phần đầu được giữ tốt nhất.
+- 2026-12-26: Kiểm tra: chạy lại cả 18 lab, lấy code thẳng từ MDX. Output trùng với bài, trừ số giây ở lab RNN và lab Decoder-only. `tsc`, `biome`, 198 test, build, `check:catalog-stats` đều đạt. Đã xem ảnh chụp trong ứng dụng và thử nút Copy khi khối đang đóng.
+- 2026-12-26: Hình ở trang "Nhận xét" đổi thành 3 cột cạnh nhau, LSTM màu đỏ, theo góp ý của người dùng.

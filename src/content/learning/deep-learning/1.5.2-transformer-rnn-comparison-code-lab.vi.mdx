@@ -9,7 +9,9 @@ export const lessonMetadata = {
     'RNN đọc rồi tóm tắt',
     'Train ba mô hình',
     'Khi câu dài ra',
-    'Đọc thử một bản dịch',
+    'Vài câu dịch sai',
+    'Sai từ mệnh đề nào',
+    'Nhận xét',
   ],
   keywords: [
     'PyTorch',
@@ -25,8 +27,10 @@ export const lessonMetadata = {
     'tr-rnl-train',
     'tr-rnl-length',
     'tr-rnl-read',
+    'tr-rnl-where',
+    'tr-rnl-end',
   ],
-  pageCount: 6,
+  pageCount: 8,
 };
 
 <MdxPage page={0}>
@@ -43,16 +47,12 @@ export const lessonMetadata = {
 
 Mỗi câu có 1, 2 hoặc 3 mệnh đề nối nhau. Tập test chỉ dùng **mệnh đề chưa gặp** lúc train.
 
+<LabSetup parts="joined translator count fit score" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "rnn_comparison.py"]:
-    urlretrieve(repo + name, name)
-
-from rnn_comparison import load
-
-train, tests, en_vocab, vi_vocab = load()      # câu có 1, 2 hoặc 3 mệnh đề
+train, tests = make_joined()                   # câu có 1, 2 hoặc 3 mệnh đề
+en_vocab = Vocab([english for english, _, _ in train])
+vi_vocab = Vocab([vietnamese for _, _, vietnamese in train])
 
 print(len(train), "câu train")
 for clauses in (1, 3):
@@ -116,14 +116,13 @@ class Recurrent(nn.Module):
 Transformer được gọi thẳng từ PyTorch, ta coi nó là **hộp đen**. Ba mô hình có số tham số gần nhau và train cùng 800 bước.
 
 ```python
-from common import Translator, count, fit, pairs, seq2seq_loss
-
 src, tgt = pairs(train, en_vocab, vi_vocab)
 
 def train_model(make_model, lr):
     torch.manual_seed(0)
     model = make_model()
-    _, seconds = fit(model, seq2seq_loss(model, src, tgt), len(src), steps=800, lr=lr)
+    # fit là vòng lặp train, trả về số giây đã chạy
+    seconds = fit(model, seq2seq_loss(model, src, tgt), len(src), steps=800, lr=lr)
     print(f"{count(model)} tham số, {seconds:.0f} giây")
     return model
 
@@ -148,57 +147,116 @@ Thời gian ở đây đo trên CPU. Lab này **không đo** lợi thế chạy 
 
 ## Khi câu dài ra
 
-Câu càng dài thì một hidden state phải nhớ **càng nhiều**, và các từ cũ bị pha loãng dần.
-
-<TransformerVisual slide="rnn-long-range" anchor />
-
-Ba cột là câu có 1, 2 và 3 mệnh đề.
+Mỗi mô hình dịch 300 câu chưa gặp ở mỗi độ dài. Một câu chỉ tính là đúng khi **đúng mọi từ**.
 
 ```python
-from common import exact, translate
-
+print(" " * 12, "1 mệnh đề  2 mệnh đề  3 mệnh đề")
 for name, model in models.items():
     scores = []
-    for clauses, test in tests.items():
-        x, y = pairs(test, en_vocab, vi_vocab)
-        scores.append(exact(translate(model, x, y.shape[1]), y))
-    print(f"{name:12}", "  ".join(f"{s:5.1f}%" for s in scores))
+    for test in tests.values():                          # 300 câu cho mỗi độ dài
+        x, answer = pairs(test, en_vocab, vi_vocab)      # câu tiếng Anh và bản dịch đúng
+        written = translate(model, x, answer.shape[1])   # mô hình tự dịch
+        scores.append(exact(written, answer))            # phần trăm câu đúng mọi từ
+    print(f"{name:12}", "  ".join(f"{s:8.1f}%" for s in scores))
 ```
 
 ```text
-RNN            0.0%    0.0%    0.0%
-LSTM          99.7%   34.0%    0.3%
-Transformer  100.0%  100.0%  100.0%
+             1 mệnh đề  2 mệnh đề  3 mệnh đề
+RNN               0.0%       0.0%       0.0%
+LSTM             99.7%      34.0%       0.3%
+Transformer     100.0%     100.0%     100.0%
 ```
 
-LSTM dịch tốt câu ngắn rồi **tụt rất nhanh**. RNN thì chưa dịch trọn câu nào với cùng số bước train. Transformer không bị ảnh hưởng, vì nó nhìn lại được mọi từ.
+LSTM dịch tốt câu ngắn rồi **tụt rất nhanh**. RNN chưa dịch trọn câu nào. Transformer vẫn đúng hết.
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Đọc thử một bản dịch
+## Vài câu dịch sai
 
-Đây là một câu có 3 mệnh đề.
+Đây là hai câu mà cả RNN và LSTM **đều dịch sai**.
 
 ```python
-x, y = pairs(tests[3][:1], en_vocab, vi_vocab)
-
 def read(ids):
     return " ".join(vi_vocab.words[i] for i in ids.tolist()[1:]).split(" <EOS>")[0]
 
-print("Đúng        ", read(y[0]))
-for name, model in models.items():
-    print(f"{name:12}", read(translate(model, x, y.shape[1])[0]))
+for example in (tests[2][3], tests[3][0]):
+    x, answer = pairs([example], en_vocab, vi_vocab)
+    print("Tiếng Anh   ", " ".join(example[0]))
+    print("Đúng        ", read(answer[0]))
+    for name, model in models.items():
+        print(f"{name:12}", read(translate(model, x, answer.shape[1])[0]))
+    print()
 ```
 
 ```text
+Tiếng Anh    the boy follows the white cat . the big fairy sees the bird .
+Đúng         cậu bé theo con mèo trắng . bà tiên to thấy con chim .
+RNN          ông vua nhỏ muốn con mèo .
+LSTM         cậu bé theo con mèo trắng . con chim to thích bà tiên .
+Transformer  cậu bé theo con mèo trắng . bà tiên to thấy con chim .
+
+Tiếng Anh    the big king sees the big car . the red cat helps the big king . the big fairy sees the white flower .
 Đúng         ông vua to thấy chiếc xe to . con mèo đỏ giúp ông vua to . bà tiên to thấy bông hoa trắng .
 RNN          cô gái không thấy con chó .
 LSTM         ông vua to thấy chiếc xe đỏ . con mèo to giúp bà tiên to . ông vua to thấy cái bánh .
 Transformer  ông vua to thấy chiếc xe to . con mèo đỏ giúp ông vua to . bà tiên to thấy bông hoa trắng .
 ```
 
-LSTM chỉ lẫn một từ ở mệnh đề đầu, rồi **sai nhiều dần** về cuối. RNN viết một câu không liên quan.
+RNN chỉ viết **một mệnh đề** và gần như không liên quan tới câu gốc. LSTM viết đúng hoặc gần đúng mệnh đề đầu, rồi **lẫn người, vật và màu** ở các mệnh đề sau.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Sai từ mệnh đề nào
+
+Ta chấm riêng từng mệnh đề của các câu có 3 mệnh đề, trên câu mới và cả trên **câu đã train**.
+
+<CodeToggle title="Hàm chấm riêng từng mệnh đề">
+
+```python
+def clauses_right(model, examples):
+    """Phần trăm mệnh đề thứ nhất, thứ hai, thứ ba được dịch đúng."""
+    x, answer = pairs(examples, en_vocab, vi_vocab)
+    written = translate(model, x, answer.shape[1])
+    rows = [(read(w).split(" ."), read(a).split(" .")) for w, a in zip(written, answer)]
+    return [100 * sum(w[j:j + 1] == a[j:j + 1] for w, a in rows) / len(rows) for j in range(3)]
+```
+
+</CodeToggle>
+
+```python
+seen = [e for e in train if e[0].count(".") == 3][:300]      # 300 câu 3 mệnh đề đã train
+
+print(" " * 25, "mệnh đề 1  mệnh đề 2  mệnh đề 3")
+for name, model in models.items():
+    for group, examples in (("câu mới", tests[3]), ("câu đã train", seen)):
+        scores = clauses_right(model, examples)
+        print(f"{name:12} {group:12}", "  ".join(f"{s:8.1f}%" for s in scores))
+```
+
+```text
+                          mệnh đề 1  mệnh đề 2  mệnh đề 3
+RNN          câu mới           0.0%       0.0%       0.0%
+RNN          câu đã train      0.0%       0.0%       0.0%
+LSTM         câu mới          82.0%       2.7%       0.7%
+LSTM         câu đã train     96.0%       4.7%       3.0%
+Transformer  câu mới         100.0%     100.0%     100.0%
+Transformer  câu đã train    100.0%     100.0%     100.0%
+```
+
+RNN sai cả câu đã train, vậy nó **chưa học được** bài này. LSTM thường đúng mệnh đề đầu rồi hỏng từ mệnh đề thứ hai, kể cả ở câu đã train. Kết quả này khớp với việc cả câu bị nén vào **một vector**.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-rnn-end" />
+
+Mỗi cột là phần trăm câu dịch đúng mọi từ. Transformer ở đây chỉ là một **hộp đen** gọi từ thư viện, chưa cần hiểu bên trong. Các bài sau sẽ mở nó ra từng phần.
 
 </MdxPage>

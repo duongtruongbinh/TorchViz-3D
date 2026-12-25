@@ -49,15 +49,9 @@ export const lessonMetadata = {
 
 Vẫn là bài dịch từng từ. Ba chữ "the", "the" và "her" chỉ dịch đúng khi **nhìn các từ khác**.
 
+<LabSetup parts="positions gloss" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "gloss.py"]:
-    urlretrieve(repo + name, name)
-
-from gloss import TRAIN, TEST, EN, VI, run, translate_words
-
 sentence = "the girl sees the black dog and it follows her"
 answer   = "cô gái thấy con đen chó và nó theo cô"
 for word, translation in zip(sentence.split(), answer.split()):
@@ -120,8 +114,6 @@ class SelfAttention(nn.Module):
 Mỗi phần có thể **bật hoặc tắt**. Embedding là số ngẫu nhiên và được giữ cố định, nên chỉ attention mới học được cách nhìn các từ khác.
 
 ```python
-from common import positions
-
 class WordTranslator(nn.Module):
     def __init__(self, use_positions=True, attention=SelfAttention, train_embedding=False):
         super().__init__()
@@ -154,8 +146,9 @@ Ta train ba lần, lần lượt chỉ có vị trí, chỉ có attention, rồi
 
 ```python
 def train(lr=1e-2, **options):
-    row, model = run(lambda: WordTranslator(**options), steps=1200, lr=lr, seeds=1)
-    print(f"{row['sentences'][0]:5.1f}%  {translate_words(model, sentence)}")
+    # run train mô hình rồi chấm trên tập test
+    scores, model = run(lambda: WordTranslator(**options), steps=1200, lr=lr, seeds=1)
+    print(f"{scores[0]:5.1f}%  {translate_words(model, sentence)}")
     return model
 
 train(attention=None)            # chỉ có vị trí
@@ -279,8 +272,8 @@ for attention in (SelfAttention, WithoutScale):
     print(f"trọng số lớn nhất mỗi hàng: {largest:.2f}")
 
 for lr, attention in ((1e-2, SelfAttention), (3e-2, WithoutScale)):
-    row, _ = run(lambda: WordTranslator(attention=attention), steps=1200, lr=lr)
-    print([round(s, 1) for s in row["sentences"]])        # 5 lần train
+    scores, _ = run(lambda: WordTranslator(attention=attention), steps=1200, lr=lr)
+    print([round(s, 1) for s in scores])        # 5 lần train
 ```
 
 ```text

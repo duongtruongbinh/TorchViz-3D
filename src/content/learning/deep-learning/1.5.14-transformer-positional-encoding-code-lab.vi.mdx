@@ -47,17 +47,11 @@ export const lessonMetadata = {
 
 ## Dữ liệu
 
-Ba file này tạo các câu ngắn và chứa sẵn vòng lặp train. Mỗi từ tiếng Anh đi với **đúng một từ** tiếng Việt.
+Các câu ngắn được tạo sẵn trong khối đầu tiên. Mỗi từ tiếng Anh đi với **đúng một từ** tiếng Việt.
+
+<LabSetup parts="gloss" />
 
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "gloss.py"]:
-    urlretrieve(repo + name, name)
-
-from gloss import TRAIN, TEST, EN, VI
-
 english, vietnamese, _ = TRAIN[0]
 print(english)
 print(vietnamese)
@@ -110,11 +104,10 @@ class WordTranslator(nn.Module):
 Bảng vị trí **toàn số 0** nghĩa là không cộng gì vào embedding.
 
 ```python
-from gloss import run, translate_words
-
 def train(make_positions):
-    row, model = run(lambda: WordTranslator(make_positions()), steps=600, lr=3e-3, seeds=1)
-    print(f"Câu đúng: {row['sentences'][0]:.1f}%")
+    # run train mô hình rồi chấm trên tập test
+    scores, model = run(lambda: WordTranslator(make_positions()), steps=600, lr=3e-3, seeds=1)
+    print(f"Câu đúng: {scores[0]:.1f}%")
     return model
 
 sentence = "the girl sees the black dog and it follows her"

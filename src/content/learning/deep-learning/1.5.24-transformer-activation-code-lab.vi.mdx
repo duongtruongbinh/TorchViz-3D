@@ -46,12 +46,9 @@ export const lessonMetadata = {
 
 Bản dịch của một động từ thường **tùy vào danh từ** đi kèm. "wear a shirt" là mặc áo, "wear a hat" là đội mũ. Lab này tạo một bảng ngẫu nhiên như vậy để mô hình phải nhớ từng cặp.
 
+<LabSetup parts="fit" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-urlretrieve(repo + "common.py", "common.py")
-
 import torch
 
 VERBS, NOUNS, MEANINGS = 32, 96, 8
@@ -121,12 +118,12 @@ Ta so ba trường hợp. `nn.Identity()` nghĩa là **không làm gì** giữa 
 
 ```python
 import torch.nn.functional as F
-from common import fit
 
 def train(name, make_mlp, lr=1e-2):
     torch.manual_seed(0)
     model = Model(make_mlp())
     loss = lambda i: F.cross_entropy(model(pairs[i]), answers[i])
+    # fit là vòng lặp train có sẵn trong khối chuẩn bị
     fit(model, loss, len(pairs), steps=1000, lr=lr, batch=256)
     right = (model(pairs).argmax(dim=-1) == answers).float().mean()
     print(f"{name:20} nhớ {100 * right:.1f}% số cặp")

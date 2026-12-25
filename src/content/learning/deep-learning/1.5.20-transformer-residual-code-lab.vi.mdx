@@ -45,17 +45,11 @@ Mô hình dịch từng từ như lab trước, nhưng xếp **nhiều lớp** a
 
 Có hay không có đường tắt chỉ khác nhau **đúng một dòng**.
 
+<LabSetup parts="positions gloss" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "gloss.py"]:
-    urlretrieve(repo + name, name)
-
 import torch
 from torch import nn
-from common import positions
-from gloss import EN, VI, run, translate_words
 
 D = 32
 
@@ -97,8 +91,9 @@ Ta train hai mạng 8 lớp, một mạng có đường tắt và một mạng k
 sentence = "the girl sees the black dog and it follows her"
 
 def train(depth, residual):
-    row, model = run(lambda: DeepTranslator(depth, residual), steps=600, lr=3e-3, seeds=1)
-    print(f"{depth} lớp, residual {residual}: {row['sentences'][0]:.1f}%")
+    # run train mô hình rồi chấm trên tập test
+    scores, model = run(lambda: DeepTranslator(depth, residual), steps=600, lr=3e-3, seeds=1)
+    print(f"{depth} lớp, residual {residual}: {scores[0]:.1f}%")
     return model
 
 deep = train(8, residual=True)

@@ -49,16 +49,10 @@ Mô hình thật hay phải đọc văn bản **dài hơn lúc train**.
 
 Ta train trên câu có 1 và 2 mệnh đề, rồi test cả trên câu có 3 mệnh đề.
 
+<LabSetup parts="sentences vocab positions count fit" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py"]:
-    urlretrieve(repo + name, name)
-
-from common import Vocab, pad
-from data import make
-
+# make tạo các câu khác nhau, clauses là số mệnh đề
 one, two = make(3000, seed=0), make(3000, seed=5, clauses=2)
 train = one + two                                        # chỉ câu có 1 hoặc 2 mệnh đề
 tests = {n: make(400, seed=10 + n, clauses=n, exclude=train) for n in (1, 2, 3)}
@@ -121,7 +115,6 @@ Khối này xoay được Q và K. Nó cũng cho **nhiều head dùng chung** m�
 ```python
 from torch import nn
 import torch.nn.functional as F
-from common import positions
 
 class Block(nn.Module):
     def __init__(self, d, heads, kv_heads, rope):
@@ -155,8 +148,6 @@ class Block(nn.Module):
 Mô hình dịch từng từ như các lab trước, chỉ khác ở **cách đưa vị trí vào**.
 
 ```python
-from common import count, fit
-
 en_vocab = Vocab([english for english, _, _ in train])
 vi_vocab = Vocab([gloss for _, gloss, _ in train])
 
@@ -204,18 +195,21 @@ def score(model, examples):
 
 ## So ba cách
 
-Ba cột là câu có 1, 2 và 3 mệnh đề. Cột cuối **dài hơn mọi câu** lúc train.
+Ta đếm phần trăm câu dịch **đúng mọi từ**. Câu có 3 mệnh đề thì dài hơn mọi câu lúc train.
 
 ```python
+print(" " * 11, "1 mệnh đề  2 mệnh đề  3 mệnh đề")
 for kind in ("tự học", "sin và cos", "RoPE"):
     model = train_model(train, steps=900, kind=kind)
-    print(f"{kind:11}", "  ".join(f"{score(model, test):5.1f}%" for test in tests.values()))
+    scores = [score(model, test) for test in tests.values()]     # phần trăm câu đúng mọi từ
+    print(f"{kind:11}", "  ".join(f"{s:8.1f}%" for s in scores))
 ```
 
 ```text
-tự học      100.0%   99.5%    8.5%
-sin và cos  100.0%  100.0%   21.5%
-RoPE        100.0%  100.0%   92.5%
+            1 mệnh đề  2 mệnh đề  3 mệnh đề
+tự học         100.0%      99.5%       8.5%
+sin và cos     100.0%     100.0%      21.5%
+RoPE           100.0%     100.0%      92.5%
 ```
 
 Cả ba đều tốt ở độ dài quen thuộc. Ở câu dài hơn, vị trí tự học và sin, cos gần như hỏng, còn RoPE vẫn đúng **92.5%**.

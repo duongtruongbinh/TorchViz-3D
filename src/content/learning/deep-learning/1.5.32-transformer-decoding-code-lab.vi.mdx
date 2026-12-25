@@ -48,20 +48,11 @@ export const lessonMetadata = {
 
 "likes" dịch là "thích" cũng được, "yêu quý" cũng được. Ta đặt trước **xác suất** cho từng cách dịch.
 
+<LabSetup parts="sentences task" />
+
+<CodeToggle title="Hàm liệt kê mọi bản dịch hợp lệ">
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "task.py"]:
-    urlretrieve(repo + name, name)
-
-import random
-from data import make
-
-OPTIONS = {"thích": [("thích", 0.4), ("yêu quý", 0.3), ("yêu mến", 0.3)],
-           "xe": [("xe", 0.7), ("ô tô", 0.3)],
-           "to": [("to", 0.6), ("lớn", 0.4)]}
-
 def versions(vietnamese):
     """Mọi bản dịch hợp lệ của một câu, kèm xác suất."""
     result = {"": 1.0}
@@ -69,6 +60,14 @@ def versions(vietnamese):
         result = {f"{start} {new}".strip(): p * q for start, p in result.items()
                   for new, q in OPTIONS.get(word, [(word, 1.0)])}
     return result
+```
+
+</CodeToggle>
+
+```python
+OPTIONS = {"thích": [("thích", 0.4), ("yêu quý", 0.3), ("yêu mến", 0.3)],
+           "xe": [("xe", 0.7), ("ô tô", 0.3)],
+           "to": [("to", 0.6), ("lớn", 0.4)]}
 
 for text, p in versions("cô gái thích ông vua".split()).items():
     print(f"{p:.1f}  {text}")
@@ -88,10 +87,11 @@ for text, p in versions("cô gái thích ông vua".split()).items():
 
 Mỗi câu trong tập train xuất hiện 3 lần, mỗi lần với một bản dịch **bốc theo xác suất** ở trên. Nhờ vậy mô hình có lý do để phân vân.
 
+<CodeToggle title="Tạo tập train và train mô hình">
+
 ```python
+import random
 import torch
-from common import EOS, Translator
-from task import Task
 
 base = make(4000, seed=0)
 test = [e for e in make(1000, seed=1, exclude=base) if len(versions(e[2])) > 1][:200]
@@ -104,7 +104,11 @@ for english, gloss, vietnamese in base:
 
 task = Task(train, test)
 model = task.train(lambda: Translator(len(task.en), len(task.vi)), steps=700, lr=2e-3)
+```
 
+</CodeToggle>
+
+```python
 def next_word(sentence, written=""):
     src = torch.tensor([task.en.encode(sentence.split()) + [EOS]])
     tgt = torch.tensor([[EOS] + task.vi.encode(written.split())])
@@ -194,6 +198,8 @@ cô gái thích ông vua  (xác suất 0.43)
 
 Với mỗi câu test, ta xem cách nào tìm ra **bản dịch có xác suất cao nhất**.
 
+<CodeToggle title="Hàm đếm số câu test tìm ra bản dịch tốt nhất">
+
 ```python
 def most_likely(translate):
     right = 0
@@ -202,7 +208,11 @@ def most_likely(translate):
         text = translate(" ".join(english))
         right += options.get(text, 0) >= max(options.values()) - 1e-9
     return 100 * right / len(test)
+```
 
+</CodeToggle>
+
+```python
 with torch.no_grad():
     print(f"Greedy:      {most_likely(lambda s: task.translate(model, s)):.0f}%")
     print(f"Beam Search: {most_likely(lambda s: beam_search(s)[0]):.0f}%")

@@ -49,13 +49,9 @@ LayerNorm trừ trung bình rồi chia cho **độ lệch chuẩn** của từng
 
 <TransformerVisual slide="nm-out" anchor />
 
+<LabSetup parts="positions gloss" />
+
 ```python
-from urllib.request import urlretrieve
-
-repo = "https://raw.githubusercontent.com/duongtruongbinh/TorchViz-3D/main/labs/transformer/"
-for name in ["data.py", "common.py", "gloss.py"]:
-    urlretrieve(repo + name, name)
-
 import torch
 from torch import nn
 
@@ -85,9 +81,6 @@ Post-LN chuẩn hóa **sau** phép cộng, Pre-LN chuẩn hóa **trước** mỗ
 <TransformerVisual slide="nm-pre" anchor />
 
 ```python
-from common import positions
-from gloss import EN, VI, run
-
 D = 48
 
 class Block(nn.Module):
@@ -124,6 +117,8 @@ Mỗi lớp lại cộng thêm vào vector, nên các số có thể **lớn d�
 
 Ta xếp 6 lớp và đo độ lệch chuẩn sau mỗi lớp, khi chưa train.
 
+<CodeToggle title="Mô hình dịch từng từ gồm 6 khối">
+
 ```python
 class WordTranslator(nn.Module):
     def __init__(self, where, norm=nn.LayerNorm):
@@ -140,7 +135,11 @@ class WordTranslator(nn.Module):
             x = block(x, ids == 0)
             self.sizes.append(round(x.std().item(), 2))       # độ lớn của các số sau mỗi lớp
         return self.out(self.last(x))
+```
 
+</CodeToggle>
+
+```python
 ids = torch.tensor([EN.encode("the girl sees the black dog".split())])
 for where in ("none", "post"):
     torch.manual_seed(0)
@@ -166,9 +165,10 @@ Ta train rất ngắn, chỉ 120 bước, ở một mức learning rate **vừa*
 
 ```python
 def try_norm(name, lr, warmup=0, **options):
-    row, _ = run(lambda: WordTranslator(**options), steps=120, lr=lr, seeds=1,
+    # run train mô hình rồi chấm trên tập test
+    scores, _ = run(lambda: WordTranslator(**options), steps=120, lr=lr, seeds=1,
                  warmup=warmup, clip=None)
-    print(f"{name:10} lr {lr}: {row['sentences'][0]:5.1f}%")
+    print(f"{name:10} lr {lr}: {scores[0]:5.1f}%")
 
 for lr in (0.01, 0.03):
     try_norm("Không có", lr, where="none")
