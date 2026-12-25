@@ -417,6 +417,36 @@ const chapters: LearningTocTrackSeed[] = [
         status: 'available',
         contentStatus: 'published',
       },
+      {
+        id: 'inference-and-serving',
+        title: { en: 'Inference and Serving', vi: 'Inference và serving' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'vision-and-multimodal',
+        title: { en: 'Vision and Multimodal', vi: 'Vision và multimodal' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'understanding-transformers',
+        title: { en: 'Understanding Transformers', vi: 'Hiểu Transformer' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'alternative-architectures',
+        title: { en: 'Alternative and Hybrid Architectures', vi: 'Kiến trúc thay thế và lai' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'where-to-start-research',
+        title: { en: 'Where to Start Doing Research', vi: 'Nên bắt đầu nghiên cứu từ đâu' },
+        status: 'available',
+        contentStatus: 'published',
+      },
     ],
   },
   {

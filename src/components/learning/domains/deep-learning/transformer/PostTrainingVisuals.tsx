@@ -55,9 +55,9 @@ function Lora() {
 
 const QLoRA = () => (
   <Fig h={196} label="Dung lượng của 65 tỉ trọng số ở 16, 8 và 4 bit so với một GPU 48 GB">
-    <Bars x={20} y={36} labelW={100} w={650} h={34} gap={12} full={130} items={[['16 bit', weightGigabytes(65e9, 16)], ['8 bit', weightGigabytes(65e9, 8)], ['4 bit', weightGigabytes(65e9, 4)]]} best={2} bestTone="green" fmt={(v) => `${v} GB`} />
-    <path d={`M ${120 + (48 / 130) * 650} 28 V 176`} stroke={TONES.red.stroke} strokeWidth="2.4" strokeDasharray="6 5" />
-    <T x={120 + (48 / 130) * 650} y={20} size={14.5} weight={800} color={TONES.red.text}>GPU 48 GB</T>
+    <Bars x={20} y={36} labelW={100} w={715} h={34} gap={12} full={130} items={[['16 bit', weightGigabytes(65e9, 16)], ['8 bit', weightGigabytes(65e9, 8)], ['4 bit', weightGigabytes(65e9, 4)]]} best={2} bestTone="green" fmt={(v) => `${v} GB`} />
+    <path d={`M ${120 + (48 / 130) * 715} 28 V 176`} stroke={TONES.red.stroke} strokeWidth="2.4" strokeDasharray="6 5" />
+    <T x={120 + (48 / 130) * 715} y={20} size={14.5} weight={800} color={TONES.red.text}>GPU 48 GB</T>
   </Fig>
 );
 

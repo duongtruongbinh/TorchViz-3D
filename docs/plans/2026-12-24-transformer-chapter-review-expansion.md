@@ -185,3 +185,6 @@ Each phase ends with typecheck, tests, screenshots of the changed slides, a foll
   1.5.13 and 1.5.14 have 1 and 2 slides more than planned (when cleaning still helps; growth of model size; sinusoidal base next to activation).
 - 2026-12-25: Phase 7, first batch done. Lessons 1.5.15 (10 slides), 1.5.16 (17), 1.5.17 (9), 1.5.18 (10) and 1.5.19 (13) added, each ends with its sources.
   `transformer/researchNumbers.ts` computes the cache sizes, LoRA counts, quantized sizes, ALiBi penalties and GRPO advantages, with 3 tests. Pre-LN and RMSNorm are not repeated in 1.5.16, they are in 1.5.10.
+- 2026-12-25: Phase 7, second batch done. Lessons 1.5.20 (15 slides), 1.5.21 (14), 1.5.22 (9), 1.5.23 (13) and 1.5.24 (10) added.
+  The 4-bit rounding, patch counts and the multiplication count of both orders are computed in `researchNumbers.ts` with 2 more tests. Janus (2410.13848, first author Wu) was added to the sources.
+  Similarities in the CLIP slides, the attention-sink map and the Mamba write amounts are made up for illustration and say so on the slide. The lint warning on `rnn-long-range` is a false positive.

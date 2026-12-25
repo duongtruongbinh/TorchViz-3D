@@ -28,3 +28,18 @@ export const weightGigabytes = (params: number, bits: number): number => (params
 export const alibi = (query: number, key: number, slope = 0.5): number => -slope * (query - key);
 /** RoPE: angle of position `pos` for one pair of dimensions. */
 export const ropeAngle = (pos: number, theta: number): number => pos * theta;
+
+/** Symmetric integer quantization: one scale for the whole vector. */
+export function quantize(v: ReadonlyArray<number>, bits: number) {
+  const top = 2 ** (bits - 1) - 1;
+  const scale = round2(Math.max(...v.map(Math.abs)) / top);
+  const ints = v.map((x) => Math.max(-top, Math.min(top, Math.round(x / scale))));
+  return { scale, ints, back: ints.map((q) => round2(q * scale)) };
+}
+/** Visual tokens of a square image cut into square patches. */
+export const patchTokens = (image: number, patch: number): number => (image / patch) ** 2;
+/** Multiplications of (QKᵀ)V and of Q(KᵀV) for n tokens and head size d. */
+export const attentionOrder = (n: number, d: number) => ({ quadratic: 2 * n * n * d, linear: 2 * n * d * d });
+/** Accuracy by position of the answer, GPT-3.5-Turbo, 20 documents (arXiv 2307.03172, appendix). */
+export const LOST_IN_THE_MIDDLE = [[1, 75.8], [5, 57.2], [10, 53.8], [15, 55.4], [20, 63.2]] as const;
+export const CLOSED_BOOK = 56.1;
