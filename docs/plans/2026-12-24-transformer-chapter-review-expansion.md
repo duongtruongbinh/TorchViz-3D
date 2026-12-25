@@ -158,3 +158,7 @@ Each phase ends with typecheck, tests, screenshots of the changed slides, a foll
 - 2026-12-25: Phase 3 done. W1 to W5 fixed. Extra findings, also fixed: the matrix E of 1.5.2 and 1.5.3 used other numbers than the Token Embedding of 1.5.4;
   the position-20 value of dimension 2 had the wrong sign; two arrowheads of 1.5.1 slide 9 were missing (marker ids contained spaces);
   question marks removed from slide titles. Network and waves in 1.5.4 are stacked instead of side by side, so the numbers are readable.
+- 2026-12-25: Phase 4 done. W6 to W12, D1 and D5 applied; every number of 1.5.5 to 1.5.7 now comes from `transformerNumbers.ts`.
+  1.5.5 has 53 slides (the K highlight is merged into the database slide), 1.5.6 has 27 (MLP and its residual moved in), 1.5.7 has 47
+  (two slides moved out, `ed-par-mlp` added). The horizontal strip became a vertical map on the left. "Word Embedding" in the Decoder is now
+  "Token Embedding" like everywhere else. One wording was wrong and is fixed: the diagonal of X·Xᵀ is not "always" the largest, it only is in this example.

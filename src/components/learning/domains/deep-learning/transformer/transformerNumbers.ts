@@ -39,6 +39,14 @@ export const show = (v: number, digits = 2): string => minus((Math.abs(v) < 0.5 
 /** Weights: as short as possible (1, −0.5, 0). */
 export const showWeight = (v: number): string => minus(String(v));
 export const showRows = (a: Matrix, digits = 2): Rows => a.map((row) => row.map((v) => show(v, digits)));
+/** One product per element of a dot product, for the hand computations. Two decimals when they add up to the printed
+ *  total, otherwise three (1.995 + 0.045 = 2.04). One list per column. */
+export const showProducts = (row: ReadonlyArray<number>, cols: Matrix): Rows =>
+  cols.map((col) => {
+    const exact = col.map((v, k) => row[k] * v);
+    const addsUp = round2(exact.reduce((t, v) => t + round2(v), 0)) === round2(exact.reduce((t, v) => t + v, 0));
+    return exact.map((v) => (addsUp || Math.abs(v * 100 - Math.round(v * 100)) < 1e-6 ? show(v) : show(v, 3)));
+  });
 export const showWeights = (a: Matrix): Rows => a.map((row) => row.map(showWeight));
 
 type HeadWeights = { q: Matrix; k: Matrix; v: Matrix }; // each 4 × 2

@@ -1,3 +1,5 @@
+import { ENC_HEADS, ENC_HEADS_W, ENC_X, showRows, showWeights, transpose } from './transformerNumbers';
+
 
 
 export const DEEP_BLUE = '#205089';
@@ -57,26 +59,22 @@ export const SA_SUB = ['₁', '₂', '₃'] as const;
 export const SA_NUM = { fontVariantNumeric: 'tabular-nums' } as const;
 
 // Node 4 output (Token Embedding + Positional Encoding) for "Je suis étudiant"
-export const SA_X: ReadonlyArray<readonly string[]> = [
-  ['0.20', '0.90', '1.20', '0.60'],
-  ['1.94', '1.14', '−0.99', '1.85'],
-  ['0.71', '−1.32', '1.49', '1.01'],
-];
+export const SA_X: SaRows = showRows(ENC_X);
 
 // Illustrative learned projections (d = 4 → dₖ = 2), stored as the columns of W_Q, W_K, W_V
-export const SA_W: Record<SaRole, ReadonlyArray<readonly string[]>> = {
-  q: [['0', '1', '1', '0'], ['0', '−1', '0', '1']],
-  k: [['1', '0', '1', '0'], ['0', '−1', '−1', '0']],
-  v: [['1', '0', '0', '0'], ['0', '0', '1', '0']],
+export const SA_W: Record<SaRole, SaRows> = {
+  q: showWeights(transpose(ENC_HEADS_W[0].q)),
+  k: showWeights(transpose(ENC_HEADS_W[0].k)),
+  v: showWeights(transpose(ENC_HEADS_W[0].v)),
 };
 
-export const SA_QKV: Record<SaRole, ReadonlyArray<readonly string[]>> = {
-  q: [['2.10', '−0.30'], ['0.15', '0.71'], ['0.17', '2.33']],
-  k: [['1.40', '−2.10'], ['0.95', '−0.15'], ['2.20', '−0.17']],
-  v: [['0.20', '1.20'], ['1.94', '−0.99'], ['0.71', '1.49']],
+export const SA_QKV: Record<SaRole, SaRows> = {
+  q: showRows(ENC_HEADS[0].q),
+  k: showRows(ENC_HEADS[0].k),
+  v: showRows(ENC_HEADS[0].v),
 };
 
-export const SA_Z: ReadonlyArray<readonly string[]> = [['0.69', '1.16'], ['1.13', '0.45'], ['1.27', '0.34']];
+export const SA_Z: SaRows = showRows(ENC_HEADS[0].z);
 
 // ── drawing primitives ──
 
@@ -188,11 +186,7 @@ export type SaTone = { fill: string; stroke: string; text: string };
 
 export type SaRows = ReadonlyArray<readonly string[]>;
 
-export const SA_ATTN: SaRows = [
-  ['0.28', '0.10', '0.62'],
-  ['0.15', '0.40', '0.45'],
-  ['0.02', '0.46', '0.52'],
-];
+export const SA_ATTN: SaRows = showRows(ENC_HEADS[0].attn);
 
 export const SA_WEIGHT_TONE: SaTone = SA_WEIGHT;
 

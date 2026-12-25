@@ -329,7 +329,6 @@ export function TransformerVisual({ slide, assetPath }: { slide: TransformerSlid
     case 'sa-qk-idea':
     case 'sa-qk-roles':
     case 'sa-qk-focus-q':
-    case 'sa-qk-focus-k':
     case 'sa-qk-db':
     case 'sa-qk-named-k':
     case 'sa-query-net':
@@ -409,6 +408,7 @@ export function TransformerVisual({ slide, assetPath }: { slide: TransformerSlid
     case 'ed-par-qkv':
     case 'ed-par-sa':
     case 'ed-par-res':
+    case 'ed-par-mlp':
     case 'ed-par-gpu':
     case 'ed-dec-unit':
     case 'ed-dec-same-diff':

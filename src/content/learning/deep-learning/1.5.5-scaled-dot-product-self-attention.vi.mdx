@@ -13,15 +13,15 @@ export const lessonMetadata = {
     'Làm sao học quan hệ giữa các từ',
     'Đầu ra của Node trước',
     'Mỗi từ là một vector',
-    'Dot Product: hàng nhân cột',
+    'Dot Product là hàng nhân cột',
     'Nhân từng cặp rồi cộng lại',
     '"Je" với "suis"',
     '"Je" với "étudiant"',
     'Hàng "Je" của ma trận điểm',
-    'Ma trận điểm có 2 vấn đề',
-    'Vấn đề 1: từ nào cũng giống chính nó',
-    'Vấn đề 2: điểm luôn đối xứng',
-    'Không cần tự chú ý vào chính mình',
+    'Ma trận điểm có hai vấn đề',
+    'Vấn đề 1: đường chéo lớn nhất',
+    'Vấn đề 2: ma trận đối xứng',
+    'Tìm ở các từ khác',
     'Quan hệ thường chỉ một chiều',
     'Ta cần ma trận điểm như thế nào',
     'Đưa X qua một lớp Linear',
@@ -44,16 +44,15 @@ export const lessonMetadata = {
     'Ma trận trọng số Attention',
     'Mỗi từ chú ý đến từ nào',
     'Giống thanh tìm kiếm',
-    'Đặt tên: Query',
-    'Phía còn lại: K',
-    'Giống một database',
-    'Đặt tên: Key',
-    'Value: nội dung mỗi từ góp vào',
+    'Tên gọi Query',
+    'Phía còn lại giống một database',
+    'Tên gọi Key',
+    'Nội dung mỗi từ góp vào',
     'Value dùng trọng số thứ ba',
     'Value cho mọi từ',
     'Trộn Value theo phần trăm',
     'Số thứ nhất của "Je" mới',
-    'Cộng lại: "Je" mới',
+    'Vector mới của "Je"',
     'Làm cho mọi từ',
     'Công thức Self-Attention',
     'Tóm tắt Query, Key, Value',
@@ -68,7 +67,7 @@ export const lessonMetadata = {
   ],
   conceptIds: [
     'tr-sa-it-question',
-    'tr-sa-attention-intuition',
+    'tr-attention-intuition',
     'tr-sa-encode-each',
     'tr-sa-association',
     'tr-sa-similarity-impact',
@@ -108,7 +107,6 @@ export const lessonMetadata = {
     'tr-sa-qk-focus-q',
     'tr-sa-qk-idea',
     'tr-sa-qk-roles',
-    'tr-sa-qk-focus-k',
     'tr-sa-qk-db',
     'tr-sa-qk-named-k',
     'tr-sa-value-idea',
@@ -122,7 +120,7 @@ export const lessonMetadata = {
     'tr-sa-qkv-recap',
     'tr-sa-compare',
   ],
-  pageCount: 54,
+  pageCount: 53,
 };
 
 <MdxPage page={0}>
@@ -199,7 +197,7 @@ export const lessonMetadata = {
 
 <MdxPage page={9}>
 
-## Dot Product: hàng nhân cột
+## Dot Product là hàng nhân cột
 
 <TransformerVisual slide="sa-dot-setup" />
 
@@ -239,7 +237,7 @@ export const lessonMetadata = {
 
 <MdxPage page={14}>
 
-## Ma trận điểm có 2 vấn đề
+## Ma trận điểm có hai vấn đề
 
 <TransformerVisual slide="sa-matrix-full" />
 
@@ -247,7 +245,7 @@ export const lessonMetadata = {
 
 <MdxPage page={15}>
 
-## Vấn đề 1: từ nào cũng giống chính nó
+## Vấn đề 1: đường chéo lớn nhất
 
 <TransformerVisual slide="sa-problem-diag" />
 
@@ -255,7 +253,7 @@ export const lessonMetadata = {
 
 <MdxPage page={16}>
 
-## Vấn đề 2: điểm luôn đối xứng
+## Vấn đề 2: ma trận đối xứng
 
 <TransformerVisual slide="sa-problem-sym" />
 
@@ -263,7 +261,7 @@ export const lessonMetadata = {
 
 <MdxPage page={17}>
 
-## Không cần tự chú ý vào chính mình
+## Tìm ở các từ khác
 
 <TransformerVisual slide="sa-self-skip" />
 
@@ -447,7 +445,7 @@ export const lessonMetadata = {
 
 <MdxPage page={40}>
 
-## Đặt tên: Query
+## Tên gọi Query
 
 <TransformerVisual slide="sa-qk-roles" />
 
@@ -455,37 +453,29 @@ export const lessonMetadata = {
 
 <MdxPage page={41}>
 
-## Phía còn lại: K
-
-<TransformerVisual slide="sa-qk-focus-k" />
-
-</MdxPage>
-
-<MdxPage page={42}>
-
-## Giống một database
+## Phía còn lại giống một database
 
 <TransformerVisual slide="sa-qk-db" />
 
 </MdxPage>
 
-<MdxPage page={43}>
+<MdxPage page={42}>
 
-## Đặt tên: Key
+## Tên gọi Key
 
 <TransformerVisual slide="sa-qk-named-k" />
 
 </MdxPage>
 
-<MdxPage page={44}>
+<MdxPage page={43}>
 
-## Value: nội dung mỗi từ góp vào
+## Nội dung mỗi từ góp vào
 
 <TransformerVisual slide="sa-value-idea" />
 
 </MdxPage>
 
-<MdxPage page={45}>
+<MdxPage page={44}>
 
 ## Value dùng trọng số thứ ba
 
@@ -493,7 +483,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={46}>
+<MdxPage page={45}>
 
 ## Value cho mọi từ
 
@@ -501,7 +491,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={47}>
+<MdxPage page={46}>
 
 ## Trộn Value theo phần trăm
 
@@ -509,7 +499,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={48}>
+<MdxPage page={47}>
 
 ## Số thứ nhất của "Je" mới
 
@@ -517,15 +507,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={49}>
+<MdxPage page={48}>
 
-## Cộng lại: "Je" mới
+## Vector mới của "Je"
 
 <TransformerVisual slide="sa-value-sum" />
 
 </MdxPage>
 
-<MdxPage page={50}>
+<MdxPage page={49}>
 
 ## Làm cho mọi từ
 
@@ -533,7 +523,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={51}>
+<MdxPage page={50}>
 
 ## Công thức Self-Attention
 
@@ -541,7 +531,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={52}>
+<MdxPage page={51}>
 
 ## Tóm tắt Query, Key, Value
 
@@ -549,7 +539,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={53}>
+<MdxPage page={52}>
 
 ## Trước và sau Self-Attention
 

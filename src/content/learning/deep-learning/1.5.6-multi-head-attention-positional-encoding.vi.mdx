@@ -11,31 +11,33 @@ export const lessonMetadata = {
     'X vào Self-Attention',
     'Self-Attention cho ra Z',
     'X và Z khác kích thước',
-    'Lớp Linear W_O',
+    'Thêm một lớp Linear',
     'Tính Z phẩy cho "Je"',
     'Z phẩy cho mọi từ',
-    'Đường tắt: Residual Connection',
-    'Cộng X với đầu ra: "Je"',
+    'Đường tắt Residual Connection',
+    'Cộng X với Z phẩy',
     'Cộng cho mọi từ',
-    'Vì sao cần Residual: giữ thông tin gốc',
-    'Vì sao cần Residual: dễ huấn luyện',
-    'Tóm tắt',
-    'Xếp chồng nhiều Self-Attention',
+    'Đường tắt giữ thông tin gốc',
+    'Đường tắt giúp huấn luyện',
+    'Đường đi với một Self-Attention',
+    'Nhiều Self-Attention cùng lúc',
     'Mỗi head cho ra một Z khác',
     'Trọng số khởi tạo ngẫu nhiên',
     'Mỗi head một kiểu quan hệ',
-    'Điều ta mong muốn',
+    'Bằng chứng từ các nghiên cứu',
     'Bao nhiêu head là đủ',
     'Ghép các head lại',
-    'Qua W_O về 4 số',
+    'Qua lớp Linear về 4 số',
     'Multi-Head Attention',
+    'Khối MLP',
+    'Residual Connection sau MLP',
   ],
   keywords: [
+    'Multi-Head Attention',
     'Residual Connection',
-    'Self-Attention',
-    'Token Embedding',
-    'Positional Encoding',
     'Linear',
+    'MLP',
+    'Encoder',
   ],
   conceptIds: [
     'tr-mh-recap-sentence',
@@ -63,8 +65,10 @@ export const lessonMetadata = {
     'tr-mh-heads-concat',
     'tr-mh-heads-wo',
     'tr-mh-heads-summary',
+    'tr-ed-enc-mlp-what',
+    'tr-ed-enc-mlp-res',
   ],
-  pageCount: 25,
+  pageCount: 27,
 };
 
 <MdxPage page={0}>
@@ -125,7 +129,7 @@ export const lessonMetadata = {
 
 <MdxPage page={7}>
 
-## Lớp Linear W_O
+## Thêm một lớp Linear
 
 <TransformerVisual slide="mh-wo-idea" />
 
@@ -149,7 +153,7 @@ export const lessonMetadata = {
 
 <MdxPage page={10}>
 
-## Đường tắt: Residual Connection
+## Đường tắt Residual Connection
 
 <TransformerVisual slide="mh-res-bypass" />
 
@@ -157,7 +161,7 @@ export const lessonMetadata = {
 
 <MdxPage page={11}>
 
-## Cộng X với đầu ra: "Je"
+## Cộng X với Z phẩy
 
 <TransformerVisual slide="mh-res-add" />
 
@@ -173,7 +177,7 @@ export const lessonMetadata = {
 
 <MdxPage page={13}>
 
-## Vì sao cần Residual: giữ thông tin gốc
+## Đường tắt giữ thông tin gốc
 
 <TransformerVisual slide="mh-res-keep" />
 
@@ -181,7 +185,7 @@ export const lessonMetadata = {
 
 <MdxPage page={14}>
 
-## Vì sao cần Residual: dễ huấn luyện
+## Đường tắt giúp huấn luyện
 
 <TransformerVisual slide="mh-res-grad" />
 
@@ -189,7 +193,7 @@ export const lessonMetadata = {
 
 <MdxPage page={15}>
 
-## Tóm tắt
+## Đường đi với một Self-Attention
 
 <TransformerVisual slide="mh-summary" />
 
@@ -197,7 +201,7 @@ export const lessonMetadata = {
 
 <MdxPage page={16}>
 
-## Xếp chồng nhiều Self-Attention
+## Nhiều Self-Attention cùng lúc
 
 <TransformerVisual slide="mh-heads-stack" />
 
@@ -229,7 +233,7 @@ export const lessonMetadata = {
 
 <MdxPage page={20}>
 
-## Điều ta mong muốn
+## Bằng chứng từ các nghiên cứu
 
 <TransformerVisual slide="mh-heads-expect" />
 
@@ -253,7 +257,7 @@ export const lessonMetadata = {
 
 <MdxPage page={23}>
 
-## Qua W_O về 4 số
+## Qua lớp Linear về 4 số
 
 <TransformerVisual slide="mh-heads-wo" />
 
@@ -264,5 +268,21 @@ export const lessonMetadata = {
 ## Multi-Head Attention
 
 <TransformerVisual slide="mh-heads-summary" />
+
+</MdxPage>
+
+<MdxPage page={25}>
+
+## Khối MLP
+
+<TransformerVisual slide="ed-enc-mlp-what" />
+
+</MdxPage>
+
+<MdxPage page={26}>
+
+## Residual Connection sau MLP
+
+<TransformerVisual slide="ed-enc-mlp-res" />
 
 </MdxPage>

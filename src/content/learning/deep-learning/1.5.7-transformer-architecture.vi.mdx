@@ -4,8 +4,6 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Encoder - Decoder',
   headings: [
-    'MLP (Feed-Forward) của Encoder',
-    'Residual Connection sau MLP của Encoder',
     'Encoder',
     'Mục tiêu của Encoder',
     'Decoder',
@@ -18,8 +16,8 @@ export const lessonMetadata = {
     'Dịch từ thứ tư',
     'Kết thúc bằng EOS',
     'Auto-regressive',
-    'Word Embedding của Decoder',
-    'Một và không cho từ vựng đích',
+    'Token Embedding của Decoder',
+    'One-hot cho từ vựng đích',
     'Một đơn vị cho mỗi từ',
     'Nhân bản đơn vị',
     'Tính song song: Token Embedding',
@@ -27,6 +25,7 @@ export const lessonMetadata = {
     'Tính song song: Query, Key, Value',
     'Tính song song: Self-Attention',
     'Tính song song: Residual Connection',
+    'Tính song song: MLP',
     'Chạy nhanh trên GPU',
     'Đơn vị của Decoder',
     'Giống Encoder, khác ở đâu',
@@ -48,7 +47,7 @@ export const lessonMetadata = {
     'MLP (Feed-Forward)',
     'Residual Connection sau MLP',
     'Linear sang từ vựng đích',
-    'Softmax chọn từ dịch',
+    'Softmax thành xác suất',
     'Từ dịch đầu tiên',
     'Các từ dịch tiếp theo',
     'Tóm tắt Encoder và Decoder',
@@ -57,12 +56,10 @@ export const lessonMetadata = {
     'Encoder',
     'Decoder',
     'Transformer',
-    'Word Embedding',
-    'EOS',
+    'Encoder-Decoder Attention',
+    'Softmax',
   ],
   conceptIds: [
-    'tr-ed-enc-mlp-what',
-    'tr-ed-enc-mlp-res',
     'tr-ed-encoder-intro',
     'tr-ed-encoder-goal',
     'tr-ed-decoder-intro',
@@ -84,6 +81,7 @@ export const lessonMetadata = {
     'tr-ed-par-qkv',
     'tr-ed-par-sa',
     'tr-ed-par-res',
+    'tr-ed-par-mlp',
     'tr-ed-par-gpu',
     'tr-ed-dec-unit',
     'tr-ed-dec-same-diff',
@@ -110,26 +108,10 @@ export const lessonMetadata = {
     'tr-ed-out-next',
     'tr-ed-summary',
   ],
-  pageCount: 48,
+  pageCount: 47,
 };
 
 <MdxPage page={0}>
-
-## MLP (Feed-Forward) của Encoder
-
-<TransformerVisual slide="ed-enc-mlp-what" />
-
-</MdxPage>
-
-<MdxPage page={1}>
-
-## Residual Connection sau MLP của Encoder
-
-<TransformerVisual slide="ed-enc-mlp-res" />
-
-</MdxPage>
-
-<MdxPage page={2}>
 
 ## Encoder
 
@@ -137,7 +119,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={1}>
 
 ## Mục tiêu của Encoder
 
@@ -145,7 +127,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={2}>
 
 ## Decoder
 
@@ -153,7 +135,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={3}>
 
 ## Decoder nhận thông tin từ Encoder
 
@@ -161,7 +143,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={4}>
 
 ## Token đầu vào của Decoder
 
@@ -169,7 +151,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={5}>
 
 ## Mục tiêu của Decoder
 
@@ -177,7 +159,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={6}>
 
 ## Dịch từ đầu tiên
 
@@ -185,7 +167,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={7}>
 
 ## Dịch từ thứ hai
 
@@ -193,7 +175,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={8}>
 
 ## Dịch từ thứ ba
 
@@ -201,7 +183,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={9}>
 
 ## Dịch từ thứ tư
 
@@ -209,7 +191,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={10}>
 
 ## Kết thúc bằng EOS
 
@@ -217,7 +199,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={13}>
+<MdxPage page={11}>
 
 ## Auto-regressive
 
@@ -225,23 +207,23 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={14}>
+<MdxPage page={12}>
 
-## Word Embedding của Decoder
+## Token Embedding của Decoder
 
 <TransformerVisual slide="ed-dec-embed" />
 
 </MdxPage>
 
-<MdxPage page={15}>
+<MdxPage page={13}>
 
-## Một và không cho từ vựng đích
+## One-hot cho từ vựng đích
 
 <TransformerVisual slide="ed-dec-onehot" />
 
 </MdxPage>
 
-<MdxPage page={16}>
+<MdxPage page={14}>
 
 ## Một đơn vị cho mỗi từ
 
@@ -249,7 +231,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={17}>
+<MdxPage page={15}>
 
 ## Nhân bản đơn vị
 
@@ -257,7 +239,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={18}>
+<MdxPage page={16}>
 
 ## Tính song song: Token Embedding
 
@@ -265,7 +247,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={19}>
+<MdxPage page={17}>
 
 ## Tính song song: Positional Encoding
 
@@ -273,7 +255,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={20}>
+<MdxPage page={18}>
 
 ## Tính song song: Query, Key, Value
 
@@ -281,7 +263,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={21}>
+<MdxPage page={19}>
 
 ## Tính song song: Self-Attention
 
@@ -289,7 +271,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={22}>
+<MdxPage page={20}>
 
 ## Tính song song: Residual Connection
 
@@ -297,7 +279,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={23}>
+<MdxPage page={21}>
+
+## Tính song song: MLP
+
+<TransformerVisual slide="ed-par-mlp" />
+
+</MdxPage>
+
+<MdxPage page={22}>
 
 ## Chạy nhanh trên GPU
 
@@ -305,7 +295,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={24}>
+<MdxPage page={23}>
 
 ## Đơn vị của Decoder
 
@@ -313,7 +303,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={25}>
+<MdxPage page={24}>
 
 ## Giống Encoder, khác ở đâu
 
@@ -321,7 +311,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={26}>
+<MdxPage page={25}>
 
 ## Token đầu vào của lượt sau
 
@@ -329,7 +319,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={27}>
+<MdxPage page={26}>
 
 ## Decoder: cộng Positional Encoding
 
@@ -337,7 +327,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={28}>
+<MdxPage page={27}>
 
 ## Decoder: thêm Self-Attention
 
@@ -345,7 +335,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={29}>
+<MdxPage page={28}>
 
 ## Decoder: Query, Key, Value
 
@@ -353,7 +343,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={30}>
+<MdxPage page={29}>
 
 ## Decoder: giá trị Self-Attention
 
@@ -361,7 +351,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={31}>
+<MdxPage page={30}>
 
 ## Decoder dùng trọng số riêng
 
@@ -369,7 +359,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={32}>
+<MdxPage page={31}>
 
 ## Decoder: Residual Connection
 
@@ -377,7 +367,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={33}>
+<MdxPage page={32}>
 
 ## Kết hợp thông tin từ Encoder
 
@@ -385,7 +375,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={34}>
+<MdxPage page={33}>
 
 ## Encoder-Decoder Attention: Query
 
@@ -393,7 +383,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={35}>
+<MdxPage page={34}>
 
 ## Encoder-Decoder Attention: Key
 
@@ -401,7 +391,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={36}>
+<MdxPage page={35}>
 
 ## Encoder-Decoder Attention: Value
 
@@ -409,7 +399,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={37}>
+<MdxPage page={36}>
 
 ## Encoder-Decoder Attention: trọng số
 
@@ -417,7 +407,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={38}>
+<MdxPage page={37}>
 
 ## Encoder-Decoder Attention: giá trị đầu ra
 
@@ -425,7 +415,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={39}>
+<MdxPage page={38}>
 
 ## Residual Connection sau Encoder-Decoder Attention
 
@@ -433,7 +423,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={40}>
+<MdxPage page={39}>
 
 ## Decoder cũng có Multi-Head
 
@@ -441,7 +431,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={41}>
+<MdxPage page={40}>
 
 ## MLP (Feed-Forward)
 
@@ -449,7 +439,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={42}>
+<MdxPage page={41}>
 
 ## Residual Connection sau MLP
 
@@ -457,7 +447,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={43}>
+<MdxPage page={42}>
 
 ## Linear sang từ vựng đích
 
@@ -465,15 +455,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={44}>
+<MdxPage page={43}>
 
-## Softmax chọn từ dịch
+## Softmax thành xác suất
 
 <TransformerVisual slide="ed-out-softmax" />
 
 </MdxPage>
 
-<MdxPage page={45}>
+<MdxPage page={44}>
 
 ## Từ dịch đầu tiên
 
@@ -481,7 +471,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={46}>
+<MdxPage page={45}>
 
 ## Các từ dịch tiếp theo
 
@@ -489,7 +479,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={47}>
+<MdxPage page={46}>
 
 ## Tóm tắt Encoder và Decoder
 
