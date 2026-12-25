@@ -10,7 +10,8 @@ export const lessonMetadata = {
     'Embedding của mô hình pretrained',
     'Vẽ các vector pretrained',
     'Đo độ gần bằng cosine',
-    'Đếm từ có hàng xóm cùng nhóm',
+    'Từ gần nhất của mỗi từ',
+    'Nhờ huấn luyện hay nhờ vector dài',
     'Từ gần nhất trong cả từ vựng',
     'Nhận xét',
   ],
@@ -29,11 +30,12 @@ export const lessonMetadata = {
     'tr-el-pretrained',
     'tr-el-pretrained-plot',
     'tr-el-cosine',
+    'tr-el-nearest',
     'tr-el-same-group',
     'tr-el-neighbours',
     'tr-el-end',
   ],
-  pageCount: 9,
+  pageCount: 10,
 };
 
 <MdxPage page={0}>
@@ -202,29 +204,72 @@ Khung màu là các từ cùng nhóm. Ở bảng pretrained, các ô trong khung
 
 <MdxPage page={6}>
 
-## Đếm từ có hàng xóm cùng nhóm
+## Từ gần nhất của mỗi từ
 
-Với mỗi từ, ta tìm từ gần nó nhất rồi xem có cùng nhóm nghĩa không. Bảng `wide` có đủ 768 chiều nhưng **chưa huấn luyện**.
+Nếu embedding hiểu nghĩa, từ gần "red" nhất phải là **một màu khác**. Ta tìm từ có cosine cao nhất với từng từ, chỉ trong 12 từ này.
 
 ```python
-def same_group(vectors):
-    near = cosine(vectors).fill_diagonal_(-1).argmax(dim=1)
-    return (near // 3 == torch.arange(12) // 3).sum().item()
+def nearest(vectors):
+    scores = cosine(vectors).fill_diagonal_(-1)      # không tính chính từ đó
+    return [words[i] for i in scores.argmax(dim=1)]
 
-wide = nn.Embedding(12, 768)(torch.arange(12)).detach()
-
-print(same_group(untrained), same_group(wide), same_group(pretrained))
+print(f"{'từ':12}{'ngẫu nhiên':12}BERT")
+for word, a, b in zip(words, nearest(untrained), nearest(pretrained)):
+    print(f"{word:12}{a:12}{b}")
 ```
 
 ```text
-1 0 12
+từ          ngẫu nhiên  BERT
+i           blue        he
+you         teacher     i
+he          green       i
+student     you         teacher
+teacher     tuesday     professor
+professor   i           teacher
+monday      tuesday     tuesday
+tuesday     teacher     monday
+thursday    blue        monday
+red         teacher     blue
+blue        thursday    green
+green       he          blue
 ```
 
-Chỉ bảng pretrained đúng cả 12 từ. Hai bảng kia được 1 và 0 từ, trong khi chọn bừa trung bình cũng được khoảng 2 từ. Vậy thứ kéo các từ gần nghĩa lại với nhau là **huấn luyện**, không phải số chiều.
+Ở bảng ngẫu nhiên, "red" lại gần "teacher" nhất. Trong BERT, "red" gần "blue", và từ nào cũng gần một từ **cùng nhóm nghĩa**.
 
 </MdxPage>
 
 <MdxPage page={7}>
+
+## Nhờ huấn luyện hay nhờ vector dài
+
+BERT hơn bảng ngẫu nhiên ở hai điểm. Nó đã được huấn luyện, và mỗi vector có 768 số thay vì 3. Để biết điểm nào quyết định, ta thử thêm một bảng **ngẫu nhiên nhưng cũng có 768 số**.
+
+Với mỗi bảng, ta đếm số từ có từ gần nhất cùng nhóm nghĩa. Ví dụ "red" gần "blue" nhất thì **được tính**, vì cả hai là màu. "red" gần "teacher" nhất thì **không tính**.
+
+```python
+group = {word: i // 3 for i, word in enumerate(words)}     # cứ 3 từ liền nhau là một nhóm
+
+def count(vectors):
+    return sum(group[a] == group[b] for a, b in zip(words, nearest(vectors)))
+
+random_768 = nn.Embedding(12, 768)(torch.arange(12)).detach()
+
+print("Ngẫu nhiên, 3 số:  ", count(untrained), "trên 12 từ")
+print("Ngẫu nhiên, 768 số:", count(random_768), "trên 12 từ")
+print("BERT, 768 số:      ", count(pretrained), "trên 12 từ")
+```
+
+```text
+Ngẫu nhiên, 3 số:   1 trên 12 từ
+Ngẫu nhiên, 768 số: 0 trên 12 từ
+BERT, 768 số:       12 trên 12 từ
+```
+
+Vector dài mà ngẫu nhiên thì vẫn không gom được từ cùng nhóm. Vậy các từ gần nghĩa nằm gần nhau là **nhờ huấn luyện**.
+
+</MdxPage>
+
+<MdxPage page={8}>
 
 ## Từ gần nhất trong cả từ vựng
 
@@ -252,12 +297,12 @@ pupils 0.5
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={9}>
 
 ## Nhận xét
 
 <TransformerVisual slide="lab-embedding-end" />
 
-Mỗi thanh là số từ có hàng xóm gần nhất **cùng nhóm nghĩa**, trên tổng số 12 từ. Các lab sau không dùng bảng có sẵn mà cho mô hình tự học embedding từ bài dịch.
+Mỗi thanh là số từ có từ gần nhất **cùng nhóm nghĩa**, trên tổng số 12 từ. Các lab sau không dùng bảng có sẵn mà cho mô hình tự học embedding từ bài dịch.
 
 </MdxPage>
