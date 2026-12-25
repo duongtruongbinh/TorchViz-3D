@@ -69,11 +69,11 @@ print(frequency.most_common()[-4:])   # ít gặp nhất
 
 ## Từ ngoài từ vựng
 
-Mô hình chỉ nhận **Token ID**, nên từ nào không có dòng trong bảng thì không có ID.
+Khi tách theo từ, từ nào không có trong từ vựng thì thành **`<UNK>`**.
 
-<TransformerVisual slide="vc-lookup" anchor />
+<TransformerVisual slide="tk-word" anchor />
 
-Ta chỉ giữ n từ hay gặp nhất. Mọi từ còn lại dùng chung một token là `<UNK>`.
+Ta chỉ giữ n từ hay gặp nhất. Mọi từ còn lại dùng chung token `<UNK>`.
 
 ```python
 def keep(n):

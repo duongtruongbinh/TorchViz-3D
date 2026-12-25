@@ -322,14 +322,14 @@ const chapters: LearningTocTrackSeed[] = [
         contentStatus: 'published',
       },
       {
-        id: 'transformer-vocabulary-code-lab',
-        title: { en: 'Vocabulary Lab', vi: 'Lab Vocabulary' },
+        id: 'transformer-tokenization',
+        title: { en: 'Tokenization', vi: 'Tokenization' },
         status: 'available',
         contentStatus: 'published',
       },
       {
-        id: 'transformer-tokenization',
-        title: { en: 'Tokenization', vi: 'Tokenization' },
+        id: 'transformer-vocabulary-code-lab',
+        title: { en: 'Vocabulary Lab', vi: 'Lab Vocabulary' },
         status: 'available',
         contentStatus: 'published',
       },
