@@ -303,3 +303,4 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-26: Theo góp ý, bài Query và Key có thêm trang 19 "Khi không chia cho căn 2" ngay sau ma trận trọng số Attention. Trang đặt cạnh nhau hai ma trận tính từ cùng một bộ điểm, có chia và không chia. Bài có 24 trang.
 - 2026-12-26: Theo góp ý, trang vừa thêm chuyển lên trang 18, ngay sau trang Softmax, và đổi thành "Softmax bão hòa khi không chia". Hình đi từ điểm của hàng "Je" qua softmax ra phần trăm trong ba trường hợp. Trường hợp dₖ = 64 lấy điểm đã chia nhân với √64, theo cách tích vô hướng lớn dần theo √dₖ trong bài báo Attention Is All You Need.
 - 2026-12-26: Trang "Thu nhỏ điểm" của bài Query và Key nói rõ k chỉ ma trận K (Key) và dₖ là số chiều của mỗi hàng trong K.
+- 2026-12-26: Theo góp ý, ma trận V ở bài Value và Self-Attention tô màu theo hàng, mỗi hàng mang màu của từ như X và Z. W_V dùng một màu trọng số như W_Q và W_K. Áp dụng cho trang 2 đến 7 vì chúng dùng chung hình.

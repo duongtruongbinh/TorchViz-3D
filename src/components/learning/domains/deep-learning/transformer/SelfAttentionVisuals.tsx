@@ -315,12 +315,6 @@ const SA_QK: SaRows = showRows(ENC_HEADS[0].raw);
 
 const SA_QK_SCALED: SaRows = showRows(ENC_HEADS[0].scores);
 
-// W_V and V: one colour per column (the same colour follows a column from W_V into V)
-const SA_VCOL: ReadonlyArray<SaTone> = [
-  { fill: '#DDF3F1', stroke: '#5BB5AE', text: '#1F7A74' },
-  { fill: '#FCE7EF', stroke: '#D98BAA', text: '#9D3562' },
-];
-
 const SA_V_TONE: SaTone = { fill: SA_ROLE.v.fill, stroke: SA_ROLE.v.color, text: SA_ROLE.v.color };
 
 type SaGridSpec = {
@@ -833,7 +827,6 @@ function SaVZFlow({
   const sX = 684;
   const sCx = (j: number) => sX + 48 + j * 88;
   const [pi, pj] = pair ?? [-1, -1];
-  const vColX = (j: number) => vX + 6 + j * 70; // V's two columns line up with Z's two columns
   const showZ = zShow || zFilled > 0 || pair !== undefined;
   const ink = (i: number) => SA_WORD_COLORS[i].text;
   const op = (on: boolean) => (on ? 1 : 0.3);
@@ -856,15 +849,14 @@ function SaVZFlow({
         {saSub('W', 'V', SA_ROLE.v.color)}
       </text>
       {SA_W.v.map((v, j) => (
-        <SaVec key={`wv${j}`} x={wvCx(j) - 33} y={vMid - 84} values={v} word={0} tone={SA_VCOL[j]} dir="col" pitch={40} />
+        <SaVec key={`wv${j}`} x={wvCx(j) - 33} y={vMid - 84} values={v} word={0} tone={SA_WEIGHT_TONE} dir="col" pitch={40} />
       ))}
       {opSign(934, vMid, '=')}
-      <rect x={vX - 4} y={vY(0) - 22} width="156" height="204" rx="16" fill="none" stroke={SA_ROLE.v.color} strokeWidth="2" strokeDasharray="7 5" />
-      <text x={vX + 74} y={vY(2) + 92} textAnchor="middle" fontSize="15" fontWeight="800" fill={SA_ROLE.v.color}>Value: V</text>
-      {[0, 1].map((j) => (
-        <g key={`vv${j}`} opacity={!pair || j === pj ? 1 : 0.3}>
-          <SaVec x={vColX(j)} y={vY(0) - 13} values={SA_QKV.v.map((r, i) => (i * 2 + j < vFilled ? r[j] : ''))} word={0} tone={SA_VCOL[j]} dir="col" pitch={60} focus={pair && j === pj ? [0, 1, 2] : undefined} />
-        </g>
+      <rect x={vX - 10} y={vY(0) - 10} width="168" height="182" rx="16" fill="none" stroke={SA_ROLE.v.color} strokeWidth="2" strokeDasharray="7 5" />
+      <text x={vX + 74} y={vY(2) + 74} textAnchor="middle" fontSize="15" fontWeight="800" fill={SA_ROLE.v.color}>Value: V</text>
+      {/* one row per word, in the colour of that word, like X and Z */}
+      {SA_QKV.v.map((r, i) => (
+        <SaVec key={`vv${i}`} x={vX} y={vY(i)} values={r.map((val, j) => (i * 2 + j < vFilled ? val : ''))} word={i} pitch={70} focus={pair ? [pj] : undefined} />
       ))}
       {!showZ && <text x="250" y={vY(1) + 27} textAnchor="middle" fontSize="15" fontWeight="800" fill={DARK_INK}>{saSub('V = X · W', 'V')}</text>}
       <line x1="40" y1="262" x2="1130" y2="262" stroke="#E2E8F0" strokeWidth="1.4" />
