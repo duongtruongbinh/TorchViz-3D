@@ -2,11 +2,13 @@
 // Every lab reuses one sentence, so the reader only has to look at the part that changed.
 import { Arrow, B, Box, chainH, DARK_INK, Down, Fig, MUTED, slide, T, Table, type ToneName, TONES } from './kit';
 
-type Row = { t: string; shape: string; items: readonly string[]; mark?: readonly number[] };
+type Row = { t: string; shape: string; items: readonly string[]; mark?: readonly number[]; tone?: ToneName };
 type Lab = {
   input: Row;
   /** Encoder-Decoder labs: words already translated enter `blocks[0]`, the Encoder output enters `blocks[cross]`. */
   decoder?: { row: Row; cross: number };
+  /** Tokens as they look right after `blocks[0]`, when that block rewrites them. */
+  after?: Row;
   /** Lab that compares whole models: `blocks` stand side by side, with one line each on how they read. */
   fork?: readonly string[];
   /** Blocks from top to bottom; `changed` are the indices this lab swaps. */
@@ -68,7 +70,7 @@ function TokenBlock({ row, cx, y, w = W - 16 }: { row: Row; cx: number; y: numbe
           const k = i++;
           const at = x;
           x += chipW(t) + RG;
-          return <Box key={k} x={at} y={y + 24 + r * (TH + RG)} w={chipW(t)} h={TH} rx={11} t={t} size={14.5} tone={row.mark?.includes(k) ? MARK : t === '<EOS>' ? 'orange' : 'plain'} />;
+          return <Box key={k} x={at} y={y + 24 + r * (TH + RG)} w={chipW(t)} h={TH} rx={11} t={t} size={14.5} tone={row.mark?.includes(k) ? row.tone ?? MARK : t === '<EOS>' ? 'orange' : 'plain'} />;
         });
       })}
     </g>
@@ -84,7 +86,9 @@ function LabFigure({ lab }: { lab: Lab }) {
   const right = { x: 188, w: 268 };
   const top = decoder ? Math.max(tokenH(lab.input, left.w), tokenH(decoder.row, right.w)) : tokenH(lab.input, W - 16);
   const chain = top + 32;
-  const end = chain + chainH(lab.blocks.length, BH, GAP);
+  // The rewritten tokens push every block below the first one down.
+  const extra = lab.after ? tokenH(lab.after, W - 16) + 36 : 0;
+  const end = chain + chainH(lab.blocks.length, BH, GAP) + extra;
   const x = decoder ? right.x : 85;
   const w = decoder ? right.w : W - 170;
   const mid = x + w / 2;
@@ -102,12 +106,19 @@ function LabFigure({ lab }: { lab: Lab }) {
       )}
       <Down x={mid} y1={(decoder ? tokenH(decoder.row, right.w) : top) + 4} y2={chain - 4} />
       {lab.blocks.map((b, i) => {
-        const y = chain + i * (BH + GAP);
+        const y = chain + i * (BH + GAP) + (i ? extra : 0);
+        const next = i < lab.blocks.length - 1 ? y + BH + GAP - 3 : end + 28;
         const on = lab.changed.includes(i);
         return (
           <g key={b}>
             <Box x={x} y={y} w={w} h={BH} t={b} size={Math.min(15, (w - 18) / (b.length * 0.6))} tone={on ? 'orange' : 'gray'} strong={on} />
-            <Down x={mid} y1={y + BH + 3} y2={i < lab.blocks.length - 1 ? y + BH + GAP - 3 : end + 28} />
+            <Down x={mid} y1={y + BH + 3} y2={lab.after && i === 0 ? next + 6 : next} />
+            {lab.after && i === 0 && (
+              <g>
+                <TokenBlock row={lab.after} cx={mid} y={y + BH + GAP + 6} />
+                <Down x={mid} y1={y + BH + GAP + extra - 26} y2={y + BH + GAP + extra - 3} />
+              </g>
+            )}
           </g>
         );
       })}
@@ -261,7 +272,8 @@ export const LAB_SLIDES = {
     input: { t: 'Input', shape: '9 từ', items: ['the', 'boy', 'sees', 'the', 'cake', 'because', 'it', 'is', 'small'], mark: [4] },
     blocks: ['Vocabulary', 'Transformer của PyTorch'],
     changed: [0],
-    output: { t: 'Output', shape: '8 từ', items: ['cậu', 'bé', 'thấy', 'cái', 'bánh', 'vì', 'nó', 'nhỏ'], mark: [3, 4] },
+    after: { t: 'Sau Vocabulary', shape: 'chỉ giữ 30 từ', items: ['the', 'boy', 'sees', 'the', '<UNK>', 'because', 'it', 'is', 'small'], mark: [4], tone: 'red' },
+    output: { t: 'Output', shape: '8 từ', items: ['cậu', 'bé', 'thấy', 'chiếc', 'xe', 'vì', 'nó', 'nhỏ'], mark: [3, 4], tone: 'red' },
     keep: 'Transformer gọi từ thư viện, bộ câu và số bước train',
     change: 'Từ vựng tiếng Anh giữ đủ 40 từ, rồi chỉ giữ 35, 30, 25, 20 từ hay gặp nhất. Từ bị bỏ thành <UNK>',
     metric: SENTENCES,

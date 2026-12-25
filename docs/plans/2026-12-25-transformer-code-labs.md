@@ -286,3 +286,4 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-26: Kiểm tra: chạy lại cả 18 lab, lấy code thẳng từ MDX. Output trùng với bài, trừ số giây ở lab RNN và lab Decoder-only. `tsc`, `biome`, 198 test, build, `check:catalog-stats` đều đạt. Đã xem ảnh chụp trong ứng dụng và thử nút Copy khi khối đang đóng.
 - 2026-12-26: Hình ở trang "Nhận xét" đổi thành 3 cột cạnh nhau, LSTM màu đỏ, theo góp ý của người dùng.
 - 2026-12-26: Theo góp ý, chuyển Lab Vocabulary từ sau "Token và Vocabulary" xuống ngay sau "Tokenization", vì bài Tokenization mới lần đầu nhắc tới `<UNK>`. Hai file đổi số thứ tự 1.5.4 và 1.5.5 cho nhau. Trang "Từ ngoài từ vựng" dùng hình `tk-word` làm neo.
+- 2026-12-26: Theo góp ý, hình mở đầu Lab Vocabulary thêm hàng token sau Vocabulary, trong đó "cake" thành `<UNK>`. Output trong hình đổi thành "chiếc xe" cho khớp với kết quả thật của từ vựng 30 từ.
