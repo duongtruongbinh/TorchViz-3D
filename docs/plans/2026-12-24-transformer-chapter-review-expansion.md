@@ -133,6 +133,10 @@ Checked 2026-12-25 by reading the papers, code and configs (arXiv number or file
 - **Tokenization**: BPE from Gage 1994, adapted by Sennrich (1508.07909); WordPiece from Schuster and Nakajima 2012; the freq-ratio score comes from the Hugging Face course; SentencePiece (1808.06226) writes a space as U+2581; `bert-base-uncased` has 30,522 entries.
 - **Normalization**: LayerNorm (1607.06450), BatchNorm (1502.03167), RMSNorm (1910.07467), Xiong 2020 (2002.04745) on gradients at initialization and warmup.
 - **Decoding**: top-p (1904.09751), top-k (1805.04833), teacher forcing named by Williams and Zipser 1989. **Stemming**: Porter 1980, studies → studi.
+- **AIO2026 sections 3.5 to 6**: seven statements of the PDF are looser than the papers, the slides follow the papers. The attention sink starts at the third layer, not the second (2309.17453);
+  EAGLE predicts the second-to-top-layer feature (2401.15077); DeepSeek-V4 uses FP4 through quantization-aware training after pre-training, V3 uses FP8 mixed precision (2606.19348, 2412.19437);
+  H2O keeps recent tokens plus heavy hitters (2306.14048); only Mooncake is built around the KV cache (2407.00079); an induction head is a circuit of two heads (2209.11895);
+  the first linear attention paper reports similar, not worse, quality (2006.16236). Not checked: BEiT details, Mamba-3 at ICLR 2026, the "gated" label of Qwen3-Next's attention.
 - **AIO2026 sections 1.3 to 3.4**: no wrong number, year or name found. Slides use the tighter wording of the papers where the PDF simplifies.
 
 # Phases
@@ -176,3 +180,5 @@ Each phase ends with typecheck, tests, screenshots of the changed slides, a foll
   "Token Embedding" like everywhere else. One wording was wrong and is fixed: the diagonal of X·Xᵀ is not "always" the largest, it only is in this example.
 - 2026-12-25: Phase 5 done. Lessons 1.5.8 (18 slides), 1.5.9 (13) and 1.5.10 (18) added, drawn with the new `transformer/kit.tsx`.
   Temperature, beam search, cross-entropy, the unmasked attention, LayerNorm and RMSNorm are computed from the same toy model, 3 more tests cover them.
+- 2026-12-25: Phase 6 done. Lessons 1.5.11 (8 slides), 1.5.12 (14), 1.5.13 (9) and 1.5.14 (12) added. BPE, WordPiece scores and the parameter count run in `transformer/tokenization.ts` with 4 tests.
+  1.5.13 and 1.5.14 have 1 and 2 slides more than planned (when cleaning still helps; growth of model size; sinusoidal base next to activation).

@@ -247,3 +247,25 @@ export function Sources({ items }: { items: ReadonlyArray<readonly [string, stri
 }
 
 export { B, DARK_INK, DEEP_BLUE, MUTED };
+
+/** Small table for real model sizes and for "which paper did what". `hl` lights one column. */
+export function Table({ head, rows, hl, size = 15 }: { head: ReadonlyArray<React.ReactNode>; rows: ReadonlyArray<ReadonlyArray<React.ReactNode>>; hl?: number; size?: number }) {
+  return (
+    <div className="mx-auto max-w-4xl overflow-x-auto">
+      <table className="w-full border-collapse" style={{ fontSize: `${size}px` }}>
+        <thead>
+          <tr>
+            {head.map((t, j) => <th key={j} className="border-b-2 border-[#205089] px-3 py-2 text-left font-extrabold text-[#205089]">{t}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {r.map((t, j) => <td key={j} className={`border-b border-[#E2E8F0] px-3 py-2 ${j === 0 ? 'font-bold' : ''}`} style={{ color: DARK_INK, background: hl === j ? TONES.blue.fill : undefined }}>{t}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

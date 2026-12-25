@@ -90,7 +90,11 @@ import {
 
 import { MASK_SLIDES } from './transformer/MaskVisuals';
 import { NORMALIZATION_SLIDES } from './transformer/NormalizationVisuals';
+import { PREPROCESSING_SLIDES } from './transformer/PreprocessingVisuals';
+import { REAL_MODEL_SLIDES } from './transformer/RealModelVisuals';
+import { TOKENIZATION_SLIDES } from './transformer/TokenizationVisuals';
 import { TRAINING_SLIDES } from './transformer/TrainingVisuals';
+import { VOCABULARY_SLIDES } from './transformer/VocabularyVisuals';
 import type { SlideFn } from './transformer/kit';
 
 // Lessons 1.5.8 onward: one table of slides per lesson
@@ -98,6 +102,10 @@ const LESSON_SLIDES = {
   ...TRAINING_SLIDES,
   ...MASK_SLIDES,
   ...NORMALIZATION_SLIDES,
+  ...VOCABULARY_SLIDES,
+  ...TOKENIZATION_SLIDES,
+  ...PREPROCESSING_SLIDES,
+  ...REAL_MODEL_SLIDES,
 };
 const isLessonSlide = (slide: string): slide is keyof typeof LESSON_SLIDES => slide in LESSON_SLIDES;
 
