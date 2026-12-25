@@ -736,6 +736,10 @@ export function PosEncUniqueSequenceSlide({ uid }: { uid: string }) {
 }
 
 // Shared 3-network horizontal Token Emb + Pos Enc = Input Vector SVG for Node 4 Slides 15–18
+/** Column positions of the sum figure, full width and squeezed for two copies side by side. */
+const SUM_WIDE = { view: '36 0 540 364', card: 44, cardW: 516, word: 110, cell: 118, wires: [142, 218], linear: 232, link: [244, 278], emb: 280, plus: 358, pos: 379, pillW: 58, eq: 458, sum: 478, sumW: 68, sumMid: 512, head: 11.5, num: 11 };
+const SUM_COMPACT: typeof SUM_WIDE = { view: '36 0 404 364', card: 40, cardW: 396, word: 100, cell: 104, wires: [128, 172], linear: 184, link: [195, 218], emb: 219, plus: 282, pos: 291, pillW: 54, eq: 354, sum: 363, sumW: 64, sumMid: 395, head: 12.5, num: 12.5 };
+
 export function PosEncSumNetworksSvg({
   swapped = false,
   showSum = true,
@@ -743,6 +747,8 @@ export function PosEncSumNetworksSvg({
   wordColors = false,
   plainPos = false,
   fadeInputs = false,
+  compact = false,
+  dimRow,
 }: {
   swapped?: boolean;
   showSum?: boolean;
@@ -750,8 +756,11 @@ export function PosEncSumNetworksSvg({
   wordColors?: boolean;
   plainPos?: boolean; // one calm colour for all Pos Enc blocks (the Self-Attention slides)
   fadeInputs?: boolean; // fade everything left of '=' so only the Input Vector stands out
+  compact?: boolean; // narrow copy for two columns, with the vector of "étudiant" in its own colour
+  dimRow?: 0 | 1 | 2;
 }) {
   const vocab = FR_VOCAB;
+  const g = compact ? SUM_COMPACT : SUM_WIDE;
   const peColors = plainPos ? ([DEEP_BLUE, DEEP_BLUE, DEEP_BLUE, DEEP_BLUE] as const) : (['#16A34A', '#EA580C', '#2563EB', '#DC2626'] as const);
   const tintBgs = plainPos ? (['#EFF6FF', '#EFF6FF', '#EFF6FF', '#EFF6FF'] as const) : (['#DDF5E5', '#FDE9D7', '#DFE9FD', '#FBE0E0'] as const);
 
@@ -783,19 +792,20 @@ export function PosEncSumNetworksSvg({
       ];
 
   return (
-    <svg viewBox="36 0 540 364" className="w-full max-w-3xl mx-auto h-auto" role="img" aria-label="Ba mạng ngang cộng Token Embedding và Positional Encoding thành Input Vector cuối cùng">
-      <text x="130" y="16" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={MUTED}>One-Hot (4)</text>
-      <text x="232" y="16" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={DEEP_BLUE}>Linear</text>
-      <text x="309" y="16" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={DEEP_BLUE}>Token Emb</text>
-      <text x="408" y="16" textAnchor="middle" fontSize="11.5" fontWeight="700" fill={DEEP_BLUE}>Pos Enc</text>
+    <svg viewBox={g.view} className="w-full max-w-3xl mx-auto h-auto" role="img" aria-label="Ba mạng ngang cộng Token Embedding và Positional Encoding thành Input Vector cuối cùng">
+      <text x={g.cell + 12} y="16" textAnchor="middle" fontSize={g.head} fontWeight="700" fill={MUTED}>One-Hot (4)</text>
+      <text x={g.linear} y="16" textAnchor="middle" fontSize={g.head} fontWeight="700" fill={DEEP_BLUE}>Linear</text>
+      <text x={g.emb + g.pillW / 2} y="16" textAnchor="middle" fontSize={g.head} fontWeight="700" fill={DEEP_BLUE}>Token Emb</text>
+      <text x={g.pos + g.pillW / 2} y="16" textAnchor="middle" fontSize={g.head} fontWeight="700" fill={DEEP_BLUE}>Pos Enc</text>
       {showSum && (
-        <text x="514" y="16" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={DEEP_BLUE}>Input Vector</text>
+        <text x={g.sumMid} y="16" textAnchor="middle" fontSize={g.head} fontWeight="800" fill={DEEP_BLUE}>Input Vector</text>
       )}
 
       {rows.map((copy, posIdx) => {
         const yOffset = 26 + posIdx * 114;
         const rowY = (i: number) => yOffset + 12 + i * 24;
-        const isLit = highlightRow === undefined || highlightRow === posIdx;
+        const isLit = dimRow !== posIdx && (highlightRow === undefined || highlightRow === posIdx);
+        const moved = compact && copy.token === 'étudiant';
         // words already processed on earlier pages keep their Input Vector colour
         const keepSum = wordColors && highlightRow !== undefined && posIdx < highlightRow;
         const peVals = peByPos[posIdx];
@@ -803,9 +813,9 @@ export function PosEncSumNetworksSvg({
           <g key={`${copy.token}-${posIdx}`}>
           <g opacity={(isLit ? 1 : 0.25) * (fadeInputs ? 0.35 : 1)}>
             <rect
-              x="44"
+              x={g.card}
               y={yOffset - 2}
-              width={showSum ? 516 : 404}
+              width={showSum ? g.cardW : 404}
               height="104"
               rx="12"
               fill="#FFFFFF"
@@ -819,9 +829,9 @@ export function PosEncSumNetworksSvg({
                 return (
                   <line
                     key={`${copy.token}-sum-w-${lbl}-${j}`}
-                    x1="142"
+                    x1={g.wires[0]}
                     y1={rowY(i) + 2}
-                    x2="218"
+                    x2={g.wires[1]}
                     y2={rowY(j) + 2}
                     stroke={isActive ? DEEP_BLUE : '#CBD5E1'}
                     strokeWidth={isActive ? 1.5 : 1}
@@ -836,11 +846,11 @@ export function PosEncSumNetworksSvg({
               const isActive = i === copy.activeIdx;
               return (
                 <g key={`${copy.token}-sum-in-${lbl}`} opacity={isActive ? 1 : 0.35}>
-                  <text x="110" y={cy + 4} textAnchor="end" fontSize="12" fontWeight={isActive ? '800' : '600'} fill={isActive ? DEEP_BLUE : DARK_INK}>
+                  <text x={g.word} y={cy + 4} textAnchor="end" fontSize="12" fontWeight={isActive ? '800' : '600'} fill={isActive ? (moved ? '#5B3FA0' : DEEP_BLUE) : DARK_INK}>
                     {lbl}
                   </text>
-                  <rect x="118" y={cy - 9} width="24" height="18" rx="4.5" fill="#FFFFFF" stroke={isActive ? DEEP_BLUE : '#94A3B8'} strokeWidth={isActive ? 1.8 : 1.2} />
-                  <text x="130" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight={isActive ? '800' : '600'} fill={isActive ? DEEP_BLUE : MUTED} fontFamily="monospace">
+                  <rect x={g.cell} y={cy - 9} width="24" height="18" rx="4.5" fill="#FFFFFF" stroke={isActive ? DEEP_BLUE : '#94A3B8'} strokeWidth={isActive ? 1.8 : 1.2} />
+                  <text x={g.cell + 12} y={cy + 4} textAnchor="middle" fontSize="11" fontWeight={isActive ? '800' : '600'} fill={isActive ? DEEP_BLUE : MUTED} fontFamily="monospace">
                     {isActive ? '1' : '0'}
                   </text>
                 </g>
@@ -851,17 +861,17 @@ export function PosEncSumNetworksSvg({
               const cy = rowY(j) + 2;
               return (
                 <g key={`${copy.token}-sum-out-${j}`}>
-                  <LinearActivationBox cx={232} cy={cy} size={19} stroke={DEEP_BLUE} />
-                  <line x1="244" y1={cy} x2="278" y2={cy} stroke={DEEP_BLUE} strokeWidth="1.4" />
-                  <rect x="280" y={cy - 10} width="58" height="20" rx="9" fill="#E3EEFA" />
-                  <text x="309" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={DEEP_BLUE} fontFamily="monospace">
+                  <LinearActivationBox cx={g.linear} cy={cy} size={19} stroke={DEEP_BLUE} />
+                  <line x1={g.link[0]} y1={cy} x2={g.link[1]} y2={cy} stroke={DEEP_BLUE} strokeWidth="1.4" />
+                  <rect x={g.emb} y={cy - 10} width={g.pillW} height="20" rx="9" fill={moved ? '#E9E1F8' : '#E3EEFA'} />
+                  <text x={g.emb + g.pillW / 2} y={cy + 4} textAnchor="middle" fontSize={g.num} fontWeight="700" fill={moved ? '#5B3FA0' : DEEP_BLUE} fontFamily="monospace">
                     {val}
                   </text>
-                  <text x="358" y={cy + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DARK_INK}>
+                  <text x={g.plus} y={cy + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DARK_INK}>
                     +
                   </text>
-                  <rect x="379" y={cy - 10} width="58" height="20" rx="9" fill={tintBgs[j]} />
-                  <text x="408" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="800" fill={peColors[j]} fontFamily="monospace">
+                  <rect x={g.pos} y={cy - 10} width={g.pillW} height="20" rx="9" fill={tintBgs[j]} />
+                  <text x={g.pos + g.pillW / 2} y={cy + 4} textAnchor="middle" fontSize={g.num} fontWeight="800" fill={peColors[j]} fontFamily="monospace">
                     {peVals[j]}
                   </text>
                 </g>
@@ -874,11 +884,11 @@ export function PosEncSumNetworksSvg({
                 const cy = rowY(j) + 2;
                 return (
                   <g key={`${copy.token}-sum-res-${j}`}>
-                    <text x="458" y={cy + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DEEP_BLUE}>
+                    <text x={g.eq} y={cy + 5} textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DEEP_BLUE}>
                       =
                     </text>
-                    <rect x="478" y={cy - 10} width="68" height="20" rx="9" fill={wordColors ? SA_WORD_COLORS[posIdx].fill : '#D3E3F5'} />
-                    <text x="512" y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="800" fill={wordColors ? SA_WORD_COLORS[posIdx].text : DEEP_BLUE} fontFamily="monospace">
+                    <rect x={g.sum} y={cy - 10} width={g.sumW} height="20" rx="9" fill={wordColors ? SA_WORD_COLORS[posIdx].fill : '#D3E3F5'} />
+                    <text x={g.sumMid} y={cy + 4} textAnchor="middle" fontSize={g.num} fontWeight="800" fill={wordColors ? SA_WORD_COLORS[posIdx].text : DEEP_BLUE} fontFamily="monospace">
                       {val}
                     </text>
                   </g>
@@ -943,7 +953,14 @@ export function PosEncSwapEmbSamePeSlide({ uid }: { uid: string }) {
         <strong className="text-[#205089]">giữ nguyên</strong>.
       </div>
 
-      <PosEncSumNetworksSvg swapped />
+      <div className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-2">
+        {[false, true].map((swapped) => (
+          <div key={String(swapped)}>
+            <div className="mb-3 text-center text-[17px] font-bold text-[#030509]">{swapped ? '"étudiant suis Je"' : '"Je suis étudiant"'}</div>
+            <PosEncSumNetworksSvg swapped={swapped} compact dimRow={1} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
