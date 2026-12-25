@@ -33,13 +33,13 @@ const relu = (a: Matrix): number[][] => a.map((row) => row.map((v) => Math.max(0
 const concat = (parts: ReadonlyArray<Matrix>): number[][] => parts[0].map((_, i) => parts.flatMap((p) => p[i]));
 
 /** √2 as the slides write it. */
-export const SQRT_DK = 1.41;
+const SQRT_DK = 1.41;
 
 const minus = (s: string): string => s.replace('-', '−');
 /** Two decimals with a real minus sign, the way values are printed on the slides. */
 export const show = (v: number, digits = 2): string => minus((Math.abs(v) < 0.5 / 10 ** digits ? 0 : v).toFixed(digits));
 /** Weights: as short as possible (1, −0.5, 0). */
-export const showWeight = (v: number): string => minus(String(v));
+const showWeight = (v: number): string => minus(String(v));
 export const showRows = (a: Matrix, digits = 2): Rows => a.map((row) => row.map((v) => show(v, digits)));
 /** One product per element of a dot product, for the hand computations. Two decimals when they add up to the printed
  *  total, otherwise three (1.995 + 0.045 = 2.04). One list per column. */
@@ -74,7 +74,7 @@ function runMlp(x: Matrix, w1: Matrix, w2: Matrix) {
 
 /** Sinusoidal Positional Encoding. The toy uses base 10 so four dimensions already show four different curves; the paper uses 10000. */
 export const PE_TOY_BASE = 10;
-export const positionalEncoding = (pos: number, d = 4, base = PE_TOY_BASE): number[] =>
+const positionalEncoding = (pos: number, d = 4, base = PE_TOY_BASE): number[] =>
   Array.from({ length: d }, (_, i) => {
     const angle = pos / base ** ((2 * Math.floor(i / 2)) / d);
     return round2(i % 2 === 0 ? Math.sin(angle) : Math.cos(angle));
@@ -127,7 +127,7 @@ export const ENC_ZP_ONE = matmul(ENC_HEADS[0].z, WO_ONE_HEAD);
 export const ENC_R_ONE = matadd(ENC_X, ENC_ZP_ONE);
 
 /** W_O of three heads (6 → 4). */
-export const ENC_WO: Matrix = [
+const ENC_WO: Matrix = [
   [0, 1, 0.5, -0.5],
   [-0.5, 0, -0.5, -0.5],
   [1, 0, -0.5, 0],
@@ -214,13 +214,13 @@ const DEC_MLP_W2: Matrix = [
   [-0.5, 0, 0, 0],
 ];
 /** Final Linear (4 → 5, one column per word of EN_VOCAB), fitted on the five steps with weight decay, then rounded. */
-export const OUT_W: Matrix = [
+const OUT_W: Matrix = [
   [0.9, -0.2, 0.3, -0.4, -0.6],
   [-0.7, 1.8, 1.4, -1.9, -0.6],
   [0.7, -1.3, 0.9, 0.9, -1.2],
   [-1.8, 0.8, -0.2, 0.3, 0.9],
 ];
-export const OUT_B = [0.4, -1.4, 2, 0.5, -1.5] as const;
+const OUT_B = [0.4, -1.4, 2, 0.5, -1.5] as const;
 
 /** The whole Decoder for any English prefix. Row t only depends on tokens 0..t (causal mask). */
 export function decode(tokens: ReadonlyArray<string>) {

@@ -16,11 +16,11 @@ import {
   SA_X,
   SA_Z,
   type SaRows,
-  SaSlide,
   saSub,
   type SaTone,
   SaVec,
 } from './shared';
+import { slide } from './kit';
 import { ENC_EMB, ENC_HEADS, ENC_PE, ENC_R, ENC_R_ONE, ENC_ZP, ENC_ZP_ONE, showRows, showWeights, WO_ONE_HEAD } from './transformerNumbers';
 
 // ───────────────── recap of the encoder path, then Residual Connection ─────────────────
@@ -289,7 +289,7 @@ function MhHeadsIdeaSvg({ uid }: { uid: string }) {
   );
 }
 
-// Slides 20-21 of the Multi-Head lesson: the outputs of the heads are concatenated, then W_O brings them back to 4 numbers
+// The outputs of the heads are concatenated, then W_O brings them back to 4 numbers
 // Decoder only: the Residual Connection that follows, on the same figure
 type MhConcatAdd = { name: string; values: readonly string[]; outName: string; out: readonly string[] };
 
@@ -442,120 +442,45 @@ function MhHeadCountSvg() {
   );
 }
 
-export type MhSlideId =
-  | 'mh-recap-sentence'
-  | 'mh-recap-emb'
-  | 'mh-recap-pos'
-  | 'mh-recap-x'
-  | 'mh-recap-sa'
-  | 'mh-recap-z'
-  | 'mh-size-problem'
-  | 'mh-wo-idea'
-  | 'mh-wo-calc'
-  | 'mh-wo-all'
-  | 'mh-res-bypass'
-  | 'mh-res-add'
-  | 'mh-res-all'
-  | 'mh-res-keep'
-  | 'mh-res-grad'
-  | 'mh-summary'
-  | 'mh-heads-stack'
-  | 'mh-heads-out'
-  | 'mh-heads-idea'
-  | 'mh-heads-init'
-  | 'mh-heads-expect'
-  | 'mh-heads-count'
-  | 'mh-heads-concat'
-  | 'mh-heads-wo'
-  | 'mh-heads-summary';
+const flow = (lead: React.ReactNode, props: Omit<React.ComponentProps<typeof MhEncoderFlow>, 'uid'>) => slide(lead, (uid) => <MhEncoderFlow uid={uid} {...props} />);
 
-export function MhStepSlide({ id, uid }: { id: MhSlideId; uid: string }) {
-  const f = (props: Omit<React.ComponentProps<typeof MhEncoderFlow>, 'uid'>) => <MhEncoderFlow uid={uid} {...props} />;
-  switch (id) {
-    case 'mh-recap-sentence':
-      return <SaSlide lead={<>Cùng nhìn lại đường đi của câu <B>"Je suis étudiant"</B> qua các node đã học.</>}>{f({ stage: 0 })}</SaSlide>;
-    case 'mh-recap-emb':
-      return <SaSlide lead={<><B>Token Embedding</B> đổi mỗi từ thành một <B>vector</B>.</>}>{f({ stage: 1 })}</SaSlide>;
-    case 'mh-recap-pos':
-      return <SaSlide lead={<><B>Positional Encoding</B> cộng thêm giá trị riêng của <B>từng vị trí</B>, nên đảo thứ tự từ là ra vector khác.</>}>{f({ stage: 2 })}</SaSlide>;
-    case 'mh-recap-x':
-      return <SaSlide lead={<>Cộng lại ta được <B>X</B>, mang cả nghĩa lẫn vị trí của từng từ.</>}>{f({ stage: 3 })}</SaSlide>;
-    case 'mh-recap-sa':
-      return <SaSlide lead={<>X đi vào <B>Self-Attention</B> để mỗi từ biết cần chú ý vào những từ nào. Ba hộp là <B>cùng một</B> Self-Attention.</>}>{f({ stage: 4 })}</SaSlide>;
-    case 'mh-recap-z':
-      return <SaSlide lead={<>Ra khỏi Self-Attention, mỗi từ có <B>2 số mới</B> đã trộn thông tin của cả câu.</>}>{f({ stage: 5 })}</SaSlide>;
-    case 'mh-size-problem':
-      return <SaSlide lead={<>X có <B>4 số</B> nhưng Z chỉ có <B>2 số</B>, nên chưa thể cộng hai vector này với nhau.</>}>{f({ stage: 5, spot: 'size' })}</SaSlide>;
-    case 'mh-wo-idea':
-      return <SaSlide lead={<>Thêm một <B>lớp Linear W<sub>O</sub></B> để đưa 2 số về lại 4 số.</>}>{f({ stage: 6, panel: 'wo' })}</SaSlide>;
-    case 'mh-wo-calc':
-      return <SaSlide lead={<>Với "Je", Z nhân W<sub>O</sub> ra <B>Z′</B> gồm 4 số.</>}>{f({ stage: 6, panel: 'wo-calc', zpFill: 1 })}</SaSlide>;
-    case 'mh-wo-all':
-      return <SaSlide lead={<>Mọi từ <B>dùng chung W<sub>O</sub></B>, nên từ nào cũng có Z′ cùng kích thước với X.</>}>{f({ stage: 6, zpFill: 3 })}</SaSlide>;
-    case 'mh-res-bypass':
-      return <SaSlide lead={<>Giờ kéo một <B>đường tắt</B> đưa X vòng qua Self-Attention tới thẳng ô cộng. Đường này gọi là <B>Residual Connection</B>.</>}>{f({ stage: 7, zpFill: 3 })}</SaSlide>;
-    case 'mh-res-add':
-      return <SaSlide lead={<>Ô cộng lấy <B>X cộng Z′</B> theo từng số.</>}>{f({ stage: 8, zpFill: 3, rFill: 1, panel: 'add' })}</SaSlide>;
-    case 'mh-res-all':
-      return <SaSlide lead={<>Làm tương tự cho cả ba từ, ta được đầu ra mới <B>R</B>, vẫn 4 số mỗi từ.</>}>{f({ stage: 8, zpFill: 3, rFill: 3 })}</SaSlide>;
-    case 'mh-res-keep':
-      return <SaSlide lead={<>Nhờ đường tắt, <B>thông tin gốc của từ</B> vẫn còn nguyên. Self-Attention chỉ cộng thêm phần điều chỉnh lên X.</>}>{f({ stage: 8, zpFill: 3, rFill: 3, spot: 'keep' })}</SaSlide>;
-    case 'mh-res-grad':
-      return <SaSlide lead={<>Đường tắt còn giúp huấn luyện. Qua mạng sâu, gradient là tích của rất nhiều đạo hàm nên dễ <B>tiêu biến</B>. Đi theo phép cộng, nó <B>về thẳng X</B>.</>}>{f({ stage: 8, zpFill: 3, rFill: 3, spot: 'grad' })}</SaSlide>;
-    case 'mh-summary':
-      return <SaSlide lead={<>Đây là toàn bộ đường đi với <B>một Self-Attention</B>, từ câu gốc đến R.</>}>{f({ stage: 8, zpFill: 3, rFill: 3 })}</SaSlide>;
-    case 'mh-heads-stack':
-      return <SaSlide lead={<>Ta có thể dùng <B>nhiều Self-Attention</B> cùng nhìn vào X. Mỗi cái là một <B>head</B> với bộ trọng số riêng.</>}>{f({ stage: 4, heads: true })}</SaSlide>;
-    case 'mh-heads-out':
-      return <SaSlide lead={<>Cùng một X, nhưng mỗi head cho ra một <B>Z khác nhau</B>.</>}>{f({ stage: 5, heads: true })}</SaSlide>;
-    case 'mh-heads-idea':
-      return (
-        <SaSlide lead={<>Trọng số khác nhau nên mỗi head chú ý vào <B>một kiểu quan hệ khác</B> giữa các từ trong cùng một câu.</>}>
-          <MhHeadsIdeaSvg uid={uid} />
-        </SaSlide>
-      );
-    case 'mh-heads-init':
-      return (
-        <SaSlide lead={<>Mỗi head bắt đầu từ <B>trọng số ngẫu nhiên khác nhau</B>, nên khi backprop tối ưu, các head có thể đi theo những hướng khác nhau.</>}>
-          <MhInitSvg />
-        </SaSlide>
-      );
-    case 'mh-heads-expect':
-      return (
-        <SaSlide lead={<>Các nghiên cứu sau này tìm thấy những head <B>chuyên biệt hóa</B> như vậy trong mô hình đã huấn luyện.</>}>
-          <div className="mx-auto max-w-3xl space-y-3">
-            {[
-              ['Vaswani và cộng sự, 2017', 'Hình minh họa trong bài báo Transformer gốc cho thấy các head làm những việc khác nhau, nhiều head liên quan đến cấu trúc của câu.'],
-              ['Clark và cộng sự, 2019', 'Trong BERT có head chú ý vào từ kế tiếp, vào token phân cách, và có head bắt đúng quan hệ như tân ngữ của động từ.'],
-              ['Voita và cộng sự, 2019', 'Trong mô hình dịch máy, một số ít head làm phần việc chính, gồm head vị trí, head cú pháp và head cho từ hiếm.'],
-            ].map(([who, what]) => (
-              <div key={who} className="rounded-2xl bg-[#F8FAFC] px-5 py-4">
-                <div className="font-extrabold text-[#205089]" style={{ fontSize: '16px' }}>{who}</div>
-                <div className="text-[#030509]" style={{ fontSize: '15.5px' }}>{what}</div>
-              </div>
-            ))}
-          </div>
-        </SaSlide>
-      );
-    case 'mh-heads-count':
-      return (
-        <SaSlide lead={<><B>Càng nhiều head</B> thì càng có thể học nhiều kiểu quan hệ. Mỗi head trong các mô hình này đều có 64 chiều, nên thêm head thì d<sub>model</sub> cũng lớn theo.</>}>
-          <MhHeadCountSvg />
-        </SaSlide>
-      );
-    case 'mh-heads-concat':
-      return (
-        <SaSlide lead={<>Đầu ra của các head được <B>ghép lại</B> thành một vector 6 số.</>}>
-          <MhConcatSvg uid={uid} showWo={false} />
-        </SaSlide>
-      );
-    case 'mh-heads-wo':
-      return (
-        <SaSlide lead={<>W<sub>O</sub> đưa 6 số về <B>4 số</B>, cùng kích thước với X nên đường tắt cộng được.</>}>
-          <MhConcatSvg uid={uid} showWo />
-        </SaSlide>
-      );
-    case 'mh-heads-summary':
-      return <SaSlide lead={<>Nhiều Self-Attention chạy song song rồi ghép lại như vậy gọi là <B>Multi-Head Attention</B>.</>}>{f({ stage: 8, zpFill: 3, rFill: 3, heads: true })}</SaSlide>;
-  }
-}
+export const MULTI_HEAD_SLIDES = {
+  'mh-recap-sentence': flow(<>Cùng nhìn lại đường đi của câu <B>"Je suis étudiant"</B> qua các node đã học.</>, { stage: 0 }),
+  'mh-recap-emb': flow(<><B>Token Embedding</B> đổi mỗi từ thành một <B>vector</B>.</>, { stage: 1 }),
+  'mh-recap-pos': flow(<><B>Positional Encoding</B> cộng thêm giá trị riêng của <B>từng vị trí</B>, nên đảo thứ tự từ là ra vector khác.</>, { stage: 2 }),
+  'mh-recap-x': flow(<>Cộng lại ta được <B>X</B>, mang cả nghĩa lẫn vị trí của từng từ.</>, { stage: 3 }),
+  'mh-recap-sa': flow(<>X đi vào <B>Self-Attention</B> để mỗi từ biết cần chú ý vào những từ nào. Ba hộp là <B>cùng một</B> Self-Attention.</>, { stage: 4 }),
+  'mh-recap-z': flow(<>Ra khỏi Self-Attention, mỗi từ có <B>2 số mới</B> đã trộn thông tin của cả câu.</>, { stage: 5 }),
+  'mh-size-problem': flow(<>X có <B>4 số</B> nhưng Z chỉ có <B>2 số</B>, nên chưa thể cộng hai vector này với nhau.</>, { stage: 5, spot: 'size' }),
+  'mh-wo-idea': flow(<>Thêm một <B>lớp Linear W<sub>O</sub></B> để đưa 2 số về lại 4 số.</>, { stage: 6, panel: 'wo' }),
+  'mh-wo-calc': flow(<>Với "Je", Z nhân W<sub>O</sub> ra <B>Z′</B> gồm 4 số.</>, { stage: 6, panel: 'wo-calc', zpFill: 1 }),
+  'mh-wo-all': flow(<>Mọi từ <B>dùng chung W<sub>O</sub></B>, nên từ nào cũng có Z′ cùng kích thước với X.</>, { stage: 6, zpFill: 3 }),
+  'mh-res-bypass': flow(<>Giờ kéo một <B>đường tắt</B> đưa X vòng qua Self-Attention tới thẳng ô cộng. Đường này gọi là <B>Residual Connection</B>.</>, { stage: 7, zpFill: 3 }),
+  'mh-res-add': flow(<>Ô cộng lấy <B>X cộng Z′</B> theo từng số.</>, { stage: 8, zpFill: 3, rFill: 1, panel: 'add' }),
+  'mh-res-all': flow(<>Làm tương tự cho cả ba từ, ta được đầu ra mới <B>R</B>, vẫn 4 số mỗi từ.</>, { stage: 8, zpFill: 3, rFill: 3 }),
+  'mh-res-keep': flow(<>Nhờ đường tắt, <B>thông tin gốc của từ</B> vẫn còn nguyên. Self-Attention chỉ cộng thêm phần điều chỉnh lên X.</>, { stage: 8, zpFill: 3, rFill: 3, spot: 'keep' }),
+  'mh-res-grad': flow(<>Đường tắt còn giúp huấn luyện. Qua mạng sâu, gradient là tích của rất nhiều đạo hàm nên dễ <B>tiêu biến</B>. Đi theo phép cộng, nó <B>về thẳng X</B>.</>, { stage: 8, zpFill: 3, rFill: 3, spot: 'grad' }),
+  'mh-summary': flow(<>Đây là toàn bộ đường đi với <B>một Self-Attention</B>, từ câu gốc đến R.</>, { stage: 8, zpFill: 3, rFill: 3 }),
+  'mh-heads-stack': flow(<>Ta có thể dùng <B>nhiều Self-Attention</B> cùng nhìn vào X. Mỗi cái là một <B>head</B> với bộ trọng số riêng.</>, { stage: 4, heads: true }),
+  'mh-heads-out': flow(<>Cùng một X, nhưng mỗi head cho ra một <B>Z khác nhau</B>.</>, { stage: 5, heads: true }),
+  'mh-heads-idea': slide(<>Trọng số khác nhau nên mỗi head chú ý vào <B>một kiểu quan hệ khác</B> giữa các từ trong cùng một câu.</>, (uid) => <MhHeadsIdeaSvg uid={uid} />),
+  'mh-heads-init': slide(<>Mỗi head bắt đầu từ <B>trọng số ngẫu nhiên khác nhau</B>, nên khi backprop tối ưu, các head có thể đi theo những hướng khác nhau.</>, <MhInitSvg />),
+  'mh-heads-expect': slide(<>Các nghiên cứu sau này tìm thấy những head <B>chuyên biệt hóa</B> như vậy trong mô hình đã huấn luyện.</>, (
+    <div className="mx-auto max-w-3xl space-y-3">
+      {[
+        ['Vaswani và cộng sự, 2017', 'Hình minh họa trong bài báo Transformer gốc cho thấy các head làm những việc khác nhau, nhiều head liên quan đến cấu trúc của câu.'],
+        ['Clark và cộng sự, 2019', 'Trong BERT có head chú ý vào từ kế tiếp, vào token phân cách, và có head bắt đúng quan hệ như tân ngữ của động từ.'],
+        ['Voita và cộng sự, 2019', 'Trong mô hình dịch máy, một số ít head làm phần việc chính, gồm head vị trí, head cú pháp và head cho từ hiếm.'],
+      ].map(([who, what]) => (
+        <div key={who} className="rounded-2xl bg-[#F8FAFC] px-5 py-4">
+          <div className="font-extrabold text-[#205089]" style={{ fontSize: '16px' }}>{who}</div>
+          <div className="text-[#030509]" style={{ fontSize: '15.5px' }}>{what}</div>
+        </div>
+      ))}
+    </div>
+  )),
+  'mh-heads-count': slide(<><B>Càng nhiều head</B> thì càng có thể học nhiều kiểu quan hệ. Mỗi head trong các mô hình này đều có 64 chiều, nên thêm head thì d<sub>model</sub> cũng lớn theo.</>, <MhHeadCountSvg />),
+  'mh-heads-concat': slide(<>Đầu ra của các head được <B>ghép lại</B> thành một vector 6 số.</>, (uid) => <MhConcatSvg uid={uid} showWo={false} />),
+  'mh-heads-wo': slide(<>W<sub>O</sub> đưa 6 số về <B>4 số</B>, cùng kích thước với X nên đường tắt cộng được.</>, (uid) => <MhConcatSvg uid={uid} showWo />),
+  'mh-heads-summary': flow(<>Nhiều Self-Attention chạy song song rồi ghép lại như vậy gọi là <B>Multi-Head Attention</B>.</>, { stage: 8, zpFill: 3, rFill: 3, heads: true }),
+};

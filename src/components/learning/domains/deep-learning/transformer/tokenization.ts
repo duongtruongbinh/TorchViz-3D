@@ -1,9 +1,9 @@
 // Tokenizers and model sizes used by the vocabulary, tokenization and real-model lessons. React-free, covered by tokenization.test.ts.
 
 /** Word counts of the small training text. */
-export const BPE_CORPUS: ReadonlyArray<readonly [string, number]> = [['low', 5], ['lower', 2], ['newest', 6], ['widest', 3]];
+const BPE_CORPUS: ReadonlyArray<readonly [string, number]> = [['low', 5], ['lower', 2], ['newest', 6], ['widest', 3]];
 export type Split = { word: string; count: number; parts: string[] };
-export type PairCount = { a: string; b: string; count: number };
+type PairCount = { a: string; b: string; count: number };
 
 export const splitChars = (corpus = BPE_CORPUS): Split[] => corpus.map(([word, count]) => ({ word, count, parts: [...word] }));
 
@@ -21,7 +21,7 @@ export function countPairs(splits: ReadonlyArray<Split>): PairCount[] {
   return [...seen.values()].sort((p, q) => q.count - p.count);
 }
 
-export function mergeParts(parts: ReadonlyArray<string>, a: string, b: string): string[] {
+function mergeParts(parts: ReadonlyArray<string>, a: string, b: string): string[] {
   const out: string[] = [];
   for (let i = 0; i < parts.length; i += 1) {
     if (parts[i] === a && parts[i + 1] === b) {
@@ -33,7 +33,7 @@ export function mergeParts(parts: ReadonlyArray<string>, a: string, b: string): 
 }
 
 /** State after each merge; `steps[0]` is the text split into characters. */
-export function trainBpe(merges: number, corpus = BPE_CORPUS) {
+function trainBpe(merges: number, corpus = BPE_CORPUS) {
   const steps: Array<{ splits: Split[]; merged?: PairCount }> = [{ splits: splitChars(corpus) }];
   for (let k = 0; k < merges; k += 1) {
     const { splits } = steps[k];
@@ -61,7 +61,7 @@ export function wordPieceScores(splits = splitChars()) {
 }
 
 /** Encoder-decoder parameters counted the way the lesson does: one shared embedding, attention without bias, MLP without bias, no LayerNorm. */
-export function transformerParams({ vocab, d, ff, layers }: { vocab: number; d: number; ff: number; layers: number }) {
+function transformerParams({ vocab, d, ff, layers }: { vocab: number; d: number; ff: number; layers: number }) {
   const attention = 4 * d * d; // Wq, Wk, Wv, Wo
   const mlp = 2 * d * ff;
   const embedding = vocab * d;

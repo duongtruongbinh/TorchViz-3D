@@ -20,7 +20,7 @@ export function ArrowMarker({ id, color }: { id: string; color: string }) {
 }
 
 // Node 3 opening: Attention intuition ("The animal was tired, so it rested.")
-// Shared sentence coordinates for Node 5 Slides 2–5
+// Shared sentence coordinates
 export const SA_SENTENCE_WORDS: ReadonlyArray<{ text: string; x: number; role?: 'animal' | 'street' | 'it' | 'tired' }> = [
   { text: '"The', x: 56 },
   { text: 'animal', x: 128, role: 'animal' },
@@ -162,15 +162,15 @@ export const B = ({ children }: { children: React.ReactNode }) => <strong classN
 
 // ── figures ──
 
-// Slides 9, 27, 35, 39: one capsule per word
-export function SaVecTable({ title, titleColor = DARK_INK, sym, rows, note }: { title: string; titleColor?: string; sym: string; rows: ReadonlyArray<readonly string[]>; note?: string }) {
+// One capsule per word
+export function SaVecTable({ title, sym, rows }: { title: string; sym: string; rows: SaRows }) {
   const n = rows[0].length;
   const capW = n * 58 + 8;
   const width = Math.max(116 + capW + 24, 360);
   const x0 = (width - capW) / 2 + 30;
   return (
-    <svg viewBox={`0 0 ${width} ${note ? 262 : 232}`} className="w-full max-w-md mx-auto h-auto" role="img" aria-label={title}>
-      <text x={width / 2} y="26" textAnchor="middle" fontSize="15" fontWeight="800" fill={titleColor}>{title}</text>
+    <svg viewBox={`0 0 ${width} 232`} className="w-full max-w-md mx-auto h-auto" role="img" aria-label={title}>
+      <text x={width / 2} y="26" textAnchor="middle" fontSize="15" fontWeight="800" fill={DARK_INK}>{title}</text>
       {rows.map((row, i) => (
         <g key={SA_WORDS[i]}>
           <text x={x0 - 14} y={73 + i * 60} textAnchor="end" fontSize="15" fontWeight="800" fill={SA_WORD_COLORS[i].text}>{SA_WORDS[i]}</text>
@@ -178,12 +178,11 @@ export function SaVecTable({ title, titleColor = DARK_INK, sym, rows, note }: { 
           <SaVec x={x0} y={52 + i * 60} values={row} word={i} />
         </g>
       ))}
-      {note && <text x={width / 2} y="250" textAnchor="middle" fontSize="13" fill={MUTED}>{note}</text>}
     </svg>
   );
 }
 
-// Slides 10 onward: one matrix-multiplication grid, the anchor of the whole lesson. The layout is always
+// One matrix-multiplication grid, the anchor of the whole lesson. The layout is always
 // "left rows × top columns = middle": row i of the left matrix with column j of the top matrix lands in
 // cell (i, j), so every result is built in place.
 // S = X · Xᵀ → Q = X · W_Q, K = X · W_K, V = X · W_V → S = Q · Kᵀ (÷√2, softmax) → Z = A · V
@@ -194,8 +193,6 @@ export type SaRows = ReadonlyArray<readonly string[]>;
 export const SA_ATTN: SaRows = showRows(ENC_HEADS[0].attn);
 
 export const SA_WEIGHT_TONE: SaTone = SA_WEIGHT;
-
-export const saCols = (m: SaRows): SaRows => m[0].map((_, j) => m.map((r) => r[j]));
 
 export const saSub = (base: string, sub: string, color?: string) => (
   <>

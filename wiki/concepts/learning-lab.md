@@ -287,10 +287,11 @@ Code Labs) lives in `domains/deep-learning/transformer/`. It treats the model as
 a black box first (vocabulary, tokenizers, text cleaning), then opens it block by
 block. `ArchitectureMap.tsx` redraws figure 1 of the 2017 paper; it is the anchor
 of the chapter, and lessons open with a `map-*` slide that lights up only their
-own blocks. `TransformerVisuals.tsx` maps every slide id to a figure. The older
-visuals keep one file per topic plus `shared.tsx`; the newer ones export a
-`*_SLIDES` record and draw only with `kit.tsx` (capsules, boxes, arrows, grids,
-bars, tables, sources). A lesson may take slides from several files, so refer to
+own blocks. Every visuals file exports a `*_SLIDES` record (slide id to
+figure, usually built with `slide(lead, figure)` from `kit.tsx`), and
+`TransformerVisuals.tsx` merges them. To add a slide, add an entry to one of
+those records. Newer files draw only with `kit.tsx` (capsules, boxes, arrows,
+grids, bars, tables, sources); older ones also use `shared.tsx`. A lesson may take slides from several files, so refer to
 lessons by title, not by number.
 
 Numbers are never typed into a figure when they can be computed:

@@ -2,7 +2,7 @@
 import { InlineMath } from '../../../learningMdxComponents';
 import { B, DARK_INK, DEEP_BLUE, MUTED, SaSlide, SaVec } from './shared';
 
-export type Tone = { fill: string; stroke: string; text: string };
+type Tone = { fill: string; stroke: string; text: string };
 
 export const TONES = {
   plain: { fill: '#FFFFFF', stroke: '#CBD5E1', text: DARK_INK },
@@ -23,8 +23,8 @@ export type ToneName = keyof typeof TONES;
 
 export type SlideFn = (uid: string) => React.ReactNode;
 
-/** Lead text on top, figure below. */
-export const slide = (lead: React.ReactNode, figure: React.ReactNode): SlideFn => () => <SaSlide lead={lead}>{figure}</SaSlide>;
+/** Lead text on top, figure below. The figure is a function when it needs `uid` for its arrow markers. */
+export const slide = (lead: React.ReactNode, figure: React.ReactNode | SlideFn): SlideFn => (uid) => <SaSlide lead={lead}>{typeof figure === 'function' ? figure(uid) : figure}</SaSlide>;
 
 export function Fig({ w = 900, h, label, max = 'max-w-5xl', children }: { w?: number; h: number; label: string; max?: string; children: React.ReactNode }) {
   return (
@@ -191,15 +191,14 @@ export function Plot({ x, y, w, h, xs, ys, curves, xLabel, yLabel }: {
 }
 
 /** Vertical chain of boxes with arrows, the standard way to draw a block. */
-export function Chain({ x, y, w, h = 40, gap = 24, items, on, size = 15, dimOthers = true }: {
-  x: number; y: number; w: number; h?: number; gap?: number; items: ReadonlyArray<readonly [React.ReactNode, ToneName?, React.ReactNode?]>; on?: number | readonly number[]; size?: number; dimOthers?: boolean;
+export function Chain({ x, y, w, h = 40, gap = 24, items, size = 15 }: {
+  x: number; y: number; w: number; h?: number; gap?: number; items: ReadonlyArray<readonly [React.ReactNode, ToneName?, React.ReactNode?]>; size?: number;
 }) {
-  const lit = (i: number) => on === undefined || (Array.isArray(on) ? on.includes(i) : on === i);
   return (
     <g>
       {items.map(([t, tone, sub], i) => (
         <g key={i}>
-          <Box x={x} y={y + i * (h + gap)} w={w} h={h} t={t} sub={sub} tone={tone} size={size} strong={on !== undefined && lit(i)} op={!lit(i) && dimOthers ? 0.4 : undefined} />
+          <Box x={x} y={y + i * (h + gap)} w={w} h={h} t={t} sub={sub} tone={tone} size={size} />
           {i < items.length - 1 && <Down x={x + w / 2} y1={y + i * (h + gap) + h + 3} y2={y + (i + 1) * (h + gap) - 3} width={2} />}
         </g>
       ))}
@@ -209,10 +208,10 @@ export function Chain({ x, y, w, h = 40, gap = 24, items, on, size = 15, dimOthe
 
 export const chainH = (n: number, h = 40, gap = 24): number => n * h + (n - 1) * gap;
 
-/** Two or three short statements next to each other, when a comparison is the content of the slide. */
+/** Two short statements next to each other, when a comparison is the content of the slide. */
 export function Compare({ cols }: { cols: ReadonlyArray<{ t: string; tone: ToneName; rows: ReadonlyArray<readonly [string, string]> }> }) {
   return (
-    <div className={`mx-auto grid max-w-4xl gap-4 ${cols.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+    <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-2">
       {cols.map((c) => (
         <div key={c.t} className="rounded-2xl px-5 py-4" style={{ background: TONES[c.tone].fill }}>
           <div className="mb-2 font-extrabold" style={{ fontSize: '18px', color: TONES[c.tone].text }}>{c.t}</div>

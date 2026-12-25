@@ -19,10 +19,10 @@ import {
   SA_X,
   type SaRole,
   type SaRows,
-  SaSlide,
   saSub,
   SaVec,
 } from './shared';
+import { slide } from './kit';
 import {
   argmax,
   CROSS_HEADS,
@@ -72,14 +72,14 @@ function EdArchSvg({
   dec = 'none',
   hi,
   panel,
-  embedStep = 1,
+  oneHot = false,
   noLink = false,
 }: {
   uid: string;
   dec?: 'none' | 'frame' | 'start' | 'run' | 'embed';
   hi?: 'enc' | 'dec';
   panel?: 'enc-goal';
-  embedStep?: 1 | 2 | 3;
+  oneHot?: boolean;
   noLink?: boolean;
 }) {
   const arr = `${uid}-edA`;
@@ -178,12 +178,12 @@ function EdArchSvg({
           {ED_OUT_VOCAB.map((t, i) => {
             const cx = 552 + i * 72;
             const isEos = i === 4;
-            const on = embedStep >= 2 && isEos;
+            const on = oneHot && isEos;
             return (
               <g key={t}>
                 <line x1={cx} y1="184" x2="680" y2="236" stroke={on ? orange.stroke : '#D5DEEA'} strokeWidth={on ? 2.6 : 1.6} />
                 <rect x={cx - 31} y="110" width="62" height="44" rx="12" fill={on ? orange.fill : '#FFFFFF'} stroke={on ? orange.stroke : '#CBD5E1'} strokeWidth={on ? 2.4 : 1.8} />
-                {embedStep >= 3 && <text x={cx} y="139" textAnchor="middle" fontSize="18" fontWeight="800" fill={isEos ? orange.text : MUTED}>{isEos ? '1' : '0'}</text>}
+                {oneHot && <text x={cx} y="139" textAnchor="middle" fontSize="18" fontWeight="800" fill={isEos ? orange.text : MUTED}>{isEos ? '1' : '0'}</text>}
                 <text x={cx} y="176" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={on ? orange.text : DARK_INK}>{t}</text>
               </g>
             );
@@ -191,9 +191,9 @@ function EdArchSvg({
           <rect x="540" y="236" width="280" height="60" rx="16" fill="#FFFFFF" stroke="#F0A04B" strokeWidth="2.4" />
           <text x="680" y="272" textAnchor="middle" fontSize="16" fontWeight="800" fill="#B45309">Linear (Embedding)</text>
           {down(680, 298, 336, 'zl')}
-          <SaVec x={564} y={344} values={embedStep >= 3 ? ED_EOS_VEC : ['?', '?', '?', '?']} word={0} pitch={56} tone={orange} />
-          {embedStep >= 2 && (
-            <text x="680" y="420" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#B45309">{embedStep >= 3 ? '4 số biểu diễn token <EOS>' : 'token bắt đầu giải mã'}</text>
+          <SaVec x={564} y={344} values={oneHot ? ED_EOS_VEC : ['?', '?', '?', '?']} word={0} pitch={56} tone={orange} />
+          {oneHot && (
+            <text x="680" y="420" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#B45309">4 số biểu diễn token {'<EOS>'}</text>
           )}
         </g>
       )}
@@ -914,156 +914,54 @@ function EdFullSvg({ uid }: { uid: string }) {
   );
 }
 
-export type EdSlideId =
-  | 'ed-enc-mlp-what'
-  | 'ed-enc-mlp-res'
-  | 'ed-encoder-intro'
-  | 'ed-encoder-goal'
-  | 'ed-decoder-intro'
-  | 'ed-dec-link'
-  | 'ed-dec-input'
-  | 'ed-decoder-goal'
-  | 'ed-ar-first'
-  | 'ed-ar-second'
-  | 'ed-ar-third'
-  | 'ed-ar-fourth'
-  | 'ed-ar-end'
-  | 'ed-ar-summary'
-  | 'ed-dec-embed'
-  | 'ed-dec-onehot'
-  | 'ed-unit-one'
-  | 'ed-unit-copies'
-  | 'ed-par-emb'
-  | 'ed-par-pe'
-  | 'ed-par-qkv'
-  | 'ed-par-sa'
-  | 'ed-par-res'
-  | 'ed-par-mlp'
-  | 'ed-par-gpu'
-  | 'ed-dec-unit'
-  | 'ed-dec-same-diff'
-  | 'ed-dec-next-input'
-  | 'ed-dec-pe'
-  | 'ed-dec-sa'
-  | 'ed-dec-qkv'
-  | 'ed-dec-attn'
-  | 'ed-dec-diff'
-  | 'ed-dec-res'
-  | 'ed-x-need'
-  | 'ed-x-key'
-  | 'ed-x-value'
-  | 'ed-x-query'
-  | 'ed-x-weights'
-  | 'ed-x-out'
-  | 'ed-x-res'
-  | 'ed-x-multihead'
-  | 'ed-mlp-what'
-  | 'ed-mlp-res'
-  | 'ed-out-linear'
-  | 'ed-out-softmax'
-  | 'ed-out-pick'
-  | 'ed-out-next'
-  | 'ed-summary';
-
-export function EdStepSlide({ id, uid }: { id: EdSlideId; uid: string }) {
-  switch (id) {
-    case 'ed-enc-mlp-what':
-      return <SaSlide lead={<>Khối <B>MLP</B> gồm hai lớp Linear với hàm kích hoạt ReLU ở giữa. Nó xử lý <B>từng từ riêng lẻ</B>.</>}><EdMlpSvg uid={uid} stage="what" enc /></SaSlide>;
-    case 'ed-enc-mlp-res':
-      return <SaSlide lead={<>Đầu ra của MLP lại được cộng <B>Residual Connection</B>. Kết quả là <B>output của Encoder</B> mà Decoder sẽ dùng.</>}><EdMlpSvg uid={uid} stage="res" enc /></SaSlide>;
-    case 'ed-encoder-intro':
-      return <SaSlide lead={<>Cả phần ta vừa học, từ Token Embedding đến MLP và Residual Connection, gọi chung là <B>Encoder</B>.</>}><EdArchSvg uid={uid} /></SaSlide>;
-    case 'ed-encoder-goal':
-      return <SaSlide lead={<>Encoder có nhiệm vụ <B>hiểu câu đầu vào</B>, biến mỗi từ thành một vector mang ngữ cảnh của cả câu.</>}><EdArchSvg uid={uid} panel="enc-goal" /></SaSlide>;
-    case 'ed-decoder-intro':
-      return <SaSlide lead={<>Phần thứ hai của Transformer là <B>Decoder</B>, có nhiệm vụ <B>dịch</B> ra câu đích.</>}><EdArchSvg uid={uid} dec="frame" hi="dec" noLink /></SaSlide>;
-    case 'ed-dec-link':
-      return <SaSlide lead={<>Để dịch đúng, Decoder <B>phải nhận thông tin từ Encoder</B>.</>}><EdArchSvg uid={uid} dec="frame" /></SaSlide>;
-    case 'ed-dec-input':
-      return <SaSlide lead={<>Decoder còn cần một <B>token đầu vào</B> để bắt đầu. Ở đây ta dùng <B>{'<EOS>'}</B> (End of Sentence), nhiều mô hình khác dùng <B>{'<SOS>'}</B> (Start of Sentence).</>}><EdArchSvg uid={uid} dec="start" /></SaSlide>;
-    case 'ed-decoder-goal':
-      return <SaSlide lead={<>Từ hai nguồn đó, Decoder <B>viết ra câu đích</B> từng từ một.</>}><EdArchSvg uid={uid} dec="run" /></SaSlide>;
-    case 'ed-ar-first':
-      return <SaSlide lead={<>Đầu tiên, Decoder nhận <B>{'<EOS>'}</B> cùng output của Encoder và dịch ra <B>"I"</B>.</>}><EdArSvg uid={uid} step={0} /></SaSlide>;
-    case 'ed-ar-second':
-      return <SaSlide lead={<>Để dịch tiếp, ta <B>đưa lại từ vừa dịch ra</B> vào input. Decoder dịch ra <B>"am"</B>.</>}><EdArSvg uid={uid} step={1} /></SaSlide>;
-    case 'ed-ar-third':
-      return <SaSlide lead={<>Lại đưa "am" vào input. Decoder nhìn cả ba token và dịch ra <B>"a"</B>.</>}><EdArSvg uid={uid} step={2} /></SaSlide>;
-    case 'ed-ar-fourth':
-      return <SaSlide lead={<>Đưa "a" vào input, Decoder dịch ra từ <B>"student"</B>.</>}><EdArSvg uid={uid} step={3} /></SaSlide>;
-    case 'ed-ar-end':
-      return <SaSlide lead={<>Đưa "student" vào input, Decoder dịch ra <B>{'<EOS>'}</B> và quá trình dịch <B>kết thúc</B>.</>}><EdArSvg uid={uid} step={4} /></SaSlide>;
-    case 'ed-ar-summary':
-      return <SaSlide lead={<>Cách làm này gọi là <B>Auto-regressive</B>, từ vừa sinh ra trở thành input để <B>dự đoán từ kế tiếp</B>.</>}><EdArSvg uid={uid} step={4} summary /></SaSlide>;
-    case 'ed-dec-embed':
-      return <SaSlide lead={<>Token đầu vào của Decoder cũng đi qua <B>Token Embedding</B>, lần này với bộ từ vựng của <B>tiếng Anh</B>.</>}><EdArchSvg uid={uid} dec="embed" embedStep={1} /></SaSlide>;
-    case 'ed-dec-onehot':
-      return <SaSlide lead={<>Đặt <B>1</B> cho {'<EOS>'} và <B>0</B> cho mọi từ còn lại, ta được 4 số biểu diễn {'<EOS>'}.</>}><EdArchSvg uid={uid} dec="embed" embedStep={3} /></SaSlide>;
-    case 'ed-unit-one':
-      return <SaSlide lead={<>Nhìn lại Encoder, ta chỉ cần <B>một đơn vị duy nhất</B> để xử lý một từ.</>}><EdColsSvg kind="enc" cols={1} /></SaSlide>;
-    case 'ed-unit-copies':
-      return <SaSlide lead={<>Nếu có thêm từ, ta chỉ cần <B>tạo thêm bản sao</B> của cùng đơn vị đó.</>}><EdColsSvg kind="enc" cols={3} /></SaSlide>;
-    case 'ed-par-emb':
-      return <SaSlide lead={<>Nhờ vậy Transformer tính cho mọi từ <B>cùng một lúc</B>, bắt đầu từ Token Embedding.</>}><EdColsSvg kind="enc" cols={3} lit={0} /></SaSlide>;
-    case 'ed-par-pe':
-      return <SaSlide lead={<>Rồi cộng <B>Positional Encoding</B> cho tất cả các từ cùng lúc.</>}><EdColsSvg kind="enc" cols={3} lit={1} /></SaSlide>;
-    case 'ed-par-qkv':
-      return <SaSlide lead={<>Rồi tính <B>Query, Key và Value</B> của tất cả các từ cùng lúc.</>}><EdColsSvg kind="enc" cols={3} lit={2} /></SaSlide>;
-    case 'ed-par-sa':
-      return <SaSlide lead={<>Khi đã có đủ Key và Value, <B>Self-Attention</B> của các từ cũng được tính cùng lúc.</>}><EdColsSvg kind="enc" cols={3} lit={3} /></SaSlide>;
-    case 'ed-par-res':
-      return <SaSlide lead={<>Rồi cộng <B>Residual Connection</B> cùng lúc.</>}><EdColsSvg kind="enc" cols={3} lit={4} /></SaSlide>;
-    case 'ed-par-mlp':
-      return <SaSlide lead={<>Cuối cùng là <B>MLP</B> và Residual Connection thứ hai, cũng cùng lúc.</>}><EdColsSvg kind="enc" cols={3} lit={[5, 6]} /></SaSlide>;
-    case 'ed-par-gpu':
-      return <SaSlide lead={<>Làm nhiều phép tính cùng lúc là thế mạnh của <B>GPU</B>, nên câu dài vẫn được xử lý nhanh.</>}><EdColsSvg kind="enc" cols={3} lit="all" /></SaSlide>;
-    case 'ed-dec-unit':
-      return <SaSlide lead={<>Decoder cũng dùng <B>một đơn vị duy nhất</B>, sao chép cho mỗi từ dịch ra.</>}><EdColsSvg kind="dec" cols={3} /></SaSlide>;
-    case 'ed-dec-same-diff':
-      return <SaSlide lead={<>Các bản sao <B>dùng chung trọng số</B>, giống Encoder. Khác ở chỗ khi dịch, token đầu vào của bản sao sau <B>chưa biết</B>, phải chờ bản sao trước.</>}><EdColsSvg kind="dec" cols={3} pos /></SaSlide>;
-    case 'ed-dec-next-input':
-      return <SaSlide lead={<>Bản sao thứ hai <B>chờ</B> bản sao thứ nhất dịch ra "I", rồi nhận "I" làm token đầu vào.</>}><EdColsSvg kind="dec" cols={3} pos fresh={1} tokens={['<EOS>', 'I', '?']} /></SaSlide>;
-    case 'ed-dec-pe':
-      return <SaSlide lead={<>Với {'<EOS>'}, ta cộng <B>Positional Encoding</B> của vị trí đầu tiên để ra vector X.</>}><EdDecFlowSvg uid={uid} stage="pe" /></SaSlide>;
-    case 'ed-dec-sa':
-      return <SaSlide lead={<>Dù mới chỉ có {'<EOS>'}, ta vẫn cần <B>Self-Attention</B> để về sau theo dõi các từ đã dịch. Ví dụ dùng một head cho gọn.</>}><EdDecFlowSvg uid={uid} stage="sa" /></SaSlide>;
-    case 'ed-dec-qkv':
-      return <SaSlide lead={<>Từ X, ta tính <B>Query, Key và Value</B> giống như trước.</>}><EdDecFlowSvg uid={uid} stage="qkv" /></SaSlide>;
-    case 'ed-dec-attn':
-      return <SaSlide lead={<>Chỉ có một token nên softmax ra <B>1.0</B>, và Z chính là Value của {'<EOS>'}.</>}><EdDecFlowSvg uid={uid} stage="attn" /></SaSlide>;
-    case 'ed-dec-diff':
-      return <SaSlide lead={<>Bộ trọng số tạo Query, Key, Value của Decoder <B>khác</B> bộ trọng số của Encoder.</>}><EdWeightsDiffSvg /></SaSlide>;
-    case 'ed-dec-res':
-      return <SaSlide lead={<>Nhân W<sub>O</sub> rồi cộng <B>Residual Connection</B> như trước, ta được R.</>}><EdDecFlowSvg uid={uid} stage="res" /></SaSlide>;
-    case 'ed-x-need':
-      return <SaSlide lead={<>Decoder đã có R của {'<EOS>'} nhưng chưa nhìn thấy câu gốc. <B>Encoder-Decoder Attention</B> đưa output của Encoder vào.</>}><EdCrossSvg uid={uid} stage="need" /></SaSlide>;
-    case 'ed-x-key':
-      return <SaSlide lead={<><B>Key</B> lấy từ <B>Encoder</B>, bằng output của Encoder nhân W<sub>K</sub>. Mỗi từ gốc có một Key.</>}><EdCrossSvg uid={uid} stage="key" /></SaSlide>;
-    case 'ed-x-value':
-      return <SaSlide lead={<><B>Value</B> cũng lấy từ <B>Encoder</B>, nhưng nhân với W<sub>V</sub>.</>}><EdCrossSvg uid={uid} stage="value" /></SaSlide>;
-    case 'ed-x-query':
-      return <SaSlide lead={<><B>Query</B> lấy từ <B>Decoder</B>, bằng R nhân W<sub>Q</sub>.</>}><EdCrossSvg uid={uid} stage="query" /></SaSlide>;
-    case 'ed-x-weights':
-      return <SaSlide lead={<>So Query của {'<EOS>'} với Key của từng từ gốc, rồi qua <B>softmax</B> để biết nên chú ý từ gốc nào.</>}><EdCrossSvg uid={uid} stage="weights" /></SaSlide>;
-    case 'ed-x-out':
-      return <SaSlide lead={<>Nhân trọng số với <B>Value</B> của từng từ gốc rồi cộng lại, ta được <B>Z</B>.</>}><EdCrossSvg uid={uid} stage="out" /></SaSlide>;
-    case 'ed-x-res':
-      return <SaSlide lead={<>Nhân <B>W<sub>O</sub></B> để đưa Z về 4 số, rồi cộng <B>Residual Connection</B>.</>}><EdCrossSvg uid={uid} stage="res" /></SaSlide>;
-    case 'ed-x-multihead':
-      return <SaSlide lead={<>Thật ra các khối chú ý của Decoder cũng là <B>Multi-Head</B>. Thêm hai head nữa, ta được <B>R′</B> dùng cho các bước sau.</>}><EdWithMap uid={uid} active={2}><MhConcatSvg uid={uid} showWo label={'Của token <EOS>'} zHeads={CROSS_HEADS.map((h) => first(h.z))} zOut={first(CROSS_ZP)} add={{ name: 'R', values: ED_X_R, outName: 'R′', out: first(CROSS_R) }} /></EdWithMap></SaSlide>;
-    case 'ed-mlp-what':
-      return <SaSlide lead={<>Tiếp theo là khối <B>MLP</B> như ở Encoder, với bộ trọng số riêng.</>}><EdWithMap uid={uid} active={3}><EdMlpSvg uid={uid} stage="what" /></EdWithMap></SaSlide>;
-    case 'ed-mlp-res':
-      return <SaSlide lead={<>Đầu ra của MLP lại được cộng <B>Residual Connection</B>.</>}><EdWithMap uid={uid} active={3}><EdMlpSvg uid={uid} stage="res" /></EdWithMap></SaSlide>;
-    case 'ed-out-linear':
-      return <SaSlide lead={<>Một lớp <B>Linear</B> đổi vector cuối thành 5 điểm số, mỗi điểm ứng với <B>một từ tiếng Anh</B> trong từ vựng.</>}><EdWithMap uid={uid} active={4}><EdOutSvg uid={uid} stage="linear" /></EdWithMap></SaSlide>;
-    case 'ed-out-softmax':
-      return <SaSlide lead={<><B>Softmax</B> đổi 5 điểm số thành xác suất.</>}><EdWithMap uid={uid} active={5}><EdOutSvg uid={uid} stage="softmax" /></EdWithMap></SaSlide>;
-    case 'ed-out-pick':
-      return <SaSlide lead={<>Từ có xác suất cao nhất là từ dịch đầu tiên: <B>"I"</B>.</>}><EdWithMap uid={uid} active={5}><EdOutSvg uid={uid} stage="pick" /></EdWithMap></SaSlide>;
-    case 'ed-out-next':
-      return <SaSlide lead={<>Với các từ sau, ta đưa từ vừa chọn vào input rồi <B>lặp lại</B>, cho đến khi chọn được <B>{'<EOS>'}</B>.</>}><EdStepsSvg /></SaSlide>;
-    case 'ed-summary':
-      return <SaSlide lead={<><B>Encoder</B> hiểu câu gốc. <B>Decoder</B> dựa vào đó và các từ đã dịch để chọn từ kế tiếp.</>}><EdFullSvg uid={uid} /></SaSlide>;
-  }
-}
+export const ENCODER_DECODER_SLIDES = {
+  'ed-enc-mlp-what': slide(<>Khối <B>MLP</B> gồm hai lớp Linear với hàm kích hoạt ReLU ở giữa. Nó xử lý <B>từng từ riêng lẻ</B>.</>, (uid) => <EdMlpSvg uid={uid} stage="what" enc />),
+  'ed-enc-mlp-res': slide(<>Đầu ra của MLP lại được cộng <B>Residual Connection</B>. Kết quả là <B>output của Encoder</B> mà Decoder sẽ dùng.</>, (uid) => <EdMlpSvg uid={uid} stage="res" enc />),
+  'ed-encoder-intro': slide(<>Cả phần ta vừa học, từ Token Embedding đến MLP và Residual Connection, gọi chung là <B>Encoder</B>.</>, (uid) => <EdArchSvg uid={uid} />),
+  'ed-encoder-goal': slide(<>Encoder có nhiệm vụ <B>hiểu câu đầu vào</B>, biến mỗi từ thành một vector mang ngữ cảnh của cả câu.</>, (uid) => <EdArchSvg uid={uid} panel="enc-goal" />),
+  'ed-decoder-intro': slide(<>Phần thứ hai của Transformer là <B>Decoder</B>, có nhiệm vụ <B>dịch</B> ra câu đích.</>, (uid) => <EdArchSvg uid={uid} dec="frame" hi="dec" noLink />),
+  'ed-dec-link': slide(<>Để dịch đúng, Decoder <B>phải nhận thông tin từ Encoder</B>.</>, (uid) => <EdArchSvg uid={uid} dec="frame" />),
+  'ed-dec-input': slide(<>Decoder còn cần một <B>token đầu vào</B> để bắt đầu. Ở đây ta dùng <B>{'<EOS>'}</B> (End of Sentence), nhiều mô hình khác dùng <B>{'<SOS>'}</B> (Start of Sentence).</>, (uid) => <EdArchSvg uid={uid} dec="start" />),
+  'ed-decoder-goal': slide(<>Từ hai nguồn đó, Decoder <B>viết ra câu đích</B> từng từ một.</>, (uid) => <EdArchSvg uid={uid} dec="run" />),
+  'ed-ar-first': slide(<>Đầu tiên, Decoder nhận <B>{'<EOS>'}</B> cùng output của Encoder và dịch ra <B>"I"</B>.</>, (uid) => <EdArSvg uid={uid} step={0} />),
+  'ed-ar-second': slide(<>Để dịch tiếp, ta <B>đưa lại từ vừa dịch ra</B> vào input. Decoder dịch ra <B>"am"</B>.</>, (uid) => <EdArSvg uid={uid} step={1} />),
+  'ed-ar-third': slide(<>Lại đưa "am" vào input. Decoder nhìn cả ba token và dịch ra <B>"a"</B>.</>, (uid) => <EdArSvg uid={uid} step={2} />),
+  'ed-ar-fourth': slide(<>Đưa "a" vào input, Decoder dịch ra từ <B>"student"</B>.</>, (uid) => <EdArSvg uid={uid} step={3} />),
+  'ed-ar-end': slide(<>Đưa "student" vào input, Decoder dịch ra <B>{'<EOS>'}</B> và quá trình dịch <B>kết thúc</B>.</>, (uid) => <EdArSvg uid={uid} step={4} />),
+  'ed-ar-summary': slide(<>Cách làm này gọi là <B>Auto-regressive</B>, từ vừa sinh ra trở thành input để <B>dự đoán từ kế tiếp</B>.</>, (uid) => <EdArSvg uid={uid} step={4} summary />),
+  'ed-dec-embed': slide(<>Token đầu vào của Decoder cũng đi qua <B>Token Embedding</B>, lần này với bộ từ vựng của <B>tiếng Anh</B>.</>, (uid) => <EdArchSvg uid={uid} dec="embed" />),
+  'ed-dec-onehot': slide(<>Đặt <B>1</B> cho {'<EOS>'} và <B>0</B> cho mọi từ còn lại, ta được 4 số biểu diễn {'<EOS>'}.</>, (uid) => <EdArchSvg uid={uid} dec="embed" oneHot />),
+  'ed-unit-one': slide(<>Nhìn lại Encoder, ta chỉ cần <B>một đơn vị duy nhất</B> để xử lý một từ.</>, <EdColsSvg kind="enc" cols={1} />),
+  'ed-unit-copies': slide(<>Nếu có thêm từ, ta chỉ cần <B>tạo thêm bản sao</B> của cùng đơn vị đó.</>, <EdColsSvg kind="enc" cols={3} />),
+  'ed-par-emb': slide(<>Nhờ vậy Transformer tính cho mọi từ <B>cùng một lúc</B>, bắt đầu từ Token Embedding.</>, <EdColsSvg kind="enc" cols={3} lit={0} />),
+  'ed-par-pe': slide(<>Rồi cộng <B>Positional Encoding</B> cho tất cả các từ cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={1} />),
+  'ed-par-qkv': slide(<>Rồi tính <B>Query, Key và Value</B> của tất cả các từ cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={2} />),
+  'ed-par-sa': slide(<>Khi đã có đủ Key và Value, <B>Self-Attention</B> của các từ cũng được tính cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={3} />),
+  'ed-par-res': slide(<>Rồi cộng <B>Residual Connection</B> cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={4} />),
+  'ed-par-mlp': slide(<>Cuối cùng là <B>MLP</B> và Residual Connection thứ hai, cũng cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={[5, 6]} />),
+  'ed-par-gpu': slide(<>Làm nhiều phép tính cùng lúc là thế mạnh của <B>GPU</B>, nên câu dài vẫn được xử lý nhanh.</>, <EdColsSvg kind="enc" cols={3} lit="all" />),
+  'ed-dec-unit': slide(<>Decoder cũng dùng <B>một đơn vị duy nhất</B>, sao chép cho mỗi từ dịch ra.</>, <EdColsSvg kind="dec" cols={3} />),
+  'ed-dec-same-diff': slide(<>Các bản sao <B>dùng chung trọng số</B>, giống Encoder. Khác ở chỗ khi dịch, token đầu vào của bản sao sau <B>chưa biết</B>, phải chờ bản sao trước.</>, <EdColsSvg kind="dec" cols={3} pos />),
+  'ed-dec-next-input': slide(<>Bản sao thứ hai <B>chờ</B> bản sao thứ nhất dịch ra "I", rồi nhận "I" làm token đầu vào.</>, <EdColsSvg kind="dec" cols={3} pos fresh={1} tokens={['<EOS>', 'I', '?']} />),
+  'ed-dec-pe': slide(<>Với {'<EOS>'}, ta cộng <B>Positional Encoding</B> của vị trí đầu tiên để ra vector X.</>, (uid) => <EdDecFlowSvg uid={uid} stage="pe" />),
+  'ed-dec-sa': slide(<>Dù mới chỉ có {'<EOS>'}, ta vẫn cần <B>Self-Attention</B> để về sau theo dõi các từ đã dịch. Ví dụ dùng một head cho gọn.</>, (uid) => <EdDecFlowSvg uid={uid} stage="sa" />),
+  'ed-dec-qkv': slide(<>Từ X, ta tính <B>Query, Key và Value</B> giống như trước.</>, (uid) => <EdDecFlowSvg uid={uid} stage="qkv" />),
+  'ed-dec-attn': slide(<>Chỉ có một token nên softmax ra <B>1.0</B>, và Z chính là Value của {'<EOS>'}.</>, (uid) => <EdDecFlowSvg uid={uid} stage="attn" />),
+  'ed-dec-diff': slide(<>Bộ trọng số tạo Query, Key, Value của Decoder <B>khác</B> bộ trọng số của Encoder.</>, <EdWeightsDiffSvg />),
+  'ed-dec-res': slide(<>Nhân W<sub>O</sub> rồi cộng <B>Residual Connection</B> như trước, ta được R.</>, (uid) => <EdDecFlowSvg uid={uid} stage="res" />),
+  'ed-x-need': slide(<>Decoder đã có R của {'<EOS>'} nhưng chưa nhìn thấy câu gốc. <B>Encoder-Decoder Attention</B> đưa output của Encoder vào.</>, (uid) => <EdCrossSvg uid={uid} stage="need" />),
+  'ed-x-key': slide(<><B>Key</B> lấy từ <B>Encoder</B>, bằng output của Encoder nhân W<sub>K</sub>. Mỗi từ gốc có một Key.</>, (uid) => <EdCrossSvg uid={uid} stage="key" />),
+  'ed-x-value': slide(<><B>Value</B> cũng lấy từ <B>Encoder</B>, nhưng nhân với W<sub>V</sub>.</>, (uid) => <EdCrossSvg uid={uid} stage="value" />),
+  'ed-x-query': slide(<><B>Query</B> lấy từ <B>Decoder</B>, bằng R nhân W<sub>Q</sub>.</>, (uid) => <EdCrossSvg uid={uid} stage="query" />),
+  'ed-x-weights': slide(<>So Query của {'<EOS>'} với Key của từng từ gốc, rồi qua <B>softmax</B> để biết nên chú ý từ gốc nào.</>, (uid) => <EdCrossSvg uid={uid} stage="weights" />),
+  'ed-x-out': slide(<>Nhân trọng số với <B>Value</B> của từng từ gốc rồi cộng lại, ta được <B>Z</B>.</>, (uid) => <EdCrossSvg uid={uid} stage="out" />),
+  'ed-x-res': slide(<>Nhân <B>W<sub>O</sub></B> để đưa Z về 4 số, rồi cộng <B>Residual Connection</B>.</>, (uid) => <EdCrossSvg uid={uid} stage="res" />),
+  'ed-x-multihead': slide(<>Thật ra các khối chú ý của Decoder cũng là <B>Multi-Head</B>. Thêm hai head nữa, ta được <B>R′</B> dùng cho các bước sau.</>, (uid) => <EdWithMap uid={uid} active={2}><MhConcatSvg uid={uid} showWo label={'Của token <EOS>'} zHeads={CROSS_HEADS.map((h) => first(h.z))} zOut={first(CROSS_ZP)} add={{ name: 'R', values: ED_X_R, outName: 'R′', out: first(CROSS_R) }} /></EdWithMap>),
+  'ed-mlp-what': slide(<>Tiếp theo là khối <B>MLP</B> như ở Encoder, với bộ trọng số riêng.</>, (uid) => <EdWithMap uid={uid} active={3}><EdMlpSvg uid={uid} stage="what" /></EdWithMap>),
+  'ed-mlp-res': slide(<>Đầu ra của MLP lại được cộng <B>Residual Connection</B>.</>, (uid) => <EdWithMap uid={uid} active={3}><EdMlpSvg uid={uid} stage="res" /></EdWithMap>),
+  'ed-out-linear': slide(<>Một lớp <B>Linear</B> đổi vector cuối thành 5 điểm số, mỗi điểm ứng với <B>một từ tiếng Anh</B> trong từ vựng.</>, (uid) => <EdWithMap uid={uid} active={4}><EdOutSvg uid={uid} stage="linear" /></EdWithMap>),
+  'ed-out-softmax': slide(<><B>Softmax</B> đổi 5 điểm số thành xác suất.</>, (uid) => <EdWithMap uid={uid} active={5}><EdOutSvg uid={uid} stage="softmax" /></EdWithMap>),
+  'ed-out-pick': slide(<>Từ có xác suất cao nhất là từ dịch đầu tiên: <B>"I"</B>.</>, (uid) => <EdWithMap uid={uid} active={5}><EdOutSvg uid={uid} stage="pick" /></EdWithMap>),
+  'ed-out-next': slide(<>Với các từ sau, ta đưa từ vừa chọn vào input rồi <B>lặp lại</B>, cho đến khi chọn được <B>{'<EOS>'}</B>.</>, <EdStepsSvg />),
+  'ed-summary': slide(<><B>Encoder</B> hiểu câu gốc. <B>Decoder</B> dựa vào đó và các từ đã dịch để chọn từ kế tiếp.</>, (uid) => <EdFullSvg uid={uid} />),
+};

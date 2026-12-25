@@ -1,5 +1,5 @@
 import { InlineMath } from '../../../learningMdxComponents';
-import { Down, Fig, T } from './kit';
+import { Down, Fig, type SlideFn, slide, T } from './kit';
 import {
   PosEncSumNetworksSvg,
 } from './PositionalVisuals';
@@ -23,26 +23,24 @@ import {
   SA_WORDS,
   SA_X,
   SA_Z,
-  saCols,
   SaLeadText,
   type SaRole,
   type SaRows,
   SaSlide,
   saSub,
-  type SaTone,
   SaVec,
   SaVecTable,
 } from './shared';
 import { ENC_HEADS, ENC_HEADS_W, ENC_X, matmul, showProducts, showRows, transpose, softmax } from './transformerNumbers';
 
-// Node 5 Slide 1: Opening question — how does the model know "it" refers to "animal" and not "street"?
-export function SaItQuestionSlide() {
+// Opening question — how does the model know "it" refers to "animal" and not "street"?
+function SaItQuestionSlide() {
   return (
     <div className="my-4 w-full space-y-8">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Trong câu bên dưới, làm sao để mô hình biết từ <strong className="text-[#205089]">"it"</strong> đang chỉ{' '}
-        <strong className="text-[#205089]">"animal"</strong> mà không phải <strong className="text-[#205089]">"street"</strong>?
-      </div>
+      <SaLeadText>
+        Trong câu bên dưới, làm sao để mô hình biết từ <B>"it"</B> đang chỉ{' '}
+        <B>"animal"</B> mà không phải <B>"street"</B>?
+      </SaLeadText>
 
       <svg viewBox="0 0 760 156" className="w-full max-w-4xl mx-auto h-auto" role="img" aria-label="Câu The animal didn't cross the street because it was too tired với dấu hỏi từ it trỏ về animal và street">
         {SA_SENTENCE_WORDS.map((w) => {
@@ -82,7 +80,7 @@ export function SaItQuestionSlide() {
   );
 }
 
-// Shared Self-Attention sentence arc SVG for Node 5 Slides 2–5
+// Shared Self-Attention sentence arc SVG
 function SaSentenceArcsSvg({
   mode,
 }: {
@@ -192,66 +190,8 @@ function SaSentenceArcsSvg({
   );
 }
 
-// Node 5 Slide 2: All-to-all Self-Attention fan onto "it" + self-loop
-export function AttentionIntuitionSlide() {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <SaLeadText>
-        Vì vậy ta cần <strong className="text-[#205089]">Self-Attention</strong>, cơ chế tính độ tương đồng giữa{' '}
-        <strong className="text-[#205089]">mỗi từ</strong> với <strong className="text-[#205089]">tất cả các từ trong câu</strong>, kể cả chính nó.
-      </SaLeadText>
-
-      <SaSentenceArcsSvg mode="fan-it" />
-    </div>
-  );
-}
-
-// Node 5 Slide 3: Similarities determine how the Transformer encodes each word ("tired.")
-export function SaEncodeEachSlide() {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Sau khi tính xong các <strong className="text-[#205089]">độ tương đồng</strong>, chúng được dùng để quyết định cách{' '}
-        <strong className="text-[#205089]">Transformer</strong> mã hóa từng từ.
-      </div>
-
-      <SaSentenceArcsSvg mode="fan-tired" />
-    </div>
-  );
-}
-
-// Node 5 Slide 4: "it" is more commonly associated with "animal" than "street" in training data
-export function SaAssociationSlide() {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Ví dụ, qua rất nhiều câu đã học, từ <strong className="text-[#205089]">"it"</strong> thường gắn với{' '}
-        <strong className="text-[#BE185D]">"animal"</strong> hơn là <strong className="text-[#64748B]">"street"</strong>.
-      </div>
-
-      <SaSentenceArcsSvg mode="assoc-below" />
-    </div>
-  );
-}
-
-// Node 5 Slide 5: Higher similarity score gives "animal" larger impact on encoding "it"
-export function SaSimilarityImpactSlide() {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Khi đó, <strong className="text-[#205089]">điểm tương đồng</strong> cao với{' '}
-        <strong className="text-[#BE185D]">"animal"</strong> khiến nó có{' '}
-        <strong className="text-[#205089]">ảnh hưởng lớn hơn</strong> đến cách Transformer mã hóa từ{' '}
-        <strong className="text-[#205089]">"it"</strong>.
-      </div>
-
-      <SaSentenceArcsSvg mode="impact-both" />
-    </div>
-  );
-}
-
-// Node 5 Slide 6: same sentence as Slides 1–5; static Token Embedding gives "it" the identical vector whether it means "animal" or "street"
-export function SaPolysemyMoleSlide({ uid }: { uid: string }) {
+// Static Token Embedding gives "it" the identical vector whether it means "animal" or "street"
+function SaPolysemyMoleSlide({ uid }: { uid: string }) {
   const arr = `tr-it-ctx-${uid}`;
   const itVec = ['5.8', '9.9', '2.5', '3.7', '9.1', '…', '2.1'] as const;
   const cases: ReadonlyArray<{ last: string; cx: number; meaning: string; color: string; hi: 'animal' | 'street' }> = [
@@ -261,11 +201,11 @@ export function SaPolysemyMoleSlide({ uid }: { uid: string }) {
 
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
+      <SaLeadText>
         Token Embedding ánh xạ từng từ độc lập, chưa xét ngữ cảnh. Vì vậy từ{' '}
-        <strong className="text-[#205089]">"it"</strong> dù chỉ <strong className="text-[#BE185D]">"animal"</strong> hay{' '}
+        <B>"it"</B> dù chỉ <strong className="text-[#BE185D]">"animal"</strong> hay{' '}
         <strong className="text-[#475569]">"street"</strong> vẫn mang <strong className="text-[#030509]">đúng cùng một vector</strong>.
-      </div>
+      </SaLeadText>
 
       <svg viewBox="0 0 760 392" className="w-full max-w-4xl mx-auto h-auto" role="img" aria-label="Từ it trong hai câu The animal didn't cross the street because it was too tired và too wide đều có cùng một vector embedding">
         <defs>
@@ -315,130 +255,72 @@ const SA_QK: SaRows = showRows(ENC_HEADS[0].raw);
 
 const SA_QK_SCALED: SaRows = showRows(ENC_HEADS[0].scores);
 
-const SA_V_TONE: SaTone = { fill: SA_ROLE.v.fill, stroke: SA_ROLE.v.color, text: SA_ROLE.v.color };
-
-type SaGridSpec = {
-  label: string;
-  left: { title: React.ReactNode; color: string; sym: string; rows: SaRows };
-  top: { title: React.ReactNode; color: string; cols: SaRows; heads?: boolean; tone?: SaTone };
-  out: SaRows;
-  formula: React.ReactNode;
-  prods: SaRows; // the "Je" row (i = 0) with each column j: one product per element
-};
-
-const SA_GRID: Record<'xx' | 'qk' | 'av', SaGridSpec> = {
-  xx: {
-    label: 'S = X · Xᵀ',
-    left: { title: 'X', color: DARK_INK, sym: 'x', rows: SA_X },
-    top: { title: 'Xᵀ', color: DARK_INK, cols: SA_X, heads: true },
-    out: SA_XX,
-    formula: 'S = X · Xᵀ',
-    prods: showProducts(ENC_X[0], ENC_X),
-  },
-  qk: {
-    label: 'S = Q · Kᵀ',
-    left: { title: 'Q', color: SA_ROLE.q.color, sym: 'q', rows: SA_QKV.q },
-    top: { title: 'Kᵀ', color: SA_ROLE.k.color, cols: SA_QKV.k, heads: true },
-    out: SA_QK,
-    formula: 'S = Q · Kᵀ',
-    prods: showProducts(ENC_HEADS[0].q[0], ENC_HEADS[0].k),
-  },
-  av: {
-    label: 'Z = A · V',
-    left: { title: 'A (% chú ý)', color: SA_WEIGHT.text, sym: 'a', rows: SA_ATTN },
-    top: { title: 'V', color: SA_ROLE.v.color, cols: saCols(SA_QKV.v), tone: SA_V_TONE },
-    out: SA_Z,
-    formula: 'Z = A · V',
-    prods: showProducts(ENC_HEADS[0].attn[0], transpose(ENC_HEADS[0].v)),
-  },
+// The "Je" row (i = 0) times each column j: one product per element
+const SA_PRODS = {
+  xx: showProducts(ENC_X[0], ENC_X),
+  qk: showProducts(ENC_HEADS[0].q[0], ENC_HEADS[0].k),
+  av: showProducts(ENC_HEADS[0].attn[0], transpose(ENC_HEADS[0].v)),
 };
 
 function SaGrid({
-  spec,
   pair,
   shown = 0,
-  focus,
   sum = false,
   filled,
-  values,
-  lit,
-  fadeIn,
   mark,
   note,
-  noteColor = SA_PROBLEM,
   formula,
   wish = false,
-  roles = false,
-  panel,
 }: {
-  spec: SaGridSpec;
   pair?: readonly [number, number];
   shown?: number;
-  focus?: readonly number[];
   sum?: boolean;
   filled: number; // cells filled, row by row
-  values?: SaRows; // replaces the result cells (÷√2, softmax)
-  lit?: readonly number[];
-  fadeIn?: boolean;
   mark?: ReadonlyArray<readonly [number, number]>;
   note?: string;
-  noteColor?: string;
-  formula?: React.ReactNode | true;
+  formula?: string;
   wish?: boolean; // the matrix we want: cells unknown, two requirements on the right
-  roles?: boolean; // border the left rows as Query and the top columns as Key
-  panel?: { head: React.ReactNode; lines: ReadonlyArray<readonly [string, string]> };
 }) {
-  const { left, top } = spec;
-  const out = values ?? spec.out;
-  const L = left.rows[0].length;
-  const T = top.cols[0].length;
-  const C = top.cols.length;
-  const lw = L * 58 + 8;
-  const lx0 = 344 - lw;
+  const lx0 = 104; // X: 104..344
   const colCx = (j: number) => 420 + j * 96;
-  const colH = T * 40 + 8;
-  const colTop = 212 - colH;
+  const colTop = 44; // Xᵀ columns, 168 high
   const elCy = (k: number) => colTop + 24 + k * 40;
   const rowY = (i: number) => 240 + i * 60;
   const all = [0, 1, 2];
   const [pi, pj] = pair ?? [-1, -1];
-  const litRows = lit ?? (pair ? [pi] : filled === 0 ? all : filled <= C ? [0] : all);
+  const litRows = pair ? [pi] : filled <= 3 ? [0] : all;
   const litCols = pair ? [pj] : all;
-  const faded = fadeIn ?? (!pair && filled >= 3 * C);
+  const faded = !pair && filled >= 9;
   const inOp = (on: boolean) => (on ? (faded ? 0.45 : 1) : 0.3);
-  const isFilled = (i: number, j: number) => i * C + j < filled;
+  const isFilled = (i: number, j: number) => i * 3 + j < filled;
   const prodColor = pair ? SA_WORD_COLORS[pi].text : DARK_INK;
   return (
-    <svg viewBox="0 0 900 456" className="w-full max-w-4xl mx-auto h-auto" role="img" aria-label={spec.label}>
+    <svg viewBox="0 0 900 456" className="w-full max-w-4xl mx-auto h-auto" role="img" aria-label="S = X · Xᵀ">
       {/* top matrix: one column each */}
-      <text x="372" y={colTop + colH / 2 + 5} textAnchor="end" fontSize="15" fontWeight="800" fill={top.color} opacity={faded ? 0.45 : 1}>
-        {top.title}
+      <text x="372" y="133" textAnchor="end" fontSize="15" fontWeight="800" fill={DARK_INK} opacity={faded ? 0.45 : 1}>
+        Xᵀ
       </text>
-      {top.cols.map((v, j) => (
+      {SA_X.map((v, j) => (
         <g key={`c${j}`} opacity={inOp(litCols.includes(j))}>
-          {top.heads && (
-            <text x={colCx(j)} y={colTop - 12} textAnchor="middle" fontSize="14" fontWeight="800" fill={SA_WORD_COLORS[j].text}>
-              {SA_WORDS[j]}
-            </text>
-          )}
-          <SaVec x={colCx(j) - 33} y={colTop} values={v} word={j} tone={top.tone} dir="col" pitch={40} focus={j === pj ? focus : undefined} />
+          <text x={colCx(j)} y={colTop - 12} textAnchor="middle" fontSize="14" fontWeight="800" fill={SA_WORD_COLORS[j].text}>{SA_WORDS[j]}</text>
+          <SaVec x={colCx(j) - 33} y={colTop} values={v} word={j} dir="col" pitch={40} />
         </g>
       ))}
 
       {/* left matrix: one row per word */}
-      <text x={lx0 + lw / 2} y="226" textAnchor="middle" fontSize="15" fontWeight="800" fill={left.color} opacity={faded ? 0.45 : 1}>
-        {left.title}
+      <text x="224" y="226" textAnchor="middle" fontSize="15" fontWeight="800" fill={DARK_INK} opacity={faded ? 0.45 : 1}>
+        X
       </text>
-      {left.rows.map((v, i) => (
+      {SA_X.map((v, i) => (
         <g key={`r${i}`} opacity={inOp(litRows.includes(i))}>
           <text x={lx0 - 14} y={rowY(i) + 21} textAnchor="end" fontSize="15" fontWeight="800" fill={SA_WORD_COLORS[i].text}>{SA_WORDS[i]}</text>
-          <text x={lx0 - 14} y={rowY(i) + 37} textAnchor="end" fontSize="13" fill={MUTED}>{`${left.sym}${SA_SUB[i]}`}</text>
-          <SaVec x={lx0} y={rowY(i)} values={v} word={i} focus={i === pi ? focus : undefined} />
+          <text x={lx0 - 14} y={rowY(i) + 37} textAnchor="end" fontSize="13" fill={MUTED}>{`x${SA_SUB[i]}`}</text>
+          <SaVec x={lx0} y={rowY(i)} values={v} word={i} />
         </g>
       ))}
 
       {/* the result, filled in place */}
-      {out.map((r, i) => {
+      {SA_XX.map((r, i) => {
         const cellFocus = mark ? mark.filter(([a]) => a === i).map(([, b]) => b) : i === pi && sum ? [pj] : undefined;
         return (
           <g key={`s${i}`} opacity={litRows.includes(i) ? 1 : 0.3}>
@@ -452,50 +334,25 @@ function SaGrid({
 
       {/* the dot product of the current pair, level with the elements of the column */}
       {pair &&
-        Array.from({ length: Math.min(shown, T) }).map((_, k) => {
-          const on = !focus || focus.includes(k);
-          return (
-            <text key={k} x="700" y={elCy(k) + 5} fontSize="14.5" fill={MUTED} opacity={on || sum ? 1 : 0.55} style={SA_NUM}>
-              {`${left.rows[pi][k]} × ${top.cols[pj][k]} = `}
-              <tspan fontWeight="800" fill={prodColor}>{spec.prods[pj][k]}</tspan>
+        Array.from({ length: shown }).map((_, k) => (
+            <text key={k} x="700" y={elCy(k) + 5} fontSize="14.5" fill={MUTED} opacity={1} style={SA_NUM}>
+              {`${SA_X[pi][k]} × ${SA_X[pj][k]} = `}
+              <tspan fontWeight="800" fill={prodColor}>{SA_PRODS.xx[pj][k]}</tspan>
             </text>
-          );
-        })}
+        ))}
       {pair && sum && (
         <g>
           <line x1="700" y1="214" x2="880" y2="214" stroke="#CBD5E1" strokeWidth="1.4" />
           <text x="700" y="240" fontSize="14.5" fill={MUTED}>
             cộng lại ={' '}
-            <tspan fontWeight="800" fontSize="16" fill={prodColor} style={SA_NUM}>{out[pi][pj]}</tspan>
+            <tspan fontWeight="800" fontSize="16" fill={prodColor} style={SA_NUM}>{SA_XX[pi][pj]}</tspan>
           </text>
         </g>
       )}
 
-      {panel && (
-        <g>
-          <text x="700" y="76" fontSize="14" fontWeight="800" fill={DARK_INK}>{panel.head}</text>
-          {panel.lines.map(([a, b], k) => (
-            <text key={k} x="700" y={112 + k * 36} fontSize="14.5" fill={MUTED} style={SA_NUM}>
-              {a}
-              <tspan fontWeight="800" fill={SA_WORD_COLORS[0].text}>{b}</tspan>
-            </text>
-          ))}
-        </g>
-      )}
-
-      {note && <text x="690" y={rowY(1) + 27} fontSize="16" fontWeight="800" fill={noteColor}>{note}</text>}
+      {note && <text x="690" y={rowY(1) + 27} fontSize="16" fontWeight="800" fill={SA_PROBLEM}>{note}</text>}
       {formula && (
-        <text x={368 + (C * 96 + 8) / 2} y="440" textAnchor="middle" fontSize="15" fontWeight="800" fill={DARK_INK}>
-          {formula === true ? spec.formula : formula}
-        </text>
-      )}
-      {roles && (
-        <g>
-          <rect x={lx0 - 102} y="196" width={lw + 114} height="216" rx="16" fill="none" stroke={SA_ROLE.q.color} strokeWidth="2" strokeDasharray="7 5" />
-          <text x={lx0 - 92} y="220" fontSize="15" fontWeight="800" fill={SA_ROLE.q.color}>Query: đi tìm</text>
-          <rect x={colCx(0) - 45} y={colTop - 34} width={(C - 1) * 96 + 90} height={colH + 44} rx="16" fill="none" stroke={SA_ROLE.k.color} strokeWidth="2" strokeDasharray="7 5" />
-          <text x={colCx(0) - 55} y={colTop - 14} textAnchor="end" fontSize="15" fontWeight="800" fill={SA_ROLE.k.color}>Key: được tìm</text>
-        </g>
+        <text x="516" y="440" textAnchor="middle" fontSize="15" fontWeight="800" fill={DARK_INK}>{formula}</text>
       )}
       {wish && (
         <g fontSize="15" fontWeight="800" fill={DEEP_BLUE}>
@@ -524,7 +381,6 @@ function SaQKFlow({
   qPair,
   kPair,
   pair,
-  sum = false,
   filled = 0,
   values,
   lit,
@@ -544,7 +400,6 @@ function SaQKFlow({
   qPair?: readonly [number, number]; // (word, column of W_Q)
   kPair?: readonly [number, number]; // (column of W_K, word)
   pair?: readonly [number, number];
-  sum?: boolean;
   filled?: number;
   values?: SaRows;
   lit?: readonly number[];
@@ -558,8 +413,7 @@ function SaQKFlow({
   focus?: 'q' | 'k'; // spotlight one chain (Q: X·W_Q=Q, K: X·W_K=K and Kᵀ); the rest fades
   named?: boolean | 'q' | 'k'; // draw the Query / Key dashed borders and labels (only once the names are introduced)
 }) {
-  const spec = SA_GRID.qk;
-  const out = values ?? spec.out;
+  const out = values ?? SA_QK;
   const all = [0, 1, 2];
   // Query chain, in the rows band: X · W_Q = Q, then S
   const rowY = (i: number) => 380 + i * 60;
@@ -705,16 +559,13 @@ function SaQKFlow({
 
       {/* ── S = Q · Kᵀ, filled in place ── */}
       {out.map((r, i) => {
-        const cellFocus = mark ? mark.filter(([a]) => a === i).map(([, b]) => b) : i === pi && sum ? [pj] : undefined;
+        const cellFocus = mark ? mark.filter(([a]) => a === i).map(([, b]) => b) : i === pi ? [pj] : undefined;
         return (
           <g key={`s${i}`} opacity={focus ? 0.25 : op(sRowOn(i))}>
             <SaVec x={sX} y={rowY(i)} values={r.map((val, j) => (!inQK ? '?' : i * 3 + j < filled ? val : ''))} word={i} pitch={88} focus={cellFocus} />
           </g>
         );
       })}
-      {pair && !sum && (
-        <rect x={sCx(pj) - 38} y={rowY(pi) + 6} width="76" height="30" rx="9" fill="#FFFFFF" stroke={SA_WORD_COLORS[pi].stroke} strokeWidth="1.6" strokeDasharray="4 4" />
-      )}
 
       {/* hand computation of one Q cell, in the free space above X */}
       {qPair && (
@@ -756,18 +607,14 @@ function SaQKFlow({
           {[0, 1].map((k) => (
             <text key={k} x="972" y={ktCy(k) + 5} fontSize="14.5" fill={MUTED} style={SA_NUM}>
               {`${SA_QKV.q[pi][k]} × ${SA_QKV.k[pj][k]} = `}
-              <tspan fontWeight="800" fill={ink(pi)}>{spec.prods[pj][k]}</tspan>
+              <tspan fontWeight="800" fill={ink(pi)}>{SA_PRODS.qk[pj][k]}</tspan>
             </text>
           ))}
-          {sum && (
-            <g>
-              <line x1="972" y1={ktCy(1) + 26} x2="1150" y2={ktCy(1) + 26} stroke="#CBD5E1" strokeWidth="1.4" />
-              <text x="972" y={ktCy(1) + 50} fontSize="14.5" fill={MUTED}>
-                cộng lại ={' '}
-                <tspan fontWeight="800" fontSize="16" fill={ink(pi)} style={SA_NUM}>{out[pi][pj]}</tspan>
-              </text>
-            </g>
-          )}
+          <line x1="972" y1={ktCy(1) + 26} x2="1150" y2={ktCy(1) + 26} stroke="#CBD5E1" strokeWidth="1.4" />
+          <text x="972" y={ktCy(1) + 50} fontSize="14.5" fill={MUTED}>
+            cộng lại ={' '}
+            <tspan fontWeight="800" fontSize="16" fill={ink(pi)} style={SA_NUM}>{out[pi][pj]}</tspan>
+          </text>
         </g>
       )}
 
@@ -802,20 +649,18 @@ function SaQKFlow({
   );
 }
 
-// Slides 43–48: Value goes on top. X · W_V = V sits in the top band, V right above Z, and A (rows) multiplies
+// Value goes on top. X · W_V = V sits in the top band, V right above Z, and A (rows) multiplies
 // V (columns) downward. Only Kᵀ, Q and A stay below (faded) as the anchor.
 function SaVZFlow({
   vFilled = 6,
   zFilled = 0,
   zShow = false,
   pair,
-  sum = false,
 }: {
   vFilled?: number; // V cells, row by row
   zFilled?: number; // Z cells, row by row
   zShow?: boolean; // show the (still empty) Z
   pair?: readonly [number, number]; // (row of A / word, column of V)
-  sum?: boolean;
 }) {
   const dy = -90; // the lower block (A, Z) sits right under the Value chain
   const rowY = (i: number) => 380 + i * 60;
@@ -875,7 +720,7 @@ function SaVZFlow({
             <text x={vX + 74} y={rowY(2) + 74} textAnchor="middle" fontSize="15" fontWeight="800" fill={DEEP_BLUE}>Z = A · V</text>
             {SA_Z.map((r, i) => (
               <g key={`z${i}`} opacity={pair ? op(i === pi) : 1}>
-                <SaVec x={vX} y={rowY(i)} values={r.map((val, j) => (i * 2 + j < zFilled ? val : ''))} word={i} pitch={70} focus={pair && sum && i === pi ? [pj] : undefined} />
+                <SaVec x={vX} y={rowY(i)} values={r.map((val, j) => (i * 2 + j < zFilled ? val : ''))} word={i} pitch={70} focus={pair && i === pi ? [pj] : undefined} />
               </g>
             ))}
           </g>
@@ -888,25 +733,21 @@ function SaVZFlow({
           {[0, 1, 2].map((m) => (
             <text key={`zp${m}`} x="420" y={330 + m * 34} fontSize="14.5" fill={MUTED} style={SA_NUM}>
               {`${SA_ATTN[pi][m]} × ${SA_QKV.v[m][pj]} = `}
-              <tspan fontWeight="800" fill={ink(pi)}>{SA_GRID.av.prods[pj][m]}</tspan>
+              <tspan fontWeight="800" fill={ink(pi)}>{SA_PRODS.av[pj][m]}</tspan>
             </text>
           ))}
-          {sum && (
-            <g>
-              <line x1="420" y1="418" x2="600" y2="418" stroke="#CBD5E1" strokeWidth="1.4" />
-              <text x="420" y="442" fontSize="14.5" fill={MUTED}>
-                cộng lại ={' '}
-                <tspan fontWeight="800" fontSize="16" fill={ink(pi)} style={SA_NUM}>{SA_Z[pi][pj]}</tspan>
-              </text>
-            </g>
-          )}
+          <line x1="420" y1="418" x2="600" y2="418" stroke="#CBD5E1" strokeWidth="1.4" />
+          <text x="420" y="442" fontSize="14.5" fill={MUTED}>
+            cộng lại ={' '}
+            <tspan fontWeight="800" fontSize="16" fill={ink(pi)} style={SA_NUM}>{SA_Z[pi][pj]}</tspan>
+          </text>
         </g>
       )}
     </svg>
   );
 }
 
-// Slide 51: the whole flow from the start — words → Token Embedding → X → Self-Attention → Z
+// The whole flow from the start — words → Token Embedding → X → Self-Attention → Z
 function SaCompareSvg() {
   const rowY = (i: number) => 86 + i * 60;
   const wX = 70; // word chips
@@ -964,7 +805,7 @@ function SaCompareSvg() {
   );
 }
 
-// Slide 18: a word does not need to look at itself — same sentence and style as the one-way slide
+// A word does not need to look at itself — same sentence and style as the one-way slide
 function SaSelfSkipSvg({ uid }: { uid: string }) {
   const arrB = `tr-sa-ss-b-${uid}`;
   const arrG = `tr-sa-ss-g-${uid}`;
@@ -997,7 +838,7 @@ function SaSelfSkipSvg({ uid }: { uid: string }) {
   );
 }
 
-// Slide 20: relations are one-way (same sentence as Slides 1–6)
+// Relations are one-way
 function SaOneWaySvg({ uid }: { uid: string }) {
   const arrB = `tr-sa-ow-b-${uid}`;
   const arrG = `tr-sa-ow-g-${uid}`;
@@ -1030,7 +871,7 @@ function SaOneWaySvg({ uid }: { uid: string }) {
   );
 }
 
-// Slides 21 and 34: search analogy (Value part appears on Slide 34)
+// Search analogy
 function SaSearchClean({ uid, showValue = false, labels = true, cards: showCards = true }: { uid: string; showValue?: boolean; labels?: boolean; cards?: boolean }) {
   const arr = `tr-sa-srch-${uid}`;
   const cards = [
@@ -1087,7 +928,7 @@ function SaSearchClean({ uid, showValue = false, labels = true, cards: showCards
   );
 }
 
-// Slide 40: shapes of the whole computation
+// Shapes of the whole computation
 function SaShapes({ uid }: { uid: string }) {
   const arr = `tr-sa-shp-${uid}`;
   const block = (x: number, cols: number, rows: number, fill: string, color: string, name: string, dims: string) => {
@@ -1126,8 +967,8 @@ function SaShapes({ uid }: { uid: string }) {
 
 // ── slides ──
 
-// Slide 7: How to capture semantic relationships? -> Dot Product (text only)
-export function SaDotProductQuestionSlide() {
+// How to capture semantic relationships? -> Dot Product (text only)
+function SaDotProductQuestionSlide() {
   return (
     <div className="my-4 w-full space-y-12">
       <SaLeadText>Vậy làm sao để học mối quan hệ ngữ nghĩa giữa các từ với nhau?</SaLeadText>
@@ -1178,387 +1019,139 @@ const SoftmaxSaturation = () => (
   </Fig>
 );
 
-export type SaSlideId =
-  | 'sa-input-nn'
-  | 'sa-input-x'
-  | 'sa-dot-setup'
-  | 'sa-dot-sum'
-  | 'sa-dot-suis'
-  | 'sa-dot-etudiant'
-  | 'sa-dot-scores'
-  | 'sa-matrix-full'
-  | 'sa-problem-diag'
-  | 'sa-problem-sym'
-  | 'sa-self-skip'
-  | 'sa-problem-oneway'
-  | 'sa-matrix-wish'
-  | 'sa-linear-step'
-  | 'sa-qk-idea'
-  | 'sa-qk-focus-q'
-  | 'sa-qk-roles'
-  | 'sa-qk-db'
-  | 'sa-qk-named-k'
-  | 'sa-query-net'
-  | 'sa-query-1'
-  | 'sa-query-2'
-  | 'sa-queries-all'
-  | 'sa-key-net'
-  | 'sa-key-1'
-  | 'sa-key-2'
-  | 'sa-keys-all'
-  | 'sa-qk-setup'
-  | 'sa-qk-je'
-  | 'sa-qk-suis'
-  | 'sa-qk-etudiant'
-  | 'sa-qk-scores'
-  | 'sa-qk-matrix'
-  | 'sa-qk-scale'
-  | 'sa-qk-softmax'
-  | 'sa-attn-done'
-  | 'sa-softmax-saturation'
-  | 'sa-value-idea'
-  | 'sa-value-net'
-  | 'sa-values-all'
-  | 'sa-av-setup'
-  | 'sa-value-scale'
-  | 'sa-value-sum'
-  | 'sa-z-all'
-  | 'sa-formula'
-  | 'sa-qkv-recap'
-  | 'sa-compare';
-
-export function SaStepSlide({ id, uid }: { id: SaSlideId; uid: string }) {
-  switch (id) {
-    case 'sa-input-nn':
-      return (
-        <SaSlide lead={<>Đây là đầu ra của Node Positional Encoding cho câu "Je suis étudiant".</>}>
-          <PosEncSumNetworksSvg plainPos fadeInputs />
-        </SaSlide>
-      );
-    case 'sa-input-x':
-      return (
-        <SaSlide lead={<>Mỗi từ giờ là <B>một vector 4 số</B>. Ta gọi chúng là x₁, x₂, x₃.</>}>
-          <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] items-center gap-4 max-w-5xl mx-auto">
-            <PosEncSumNetworksSvg wordColors plainPos fadeInputs />
-            <SaVecTable title="X" sym="x" rows={SA_X} />
-          </div>
-        </SaSlide>
-      );
-    case 'sa-dot-setup':
-      return (
-        <SaSlide lead={<>Lấy <B>hàng "Je"</B> của X nhân với <B>cột "Je"</B> của Xᵀ (<B>Dot Product</B>).</>}>
-          <SaGrid spec={SA_GRID.xx} pair={[0, 0]} filled={0} />
-        </SaSlide>
-      );
-    case 'sa-dot-sum':
-      return (
-        <SaSlide lead={<>Nhân từng cặp số rồi <B>cộng tất cả lại</B>: điểm của "Je" với chính nó là <B>2.65</B>, điền vào ô giao nhau.</>}>
-          <SaGrid spec={SA_GRID.xx} pair={[0, 0]} shown={4} sum filled={1} />
-        </SaSlide>
-      );
-    case 'sa-dot-suis':
-      return (
-        <SaSlide lead={<>Giữ nguyên hàng "Je", đổi sang <B>cột "suis"</B>: điểm là <B>1.34</B>.</>}>
-          <SaGrid spec={SA_GRID.xx} pair={[0, 1]} shown={4} sum filled={2} />
-        </SaSlide>
-      );
-    case 'sa-dot-etudiant':
-      return (
-        <SaSlide lead={<>Với <B>cột "étudiant"</B>: điểm là <B>1.35</B>.</>}>
-          <SaGrid spec={SA_GRID.xx} pair={[0, 2]} shown={4} sum filled={3} />
-        </SaSlide>
-      );
-    case 'sa-dot-scores':
-      return (
-        <SaSlide lead={<>Hàng "Je" đã đủ ba điểm, và điểm cao nhất lại là với <B>chính nó</B>.</>}>
-          <SaGrid spec={SA_GRID.xx} filled={3} mark={[[0, 0]]} />
-        </SaSlide>
-      );
-    case 'sa-matrix-full':
-      return (
-        <SaSlide lead={<>Làm như vậy cho mọi từ, ta được <B>ma trận điểm S</B>. Ma trận này <strong style={{ color: SA_PROBLEM }}>có hai vấn đề</strong>.</>}>
-          <SaGrid spec={SA_GRID.xx} filled={9} formula />
-        </SaSlide>
-      );
-    case 'sa-problem-diag':
-      return (
-        <SaSlide lead={<>Vấn đề thứ nhất là <B>đường chéo lớn nhất</B>. Ở đây từ nào cũng khớp với chính nó nhất.</>}>
-          <SaGrid spec={SA_GRID.xx} filled={9} mark={[[0, 0], [1, 1], [2, 2]]} note="đường chéo lớn nhất" formula />
-        </SaSlide>
-      );
-    case 'sa-problem-sym':
-      return (
-        <SaSlide lead={<>Vấn đề thứ hai là ma trận <B>đối xứng</B>. "Je" so với "suis" bằng đúng "suis" so với "Je".</>}>
-          <SaGrid spec={SA_GRID.xx} filled={9} mark={[[0, 1], [1, 0]]} note="1.34 = 1.34" formula />
-        </SaSlide>
-      );
-    case 'sa-self-skip':
-      return (
-        <SaSlide lead={<>Một từ vốn đã mang thông tin của mình, nên cái nó cần tìm nằm ở <B>các từ khác</B>.</>}>
-          <SaSelfSkipSvg uid={uid} />
-        </SaSlide>
-      );
-    case 'sa-problem-oneway':
-      return (
-        <SaSlide lead={<>Quan hệ giữa các từ thường chỉ <B>một chiều</B>.</>}>
-          <SaOneWaySvg uid={uid} />
-        </SaSlide>
-      );
-    case 'sa-matrix-wish':
-      return (
-        <SaSlide lead={<>Vậy ta cần một ma trận điểm <B>như thế nào</B>?</>}>
-          <SaGrid spec={SA_GRID.xx} filled={9} wish formula="S = ?" />
-        </SaSlide>
-      );
-    case 'sa-linear-step':
-      return (
-        <SaSlide lead={<>Để làm được vậy, ta nhân mỗi ma trận <B>X</B> với một <B>lớp Linear</B>, tức một ma trận trọng số.</>}>
-          <SaQKFlow uid={uid} stage="lin" formula="S = ?" />
-        </SaSlide>
-      );
-    case 'sa-qk-focus-q':
-      return (
-        <SaSlide lead={<>Mỗi hàng của Q cho biết một từ đang <B>đi tìm</B> điều gì ở các từ khác.</>}>
-          <SaQKFlow uid={uid} stage="qk" filled={9} values={SA_ATTN} focus="q" formula="" />
-        </SaSlide>
-      );
-    case 'sa-qk-idea':
-      return (
-        <SaSlide lead={<>Giống như việc <B>nhập từ khóa</B> vào thanh tìm kiếm.</>}>
-          <SaSearchClean uid={uid} labels={false} cards={false} />
-        </SaSlide>
-      );
-    case 'sa-qk-roles':
-      return (
-        <SaSlide lead={<>Nên ta đặt tên ma trận này là <B>Query</B>: những từ khóa đi tìm.</>}>
-          <SaQKFlow uid={uid} stage="qk" filled={9} values={SA_ATTN} focus="q" named="q" formula="" />
-        </SaSlide>
-      );
-    case 'sa-qk-db':
-      return (
-        <SaSlide lead={<>Còn mỗi cột của Kᵀ là các <B>đặc trưng</B> của một từ, giống tiêu đề video đem so với từ khóa để ra <B>mức khớp</B>.</>}>
-          <SaSearchClean uid={uid} labels={false} />
-        </SaSlide>
-      );
-    case 'sa-qk-named-k':
-      return (
-        <SaSlide lead={<>Nên ta gọi ma trận này là <B>Key</B>: thứ để được tìm ra.</>}>
-          <SaQKFlow uid={uid} stage="qk" filled={9} values={SA_ATTN} focus="k" named="k" formula="" />
-        </SaSlide>
-      );
-    case 'sa-query-net':
-      return (
-        <SaSlide lead={<>Lớp Linear thứ nhất là ma trận trọng số <B>W<sub>Q</sub></B>, học được khi huấn luyện.</>}>
-          <SaQKFlow uid={uid} stage="q" qFilled={0} />
-        </SaSlide>
-      );
-    case 'sa-query-1':
-      return (
-        <SaSlide lead={<>Số thứ nhất của Q cho "Je": hàng "Je" nhân <B>cột 1</B> của W<sub>Q</sub>, rồi cộng lại.</>}>
-          <SaQKFlow uid={uid} stage="q" qFilled={1} qPair={[0, 0]} />
-        </SaSlide>
-      );
-    case 'sa-query-2':
-      return (
-        <SaSlide lead={<>Số thứ hai với <B>cột 2</B>. Q của "Je" là <B>[2.10, −0.30]</B>.</>}>
-          <SaQKFlow uid={uid} stage="q" qFilled={2} qPair={[0, 1]} />
-        </SaSlide>
-      );
-    case 'sa-queries-all':
-      return (
-        <SaSlide lead={<>Làm tương tự cho "suis" và "étudiant" với <B>cùng W<sub>Q</sub></B>.</>}>
-          <SaQKFlow uid={uid} stage="q" />
-        </SaSlide>
-      );
-    case 'sa-key-net':
-      return (
-        <SaSlide lead={<>Lớp Linear thứ hai là một ma trận khác, <B>W<sub>K</sub></B>. Cách nhân vẫn vậy.</>}>
-          <SaQKFlow uid={uid} stage="k" kFilled={0} />
-        </SaSlide>
-      );
-    case 'sa-key-1':
-      return (
-        <SaSlide lead={<>Số thứ nhất của K cho "Je": hàng "Je" nhân <B>cột 1</B> của W<sub>K</sub>, rồi cộng lại.</>}>
-          <SaQKFlow uid={uid} stage="k" kFilled={1} kPair={[0, 0]} />
-        </SaSlide>
-      );
-    case 'sa-key-2':
-      return (
-        <SaSlide lead={<>Số thứ hai với <B>cột 2</B>. K của "Je" là <B>[1.40, −2.10]</B>.</>}>
-          <SaQKFlow uid={uid} stage="k" kFilled={2} kPair={[1, 0]} />
-        </SaSlide>
-      );
-    case 'sa-keys-all':
-      return (
-        <SaSlide lead={<>Làm tương tự cho "suis" và "étudiant" với <B>cùng W<sub>K</sub></B>. Giờ Q và K là hai ma trận khác nhau.</>}>
-          <SaQKFlow uid={uid} stage="k" />
-        </SaSlide>
-      );
-    case 'sa-qk-setup':
-      return (
-        <SaSlide lead={<>Để hàng nhân cột, ta <B>xoay K</B> thành <B>Kᵀ</B>. Ma trận điểm mới = <B>Q nhân Kᵀ</B>.</>}>
-          <SaQKFlow uid={uid} stage="qk" />
-        </SaSlide>
-      );
-    case 'sa-qk-je':
-      return (
-        <SaSlide lead={<>Hàng Q của "Je" nhân cột Kᵀ của "Je": điểm mới là <B>3.57</B>.</>}>
-          <SaQKFlow uid={uid} stage="qk" pair={[0, 0]} sum filled={1} />
-        </SaSlide>
-      );
-    case 'sa-qk-suis':
-      return (
-        <SaSlide lead={<>Giữ hàng "Je", đổi sang <B>cột "suis"</B>: <B>2.04</B>.</>}>
-          <SaQKFlow uid={uid} stage="qk" pair={[0, 1]} sum filled={2} />
-        </SaSlide>
-      );
-    case 'sa-qk-etudiant':
-      return (
-        <SaSlide lead={<>Với <B>cột "étudiant"</B>: <B>4.67</B>.</>}>
-          <SaQKFlow uid={uid} stage="qk" pair={[0, 2]} sum filled={3} />
-        </SaSlide>
-      );
-    case 'sa-qk-scores':
-      return (
-        <SaSlide lead={<>Giờ "Je" giống <B>"étudiant"</B> nhất, không còn là chính nó.</>}>
-          <SaQKFlow uid={uid} stage="qk" filled={3} mark={[[0, 2]]} />
-        </SaSlide>
-      );
-    case 'sa-qk-matrix':
-      return (
-        <SaSlide lead={<>Làm cho mọi từ: ma trận mới <B>không còn đối xứng</B>. Cả hai vấn đề đã được giải quyết.</>}>
-          <SaQKFlow uid={uid} stage="qk" filled={9} mark={[[0, 2], [2, 0]]} note="4.67 ≠ −4.66" />
-        </SaSlide>
-      );
-    case 'sa-qk-scale':
-      return (
-        <SaSlide lead={<>Chia mọi điểm cho <B>√dₖ</B> để các số không quá lớn. Chữ k chỉ ma trận <B>K</B> (Key), dₖ là số chiều của mỗi hàng trong K, ở đây là 2.</>}>
-          <SaQKFlow
-            uid={uid}
-            stage="qk"
-            filled={9}
-            values={SA_QK_SCALED}
-            lit={[0]}
-            formula="S ÷ √2"
-            panel={{ head: 'hàng "Je" ÷ √2 ≈ 1.41', lines: [['3.57 ÷ 1.41 = ', '2.53'], ['2.04 ÷ 1.41 = ', '1.45'], ['4.67 ÷ 1.41 = ', '3.31']] }}
-          />
-        </SaSlide>
-      );
-    case 'sa-qk-softmax':
-      return (
-        <SaSlide lead={<><B>Softmax</B> trên từng hàng biến điểm thành phần trăm: "Je" dành <B>62%</B> sự chú ý cho "étudiant".</>}>
-          <SaQKFlow
-            uid={uid}
-            stage="qk"
-            filled={9}
-            values={SA_QK_SCALED}
-            lit={[0, 1, 2]}
-            formula=""
-            softmaxBars
-          />
-        </SaSlide>
-      );
-    case 'sa-attn-done':
-      return (
-        <SaSlide lead={<>Đây là <B>ma trận trọng số Attention</B>. Mỗi hàng cho biết một từ chú ý vào từng từ bao nhiêu phần trăm.</>}>
-          <SaQKFlow
-            uid={uid}
-            stage="qk"
-            filled={9}
-            values={SA_ATTN}
-            fadeLeft
-            formula="A = softmax(Q · Kᵀ ÷ √dₖ)"
-            note="mỗi hàng = 100%"
-          />
-        </SaSlide>
-      );
-    case 'sa-softmax-saturation':
-      return (
-        <SaSlide lead={<>Không chia thì dₖ càng lớn, điểm càng lớn, và softmax dồn gần hết vào một từ. Đó là <B>softmax bão hòa</B> (saturation). Khi đó gradient gần bằng 0 nên mô hình khó học.</>}>
-          <SoftmaxSaturation />
-        </SaSlide>
-      );
-    case 'sa-value-idea':
-      return (
-        <SaSlide lead={<>Còn thiếu <B>nội dung</B> mỗi từ đem góp vào, giống nội dung của video. Ta gọi nó là <B>Value</B>.</>}>
-          <SaSearchClean uid={uid} showValue />
-        </SaSlide>
-      );
-    case 'sa-value-net':
-      return (
-        <SaSlide lead={<>Value cũng làm y hệt, với ma trận trọng số thứ ba <B>W<sub>V</sub></B>.</>}>
-          <SaVZFlow vFilled={0} />
-        </SaSlide>
-      );
-    case 'sa-values-all':
-      return (
-        <SaSlide lead={<>Mỗi từ có <B>một Value</B>.</>}>
-          <SaVZFlow />
-        </SaSlide>
-      );
-    case 'sa-av-setup':
-      return (
-        <SaSlide lead={<>Trộn Value theo phần trăm chú ý, tức lấy từng hàng của <B>A</B> nhân từng cột của <B>V</B>.</>}>
-          <SaVZFlow zShow />
-        </SaSlide>
-      );
-    case 'sa-value-scale':
-      return (
-        <SaSlide lead={<>Số thứ nhất của z₁: mỗi Value nhân với <B>% chú ý</B> của nó, rồi cộng lại.</>}>
-          <SaVZFlow zFilled={1} pair={[0, 0]} sum />
-        </SaSlide>
-      );
-    case 'sa-value-sum':
-      return (
-        <SaSlide lead={<>Có số thứ hai, ta được <B>z₁</B>, biểu diễn mới của "Je" đã mang ngữ cảnh cả câu.</>}>
-          <SaVZFlow zFilled={2} pair={[0, 1]} sum />
-        </SaSlide>
-      );
-    case 'sa-z-all':
-      return (
-        <SaSlide lead={<>Làm y hệt cho "suis" và "étudiant" với <B>cùng bộ trọng số</B>. Z là đầu ra của Self-Attention.</>}>
-          <SaVZFlow zFilled={6} />
-        </SaSlide>
-      );
-    case 'sa-formula':
-      return (
-        <SaSlide lead={<>Cả quá trình gói trong <B>một công thức</B>.</>}>
-          <div className="text-center text-lg sm:text-xl text-[#030509]">
-            <InlineMath formula="Z = \text{softmax}\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V" />
-          </div>
-          <SaShapes uid={uid} />
-        </SaSlide>
-      );
-    case 'sa-compare':
-      return (
-        <SaSlide lead={<><B>X</B> chỉ mô tả riêng từng từ ở vị trí của nó, còn <B>Z</B> đã mang ngữ cảnh cả câu.</>}>
-          <SaCompareSvg />
-        </SaSlide>
-      );
-    case 'sa-qkv-recap': {
-      const cards: ReadonlyArray<{ role: SaRole; ask: string; use: string }> = [
-        { role: 'q', ask: 'Tôi đang tìm gì?', use: 'đem đi so với Key của mọi từ' },
-        { role: 'k', ask: 'Tôi có gì để được tìm?', use: 'được Query so khớp để ra điểm' },
-        { role: 'v', ask: 'Tôi đóng góp gì?', use: 'được cộng lại theo % chú ý' },
-      ];
-      return (
-        <SaSlide lead={<>Tóm lại, mỗi từ có <B>ba vai trò</B>.</>}>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto px-2">
-            {cards.map((c) => (
-              <div key={c.role} className="rounded-2xl px-5 py-4" style={{ background: SA_ROLE[c.role].fill }}>
-                <div className="text-lg font-extrabold" style={{ color: SA_ROLE[c.role].color }}>
-                  {SA_ROLE[c.role].name}
-                </div>
-                <div className="text-[15px] font-semibold text-[#030509]">{c.ask}</div>
-                <div className="text-sm text-[#64748B]">{c.use}</div>
+export const SELF_ATTENTION_SLIDES = {
+  'sa-it-question': () => <SaItQuestionSlide />,
+  'attention-intuition': slide(<>
+    Vì vậy ta cần <B>Self-Attention</B>, cơ chế tính độ tương đồng giữa{' '}
+    <B>mỗi từ</B> với <B>tất cả các từ trong câu</B>, kể cả chính nó.
+  </>, <SaSentenceArcsSvg mode="fan-it" />),
+  'sa-encode-each': slide(<>
+    Sau khi tính xong các <B>độ tương đồng</B>, chúng được dùng để quyết định cách{' '}
+    <B>Transformer</B> mã hóa từng từ.
+  </>, <SaSentenceArcsSvg mode="fan-tired" />),
+  'sa-association': slide(<>
+    Ví dụ, qua rất nhiều câu đã học, từ <B>"it"</B> thường gắn với{' '}
+    <strong className="text-[#BE185D]">"animal"</strong> hơn là <strong className="text-[#64748B]">"street"</strong>.
+  </>, <SaSentenceArcsSvg mode="assoc-below" />),
+  'sa-similarity-impact': slide(<>
+    Khi đó, <B>điểm tương đồng</B> cao với{' '}
+    <strong className="text-[#BE185D]">"animal"</strong> khiến nó có{' '}
+    <B>ảnh hưởng lớn hơn</B> đến cách Transformer mã hóa từ{' '}
+    <B>"it"</B>.
+  </>, <SaSentenceArcsSvg mode="impact-both" />),
+  'sa-polysemy-mole': (uid) => <SaPolysemyMoleSlide uid={uid} />,
+  'sa-dot-product-question': () => <SaDotProductQuestionSlide />,
+  'sa-input-nn': slide(<>Đây là đầu ra của Node Positional Encoding cho câu "Je suis étudiant".</>, <PosEncSumNetworksSvg plainPos fadeInputs />),
+  'sa-input-x': slide(<>Mỗi từ giờ là <B>một vector 4 số</B>. Ta gọi chúng là x₁, x₂, x₃.</>, (
+    <div className="grid grid-cols-1 md:grid-cols-[3fr_2fr] items-center gap-4 max-w-5xl mx-auto">
+      <PosEncSumNetworksSvg wordColors plainPos fadeInputs />
+      <SaVecTable title="X" sym="x" rows={SA_X} />
+    </div>
+  )),
+  'sa-dot-setup': slide(<>Lấy <B>hàng "Je"</B> của X nhân với <B>cột "Je"</B> của Xᵀ (<B>Dot Product</B>).</>, <SaGrid pair={[0, 0]} filled={0} />),
+  'sa-dot-sum': slide(<>Nhân từng cặp số rồi <B>cộng tất cả lại</B>: điểm của "Je" với chính nó là <B>2.65</B>, điền vào ô giao nhau.</>, <SaGrid pair={[0, 0]} shown={4} sum filled={1} />),
+  'sa-dot-suis': slide(<>Giữ nguyên hàng "Je", đổi sang <B>cột "suis"</B>: điểm là <B>1.34</B>.</>, <SaGrid pair={[0, 1]} shown={4} sum filled={2} />),
+  'sa-dot-etudiant': slide(<>Với <B>cột "étudiant"</B>: điểm là <B>1.35</B>.</>, <SaGrid pair={[0, 2]} shown={4} sum filled={3} />),
+  'sa-dot-scores': slide(<>Hàng "Je" đã đủ ba điểm, và điểm cao nhất lại là với <B>chính nó</B>.</>, <SaGrid filled={3} mark={[[0, 0]]} />),
+  'sa-matrix-full': slide(<>Làm như vậy cho mọi từ, ta được <B>ma trận điểm S</B>. Ma trận này <strong style={{ color: SA_PROBLEM }}>có hai vấn đề</strong>.</>, <SaGrid filled={9} formula="S = X · Xᵀ" />),
+  'sa-problem-diag': slide(<>Vấn đề thứ nhất là <B>đường chéo lớn nhất</B>. Ở đây từ nào cũng khớp với chính nó nhất.</>, <SaGrid filled={9} mark={[[0, 0], [1, 1], [2, 2]]} note="đường chéo lớn nhất" formula="S = X · Xᵀ" />),
+  'sa-problem-sym': slide(<>Vấn đề thứ hai là ma trận <B>đối xứng</B>. "Je" so với "suis" bằng đúng "suis" so với "Je".</>, <SaGrid filled={9} mark={[[0, 1], [1, 0]]} note="1.34 = 1.34" formula="S = X · Xᵀ" />),
+  'sa-self-skip': slide(<>Một từ vốn đã mang thông tin của mình, nên cái nó cần tìm nằm ở <B>các từ khác</B>.</>, (uid) => <SaSelfSkipSvg uid={uid} />),
+  'sa-problem-oneway': slide(<>Quan hệ giữa các từ thường chỉ <B>một chiều</B>.</>, (uid) => <SaOneWaySvg uid={uid} />),
+  'sa-matrix-wish': slide(<>Vậy ta cần một ma trận điểm <B>như thế nào</B>?</>, <SaGrid filled={9} wish formula="S = ?" />),
+  'sa-linear-step': slide(<>Để làm được vậy, ta nhân mỗi ma trận <B>X</B> với một <B>lớp Linear</B>, tức một ma trận trọng số.</>, (uid) => <SaQKFlow uid={uid} stage="lin" formula="S = ?" />),
+  'sa-qk-focus-q': slide(<>Mỗi hàng của Q cho biết một từ đang <B>đi tìm</B> điều gì ở các từ khác.</>, (uid) => <SaQKFlow uid={uid} stage="qk" filled={9} values={SA_ATTN} focus="q" formula="" />),
+  'sa-qk-idea': slide(<>Giống như việc <B>nhập từ khóa</B> vào thanh tìm kiếm.</>, (uid) => <SaSearchClean uid={uid} labels={false} cards={false} />),
+  'sa-qk-roles': slide(<>Nên ta đặt tên ma trận này là <B>Query</B>: những từ khóa đi tìm.</>, (uid) => <SaQKFlow uid={uid} stage="qk" filled={9} values={SA_ATTN} focus="q" named="q" formula="" />),
+  'sa-qk-db': slide(<>Còn mỗi cột của Kᵀ là các <B>đặc trưng</B> của một từ, giống tiêu đề video đem so với từ khóa để ra <B>mức khớp</B>.</>, (uid) => <SaSearchClean uid={uid} labels={false} />),
+  'sa-qk-named-k': slide(<>Nên ta gọi ma trận này là <B>Key</B>: thứ để được tìm ra.</>, (uid) => <SaQKFlow uid={uid} stage="qk" filled={9} values={SA_ATTN} focus="k" named="k" formula="" />),
+  'sa-query-net': slide(<>Lớp Linear thứ nhất là ma trận trọng số <B>W<sub>Q</sub></B>, học được khi huấn luyện.</>, (uid) => <SaQKFlow uid={uid} stage="q" qFilled={0} />),
+  'sa-query-1': slide(<>Số thứ nhất của Q cho "Je": hàng "Je" nhân <B>cột 1</B> của W<sub>Q</sub>, rồi cộng lại.</>, (uid) => <SaQKFlow uid={uid} stage="q" qFilled={1} qPair={[0, 0]} />),
+  'sa-query-2': slide(<>Số thứ hai với <B>cột 2</B>. Q của "Je" là <B>[2.10, −0.30]</B>.</>, (uid) => <SaQKFlow uid={uid} stage="q" qFilled={2} qPair={[0, 1]} />),
+  'sa-queries-all': slide(<>Làm tương tự cho "suis" và "étudiant" với <B>cùng W<sub>Q</sub></B>.</>, (uid) => <SaQKFlow uid={uid} stage="q" />),
+  'sa-key-net': slide(<>Lớp Linear thứ hai là một ma trận khác, <B>W<sub>K</sub></B>. Cách nhân vẫn vậy.</>, (uid) => <SaQKFlow uid={uid} stage="k" kFilled={0} />),
+  'sa-key-1': slide(<>Số thứ nhất của K cho "Je": hàng "Je" nhân <B>cột 1</B> của W<sub>K</sub>, rồi cộng lại.</>, (uid) => <SaQKFlow uid={uid} stage="k" kFilled={1} kPair={[0, 0]} />),
+  'sa-key-2': slide(<>Số thứ hai với <B>cột 2</B>. K của "Je" là <B>[1.40, −2.10]</B>.</>, (uid) => <SaQKFlow uid={uid} stage="k" kFilled={2} kPair={[1, 0]} />),
+  'sa-keys-all': slide(<>Làm tương tự cho "suis" và "étudiant" với <B>cùng W<sub>K</sub></B>. Giờ Q và K là hai ma trận khác nhau.</>, (uid) => <SaQKFlow uid={uid} stage="k" />),
+  'sa-qk-setup': slide(<>Để hàng nhân cột, ta <B>xoay K</B> thành <B>Kᵀ</B>. Ma trận điểm mới = <B>Q nhân Kᵀ</B>.</>, (uid) => <SaQKFlow uid={uid} stage="qk" />),
+  'sa-qk-je': slide(<>Hàng Q của "Je" nhân cột Kᵀ của "Je": điểm mới là <B>3.57</B>.</>, (uid) => <SaQKFlow uid={uid} stage="qk" pair={[0, 0]} filled={1} />),
+  'sa-qk-suis': slide(<>Giữ hàng "Je", đổi sang <B>cột "suis"</B>: <B>2.04</B>.</>, (uid) => <SaQKFlow uid={uid} stage="qk" pair={[0, 1]} filled={2} />),
+  'sa-qk-etudiant': slide(<>Với <B>cột "étudiant"</B>: <B>4.67</B>.</>, (uid) => <SaQKFlow uid={uid} stage="qk" pair={[0, 2]} filled={3} />),
+  'sa-qk-scores': slide(<>Giờ "Je" giống <B>"étudiant"</B> nhất, không còn là chính nó.</>, (uid) => <SaQKFlow uid={uid} stage="qk" filled={3} mark={[[0, 2]]} />),
+  'sa-qk-matrix': slide(<>Làm cho mọi từ: ma trận mới <B>không còn đối xứng</B>. Cả hai vấn đề đã được giải quyết.</>, (uid) => <SaQKFlow uid={uid} stage="qk" filled={9} mark={[[0, 2], [2, 0]]} note="4.67 ≠ −4.66" />),
+  'sa-qk-scale': slide(<>Chia mọi điểm cho <B>√dₖ</B> để các số không quá lớn. Chữ k chỉ ma trận <B>K</B> (Key), dₖ là số chiều của mỗi hàng trong K, ở đây là 2.</>, (uid) => (
+    <SaQKFlow
+      uid={uid}
+      stage="qk"
+      filled={9}
+      values={SA_QK_SCALED}
+      lit={[0]}
+      formula="S ÷ √2"
+      panel={{ head: 'hàng "Je" ÷ √2 ≈ 1.41', lines: [['3.57 ÷ 1.41 = ', '2.53'], ['2.04 ÷ 1.41 = ', '1.45'], ['4.67 ÷ 1.41 = ', '3.31']] }}
+    />
+  )),
+  'sa-qk-softmax': slide(<><B>Softmax</B> trên từng hàng biến điểm thành phần trăm: "Je" dành <B>62%</B> sự chú ý cho "étudiant".</>, (uid) => (
+    <SaQKFlow
+      uid={uid}
+      stage="qk"
+      filled={9}
+      values={SA_QK_SCALED}
+      lit={[0, 1, 2]}
+      formula=""
+      softmaxBars
+    />
+  )),
+  'sa-attn-done': slide(<>Đây là <B>ma trận trọng số Attention</B>. Mỗi hàng cho biết một từ chú ý vào từng từ bao nhiêu phần trăm.</>, (uid) => (
+    <SaQKFlow
+      uid={uid}
+      stage="qk"
+      filled={9}
+      values={SA_ATTN}
+      fadeLeft
+      formula="A = softmax(Q · Kᵀ ÷ √dₖ)"
+      note="mỗi hàng = 100%"
+    />
+  )),
+  'sa-softmax-saturation': slide(<>Không chia thì dₖ càng lớn, điểm càng lớn, và softmax dồn gần hết vào một từ. Đó là <B>softmax bão hòa</B> (saturation). Khi đó gradient gần bằng 0 nên mô hình khó học.</>, <SoftmaxSaturation />),
+  'sa-value-idea': slide(<>Còn thiếu <B>nội dung</B> mỗi từ đem góp vào, giống nội dung của video. Ta gọi nó là <B>Value</B>.</>, (uid) => <SaSearchClean uid={uid} showValue />),
+  'sa-value-net': slide(<>Value cũng làm y hệt, với ma trận trọng số thứ ba <B>W<sub>V</sub></B>.</>, <SaVZFlow vFilled={0} />),
+  'sa-values-all': slide(<>Mỗi từ có <B>một Value</B>.</>, <SaVZFlow />),
+  'sa-av-setup': slide(<>Trộn Value theo phần trăm chú ý, tức lấy từng hàng của <B>A</B> nhân từng cột của <B>V</B>.</>, <SaVZFlow zShow />),
+  'sa-value-scale': slide(<>Số thứ nhất của z₁: mỗi Value nhân với <B>% chú ý</B> của nó, rồi cộng lại.</>, <SaVZFlow zFilled={1} pair={[0, 0]} />),
+  'sa-value-sum': slide(<>Có số thứ hai, ta được <B>z₁</B>, biểu diễn mới của "Je" đã mang ngữ cảnh cả câu.</>, <SaVZFlow zFilled={2} pair={[0, 1]} />),
+  'sa-z-all': slide(<>Làm y hệt cho "suis" và "étudiant" với <B>cùng bộ trọng số</B>. Z là đầu ra của Self-Attention.</>, <SaVZFlow zFilled={6} />),
+  'sa-formula': slide(<>Cả quá trình gói trong <B>một công thức</B>.</>, (uid) => (
+    <>
+      <div className="text-center text-lg sm:text-xl text-[#030509]">
+        <InlineMath formula="Z = \text{softmax}\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V" />
+      </div>
+      <SaShapes uid={uid} />
+    </>
+  )),
+  'sa-compare': slide(<><B>X</B> chỉ mô tả riêng từng từ ở vị trí của nó, còn <B>Z</B> đã mang ngữ cảnh cả câu.</>, <SaCompareSvg />),
+  'sa-qkv-recap': () => {
+    const cards: ReadonlyArray<{ role: SaRole; ask: string; use: string }> = [
+      { role: 'q', ask: 'Tôi đang tìm gì?', use: 'đem đi so với Key của mọi từ' },
+      { role: 'k', ask: 'Tôi có gì để được tìm?', use: 'được Query so khớp để ra điểm' },
+      { role: 'v', ask: 'Tôi đóng góp gì?', use: 'được cộng lại theo % chú ý' },
+    ];
+    return (
+      <SaSlide lead={<>Tóm lại, mỗi từ có <B>ba vai trò</B>.</>}>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto px-2">
+          {cards.map((c) => (
+            <div key={c.role} className="rounded-2xl px-5 py-4" style={{ background: SA_ROLE[c.role].fill }}>
+              <div className="text-lg font-extrabold" style={{ color: SA_ROLE[c.role].color }}>
+                {SA_ROLE[c.role].name}
               </div>
-            ))}
-          </div>
-          <SaLeadText>
-            Vì z được trộn từ các từ xung quanh, cùng một từ <B>"it"</B> trong hai câu khác nhau giờ có <B>biểu diễn khác nhau</B>.
-          </SaLeadText>
-        </SaSlide>
-      );
-    }
-  }
-}
+              <div className="text-[15px] font-semibold text-[#030509]">{c.ask}</div>
+              <div className="text-sm text-[#64748B]">{c.use}</div>
+            </div>
+          ))}
+        </div>
+        <SaLeadText>
+          Vì z được trộn từ các từ xung quanh, cùng một từ <B>"it"</B> trong hai câu khác nhau giờ có <B>biểu diễn khác nhau</B>.
+        </SaLeadText>
+      </SaSlide>
+    );
+  },
+} satisfies Record<string, SlideFn>;

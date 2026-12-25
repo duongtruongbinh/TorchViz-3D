@@ -1,11 +1,14 @@
 import { ENC_E, showRows } from './transformerNumbers.ts';
 import {
   ArrowMarker,
+  B,
   BORDER,
   DARK_INK,
   DEEP_BLUE,
   MUTED,
+  SaLeadText,
 } from './shared';
+import { type SlideFn, slide } from './kit';
 
 const E = showRows(ENC_E, 1);
 const E_TEXT = E.map((r) => `[${r[0]}, ${r[1]}, …]`);
@@ -37,21 +40,8 @@ function EmbTextToNumbersSvg({ uid }: { uid: string }) {
   );
 }
 
-export function EmbTextToNumbersSlide({ uid }: { uid: string }) {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        <strong className="text-[#205089]">Transformer</strong> cũng là một dạng{' '}
-        <strong className="text-[#205089]">Neural Network</strong>, nên các ký tự phải biểu diễn dưới dạng{' '}
-        <strong className="text-[#205089]">con số</strong>.
-      </div>
-      <EmbTextToNumbersSvg uid={uid} />
-    </div>
-  );
-}
-
-// Node 2 Slide 4: Pre-defined Vocabulary (alphabetical vertical list + <EOS>)
-export function EmbVocabularySlide({ uid }: { uid: string }) {
+// Pre-defined Vocabulary (alphabetical vertical list + <EOS>)
+function EmbVocabularySlide({ uid }: { uid: string }) {
   const arrId = `tr-vocab-${uid}`;
   const vocabItems: ReadonlyArray<{ token: string; special?: boolean }> = [
     { token: 'étudiant' },
@@ -62,10 +52,10 @@ export function EmbVocabularySlide({ uid }: { uid: string }) {
 
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Để có thể đưa <strong className="text-[#205089]">Input</strong> vào mạng này, ta phải định nghĩa trước bộ từ điển{' '}
-        <strong className="text-[#205089]">Vocabulary</strong> chứa mọi từ và ký hiệu đặc biệt mà mô hình được phép sử dụng.
-      </div>
+      <SaLeadText>
+        Để có thể đưa <B>Input</B> vào mạng này, ta phải định nghĩa trước bộ từ điển{' '}
+        <B>Vocabulary</B> chứa mọi từ và ký hiệu đặc biệt mà mô hình được phép sử dụng.
+      </SaLeadText>
 
       <svg viewBox="0 0 640 186" className="w-full max-w-2xl mx-auto h-auto" role="img" aria-label="Tập hợp các từ và ký hiệu đặc biệt thành danh sách dọc Vocabulary xếp theo alphabet">
         <defs>
@@ -113,8 +103,8 @@ export function EmbVocabularySlide({ uid }: { uid: string }) {
   );
 }
 
-// Node 2 Slide 5: Token concept continuing directly from Slide 4 vertical Vocabulary list
-export function EmbTokenConceptSlide() {
+// Token concept continuing directly vertical Vocabulary list
+function EmbTokenConceptSlide() {
   const vocabItems: ReadonlyArray<{ token: string; special?: boolean }> = [
     { token: 'étudiant' },
     { token: 'Je' },
@@ -124,13 +114,13 @@ export function EmbTokenConceptSlide() {
 
   return (
     <div className="my-4 w-full space-y-6">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Mỗi phần tử trong <strong className="text-[#205089]">Vocabulary</strong> (một từ, một phần của từ hay ký hiệu đặc biệt như <strong className="text-[#205089]">&lt;EOS&gt;</strong> ) đều được gọi chung là{' '}
-        <strong className="text-[#205089]">Token</strong>.
-      </div>
+      <SaLeadText>
+        Mỗi phần tử trong <B>Vocabulary</B> (một từ, một phần của từ hay ký hiệu đặc biệt như <B>&lt;EOS&gt;</B> ) đều được gọi chung là{' '}
+        <B>Token</B>.
+      </SaLeadText>
 
       <svg viewBox="0 0 640 170" className="w-full max-w-2xl mx-auto h-auto" role="img" aria-label="Mọi từ và ký hiệu đặc biệt trong Vocabulary đều gọi chung là Token">
-        {/* Left: same vertical alphabetical Vocabulary list from Slide 4 */}
+        {/* Left: same vertical alphabetical Vocabulary list */}
         {vocabItems.map((item, idx) => {
           const y = 18 + idx * 35;
           return (
@@ -178,8 +168,8 @@ export function EmbTokenConceptSlide() {
   );
 }
 
-// Node 2 Slide 6: Tokenization levels (Character, Word [focused], Subword)
-export function EmbTokenLevelsSlide() {
+// Tokenization levels (Character, Word [focused], Subword)
+function EmbTokenLevelsSlide() {
   const levels: ReadonlyArray<{
     name: string;
     tokens: readonly string[];
@@ -192,11 +182,11 @@ export function EmbTokenLevelsSlide() {
 
   return (
     <div className="my-4 w-full space-y-8">
-      <div className="text-center font-normal text-[#030509] leading-relaxed max-w-3xl mx-auto" style={{ fontSize: '19px' }}>
-        Có nhiều mức tách <strong className="text-[#205089]">Token</strong> khác nhau (Character, Word, Subword), nhưng để đơn
-        giản ta tạm xét ở mức <strong className="text-[#205089]">Word-level</strong>: mỗi{' '}
-        <strong className="text-[#205089]">Token</strong> là một từ.
-      </div>
+      <SaLeadText>
+        Có nhiều mức tách <B>Token</B> khác nhau (Character, Word, Subword), nhưng để đơn
+        giản ta tạm xét ở mức <B>Word-level</B>: mỗi{' '}
+        <B>Token</B> là một từ.
+      </SaLeadText>
 
       <div className="max-w-2xl mx-auto space-y-5">
         {levels.map((lv) => (
@@ -229,17 +219,8 @@ export function EmbTokenLevelsSlide() {
 }
 
 // Pipeline on top of the Positional Encoding lesson. The dashed frame is the Embedding block
-export function EmbeddingPipelineAnchor({
-  uid,
-  active,
-  showStepMeta = false,
-  showOutputMatrix = false,
-}: {
-  uid: string;
-  active: 'all' | 'token-id' | 'token-emb' | 'pos-enc';
-  showStepMeta?: boolean;
-  showOutputMatrix?: boolean;
-}) {
+export function EmbeddingPipelineAnchor({ uid, full = false }: { uid: string; full?: boolean }) {
+  const active = full ? 'all' : 'pos-enc';
   const arrBlue = `tr-anc-b-${active}-${uid}`;
   const arrGray = `tr-anc-g-${active}-${uid}`;
   const steps: ReadonlyArray<{
@@ -260,8 +241,8 @@ export function EmbeddingPipelineAnchor({
 
   return (
     <svg
-      viewBox={showStepMeta ? `${showOutputMatrix ? '0 -36 896 184' : '0 -14 780 142'}` : '0 0 780 78'}
-      className={showOutputMatrix ? 'w-full max-w-5xl mx-auto h-auto' : 'w-full max-w-4xl mx-auto h-auto'}
+      viewBox={full ? '0 -36 896 184' : '0 0 780 78'}
+      className={full ? 'w-full max-w-5xl mx-auto h-auto' : 'w-full max-w-4xl mx-auto h-auto'}
       role="img"
       aria-label="Luồng cố định từ câu nguồn qua Token ID, Token Embedding, Positional Encoding vào Transformer"
     >
@@ -270,8 +251,8 @@ export function EmbeddingPipelineAnchor({
         <ArrowMarker id={arrGray} color="#94A3B8" />
       </defs>
 
-      {/* Left: Source sentence (or 4 parallel tokens on Slide 14 wrap-up) */}
-      {showOutputMatrix ? (
+      {/* Left: Source sentence (or 4 parallel tokens) */}
+      {full ? (
         <g>
           {['Je', 'suis', 'étudiant', '<EOS>'].map((tok, i) => {
             const cy = cyList[i];
@@ -314,9 +295,9 @@ export function EmbeddingPipelineAnchor({
       {/* Dashed Embedding container */}
       <rect
         x="172"
-        y={showOutputMatrix ? -12 : 8}
+        y={full ? -12 : 8}
         width="274"
-        height={showOutputMatrix ? 100 : 60}
+        height={full ? 100 : 60}
         rx="12"
         fill="#FFFFFF"
         stroke={DEEP_BLUE}
@@ -330,30 +311,30 @@ export function EmbeddingPipelineAnchor({
         y1="38"
         x2="292"
         y2="38"
-        stroke={active === 'all' || active === 'token-emb' ? DEEP_BLUE : '#CBD5E1'}
+        stroke={full ? DEEP_BLUE : '#CBD5E1'}
         strokeWidth="1.8"
-        markerEnd={`url(#${active === 'all' || active === 'token-emb' ? arrBlue : arrGray})`}
+        markerEnd={`url(#${full ? arrBlue : arrGray})`}
       />
       <line
         x1="448"
         y1="38"
         x2="466"
         y2="38"
-        stroke={active === 'all' || active === 'pos-enc' ? DEEP_BLUE : '#CBD5E1'}
+        stroke={DEEP_BLUE}
         strokeWidth="1.8"
-        markerEnd={`url(#${active === 'all' || active === 'pos-enc' ? arrBlue : arrGray})`}
+        markerEnd={`url(#${arrBlue})`}
       />
 
       {/* 3 Sub-blocks */}
       {steps.map((s) => {
-        const isFocused = active === 'all' || active === s.id;
+        const isFocused = full || s.id === 'pos-enc';
         return (
           <g key={s.id} opacity={isFocused ? 1 : 0.3}>
             <rect
               x={s.x}
-              y={showOutputMatrix ? 6 : 18}
+              y={full ? 6 : 18}
               width={s.w}
-              height={showOutputMatrix ? 64 : 40}
+              height={full ? 64 : 40}
               rx="8"
               fill={isFocused ? '#EFF6FF' : '#FFFFFF'}
               stroke={isFocused ? DEEP_BLUE : BORDER}
@@ -369,16 +350,16 @@ export function EmbeddingPipelineAnchor({
             >
               {s.label}
             </text>
-            {showStepMeta && (
+            {full && (
               <>
-                <circle cx={s.x + s.w / 2} cy={showOutputMatrix ? -12 : 4} r="10.5" fill={DEEP_BLUE} />
-                <text x={s.x + s.w / 2} y={showOutputMatrix ? -7.5 : 8.5} textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#FFFFFF">
+                <circle cx={s.x + s.w / 2} cy="-12" r="10.5" fill={DEEP_BLUE} />
+                <text x={s.x + s.w / 2} y="-7.5" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#FFFFFF">
                   {s.num}
                 </text>
-                <text x={s.x + s.w / 2} y={showOutputMatrix ? 112 : 92} textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#475569">
+                <text x={s.x + s.w / 2} y="112" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#475569">
                   {s.desc1}
                 </text>
-                <text x={s.x + s.w / 2} y={showOutputMatrix ? 130 : 110} textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#475569">
+                <text x={s.x + s.w / 2} y="130" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#475569">
                   {s.desc2}
                 </text>
               </>
@@ -388,7 +369,7 @@ export function EmbeddingPipelineAnchor({
       })}
 
       {/* Optional Output Matrix X (n x d) before Transformer */}
-      {showOutputMatrix ? (
+      {full ? (
         <>
           {cyList.map((cy) => (
             <line key={cy} x1="642" y1={cy} x2="665" y2={cy} stroke={DEEP_BLUE} strokeWidth="1.6" markerEnd={`url(#${arrBlue})`} />
@@ -408,16 +389,8 @@ export function EmbeddingPipelineAnchor({
                 ))}
               </g>
             ))}
-            {showStepMeta && (
-              <>
-                <text x="716" y="112" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#475569">
-                  n hàng: số token
-                </text>
-                <text x="716" y="130" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#475569">
-                  d cột: số chiều
-                </text>
-              </>
-            )}
+            <text x="716" y="112" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#475569">n hàng: số token</text>
+            <text x="716" y="130" textAnchor="middle" fontSize="12.5" fontWeight="500" fill="#475569">d cột: số chiều</text>
           </g>
           <g opacity="0.45">
             <line x1="766" y1="38" x2="786" y2="38" stroke="#94A3B8" strokeWidth="1.6" markerEnd={`url(#${arrGray})`} />
@@ -442,18 +415,14 @@ export function LinearActivationBox({
   cy,
   size = 44,
   stroke = DEEP_BLUE,
-  markPoint,
 }: {
   cx: number;
   cy: number;
   size?: number;
   stroke?: string;
-  markPoint?: 'pos' | 'neg';
 }) {
   const half = size / 2;
   const pad = size * 0.2;
-  const px = markPoint === 'neg' ? cx - half * 0.42 : cx + half * 0.42;
-  const py = markPoint === 'neg' ? cy + half * 0.42 : cy - half * 0.42;
   return (
     <g>
       <rect x={cx - half} y={cy - half} width={size} height={size} rx="8" fill="#FFFFFF" stroke={stroke} strokeWidth="2.2" />
@@ -468,20 +437,17 @@ export function LinearActivationBox({
         strokeWidth="2.4"
         strokeLinecap="round"
       />
-      {markPoint && (
-        <>
-          <line
-            x1={px}
-            y1={cy}
-            x2={px}
-            y2={py}
-            stroke="#DC2626"
-            strokeWidth="1.4"
-            strokeDasharray="2 2"
-          />
-          <circle cx={px} cy={py} r="3.2" fill="#DC2626" />
-        </>
-      )}
     </g>
   );
 }
+
+export const EMBEDDING_SLIDES = {
+  'emb-text-to-numbers': slide(<>
+    <B>Transformer</B> cũng là một dạng{' '}
+    <B>Neural Network</B>, nên các ký tự phải biểu diễn dưới dạng{' '}
+    <B>con số</B>.
+  </>, (uid) => <EmbTextToNumbersSvg uid={uid} />),
+  'emb-vocabulary': (uid) => <EmbVocabularySlide uid={uid} />,
+  'emb-token-concept': () => <EmbTokenConceptSlide />,
+  'emb-token-levels': () => <EmbTokenLevelsSlide />,
+} satisfies Record<string, SlideFn>;

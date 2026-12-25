@@ -1,29 +1,31 @@
 import { LessonImage } from '../../../learningMdxComponents';
 import {
   ArrowMarker,
+  B,
   BORDER,
   DARK_INK,
   DEEP_BLUE,
   MUTED,
   SaLeadText,
 } from './shared';
+import { type SlideFn, slide } from './kit';
 
 const DEFAULT_PAPER_COVER_ASSET = 'deep-learning/attention_is_all_you_need_paper.png';
 
-// Slide 1: Prose intro (1/3 left) + Attention Is All You Need (2017) cover (2/3 right)
+// Prose intro (1/3 left) + Attention Is All You Need (2017) cover (2/3 right)
 export function IntroProseSlide({ assetPath }: { assetPath?: string }) {
   return (
     <div className="my-2 w-full grid grid-cols-1 md:grid-cols-3 items-center gap-8 px-2">
       <div className="md:col-span-1 space-y-5 text-left font-normal text-[#030509] leading-relaxed" style={{ fontSize: '19px' }}>
         <p>
-          Từ các <strong className="text-[#205089]">LLM</strong> quen thuộc như ChatGPT, Claude, Gemini đến thế hệ{' '}
-          <strong className="text-[#205089]">Chatbot</strong> và <strong className="text-[#205089]">AI Agent</strong> có thể tự
+          Từ các <B>LLM</B> quen thuộc như ChatGPT, Claude, Gemini đến thế hệ{' '}
+          <B>Chatbot</B> và <B>AI Agent</B> có thể tự
           lập kế hoạch, gọi công cụ và giải quyết tác vụ nhiều bước. Hầu hết các hệ thống AI phổ biến hiện nay đều chạy trên một
-          kiến trúc nền tảng chung: <strong className="text-[#205089]">Transformer</strong>.
+          kiến trúc nền tảng chung: <B>Transformer</B>.
         </p>
         <p>
-          Kiến trúc này lần đầu được giới thiệu năm <strong className="text-[#205089]">2017</strong> trong bài báo kinh điển{' '}
-          <strong className="text-[#205089]">Attention Is All You Need</strong> của nhóm nghiên cứu tại Google.
+          Kiến trúc này lần đầu được giới thiệu năm <B>2017</B> trong bài báo kinh điển{' '}
+          <B>Attention Is All You Need</B> của nhóm nghiên cứu tại Google.
         </p>
       </div>
 
@@ -42,7 +44,7 @@ export function IntroProseSlide({ assetPath }: { assetPath?: string }) {
 }
 
 // ============================================================
-// Slides 2–5: Shared Unrolled RNN Diagram with Focus Dimming
+// Shared Unrolled RNN Diagram with Focus Dimming
 // ============================================================
 function RnnUnrolledSvg({
   uid,
@@ -286,56 +288,8 @@ function RnnUnrolledSvg({
   );
 }
 
-export function RnnOverviewSlide({ uid }: { uid: string }) {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <SaLeadText>
-        Trước Transformer, <strong className="text-[#205089]">Recurrent Neural Network (RNN)</strong> là kiến trúc tiêu chuẩn cho
-        dữ liệu chuỗi: một khối xử lý lặp đi lặp lại theo từng bước thời gian.
-      </SaLeadText>
-      <RnnUnrolledSvg uid={uid} mode="overview" />
-    </div>
-  );
-}
-
-export function RnnSeq2SeqSlide({ uid }: { uid: string }) {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <SaLeadText>
-        Tính hồi quy đầu tiên là xử lý <strong className="text-[#205089]">Sequence to Sequence</strong>: nhận từng phần tử đầu
-        vào và sinh đầu ra nối tiếp theo thứ tự thời gian.
-      </SaLeadText>
-      <RnnUnrolledSvg uid={uid} mode="seq2seq" />
-    </div>
-  );
-}
-
-export function RnnSharingWeightsSlide({ uid }: { uid: string }) {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <SaLeadText>
-        Mọi bước thời gian đều <strong className="text-[#205089]">dùng chung một bộ trọng số (W, U, V)</strong> thay vì học bộ
-        tham số riêng cho từng vị trí.
-      </SaLeadText>
-      <RnnUnrolledSvg uid={uid} mode="sharing" />
-    </div>
-  );
-}
-
-export function RnnFeedbackLoopsSlide({ uid }: { uid: string }) {
-  return (
-    <div className="my-4 w-full space-y-6">
-      <SaLeadText>
-        Trạng thái đầu ra của bước trước quay lại làm đầu vào của bước sau thông qua{' '}
-        <strong className="text-[#205089]">vòng lặp phản hồi (Feedback Loops)</strong>.
-      </SaLeadText>
-      <RnnUnrolledSvg uid={uid} mode="feedback" />
-    </div>
-  );
-}
-
-// Slide 6: Pros & Cons of Recurrent design (Sharing Weights + Feedback Loops)
-export function RnnTradeoffSlide() {
+// Pros & Cons of Recurrent design (Sharing Weights + Feedback Loops)
+function RnnTradeoffSlide() {
   const rows: ReadonlyArray<{ title: string; pro: string; con: string }> = [
     {
       title: 'Sharing Weights',
@@ -352,9 +306,9 @@ export function RnnTradeoffSlide() {
   return (
     <div className="my-4 w-full space-y-8">
       <SaLeadText>
-        Chính <strong className="text-[#205089]">Sharing Weights</strong> và{' '}
-        <strong className="text-[#205089]">Feedback Loops</strong> vừa là ưu điểm, vừa tạo nên hai hạn chế cốt lõi của{' '}
-        <strong className="text-[#205089]">RNN</strong>.
+        Chính <B>Sharing Weights</B> và{' '}
+        <B>Feedback Loops</B> vừa là ưu điểm, vừa tạo nên hai hạn chế cốt lõi của{' '}
+        <B>RNN</B>.
       </SaLeadText>
 
       <div className="max-w-3xl mx-auto space-y-6">
@@ -382,8 +336,8 @@ export function RnnTradeoffSlide() {
   );
 }
 
-// Slide 7: RNN long-range vanishing memory with proportional color-banded hidden states
-export function RnnLongRangeSlide({ uid }: { uid: string }) {
+// RNN long-range vanishing memory with proportional color-banded hidden states
+function RnnLongRangeSlide({ uid }: { uid: string }) {
   const arrId = `tr-rnn-lr-${uid}`;
   const palette = ['#205089', '#0EA5A4', '#F59E0B', '#6366F1', '#E11D48'] as const;
   const steps: ReadonlyArray<{
@@ -406,8 +360,8 @@ export function RnnLongRangeSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-6">
       <SaLeadText>
-        <strong className="text-[#205089]">RNN</strong> truyền thông tin qua chuỗi trạng thái ẩn nối tiếp, nên tín hiệu từ ngữ
-        cảnh xa dễ bị pha loãng và suy hao bởi <strong className="text-[#205089]">Vanishing Gradient</strong>.
+        <B>RNN</B> truyền thông tin qua chuỗi trạng thái ẩn nối tiếp, nên tín hiệu từ ngữ
+        cảnh xa dễ bị pha loãng và suy hao bởi <B>Vanishing Gradient</B>.
       </SaLeadText>
 
       <svg viewBox="0 0 720 220" className="w-full max-w-3xl mx-auto h-auto" role="img" aria-label="Tín hiệu từ từ passport bị thu hẹp dần qua các trạng thái ẩn h0 đến h4 của RNN">
@@ -535,16 +489,16 @@ export function RnnLongRangeSlide({ uid }: { uid: string }) {
   );
 }
 
-// Slide 8: LSTM (left) & GRU (right) gated cells — still sequential O(n)
-export function RnnParallelizationSlide({ uid }: { uid: string }) {
+// LSTM (left) & GRU (right) gated cells — still sequential O(n)
+function RnnParallelizationSlide({ uid }: { uid: string }) {
   const arrLstm = `tr-lstm-${uid}`;
   const arrGru = `tr-gru-${uid}`;
 
   return (
     <div className="my-4 w-full space-y-6">
       <SaLeadText>
-        Dù <strong className="text-[#205089]">LSTM</strong> và <strong className="text-[#205089]">GRU</strong> cải thiện trí nhớ
-        bằng cổng, mỗi bước vẫn phải chờ bước trước nên mất <strong className="text-[#205089]">O(n) bước tuần tự</strong> trên GPU.
+        Dù <B>LSTM</B> và <B>GRU</B> cải thiện trí nhớ
+        bằng cổng, mỗi bước vẫn phải chờ bước trước nên mất <B>O(n) bước tuần tự</B> trên GPU.
       </SaLeadText>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start max-w-5xl mx-auto">
@@ -700,8 +654,8 @@ export function RnnParallelizationSlide({ uid }: { uid: string }) {
   );
 }
 
-// Slide 9: How Transformer solves RNN's 3 bottlenecks (RNN/LSTM -> Transformer)
-export function RnnToTransformerBridgeSlide({ uid }: { uid: string }) {
+// How Transformer solves RNN's 3 bottlenecks (RNN/LSTM -> Transformer)
+function RnnToTransformerBridgeSlide({ uid }: { uid: string }) {
   const arrId = `tr-bridge-${uid}`;
   const rows: ReadonlyArray<{
     category: string;
@@ -732,10 +686,10 @@ export function RnnToTransformerBridgeSlide({ uid }: { uid: string }) {
   return (
     <div className="my-4 w-full space-y-8">
       <SaLeadText>
-        <strong className="text-[#205089]">Transformer</strong> thay thế vòng lặp tuần tự bằng{' '}
-        <strong className="text-[#205089]">Self-Attention</strong> và{' '}
-        <strong className="text-[#205089]">Residual Connection</strong>, giải quyết đồng thời cả ba nút thắt của{' '}
-        <strong className="text-[#205089]">RNN</strong>.
+        <B>Transformer</B> thay thế vòng lặp tuần tự bằng{' '}
+        <B>Self-Attention</B> và{' '}
+        <B>Residual Connection</B>, giải quyết đồng thời cả ba nút thắt của{' '}
+        <B>RNN</B>.
       </SaLeadText>
 
       <div className="max-w-3xl mx-auto space-y-5">
@@ -763,14 +717,14 @@ export function RnnToTransformerBridgeSlide({ uid }: { uid: string }) {
   );
 }
 
-// Slide 10: Machine Translation framing (French -> Transformer -> English)
-export function MachineTranslationIntroSlide({ uid }: { uid: string }) {
+// Machine Translation framing (French -> Transformer -> English)
+function MachineTranslationIntroSlide({ uid }: { uid: string }) {
   const arrId = `tr-mt-${uid}`;
   return (
     <div className="my-4 w-full space-y-8">
       <SaLeadText>
-        Để làm quen với kiến trúc <strong className="text-[#205089]">Transformer</strong>, ta bắt đầu từ bài toán kinh điển đã
-        khai sinh ra nó: <strong className="text-[#205089]">Dịch máy (Machine Translation)</strong>.
+        Để làm quen với kiến trúc <B>Transformer</B>, ta bắt đầu từ bài toán kinh điển đã
+        khai sinh ra nó: <B>Dịch máy (Machine Translation)</B>.
       </SaLeadText>
 
       <svg viewBox="0 0 700 130" className="w-full max-w-3xl mx-auto h-auto" role="img" aria-label="Bài toán dịch máy từ tiếng Pháp Je suis étudiant qua Transformer sang tiếng Anh I am a student">
@@ -805,3 +759,27 @@ export function MachineTranslationIntroSlide({ uid }: { uid: string }) {
 // ============================================================
 // Node 2: Word Embedding
 // ============================================================
+
+export const RNN_SLIDES = {
+  'rnn-overview': slide(<>
+    Trước Transformer, <B>Recurrent Neural Network (RNN)</B> là kiến trúc tiêu chuẩn cho
+    dữ liệu chuỗi: một khối xử lý lặp đi lặp lại theo từng bước thời gian.
+  </>, (uid) => <RnnUnrolledSvg uid={uid} mode="overview" />),
+  'rnn-seq2seq': slide(<>
+    Tính hồi quy đầu tiên là xử lý <B>Sequence to Sequence</B>: nhận từng phần tử đầu
+    vào và sinh đầu ra nối tiếp theo thứ tự thời gian.
+  </>, (uid) => <RnnUnrolledSvg uid={uid} mode="seq2seq" />),
+  'rnn-sharing-weights': slide(<>
+    Mọi bước thời gian đều <B>dùng chung một bộ trọng số (W, U, V)</B> thay vì học bộ
+    tham số riêng cho từng vị trí.
+  </>, (uid) => <RnnUnrolledSvg uid={uid} mode="sharing" />),
+  'rnn-feedback-loops': slide(<>
+    Trạng thái đầu ra của bước trước quay lại làm đầu vào của bước sau thông qua{' '}
+    <B>vòng lặp phản hồi (Feedback Loops)</B>.
+  </>, (uid) => <RnnUnrolledSvg uid={uid} mode="feedback" />),
+  'rnn-tradeoff': () => <RnnTradeoffSlide />,
+  'rnn-long-range': (uid) => <RnnLongRangeSlide uid={uid} />,
+  'rnn-parallelization': (uid) => <RnnParallelizationSlide uid={uid} />,
+  'rnn-to-transformer': (uid) => <RnnToTransformerBridgeSlide uid={uid} />,
+  'machine-translation-intro': (uid) => <MachineTranslationIntroSlide uid={uid} />,
+} satisfies Record<string, SlideFn>;

@@ -3,6 +3,10 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-26 — One slide table per Transformer visuals file.** Replaced the long
+  slide switches with `*_SLIDES` records in every file and removed unused props and
+  branches. Rendered slides were compared before and after. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
 - **2026-12-26 — Remarks and closing pages in the Transformer Code Labs.** Every cell
   and output now has a guiding sentence, and all 18 labs end with a "Nhận xét" page
   comparing results. The Vocabulary lab moved after Tokenization. Record:
