@@ -1,0 +1,303 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-qk-ov-code-lab',
+  locale: 'vi',
+  title: 'Lab đọc head từ trọng số',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Bốn ma trận của một head',
+    'Bảng QK của head 0.5',
+    'Kiểm lại bằng câu thật',
+    'Bảng OV của hai head',
+    'Chấm điểm chép cho 144 head',
+    'Trọng số đoán có đúng không',
+    'Thử bỏ MLP của lớp 0',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'QK Circuit',
+    'OV Circuit',
+    'Copy Suppression',
+  ],
+  conceptIds: [
+    'mi-lab-weights',
+    'mi-lab-wt-load',
+    'mi-lab-wt-qk',
+    'mi-lab-wt-check',
+    'mi-lab-wt-ov',
+    'mi-lab-wt-score',
+    'mi-lab-wt-run',
+    'mi-lab-wt-raw',
+    'mi-lab-weights-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-weights" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bốn ma trận của một head
+
+GPT-2 gộp ma trận của 12 head vào chung một khối. Ta **cắt lấy phần 64 số** của head cần xem.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2", attn_implementation="eager").eval()
+torch.set_grad_enabled(False)          # chỉ đọc, không train
+layers = gpt2.transformer.h
+E = gpt2.transformer.wte.weight                          # mỗi token một hàng 768 số
+sentence = ("My friend Oliver Window went to school. "
+            "Then Oliver Window went home. Today Oliver")
+
+def matrices(l, h):
+    part = slice(h * 64, h * 64 + 64)                    # phần của head h
+    Q, K, V = layers[l].attn.c_attn.weight.split(768, dim=1)
+    return Q[:, part], K[:, part], V[:, part], layers[l].attn.c_proj.weight[part]
+
+Q, K, V, O = matrices(7, 10)
+print("QK", tuple((Q @ K.T).shape))
+print("OV", tuple((V @ O).shape))
+```
+
+```text
+QK (768, 768)
+OV (768, 768)
+```
+
+Cả hai đều là bảng 768 x 768. Chúng đọc từ residual stream, còn OV thì **ghi trở lại** residual stream.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Bảng QK của head 0.5
+
+Hàng là chữ đang đọc, cột là chữ được nhìn. Từ lớp 1 trở đi, vector của một chữ gồm **embedding và phần MLP lớp 0 ghi thêm**.
+
+<MechInterpVisual slide="ov-qk-cells" anchor />
+
+```python
+def word_vector(ids, l):              # vector của token khi head ở lớp l đọc
+    x = E[ids]
+    if l > 0:
+        x = x + layers[0].mlp(layers[0].ln_2(x))
+    return layers[l].ln_1(x)
+
+def token_ids(words):
+    return torch.tensor([tokenizer(" " + w).input_ids[0] for w in words])
+
+def qk_table(l, h, ids):
+    Q, K, _, _ = matrices(l, h)
+    x = word_vector(ids, l)
+    query = x @ Q + layers[l].attn.c_attn.bias[h * 64:h * 64 + 64]
+    table = query @ (x @ K).T / 8                        # 8 là căn bậc hai của 64
+    return table - table.mean(dim=1, keepdim=True)       # so với trung bình của hàng
+
+names = ["Oliver", "Window", "went", "school", "Today"]
+print(" " * 8, *[w.rjust(7) for w in names])
+for w, row in zip(names, qk_table(0, 5, token_ids(names))):
+    print(w.ljust(8), *[f"{v:7.1f}" for v in row.tolist()])
+```
+
+```text
+          Oliver  Window    went  school   Today
+Oliver      24.7    -5.7    -6.5    -7.6    -4.9
+Window      -3.6    22.2   -13.7    -4.9    -0.1
+went        -3.3   -13.3    24.9    -2.6    -5.7
+school      -6.3    -7.2    -5.5    20.5    -1.5
+Today       -5.8    -5.0    -7.4    -1.7    19.9
+```
+
+Số lớn nhất của mỗi hàng nằm ở **chính chữ đó**. Ta đoán head 0.5 đi tìm từ trùng.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Kiểm lại bằng câu thật
+
+Tới giờ mô hình chưa đọc câu nào. Lần này ta mới cho nó **đọc câu Oliver**.
+
+```python
+x = tokenizer(sentence, return_tensors="pt").input_ids
+look = gpt2(x, output_attentions=True).attentions[0][0, 5]      # lớp 0, head 5
+for i in (15, 10, 11):
+    best = look[i].topk(3)
+    seen = [f"token {j} {tokenizer.decode(x[0, j])!r} {w:.2f}"
+            for w, j in zip(best.values.tolist(), best.indices.tolist())]
+    print(f"{tokenizer.decode(x[0, i])!r:10} nhìn", "  ".join(seen))
+```
+
+```text
+' Oliver'  nhìn token 2 ' Oliver' 0.49  token 9 ' Oliver' 0.28  token 15 ' Oliver' 0.22
+' Window'  nhìn token 3 ' Window' 0.59  token 10 ' Window' 0.41  token 0 'My' 0.00
+' went'    nhìn token 4 ' went' 0.61  token 11 ' went' 0.39  token 0 'My' 0.01
+```
+
+Đúng như bảng đã đoán, head 0.5 gần như **chỉ nhìn các lần xuất hiện** của chữ đang đọc.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Bảng OV của hai head
+
+Ta giả sử head đang nhìn một chữ, rồi xem nó **tăng và giảm** điểm của những token nào.
+
+<MechInterpVisual slide="ov-two-tables" anchor />
+
+```python
+sample = torch.arange(1000, 3000, 10)                    # 200 token trong từ điển
+
+def ov_table(l, h, ids):
+    _, _, V, O = matrices(l, h)
+    x = word_vector(ids, l)
+    x = x - word_vector(sample, l).mean(dim=0)           # so với một token trung bình
+    return x @ V @ O @ E.T                               # điểm cộng cho cả 50 257 token
+
+for l, h in [(7, 10), (11, 10)]:
+    for w in ["Window", "Lake"]:
+        row = ov_table(l, h, token_ids([w]))[0]
+        print(f"head {l}.{h} nhìn {w}")
+        print("   tăng", [tokenizer.decode(i) for i in row.topk(4).indices])
+        print("   giảm", [tokenizer.decode(i) for i in (-row).topk(4).indices])
+```
+
+```text
+head 7.10 nhìn Window
+   tăng [' Window', ' windows', 'windows', ' window']
+   giảm ['iety', 'FK', ' Karma', ' 0004']
+head 7.10 nhìn Lake
+   tăng [' Lake', 'Lake', ' lake', ' lakes']
+   giảm ['ğ', 'ulhu', '279', ' Urug']
+head 11.10 nhìn Window
+   tăng [' Adin', ' Nil', ' Indust', ' Dad']
+   giảm ['Window', ' Window', ' window', ' windows']
+head 11.10 nhìn Lake
+   tăng [' PROG', 'vu', ' pseud', ' Virtue']
+   giảm ['Lake', ' Lake', 'lake', ' lake']
+```
+
+7.10 tăng chính chữ nó nhìn, 11.10 giảm chính chữ đó. Vì vậy ở lab trước, hai head **cùng nhìn "Window"** mà đẩy ngược chiều nhau.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Chấm điểm chép cho 144 head
+
+Với 200 token, ta đếm số lần chữ được nhìn nằm trong **10 token tăng nhất**, trừ số lần nó nằm trong 10 token giảm nhất. Ô này chạy khoảng một phút.
+
+```python
+def copy_score(l, h):
+    table = ov_table(l, h, sample)
+    own = table.gather(1, sample[:, None])               # điểm của chính chữ được nhìn
+    copied = ((table > own).sum(dim=1) < 10).float().mean()
+    blocked = ((table < own).sum(dim=1) < 10).float().mean()
+    return (copied - blocked).item()
+
+copies = {(l, h): copy_score(l, h) for l in range(12) for h in range(12)}
+order = sorted(copies, key=copies.get, reverse=True)
+print("chép nhiều nhất", "  ".join(f"{l}.{h} {copies[l, h]:+.2f}" for l, h in order[:5]))
+print("chặn nhiều nhất", "  ".join(f"{l}.{h} {copies[l, h]:+.2f}" for l, h in order[:-4:-1]))
+```
+
+```text
+chép nhiều nhất 7.2 +0.92  6.9 +0.89  8.1 +0.84  7.10 +0.80  5.1 +0.79
+chặn nhiều nhất 10.7 -0.75  8.10 -0.72  11.10 -0.67
+```
+
++1 là luôn chép, −1 là luôn chặn. Ba head chặn mạnh nhất là **10.7, 8.10 và 11.10**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Trọng số đoán có đúng không
+
+Ta chạy chuỗi lặp lại và đo xem head **thật sự** tăng hay giảm chữ nó nhìn. Head có điểm quá yếu hoặc gần như chỉ nhìn token đầu thì bỏ qua.
+
+```python
+torch.manual_seed(0)
+block = torch.randint(1000, 20000, (16, 50))
+ids = torch.cat([torch.full((16, 1), tokenizer.eos_token_id), block, block], dim=1)
+inside = {}
+for l, layer in enumerate(layers):
+    layer.attn.c_proj.register_forward_pre_hook(
+        lambda module, inputs, l=l: inside.update({l: inputs[0]}))
+attention = gpt2(ids, output_attentions=True).attentions
+
+def measured(l, h):
+    write = inside[l][:, 1:, h * 64:h * 64 + 64] @ matrices(l, h)[3]     # vector head ghi ra
+    write = write - write.mean(dim=(0, 1))
+    seen = attention[l][:, h, 1:].argmax(dim=-1)         # token được nhìn nhiều nhất
+    push = (write * (E - E.mean(dim=0))[ids.gather(1, seen)]).sum(dim=-1)
+    return push[seen > 0].mean().item(), (seen > 0).float().mean().item()
+
+tested = {head: measured(*head)[0] for head in order
+          if abs(copies[head]) > 0.3 and measured(*head)[1] > 0.1}
+for l, h in [(6, 9), (7, 10), (9, 9), (11, 10), (10, 7)]:
+    print(f"{f'{l}.{h}':6}trọng số {copies[l, h]:+.2f}   khi chạy {tested[l, h]:+6.1f}")
+same = sum(v * copies[k] > 0 for k, v in tested.items())
+print("cùng dấu", same, "trên", len(tested), "head")
+```
+
+```text
+6.9   trọng số +0.89   khi chạy  +12.4
+7.10  trọng số +0.80   khi chạy  +14.4
+9.9   trọng số +0.73   khi chạy  +20.9
+11.10 trọng số -0.67   khi chạy  -17.1
+10.7  trọng số -0.75   khi chạy  -24.6
+cùng dấu 18 trên 18 head
+```
+
+Mọi head được kiểm đều **đúng chiều**. Hai cột không cùng đơn vị, nên chỉ so được dấu.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Thử bỏ MLP của lớp 0
+
+Có thể tính nhanh hơn bằng embedding gốc, bỏ phần MLP lớp 0 ghi thêm. Ta xem **điểm có giữ nguyên** không.
+
+```python
+def word_vector(ids, l):                                 # bản rút gọn, thay hàm ở trên
+    return layers[l].ln_1(E[ids])
+
+for l, h in [(7, 10), (6, 9), (10, 7), (11, 10)]:
+    old, new = copies[l, h], copy_score(l, h)
+    print(f"{f'{l}.{h}':6}có MLP lớp 0 {old:+.2f}   bỏ MLP lớp 0 {new:+.2f}")
+```
+
+```text
+7.10  có MLP lớp 0 +0.80   bỏ MLP lớp 0 +0.00
+6.9   có MLP lớp 0 +0.89   bỏ MLP lớp 0 +0.04
+10.7  có MLP lớp 0 -0.75   bỏ MLP lớp 0 +0.00
+11.10 có MLP lớp 0 -0.67   bỏ MLP lớp 0 +0.67
+```
+
+Ba head trông như không làm gì, còn 11.10 bị đọc ngược **thành head chép**. Đọc trọng số chỉ đúng khi ta đưa vào đúng vector mà head nhận được.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-weights-end" />
+
+</MdxPage>

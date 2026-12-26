@@ -24,21 +24,22 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 128 tracks, and 1081 lesson nodes. Five hundred
-ninety-one Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
+The catalog contains 19 domains, 128 tracks, and 1081 lesson nodes. Six hundred
+three Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
 chapters), fifty-three in `research-papers`, fifteen in `evolutionary-algorithms`,
 eight in `ai-projects`, eighty-nine in `fundamentals`, sixty-six in
-`llm-unlearning`, four in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
+`llm-unlearning`, sixteen in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
 The `llm-mechanistic-interpretability` domain has eight chapters and 42 lessons.
-Its MDX uses one component, `MechInterpVisual slide="…"`, with one slide table per
-chapter. `GptMap` is the anchor figure and `sentence.tsx` holds the example
-sentence shared by the lessons. The drawing kit is imported from the Transformer
+Chapters 1 to 3 are written. Its MDX uses one component, `MechInterpVisual slide="…"`,
+with one slide table per chapter and one for the lab pages (`LabVisuals.tsx`).
+`GptMap` is the anchor figure and `shared.tsx` holds the example sentence, the
+attention arcs and the matrix names shared by the chapters. The drawing kit is imported from the Transformer
 chapter, not copied.
 The `research-papers` domain includes the eleven-node Quantifying Memorization
 track, with nine reading lessons and two quizzes. Its `PaperExcerpt` component
@@ -77,7 +78,7 @@ original Figures 2–5 and the cross-model analysis map in Table 1. Appendix
 findings are included where cited as evidence; the lessons do not reproduce the
 full appendices, bibliography or acknowledgments. The paragraph coverage ledger
 is maintained in the existing Spurious Forgetting curriculum plan.
-The other 490 nodes are navigable placeholders and render one shared localized
+The other 478 nodes are navigable placeholders and render one shared localized
 "content in progress" message. They do not carry legacy theory or practice
 payloads. These headline counts are verified against the typed catalog by
 `npm run check:catalog-stats`; see
@@ -652,7 +653,7 @@ currently unused `kandel2000principles` book record because the cited 2000
 edition has no stable open primary landing page in the survey metadata.
 
 Search indexes catalog metadata for all nodes and authored body text only for
-published MDX. The shared placeholder body is not indexed, preventing 490
+published MDX. The shared placeholder body is not indexed, preventing 478
 missing nodes from overwhelming authored results. Matching is case-insensitive
 and Vietnamese-diacritic-insensitive.
 

@@ -1,0 +1,289 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-head-scores-code-lab',
+  locale: 'vi',
+  title: 'Lab đo 144 head của GPT-2',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Chuỗi ngẫu nhiên lặp lại',
+    'Chạy một lần, lấy hết attention',
+    'Bốn cách nhìn, bốn điểm số',
+    'Đếm từng nhóm',
+    'Đối chứng không lặp lại',
+    'Trên câu Oliver',
+    'Token đầu có gì để lấy',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Attention Head',
+    'Attention Sink',
+  ],
+  conceptIds: [
+    'mi-lab-scores',
+    'mi-lab-sc-data',
+    'mi-lab-sc-run',
+    'mi-lab-sc-score',
+    'mi-lab-sc-count',
+    'mi-lab-sc-control',
+    'mi-lab-sc-sentence',
+    'mi-lab-sc-value',
+    'mi-lab-scores-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-scores" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Chuỗi ngẫu nhiên lặp lại
+
+Token ngẫu nhiên không có nghĩa, nên head **không thể dựa vào điều đã nhớ**. Nửa sau giống hệt nửa đầu, nên ta biết trước đáp án.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2", attn_implementation="eager").eval()
+torch.set_grad_enabled(False)          # chỉ đọc, không train
+
+sentence = ("My friend Oliver Window went to school. "
+            "Then Oliver Window went home. Today Oliver")
+
+torch.manual_seed(0)
+block = torch.randint(1000, 3000, (16, 50))              # 16 chuỗi, mỗi chuỗi 50 token
+start = torch.full((16, 1), tokenizer.eos_token_id)      # token mở đầu văn bản
+ids = torch.cat([start, block, block], dim=1)            # lặp lại đúng hai lần
+print(ids.shape)
+print(repr(tokenizer.decode(block[0, :8])))
+```
+
+```text
+torch.Size([16, 101])
+'land never months ord mult bro insteadAR'
+```
+
+Mỗi chuỗi có **101 token**, gồm một token mở đầu và hai lần 50 token. Dòng dưới là 8 token đầu của một chuỗi.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Chạy một lần, lấy hết attention
+
+Một lần chạy cho ra **144 bản đồ** cho mỗi chuỗi. Ta cũng xem GPT-2 có làm được bài này không.
+
+```python
+output = gpt2(ids, output_attentions=True)
+# các chiều: lớp, chuỗi, head, token đang đọc, token được nhìn
+attention = torch.stack(output.attentions)
+print(attention.shape)
+
+guess = output.logits.argmax(dim=-1)[:, :-1]
+right = (guess == ids[:, 1:]).float().mean(dim=0)
+print(f"đoán đúng ở lần đầu     {right[:50].mean():.3f}")
+print(f"đoán đúng ở lần lặp lại {right[51:].mean():.3f}")
+```
+
+```text
+torch.Size([12, 16, 12, 101, 101])
+đoán đúng ở lần đầu     0.000
+đoán đúng ở lần lặp lại 0.995
+```
+
+Lần đầu GPT-2 không đoán đúng token nào. Ở lần lặp lại, nó đoán **đúng gần hết**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Bốn cách nhìn, bốn điểm số
+
+Điểm là **phần chú ý trung bình** mà head dành cho đúng vị trí của từng cách nhìn. Bản trước của một token cách nó 50 vị trí, chữ đứng sau bản đó cách 49.
+
+<MechInterpVisual slide="hd-four-ways" anchor />
+
+```python
+everywhere = torch.arange(2, 101)                        # mọi token trừ hai token đầu
+again = torch.arange(52, 101)                            # các token ở lần lặp thứ hai
+
+def score(now, seen, attention=attention):
+    return attention[:, :, :, now, seen].mean(dim=(1, 3))        # 12 lớp x 12 head
+
+scores = {
+    "từ đứng trước": score(everywhere, everywhere - 1),
+    "từ trùng": score(again, again - 50),
+    "từ sau từ trùng": score(again, again - 49),
+    "token đầu": score(again, 0 * again),
+}
+for name, table in scores.items():
+    best = table.flatten().topk(5)
+    heads = [f"{i // 12}.{i % 12} {v:.2f}"
+             for v, i in zip(best.values.tolist(), best.indices.tolist())]
+    print(f"{name:16}", "  ".join(heads))
+```
+
+```text
+từ đứng trước    4.11 0.99  3.7 0.51  6.8 0.51  2.2 0.49  5.6 0.43
+từ trùng         3.0 0.68  0.5 0.65  0.1 0.24  1.11 0.10  0.10 0.05
+từ sau từ trùng  5.5 0.93  7.10 0.92  6.9 0.91  5.1 0.90  7.2 0.86
+token đầu        8.4 0.92  5.7 0.92  8.11 0.90  9.10 0.89  10.5 0.86
+```
+
+Head 4.11 gần như **chỉ nhìn từ đứng trước**. Head 7.10 của câu Oliver nằm trong nhóm nhìn chữ đứng sau từ trùng.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Đếm từng nhóm
+
+Ta xếp một head vào một kiểu khi nó dành **trên một nửa** chú ý cho kiểu đó.
+
+```python
+strongest = torch.stack(list(scores.values())).amax(dim=0)
+for name, table in scores.items():
+    print(f"{name:16}{(table > 0.5).sum().item():4} head")
+print(f"{'không kiểu nào':16}{(strongest <= 0.5).sum().item():4} head")
+```
+
+```text
+từ đứng trước      3 head
+từ trùng           2 head
+từ sau từ trùng    5 head
+token đầu         46 head
+không kiểu nào    88 head
+```
+
+Hơn một nửa số head không thuộc kiểu nào. Bài kiểm tra này **chỉ tìm được** những cách nhìn mà ta đã nghĩ ra để hỏi.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đối chứng không lặp lại
+
+Nếu các head thật sự tìm từ trùng, điểm phải **mất đi** khi nửa sau không còn lặp lại nửa đầu.
+
+```python
+other = torch.randint(1000, 3000, (16, 50))
+plain = torch.cat([start, block, other], dim=1)          # nửa sau là token khác
+control = torch.stack(gpt2(plain, output_attentions=True).attentions)
+
+places = [again - 1, again - 50, again - 49, 0 * again]
+print("head         trước  trùng  sau trùng  đầu")
+for name, maps in [("lặp", attention), ("không lặp", control)]:
+    for l, h in [(4, 11), (3, 0), (7, 10)]:
+        a, b, c, d = [score(again, seen, maps)[l, h].item() for seen in places]
+        print(f"{f'{l}.{h}':5}{name:9}{a:5.2f}{b:7.2f}{c:11.2f}{d:5.2f}")
+```
+
+```text
+head         trước  trùng  sau trùng  đầu
+4.11 lặp       0.99   0.00       0.00 0.00
+3.0  lặp       0.00   0.68       0.00 0.08
+7.10 lặp       0.00   0.01       0.92 0.02
+4.11 không lặp 0.99   0.00       0.00 0.00
+3.0  không lặp 0.00   0.00       0.00 0.61
+7.10 không lặp 0.00   0.00       0.00 0.75
+```
+
+4.11 không đổi. 3.0 và 7.10 mất hết điểm và **chuyển sang nhìn token đầu**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Trên câu Oliver
+
+Giờ ta xem các head trong **một câu thật**, rồi thử đổi chữ đầu câu.
+
+```python
+def look(text, heads):
+    x = tokenizer(text, return_tensors="pt").input_ids
+    words = [tokenizer.decode(i) for i in x[0]]
+    maps = torch.stack(gpt2(x, output_attentions=True).attentions)[:, 0]
+    for l, h in heads:
+        w = maps[l, h, -1]                               # từ token cuối
+        seen = [f"{words[i]!r} (token {i}) {w[i]:.2f}" for i in w.topk(2).indices.tolist()]
+        print(f"{f'{l}.{h}':5}", "  ".join(seen))
+    first = maps[:, :, 1:, 0].mean(dim=-1)               # trung bình trên mọi token đang đọc
+    print("      head dành trên nửa chú ý cho token đầu:", (first > 0.5).sum().item())
+
+look(sentence, [(4, 11), (3, 0), (7, 10), (5, 5), (9, 9)])
+for word in ["His", "The", "Red"]:
+    look(word + sentence[2:], [(9, 9)])
+```
+
+```text
+4.11  ' Today' (token 14) 1.00  ' Oliver' (token 15) 0.00
+3.0   ' Oliver' (token 2) 0.79  'My' (token 0) 0.09
+7.10  ' Window' (token 10) 0.80  ' Window' (token 3) 0.16
+5.5   ' Window' (token 3) 0.54  ' Window' (token 10) 0.40
+9.9   'My' (token 0) 0.76  ' Window' (token 10) 0.14
+      head dành trên nửa chú ý cho token đầu: 102
+9.9   'His' (token 0) 0.78  ' Window' (token 10) 0.11
+      head dành trên nửa chú ý cho token đầu: 104
+9.9   'The' (token 0) 0.77  ' Window' (token 10) 0.13
+      head dành trên nửa chú ý cho token đầu: 103
+9.9   'Red' (token 0) 0.77  ' Window' (token 10) 0.10
+      head dành trên nửa chú ý cho token đầu: 100
+```
+
+Các head làm đúng như điểm đã chấm. Đổi chữ đầu câu thì số head nhìn vào đó **gần như không đổi**.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Token đầu có gì để lấy
+
+Phần head ghi ra bằng chú ý nhân với vector value. Ta đo **độ dài** của vector value ở token đầu và ở các token khác.
+
+<MechInterpVisual slide="hd-values" anchor />
+
+```python
+values = {}
+def keep(l):
+    def hook(module, inputs, output):
+        values[l] = output[0].split(768, dim=-1)[2]      # GPT-2 tính Q, K, V chung một lần
+    return hook
+
+for l, layer in enumerate(gpt2.transformer.h):
+    layer.attn.c_attn.register_forward_hook(keep(l))
+gpt2(tokenizer(sentence, return_tensors="pt").input_ids)
+
+for l in (0, 3, 6, 9, 11):
+    size = values[l].unflatten(-1, (12, 64)).norm(dim=-1)        # token x head
+    print(f"lớp {l:2}   token đầu {size[0].median():4.1f}   token khác {size[1:].median():4.1f}")
+```
+
+```text
+lớp  0   token đầu  1.2   token khác  1.6
+lớp  3   token đầu  1.6   token khác  4.1
+lớp  6   token đầu  0.5   token khác  5.6
+lớp  9   token đầu  0.6   token khác  6.9
+lớp 11   token đầu  1.0   token khác  8.3
+```
+
+Từ lớp 3 trở đi, value ở token đầu nhỏ hơn hẳn. Head nhìn vào đó **gần như không ghi gì**.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-scores-end" />
+
+</MdxPage>

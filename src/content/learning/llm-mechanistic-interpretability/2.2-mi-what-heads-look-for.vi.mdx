@@ -1,0 +1,117 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-what-heads-look-for',
+  locale: 'vi',
+  title: 'Mỗi head tìm một thứ',
+  headings: [
+    'Một head là một bản đồ',
+    'Head nhìn từ đứng trước',
+    'Head tìm từ trùng',
+    'Head nhìn từ đứng sau từ trùng',
+    'Nhiều head nhìn token đầu câu',
+    'Không phải vì chữ My',
+    'Tổng chú ý luôn bằng 1',
+    'Nhìn nhiều nhưng lấy về rất ít',
+    'Một câu chưa đủ để kết luận',
+    'Nguồn',
+  ],
+  keywords: [
+    'Attention head',
+    'Previous token head',
+    'Duplicate token head',
+    'Softmax',
+  ],
+  conceptIds: [
+    'mi-hd-map',
+    'mi-hd-previous',
+    'mi-hd-duplicate',
+    'mi-hd-after',
+    'mi-hd-sink',
+    'mi-hd-not-my',
+    'mi-hd-softmax',
+    'mi-hd-values',
+    'mi-hd-one-sentence',
+    'mi-hd-sources',
+  ],
+  pageCount: 10,
+};
+
+<MdxPage page={0}>
+
+## Một head là một bản đồ
+
+<MechInterpVisual slide="hd-map" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Head nhìn từ đứng trước
+
+<MechInterpVisual slide="hd-previous" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Head tìm từ trùng
+
+<MechInterpVisual slide="hd-duplicate" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Head nhìn từ đứng sau từ trùng
+
+<MechInterpVisual slide="hd-after" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Nhiều head nhìn token đầu câu
+
+<MechInterpVisual slide="hd-sink" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Không phải vì chữ My
+
+<MechInterpVisual slide="hd-not-my" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Tổng chú ý luôn bằng 1
+
+<MechInterpVisual slide="hd-softmax" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhìn nhiều nhưng lấy về rất ít
+
+<MechInterpVisual slide="hd-values" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Một câu chưa đủ để kết luận
+
+<MechInterpVisual slide="hd-one-sentence" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nguồn
+
+<MechInterpVisual slide="hd-sources" />
+
+</MdxPage>

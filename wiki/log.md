@@ -3,6 +3,11 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-26 — Mechanistic Interpretability chapters 2 and 3.** Twelve lessons: in-context
+  learning, what heads look at, logit lens, QK and OV circuits, head composition, the
+  induction circuit and its evidence, with five labs. Figures are in
+  `AttentionVisuals.tsx`, `InductionVisuals.tsx` and `LabVisuals.tsx`; `sentence.tsx` became
+  `shared.tsx`. Every lab output is the printed output of the code on the page.
 - **2026-12-26 — New course: LLM Mechanistic Interpretability.** A new domain with
   eight chapters and 42 lessons, theory interleaved with labs on GPT-2 small. The
   four lessons of chapter 1 are written, the rest are placeholders. Figures live in

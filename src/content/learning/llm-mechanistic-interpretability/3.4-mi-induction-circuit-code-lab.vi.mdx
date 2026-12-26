@@ -1,0 +1,330 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-induction-circuit-code-lab',
+  locale: 'vi',
+  title: 'Lab tìm induction circuit',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Tải mô hình và câu ví dụ',
+    'Đọc ghi chú của head 4.11',
+    'Head nào viết được ghi chú',
+    'Sửa một head giữa chừng',
+    'Đổi ghi chú',
+    'Đặt ghi chú lệch một ô',
+    'Trên câu Oliver',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Induction Head',
+    'K-composition',
+  ],
+  conceptIds: [
+    'mi-lab-circuit',
+    'mi-lab-ic-load',
+    'mi-lab-ic-note',
+    'mi-lab-ic-writers',
+    'mi-lab-ic-edit',
+    'mi-lab-ic-swap',
+    'mi-lab-ic-late',
+    'mi-lab-ic-sentence',
+    'mi-lab-circuit-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-circuit" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tải mô hình và câu ví dụ
+
+Lab này dùng lại GPT-2, câu Oliver và hàm cắt ma trận của lab 2.7. Ta in **số thứ tự của token** để lát nữa chỉ đúng chỗ cần sửa.
+
+```python
+import random
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2", attn_implementation="eager").eval()
+torch.set_grad_enabled(False)          # chỉ đọc, không train
+layers, E = gpt2.transformer.h, gpt2.transformer.wte.weight
+sentence = ("My friend Oliver Window went to school. "
+            "Then Oliver Window went home. Today Oliver")
+
+def matrices(l, h):                                      # giống lab 2.7
+    part = slice(h * 64, h * 64 + 64)
+    Q, K, V = layers[l].attn.c_attn.weight.split(768, dim=1)
+    return Q[:, part], K[:, part], V[:, part], layers[l].attn.c_proj.weight[part]
+
+x = tokenizer(sentence, return_tensors="pt").input_ids
+print(*[f"{i}{tokenizer.decode(t)}" for i, t in enumerate(x[0])], sep=" | ")
+```
+
+```text
+0My | 1 friend | 2 Oliver | 3 Window | 4 went | 5 to | 6 school | 7. | 8 Then | 9 Oliver | 10 Window | 11 went | 12 home | 13. | 14 Today | 15 Oliver
+```
+
+"Window" nằm ở **token 3 và token 10**. Token 15 là "Oliver" cuối câu, nơi mô hình phải đoán.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Đọc ghi chú của head 4.11
+
+Ta lấy phần 4.11 ghi khi từ đứng trước là một chữ cho sẵn, rồi hỏi head 7.10 **token nào khớp nhất** với nó.
+
+<MechInterpVisual slide="ic-step1" anchor />
+
+```python
+words = E + layers[0].mlp(layers[0].ln_2(E))             # vector của cả 50 257 token
+
+def match(note, reader, words=words):        # điểm khớp giữa ghi chú và từng token
+    l, h = reader
+    Q, K, _, _ = matrices(l, h)
+    query = layers[l].ln_1(words) @ Q + layers[l].attn.c_attn.bias[h * 64:h * 64 + 64]
+    return query @ (note @ K).T
+
+_, _, V, O = matrices(4, 11)
+for before in ["Oliver", "Emma", "school", "seven"]:
+    note = layers[4].ln_1(words[tokenizer(" " + before).input_ids]) @ V @ O
+    best = match(note, (7, 10))[:, 0].topk(3).indices
+    print(f"từ trước là {before:7} khớp với", [tokenizer.decode(i) for i in best])
+```
+
+```text
+từ trước là Oliver  khớp với [' Oliver', ' Orion', ' enchanted']
+từ trước là Emma    khớp với [' Helen', ' Emil', ' Ezekiel']
+từ trước là school  khớp với ['land', 'Town', ' town']
+từ trước là seven   khớp với [' seven', 'seven', ' Seven']
+```
+
+Với "Oliver" và "seven", chữ khớp nhất **đúng là chữ đứng trước**. Với "Emma" và "school", ghi chú chỉ ra chữ cùng loại, như tên người khác hoặc "town".
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Head nào viết được ghi chú
+
+Ta thử lần lượt 60 head ở lớp 0 đến 4. Mỗi số là tỉ lệ token, trong 2 000 token, mà ghi chú **khớp nhất với đúng chữ đứng trước**.
+
+<MechInterpVisual slide="ic-heads" anchor />
+
+```python
+readers = [(5, 1), (5, 5), (6, 9), (7, 2), (7, 10)]   # năm induction head ở lab 2.3
+early = [(l, h) for l in range(5) for h in range(12)]
+some = words[1000:3000]
+
+def share(writer, reader):
+    a, b = writer
+    _, _, V, O = matrices(a, b)
+    note = layers[a].ln_1(some) @ V @ O                  # ghi chú của head này cho 2 000 chữ
+    note = note / note.norm(dim=-1, keepdim=True)
+    best = match(note, reader, some).argmax(dim=1)
+    return (best == torch.arange(2000)).float().mean().item()
+
+table = {w: [share(w, r) for r in readers] for w in early}
+average = {w: sum(row) / 5 for w, row in table.items()}
+print("head ghi" + "".join(f"{l}.{h}".rjust(7) for l, h in readers))
+for l, h in sorted(early, key=average.get, reverse=True)[:7]:
+    print(f"{l}.{h}".ljust(8) + "".join(f"{v:7.2f}" for v in table[l, h]))
+writers = [w for w in early if average[w] > 0.5]
+print("nhóm ghi chú:", ", ".join(f"{l}.{h}" for l, h in writers))
+```
+
+```text
+head ghi    5.1    5.5    6.9    7.2   7.10
+4.11       1.00   0.97   0.99   0.97   0.96
+1.0        0.91   0.90   0.92   0.80   0.91
+2.2        0.90   0.86   0.92   0.67   0.85
+3.3        0.86   0.90   0.92   0.60   0.84
+3.7        0.72   0.75   0.69   0.50   0.51
+2.9        0.55   0.62   0.54   0.35   0.38
+4.3        0.41   0.63   0.39   0.21   0.27
+nhóm ghi chú: 1.0, 2.2, 3.3, 3.7, 4.11
+```
+
+4.11 đứng đầu với cả năm induction head. Bốn head khác **cũng viết được**, nên ta gọi năm head này là nhóm ghi chú.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Sửa một head giữa chừng
+
+Muốn biết ghi chú có được dùng không, ta phải **sửa nó trong lúc mô hình chạy**. Hàm `run` giữ lại output của từng head và cho phép thay đổi trước khi head ghi ra.
+
+```python
+def run(ids, edit=None):
+    kept, hooks = {}, []
+    for l, layer in enumerate(layers):
+        def hook(module, inputs, l=l):
+            heads = inputs[0].unflatten(-1, (12, 64)).clone()    # chuỗi, token, head, 64 số
+            kept[l] = heads.clone()
+            if edit: edit(l, heads)
+            return (heads.flatten(2),)
+        hooks.append(layer.attn.c_proj.register_forward_pre_hook(hook))
+    output = gpt2(ids, output_attentions=True)
+    for hook in hooks: hook.remove()
+    return output, kept
+
+# thay output của các head bằng output lấy từ một câu khác
+def swap(heads, source):
+    def edit(l, z):
+        for a, b in heads:
+            if a == l: z[:, :, b] = source[l][:, :, b]
+    return edit
+
+same = (run(x)[0].logits - gpt2(x).logits).abs().max().item()
+print("sai lệch khi không sửa gì:", same)
+```
+
+```text
+sai lệch khi không sửa gì: 0.0
+```
+
+Không sửa gì thì kết quả **giống hệt** mô hình gốc, nên hàm này dùng được.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đổi ghi chú
+
+Ta thay output của một nhóm head bằng output **của một chuỗi ngẫu nhiên khác**. Head vẫn ghi như thường, nhưng ghi chú nói về chữ khác.
+
+```python
+torch.manual_seed(0)
+def twice():
+    block = torch.randint(1000, 20000, (16, 50))
+    return torch.cat([torch.full((16, 1), tokenizer.eos_token_id), block, block], dim=1)
+ids, other = twice(), twice()
+now = torch.arange(52, 99)                               # các token ở lần lặp thứ hai
+
+def report(name, edit=None):
+    output = run(ids, edit)[0]
+    look = [output.attentions[l][:, h, now, now - 49].mean().item() for l, h in readers]
+    guess = output.logits[:, now].argmax(dim=-1)
+    one, two = [(guess == ids[:, now + k]).float().mean().item() for k in (1, 2)]
+    print(f"{name:24}{sum(look) / 5:9.2f}{one:11.2f}{two:11.2f}")
+
+notes, other_notes = run(ids)[1], run(other)[1]
+rest = [w for w in early if w not in writers]
+print(" " * 24 + "induction    kế tiếp    sau đó")
+report("không sửa gì")
+report("đổi 4.11", swap([(4, 11)], other_notes))
+report("đổi nhóm ghi chú", swap(writers, other_notes))
+for seed in range(3):
+    random.seed(seed)
+    report(f"đổi 5 head khác, lần {seed + 1}", swap(random.sample(rest, 5), other_notes))
+```
+
+```text
+                        induction    kế tiếp    sau đó
+không sửa gì                 0.91       0.99       0.00
+đổi 4.11                     0.63       0.95       0.00
+đổi nhóm ghi chú             0.22       0.34       0.02
+đổi 5 head khác, lần 1       0.91       0.99       0.00
+đổi 5 head khác, lần 2       0.91       0.99       0.00
+đổi 5 head khác, lần 3       0.90       0.99       0.00
+```
+
+Ba cột là chú ý của induction head, tỉ lệ đoán đúng token kế tiếp và token sau đó. Đổi riêng 4.11 thì mô hình vẫn đoán đúng 95%, đổi **cả nhóm** thì chỉ còn 34%.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Đặt ghi chú lệch một ô
+
+Nếu ta hiểu đúng circuit, ghi chú dán trễ một token sẽ khiến mô hình **chép trễ một token**.
+
+<MechInterpVisual slide="ic-step2" anchor />
+
+```python
+def late(l, z):                      # ghi chú của token trước dời sang token này
+    for a, b in writers:
+        if a == l: z[:, 1:, b] = notes[l][:, :-1, b]
+
+print(" " * 24 + "induction    kế tiếp    sau đó")
+report("không sửa gì")
+report("ghi chú trễ một token", late)
+```
+
+```text
+                        induction    kế tiếp    sau đó
+không sửa gì                 0.91       0.99       0.00
+ghi chú trễ một token        0.13       0.12       0.84
+```
+
+Mô hình giờ đoán token **đứng sau token kế tiếp**. Ta đổi được câu trả lời theo đúng cách đã dự đoán.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Trên câu Oliver
+
+Ta thay output của các head bằng output ở một câu cùng khuôn, trong đó **không tên nào lặp lại**. Riêng nhóm ghi chú, ta đổi chỗ ghi chú ở "Window" với ghi chú ở "home".
+
+```python
+strangers = "My friend Emma Lake went to school. Then David Bridge went home. Today Sarah"
+plain = run(tokenizer(strangers, return_tensors="pt").input_ids)[1]
+mine, window = run(x)[1], tokenizer(" Window").input_ids[0]
+
+def exchange(heads):                   # "Window" ở token 3 và 10, "home" ở token 12
+    def edit(l, z):
+        for a, b in heads:
+            if a == l:
+                z[:, [3, 10], b] = mine[l][:, [12], b]
+                z[:, 12, b] = mine[l][:, 10, b]
+    return edit
+
+def show(name, edit=None):
+    p = run(x, edit)[0].logits[0, -1].softmax(dim=-1)[window]
+    print(f"{name:28}P(Window) {p:.3f}")
+
+show("không sửa gì")
+show("đổi chỗ ghi chú của 4.11", exchange([(4, 11)]))
+show("đổi chỗ cả nhóm ghi chú", exchange(writers))
+show("thay riêng 7.10", swap([(7, 10)], plain))
+show("thay cả 5 induction head", swap(readers, plain))
+later = [(l, h) for l in range(4, 9) for h in range(12) if (l, h) not in readers]
+for seed in range(3):
+    random.seed(seed)
+    show(f"thay 5 head khác, lần {seed + 1}", swap(random.sample(later, 5), plain))
+```
+
+```text
+không sửa gì                P(Window) 0.485
+đổi chỗ ghi chú của 4.11    P(Window) 0.563
+đổi chỗ cả nhóm ghi chú     P(Window) 0.002
+thay riêng 7.10             P(Window) 0.467
+thay cả 5 induction head    P(Window) 0.058
+thay 5 head khác, lần 1     P(Window) 0.472
+thay 5 head khác, lần 2     P(Window) 0.505
+thay 5 head khác, lần 3     P(Window) 0.430
+```
+
+Sửa một head thì "Window" vẫn được đoán. Sửa **cả nhóm ghi chú** hoặc cả năm induction head thì câu trả lời gần như mất.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-circuit-end" />
+
+</MdxPage>

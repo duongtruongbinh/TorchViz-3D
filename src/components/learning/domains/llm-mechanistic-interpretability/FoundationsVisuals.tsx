@@ -2,23 +2,7 @@
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (see the course plan) or is cited.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Formula, Grid, heat, MUTED, Plus, slide, Sources, T, Table, TONES, Vec } from '../deep-learning/transformer/kit';
 import { GptMap } from './GptMap';
-import { SENTENCE_VI, SentenceRow, tokenX } from './sentence';
-
-const ILLUSTRATIVE = 'Số chỉ để minh họa';
-const Note = ({ x = 450, y, children }: { x?: number; y: number; children: React.ReactNode }) => <T x={x} y={y} size={14} weight={500} color={MUTED}>{children}</T>;
-
-/** Arc above the sentence from the reading token to the token it looks at. */
-const Look = ({ from, to, y, h, w, label }: { from: number; to: number; y: number; h: number; w: number; label: string }) => {
-  const color = TONES.green.stroke;
-  const [a, b] = [tokenX(from), tokenX(to)];
-  return (
-    <g>
-      <path d={`M ${a} ${y} C ${a} ${y - h} ${b} ${y - h} ${b} ${y - 10}`} fill="none" stroke={color} strokeWidth={w} />
-      <Arrow pts={[[b, y - 14], [b, y - 1]]} color={color} width={3} />
-      <T x={(a + b) / 2} y={y - h * 0.75 - 9} size={17} weight={800} color={TONES.green.text}>{label}</T>
-    </g>
-  );
-};
+import { ILLUSTRATIVE, Look, Note, SENTENCE_VI, SentenceRow, tokenX } from './shared';
 
 // ── 1.1 Vì sao cần mở mô hình ──
 

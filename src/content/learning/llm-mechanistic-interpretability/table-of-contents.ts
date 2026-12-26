@@ -6,6 +6,18 @@ const PUBLISHED = new Set<string>([
   'mi-features-and-circuits',
   'mi-residual-stream',
   'mi-activations-code-lab',
+  'mi-in-context-learning',
+  'mi-what-heads-look-for',
+  'mi-logit-lens',
+  'mi-qk-ov-circuits',
+  'mi-head-composition',
+  'mi-induction-circuit',
+  'mi-induction-evidence',
+  'mi-head-scores-code-lab',
+  'mi-logit-lens-code-lab',
+  'mi-qk-ov-code-lab',
+  'mi-induction-circuit-code-lab',
+  'mi-induction-training-code-lab',
 ]);
 
 const lesson = (id: string, en: string, vi: string): LearningTocLessonSeed => ({

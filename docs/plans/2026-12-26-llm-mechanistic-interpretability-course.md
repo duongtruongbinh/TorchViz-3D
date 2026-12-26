@@ -2,7 +2,7 @@
 title: "Khóa mới: LLM Mechanistic Interpretability"
 status: executing
 created: 2026-12-26T14:00:00+07:00
-updated: 2026-12-26T15:35:00+07:00
+updated: 2026-12-26T16:15:00+07:00
 author: Claude Code
 task: "Tạo một khóa riêng về LLM Mechanistic Interpretability, phủ cả lĩnh vực, lấy video Circuit Tracing của Neural Breakdown with AVB làm khung."
 supersedes: []
@@ -231,3 +231,10 @@ Commit theo phase trên nhánh `feat/llm-mechanistic-interpretability`. Chỉ pu
   - Không lấy ba kết luận. Shrinkage không phải nguyên nhân chính làm xác suất giảm từ 52.99% xuống 39.84%, vì bù lại độ co chỉ lên 43 đến 44%. Steering bằng latent #17676 có tác dụng ở câu gốc, nhưng ở 6 câu khác chỉ 2 câu nhắc tới khí hậu hoặc "warming". J++ Lens chưa được chứng minh là hơn Logit Lens ở các lớp đầu.
   - Chương 1 sửa theo bản rà soát. Bài 1.2 không còn nói câu trả lời "cần" head 4.11 và 7.10. Bài 1.3 mở bằng vấn đề, thêm trang mỗi token một kênh và trang điểm của một từ, sửa trang Layer Norm vì hình cũ vẽ nhầm chỗ. Hai trang về kích thước head và độ chật của residual stream chuyển sang chương 2 và chương 5. Lab 1.4 cộng 25 phần ra đúng điểm thật 15.98.
   - Đo trên câu "Oliver Window": thay cả 5 induction head bằng giá trị lấy từ câu không có tên lặp thì xác suất từ 48.5% còn khoảng 3%, 5 head ngẫu nhiên ở lớp 4 đến 8 vẫn giữ 44 đến 50%. Thay riêng một head thì gần như không đổi. Thay bằng 0 lại cho 98%, nên bài 4.1 phải nói rõ cách tắt.
+- 2026-12-26: Người dùng yêu cầu làm tiếp chương 2 và 3. Xong phase 3 với 12 bài, 107 trang, trong đó có 5 lab.
+  - Số bài và thứ tự giữ như plan. Direct logit attribution là một trang trong bài 2.4 và một trang trong lab 2.5, không tách bài riêng.
+  - Có 5 head viết được ghi chú về từ đứng trước (1.0, 2.2, 3.3, 3.7, 4.11). Đổi riêng ghi chú của 4.11 thì GPT-2 vẫn đoán đúng 95%, đổi cả 5 head thì còn 34%. Dán ghi chú trễ một token thì mô hình chép trễ một token (84%). Vì vậy bài 3.2 và lab 3.4 nói rõ circuit do nhiều head cùng làm.
+  - Lab 3.5 có thêm hai thí nghiệm so với plan là cắt từng đường query, key, value, và mô hình 1 lớp có sẵn key của token trước.
+  - Bài 3.3 chỉ dùng số của Olsson và cộng sự (2022), đã đối chiếu với bài gốc. Trang mức độ chắc chắn giữ nguyên tự đánh giá của tác giả, bằng chứng cho mô hình lớn chỉ là quan sát.
+  - Cả 5 lab đã chạy lại từ file trong repo, output khớp từng dòng.
+- 2026-12-26: Người dùng gửi bài "Neural Networks Are Already Clean" của Cammarata (Goodfire, 15/10/2026) để đưa vào thảo luận. Bài cho rằng phần lớn neuron trông nhiều nghĩa là do công cụ, lời giải thích hoặc cách train, không phải do superposition theo nghĩa nhồi các thứ không liên quan vào một neuron. Bài này liên quan tới chương 5 và 8, vị trí đưa vào chờ người dùng chọn. Ví dụ ô tô ở bài 1.2 không bị ảnh hưởng.
