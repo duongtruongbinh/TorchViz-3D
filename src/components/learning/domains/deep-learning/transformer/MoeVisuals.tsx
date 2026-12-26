@@ -1,4 +1,4 @@
-// Mixture of Experts (AIO2026 section 3.2)
+// Mixture of Experts
 import { Arrow, B, Bars, Box, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName } from './kit';
 import { BASE_PARAMS, millions } from './tokenization';
 import { byProbability, renormalize, show, softmax } from './transformerNumbers';

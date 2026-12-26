@@ -4,7 +4,7 @@ status: done
 created: 2026-12-24T20:00:00+07:00
 updated: 2026-12-25T09:00:00+07:00
 author: Claude Code
-task: "Review and redo every slide of 1.5.1 to 1.5.7, add the missing MLP / second residual to the flow, recompute the made-up numbers, then add new nodes: Training and Inference, Masked Self-Attention, Normalization, the simplified-away topics, and the current research directions from the AIO2026 Module 6 reading."
+task: "Review and redo every slide of 1.5.1 to 1.5.7, add the missing MLP / second residual to the flow, recompute the made-up numbers, then add new nodes: Training and Inference, Masked Self-Attention, Normalization, the simplified-away topics, and the current research directions from the reading material."
 supersedes:
   - docs/plans/2026-12-22-deep-learning-transformer-chapter.md
   - docs/plans/2026-12-23-self-attention-qkv-redesign.md
@@ -79,7 +79,7 @@ has seven lessons plus the locked placeholder `modern-transformer-variants`.
   node group gets its own file. The move is checked against the baseline screenshots before any redesign.
 - **D5. One head at a time in the Decoder.** Slides 29-40 keep one head for readability and say so once; slide 41 then adds the other heads. The order works.
 - **D6. Figures are redrawn, never copied from the PDF.** Each research slide names its paper; each node ends with its sources.
-- **D7. Claims found only in the PDF** (for example DeepSeek-V4 and Mamba-3) are checked against the original paper. If that fails, the slide says "theo AIO2026".
+- **D7. Claims found only in the PDF** (for example DeepSeek-V4 and Mamba-3) are checked against the original paper. If that fails, the slide says the claim is unverified.
 
 ## Pending items from earlier rounds
 
@@ -134,11 +134,11 @@ Checked 2026-12-25 by reading the papers, code and configs (arXiv number or file
 - **Normalization**: LayerNorm (1607.06450), BatchNorm (1502.03167), RMSNorm (1910.07467), Xiong 2020 (2002.04745) on gradients at initialization and warmup.
 - **Decoding**: top-p (1904.09751), top-k (1805.04833), teacher forcing named by Williams and Zipser 1989. **Stemming**: Porter 1980, studies → studi.
 - **Citations**: first author and year of all 99 cited papers read from the arXiv API. Lost in the middle, GPT-3.5-Turbo with 20 documents: 75.8, 57.2, 53.8, 55.4, 63.2% (2307.03172, appendix table).
-- **AIO2026 sections 3.5 to 6**: seven statements of the PDF are looser than the papers, the slides follow the papers. The attention sink starts at the third layer, not the second (2309.17453);
+- **PDF sections 3.5 to 6**: seven statements of the PDF are looser than the papers, the slides follow the papers. The attention sink starts at the third layer, not the second (2309.17453);
   EAGLE predicts the second-to-top-layer feature (2401.15077); DeepSeek-V4 uses FP4 through quantization-aware training after pre-training, V3 uses FP8 mixed precision (2606.19348, 2412.19437);
   H2O keeps recent tokens plus heavy hitters (2306.14048); only Mooncake is built around the KV cache (2407.00079); an induction head is a circuit of two heads (2209.11895);
   the first linear attention paper reports similar, not worse, quality (2006.16236). Not checked: BEiT details, Mamba-3 at ICLR 2026, the "gated" label of Qwen3-Next's attention.
-- **AIO2026 sections 1.3 to 3.4**: no wrong number, year or name found. Slides use the tighter wording of the papers where the PDF simplifies.
+- **PDF sections 1.3 to 3.4**: no wrong number, year or name found. Slides use the tighter wording of the papers where the PDF simplifies.
 
 # Phases
 

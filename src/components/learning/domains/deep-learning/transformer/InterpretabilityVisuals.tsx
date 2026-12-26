@@ -1,4 +1,4 @@
-// Understanding Transformers (AIO2026 section 3.7)
+// Understanding Transformers
 import { Arrow, B, Bars, Box, DEEP_BLUE, Down, Fig, Frame, Grid, heat, MUTED, slide, Sources, T, Tokens, TONES } from './kit';
 import { CLOSED_BOOK, LOST_IN_THE_MIDDLE } from './researchNumbers';
 
@@ -112,6 +112,6 @@ export const INTERPRETABILITY_SLIDES = {
   'it-sources': slide(<>Các nguồn dùng trong node này.</>, <Sources items={[
     ['Olsson và cộng sự, 2022', 'In-context Learning and Induction Heads'], ['Cunningham và cộng sự, 2023', 'Sparse Autoencoder trên mô hình ngôn ngữ'],
     ['Xiao và cộng sự, 2023', 'StreamingLLM, đặt tên attention sink'], ['Liu và cộng sự, 2023', 'Lost in the Middle'],
-    ['Chen và cộng sự, 2025', "Reasoning Models Don't Always Say What They Think"], ['AIO2026, Module 6', 'Mục 3.7'],
+    ['Chen và cộng sự, 2025', "Reasoning Models Don't Always Say What They Think"],
   ]} />),
 };

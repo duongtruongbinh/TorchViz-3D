@@ -1,4 +1,4 @@
-// Decoder-only models, the KV cache and the two bottlenecks (AIO2026 section 1.3)
+// Decoder-only models, the KV cache and the two bottlenecks
 import { Arrow, B, Box, Chain, DEEP_BLUE, Down, Fig, Frame, Grid, MUTED, slide, Sources, T, Table, Tokens, TONES } from './kit';
 import { kvGigabytes, kvPerToken, LLAMA3_8B } from './researchNumbers';
 import { thousands } from './tokenization';
@@ -160,6 +160,5 @@ export const DECODER_ONLY_SLIDES = {
     ['Vaswani và cộng sự, 2017', 'Attention Is All You Need'],
     ['Shazeer, 2019', 'Fast Transformer Decoding, chỉ ra decode bị giới hạn bởi tốc độ đọc K, V'],
     ['Llama Team, 2024', 'The Llama 3 Herd of Models, số lớp và số head của bản 8B'],
-    ['AIO2026, Module 6', 'Mục 1.3, decoder-only và hai bottleneck'],
   ]} />),
 };

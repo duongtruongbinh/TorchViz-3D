@@ -1,4 +1,4 @@
-// Changes inside the Transformer block (AIO2026 section 3.1)
+// Changes inside the Transformer block
 import { Arrow, B, Bars, Box, type Cell, DEEP_BLUE, Down, Fig, Frame, Grid, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName } from './kit';
 import { alibi, DEEPSEEK_V2 as V2, kvPerToken, ropeAngle } from './researchNumbers';
 import { thousands } from './tokenization';

@@ -1,4 +1,4 @@
-// Vision and multimodal Transformers (AIO2026 section 3.6)
+// Vision and multimodal Transformers
 import { Arrow, B, Box, Chain, DEEP_BLUE, Down, Fig, Grid, MUTED, slide, Sources, T, Table, Tokens, TONES, type ToneName } from './kit';
 import { patchTokens } from './researchNumbers';
 

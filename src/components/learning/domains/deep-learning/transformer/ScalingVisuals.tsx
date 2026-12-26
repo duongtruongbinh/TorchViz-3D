@@ -1,4 +1,4 @@
-// Scaling laws, pre-training objectives and large-scale training (AIO2026 section 3.3)
+// Scaling laws, pre-training objectives and large-scale training
 import { B, Bars, Box, DEEP_BLUE, Down, Fig, Frame, MUTED, Plot, slide, Sources, T, Table, Tokens, TONES, type ToneName } from './kit';
 import { weightGigabytes } from './researchNumbers';
 
@@ -143,6 +143,5 @@ export const SCALING_SLIDES = {
     ['Nie và cộng sự, 2025', 'LLaDA'], ['Loshchilov và Hutter, 2017', 'AdamW'],
     ['Liu và cộng sự, 2025', 'Muon is Scalable for LLM Training'], ['DeepSeek-AI, 2024 và 2026', 'DeepSeek-V3 và DeepSeek-V4'],
     ['Shoeybi và cộng sự, 2019', 'Megatron-LM'], ['Rajbhandari và cộng sự, 2019', 'ZeRO'],
-    ['AIO2026, Module 6', 'Mục 3.3, nhận xét về các mô hình nhỏ'],
   ]} />),
 };

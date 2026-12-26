@@ -1,4 +1,4 @@
-// Post-training and reasoning (AIO2026 section 3.4)
+// Post-training and reasoning
 import { Arrow, B, Bars, Box, Chain, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, Table, TONES } from './kit';
 import { groupAdvantage, loraParams, weightGigabytes } from './researchNumbers';
 import { millions, thousands } from './tokenization';
@@ -177,6 +177,6 @@ export const POST_TRAINING_SLIDES = {
     ['Ouyang và cộng sự, 2022', 'InstructGPT, dùng RLHF cho GPT-3'], ['Rafailov và cộng sự, 2023', 'Direct Preference Optimization (DPO)'],
     ['Wei và cộng sự, 2022', 'Chain-of-Thought Prompting'], ['Wang và cộng sự, 2022', 'Self-Consistency'],
     ['Lambert và cộng sự, 2024', 'Tülu 3, đặt tên RLVR'], ['Shao và cộng sự, 2024', 'DeepSeekMath, giới thiệu GRPO'],
-    ['DeepSeek-AI, 2025', 'DeepSeek-R1'], ['AIO2026, Module 6', 'Mục 3.4, các câu hỏi còn mở'],
+    ['DeepSeek-AI, 2025', 'DeepSeek-R1'],
   ]} />),
 };

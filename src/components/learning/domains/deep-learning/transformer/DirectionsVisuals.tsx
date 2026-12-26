@@ -1,4 +1,4 @@
-// Where to start doing research (AIO2026 section 3.9 and table 1)
+// Where to start doing research
 import { B, Box, Chain, DEEP_BLUE, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName } from './kit';
 
 type Mark = [number, string, ToneName];
@@ -73,7 +73,7 @@ export const DIRECTIONS_SLIDES = {
     [2023, 'LLaVA, DPO, Mamba', 'green'], [2024, 'MLA trong DeepSeek-V2, Mixtral, o1', 'orange'],
     [2025, 'DeepSeek-R1, Native Sparse Attention, Qwen3-Next, Kimi Linear', 'violet'], [2026, 'DeepSeek-V4, Mamba-3', 'blue'],
   ]} />),
-  'dr-map': slide(<>AIO2026 chia nghiên cứu về Transformer thành <B>tám nhánh</B>. Bạn đã gặp cả tám trong các node trước.</>, (
+  'dr-map': slide(<>Có thể chia nghiên cứu về Transformer thành <B>tám nhánh</B>. Bạn đã gặp cả tám trong các node trước.</>, (
     <Table head={['Nhánh', 'Câu hỏi chính', 'Xem ở bài']} rows={[
       ['Thiết kế block', 'Làm attention rẻ và nhìn xa hơn', 'Thiết kế bên trong block'], ['Mixture of Experts', 'Nhiều tham số mà mỗi từ chỉ dùng một ít', 'Mixture of Experts'],
       ['Scaling', 'Dùng bao nhiêu tham số và dữ liệu', 'Scaling và pre-training'], ['Post-training', 'Dạy mô hình làm theo yêu cầu và suy luận', 'Post-training và reasoning'],
@@ -89,7 +89,7 @@ export const DIRECTIONS_SLIDES = {
       ['DPO', 'Viết lại mục tiêu của RLHF', 'Không cần reward model và vòng lặp RL'],
     ]} />
   )),
-  'dr-table-a': slide(<>Theo AIO2026, mỗi nhánh có <B>một bài toán mở</B> và một chỗ để bắt đầu. Đây là bốn nhánh đầu.</>, (
+  'dr-table-a': slide(<>Mỗi nhánh có <B>bài toán mở</B> riêng và một chỗ để bắt đầu. Đây là bốn nhánh đầu.</>, (
     <Table size={13.5} head={['Nhánh', 'Bài toán mở', 'Bắt đầu từ', 'Tài nguyên']} rows={[
       ['Thiết kế block', 'Nén KV cache mà không mất thông tin, dùng được context dài thật', 'Thử YaRN trên mô hình nhỏ, đánh giá bằng RULER', 'Trung bình'],
       ['Mixture of Experts', 'Chọn expert ổn định khi có rất nhiều expert', 'Phân tích cách chọn expert của một MoE nhỏ', 'Trung bình đến cao'],
@@ -105,11 +105,11 @@ export const DIRECTIONS_SLIDES = {
       ['Kiến trúc thay thế', 'Tra lại chính xác với trạng thái cố định, tỉ lệ lớp attention', 'Train mô hình lai nhỏ trên bài tra cứu tổng hợp', 'Trung bình'],
     ]} />
   )),
-  'dr-open': slide(<><B>Ba bài toán</B> đáng chú ý nhất theo AIO2026.</>, <Open />),
+  'dr-open': slide(<>Trong số đó, đây là <B>ba bài toán</B> đáng chú ý.</>, <Open />),
   'dr-recipe': slide(<>Một cách bắt đầu vừa sức là <B>tái lập trước, cải tiến sau</B>.</>, <Recipe />),
   'dr-trends': slide(<>Nhìn cả tám nhánh, có thể thấy <B>ba xu hướng</B>.</>, <Trends />),
-  'dr-sources': slide(<>Các nhận định trong node này là của tài liệu AIO2026.</>, <Sources items={[
-    ['AIO2026, Module 6', 'Mục 3.9 và bảng các hướng nghiên cứu'], ['Vaswani và cộng sự, 2017', 'Attention Is All You Need'],
+  'dr-sources': slide(<>Bài toán mở và mức tài nguyên ở các bảng trước là <B>nhận định chung</B>, không phải số liệu đo được. Dưới đây là các công trình được nhắc đến.</>, <Sources items={[
+    ['Vaswani và cộng sự, 2017', 'Attention Is All You Need'],
     ['Brown và cộng sự, 2020', 'GPT-3'], ['Hoffmann và cộng sự, 2022', 'Chinchilla'],
     ['Rafailov và cộng sự, 2023', 'DPO'], ['Hsieh và cộng sự, 2024', 'RULER'],
   ]} />),

@@ -1,4 +1,4 @@
-// Inference and serving (AIO2026 section 3.5)
+// Inference and serving
 import { Arrow, B, Bars, Box, DEEP_BLUE, Down, Fig, Grid, MUTED, slide, Sources, T, Table, Tokens, TONES, Vec, type ToneName } from './kit';
 import { quantize } from './researchNumbers';
 import { ENC_R, show } from './transformerNumbers';
