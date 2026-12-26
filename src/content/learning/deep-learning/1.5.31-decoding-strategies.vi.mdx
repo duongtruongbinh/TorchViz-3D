@@ -1,0 +1,98 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'decoding-strategies',
+  locale: 'vi',
+  title: 'Cách chọn từ khi dịch',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Greedy',
+    'Greedy có thể bỏ lỡ',
+    'Beam Search',
+    'Temperature',
+    'Top-k',
+    'Top-p',
+    'Chọn cách nào',
+  ],
+  keywords: [
+    'Greedy',
+    'Beam Search',
+    'Temperature',
+    'Top-k',
+    'Top-p',
+  ],
+  conceptIds: [
+    'tr-map-decoding',
+    'tr-tg-greedy',
+    'tr-tg-beam-why',
+    'tr-tg-beam',
+    'tr-tg-temperature',
+    'tr-tg-topk',
+    'tr-tg-topp',
+    'tr-tg-summary',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-decoding" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Greedy
+
+<TransformerVisual slide="tg-greedy" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Greedy có thể bỏ lỡ
+
+<TransformerVisual slide="tg-beam-why" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Beam Search
+
+<TransformerVisual slide="tg-beam" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Temperature
+
+<TransformerVisual slide="tg-temperature" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Top-k
+
+<TransformerVisual slide="tg-topk" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Top-p
+
+<TransformerVisual slide="tg-topp" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Chọn cách nào
+
+<TransformerVisual slide="tg-summary" />
+
+</MdxPage>

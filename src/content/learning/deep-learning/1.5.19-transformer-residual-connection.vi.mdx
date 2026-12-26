@@ -1,0 +1,277 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-residual-connection',
+  locale: 'vi',
+  title: 'Residual Connection',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Nhìn lại đường đi của câu',
+    'Token Embedding',
+    'Positional Encoding',
+    'Cộng lại thành X',
+    'X vào Self-Attention',
+    'Self-Attention cho ra Z',
+    'X và Z khác kích thước',
+    'Thêm một lớp Linear',
+    'Tính Z phẩy cho "Je"',
+    'Z phẩy cho mọi từ',
+    'Đường tắt Residual Connection',
+    'Cộng X với Z phẩy',
+    'Cộng cho mọi từ',
+    'Đường tắt giữ thông tin gốc',
+    'Vì sao gọi là Residual',
+    'Trước khi có ResNet',
+    'Nghịch lý của mạng sâu',
+    'Đường tắt giúp giữ nguyên input',
+    'Sau khi có ResNet',
+    'Residual stream',
+    'Mỗi khối cộng thêm một phần',
+    'Mỗi từ một dòng',
+    'Đường tắt giúp huấn luyện',
+    'Gradient đi qua một khối',
+    'Tránh vanishing gradient',
+  ],
+  keywords: [
+    'Residual Connection',
+    'Residual stream',
+    'ResNet',
+    'Vanishing gradient',
+  ],
+  conceptIds: [
+    'tr-map-residual',
+    'tr-mh-recap-sentence',
+    'tr-mh-recap-emb',
+    'tr-mh-recap-pos',
+    'tr-mh-recap-x',
+    'tr-mh-recap-sa',
+    'tr-mh-recap-z',
+    'tr-mh-size-problem',
+    'tr-mh-wo-idea',
+    'tr-mh-wo-calc',
+    'tr-mh-wo-all',
+    'tr-mh-res-bypass',
+    'tr-mh-res-add',
+    'tr-mh-res-all',
+    'tr-mh-res-keep',
+    'tr-rs-name',
+    'tr-rs-before',
+    'tr-rs-copy',
+    'tr-rs-keep',
+    'tr-rs-after',
+    'tr-rs-stream',
+    'tr-rs-sum',
+    'tr-rs-words',
+    'tr-mh-res-grad',
+    'tr-rs-grad-one',
+    'tr-rs-grad',
+  ],
+  pageCount: 26,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-residual" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Nhìn lại đường đi của câu
+
+<TransformerVisual slide="mh-recap-sentence" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Token Embedding
+
+<TransformerVisual slide="mh-recap-emb" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Positional Encoding
+
+<TransformerVisual slide="mh-recap-pos" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Cộng lại thành X
+
+<TransformerVisual slide="mh-recap-x" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## X vào Self-Attention
+
+<TransformerVisual slide="mh-recap-sa" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Self-Attention cho ra Z
+
+<TransformerVisual slide="mh-recap-z" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## X và Z khác kích thước
+
+<TransformerVisual slide="mh-size-problem" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Thêm một lớp Linear
+
+<TransformerVisual slide="mh-wo-idea" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Tính Z phẩy cho "Je"
+
+<TransformerVisual slide="mh-wo-calc" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Z phẩy cho mọi từ
+
+<TransformerVisual slide="mh-wo-all" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Đường tắt Residual Connection
+
+<TransformerVisual slide="mh-res-bypass" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Cộng X với Z phẩy
+
+<TransformerVisual slide="mh-res-add" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Cộng cho mọi từ
+
+<TransformerVisual slide="mh-res-all" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Đường tắt giữ thông tin gốc
+
+<TransformerVisual slide="mh-res-keep" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Vì sao gọi là Residual
+
+<TransformerVisual slide="rs-name" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Trước khi có ResNet
+
+<TransformerVisual slide="rs-before" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Nghịch lý của mạng sâu
+
+<TransformerVisual slide="rs-copy" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Đường tắt giúp giữ nguyên input
+
+<TransformerVisual slide="rs-keep" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Sau khi có ResNet
+
+<TransformerVisual slide="rs-after" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Residual stream
+
+<TransformerVisual slide="rs-stream" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Mỗi khối cộng thêm một phần
+
+<TransformerVisual slide="rs-sum" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Mỗi từ một dòng
+
+<TransformerVisual slide="rs-words" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Đường tắt giúp huấn luyện
+
+<TransformerVisual slide="mh-res-grad" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Gradient đi qua một khối
+
+<TransformerVisual slide="rs-grad-one" />
+
+</MdxPage>
+
+<MdxPage page={25}>
+
+## Tránh vanishing gradient
+
+<TransformerVisual slide="rs-grad" />
+
+</MdxPage>

@@ -1,0 +1,258 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'word-embedding-for-transformer',
+  locale: 'vi',
+  title: 'Word Embedding',
+  headings: [
+    'Mỗi token là một từ',
+    'Vị trí trong kiến trúc',
+    'Input và output của Embedding',
+    'Word Embedding',
+    'Ý tưởng chính của Word Embedding',
+    'Token ID là số thứ tự của neuron',
+    'Token ID bật một neuron',
+    'Với token "étudiant"',
+    'Bật neuron là đưa vào số 1',
+    'Tính tổng trọng số',
+    'Đưa qua hàm Linear',
+    'Tính cho "étudiant"',
+    'Ma trận Embedding',
+    'Lấy thẳng một hàng',
+    'Từ vựng lớn hơn thì nhiều hàng hơn',
+    'Mỗi neuron đầu ra là một cột',
+    'Số chiều của vector',
+    'Cả câu đi vào cùng lúc',
+    'Nếu chỉ dùng Token ID',
+    'Khi chưa huấn luyện',
+    'Học cùng Transformer',
+    'Từ gần nghĩa nằm gần nhau',
+    'Đo độ gần bằng góc',
+    'Đưa về hai chiều để vẽ',
+  ],
+  keywords: [
+    'Word Embedding',
+    'Token ID',
+    'Token Embedding',
+    'Không gian embedding',
+    'Cosine similarity',
+  ],
+  conceptIds: [
+    'tr-vc-word-level',
+    'tr-map-embedding',
+    'tr-map-embedding-zoom',
+    'tr-emb-intro-word-embedding',
+    'tr-emb-simple-nn-idea',
+    'tr-emb-token-id-step',
+    'tr-emb-token-vector-step',
+    'tr-emb-token-vector-etudiant',
+    'tr-emb-calc-one-hot',
+    'tr-emb-calc-sum',
+    'tr-emb-calc-linear',
+    'tr-emb-calc-etudiant',
+    'tr-emb-matrix',
+    'tr-emb-lookup',
+    'tr-emb-more-rows',
+    'tr-emb-more-columns',
+    'tr-emb-dims',
+    'tr-emb-token-parallel',
+    'tr-emb-token-id-limit',
+    'tr-emb-space-before',
+    'tr-emb-learned',
+    'tr-emb-near-meaning',
+    'tr-emb-cosine',
+    'tr-emb-pca',
+  ],
+  pageCount: 24,
+};
+
+<MdxPage page={0}>
+
+## Mỗi token là một từ
+
+<TransformerVisual slide="vc-word-level" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-embedding" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Input và output của Embedding
+
+<TransformerVisual slide="map-embedding-zoom" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Word Embedding
+
+<TransformerVisual slide="emb-intro-word-embedding" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Ý tưởng chính của Word Embedding
+
+<TransformerVisual slide="emb-simple-nn-idea" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Token ID là số thứ tự của neuron
+
+<TransformerVisual slide="emb-token-id-step" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Token ID bật một neuron
+
+<TransformerVisual slide="emb-token-vector-step" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Với token "étudiant"
+
+<TransformerVisual slide="emb-token-vector-etudiant" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Bật neuron là đưa vào số 1
+
+<TransformerVisual slide="emb-calc-one-hot" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Tính tổng trọng số
+
+<TransformerVisual slide="emb-calc-sum" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Đưa qua hàm Linear
+
+<TransformerVisual slide="emb-calc-linear" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Tính cho "étudiant"
+
+<TransformerVisual slide="emb-calc-etudiant" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Ma trận Embedding
+
+<TransformerVisual slide="emb-matrix" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Lấy thẳng một hàng
+
+<TransformerVisual slide="emb-lookup" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Từ vựng lớn hơn thì nhiều hàng hơn
+
+<TransformerVisual slide="emb-more-rows" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Mỗi neuron đầu ra là một cột
+
+<TransformerVisual slide="emb-more-columns" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Số chiều của vector
+
+<TransformerVisual slide="emb-dims" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Cả câu đi vào cùng lúc
+
+<TransformerVisual slide="emb-token-parallel" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Nếu chỉ dùng Token ID
+
+<TransformerVisual slide="emb-token-id-limit" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Khi chưa huấn luyện
+
+<TransformerVisual slide="emb-space-before" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Học cùng Transformer
+
+<TransformerVisual slide="emb-learned" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Từ gần nghĩa nằm gần nhau
+
+<TransformerVisual slide="emb-near-meaning" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Đo độ gần bằng góc
+
+<TransformerVisual slide="emb-cosine" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Đưa về hai chiều để vẽ
+
+<TransformerVisual slide="emb-pca" />
+
+</MdxPage>

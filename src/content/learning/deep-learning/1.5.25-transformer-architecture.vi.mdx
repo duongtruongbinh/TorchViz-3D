@@ -1,0 +1,116 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-architecture',
+  locale: 'vi',
+  title: 'Encoder - Decoder',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Mục tiêu của Encoder',
+    'Encoder tính song song',
+    'Mục tiêu của Decoder',
+    'Hai input của Decoder',
+    'Dịch từ đầu tiên',
+    'Dịch từ thứ hai',
+    'Auto-regressive',
+    'Phần đầu của Decoder',
+    'Đổi EOS thành vector',
+  ],
+  keywords: [
+    'Encoder',
+    'Decoder',
+    'Auto-regressive',
+  ],
+  conceptIds: [
+    'tr-map-encoder-decoder',
+    'tr-ed-encoder-goal',
+    'tr-ed-par-gpu',
+    'tr-ed-decoder-goal',
+    'tr-map-two-inputs',
+    'tr-ed-ar-first',
+    'tr-ed-ar-second',
+    'tr-ed-ar-summary',
+    'tr-map-decoder',
+    'tr-ed-dec-pe',
+  ],
+  pageCount: 10,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-encoder-decoder" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Mục tiêu của Encoder
+
+<TransformerVisual slide="ed-encoder-goal" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Encoder tính song song
+
+<TransformerVisual slide="ed-par-gpu" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Mục tiêu của Decoder
+
+<TransformerVisual slide="ed-decoder-goal" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Hai input của Decoder
+
+<TransformerVisual slide="map-two-inputs" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Dịch từ đầu tiên
+
+<TransformerVisual slide="ed-ar-first" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Dịch từ thứ hai
+
+<TransformerVisual slide="ed-ar-second" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Auto-regressive
+
+<TransformerVisual slide="ed-ar-summary" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Phần đầu của Decoder
+
+<TransformerVisual slide="map-decoder" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Đổi EOS thành vector
+
+<TransformerVisual slide="ed-dec-pe" />
+
+</MdxPage>

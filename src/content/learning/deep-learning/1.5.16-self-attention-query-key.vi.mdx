@@ -1,0 +1,257 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'self-attention-query-key',
+  locale: 'vi',
+  title: 'Query và Key',
+  headings: [
+    'Đưa X qua một lớp Linear',
+    'Lớp Linear thứ nhất',
+    'Số thứ nhất của Q',
+    'Số thứ hai của Q',
+    'Q cho mọi từ',
+    'Lớp Linear thứ hai',
+    'Số thứ nhất của K',
+    'Số thứ hai của K',
+    'K cho mọi từ',
+    'Nhân Q với K chuyển vị',
+    'Điểm mới: "Je" với chính nó',
+    'Điểm mới: "Je" với "suis"',
+    'Điểm mới: "Je" với "étudiant"',
+    '"Je" giờ chú ý vào "étudiant"',
+    'Ma trận điểm không còn đối xứng',
+    'Thu nhỏ điểm',
+    'Softmax thành phần trăm',
+    'Softmax bão hòa khi không chia',
+    'Ma trận trọng số Attention',
+    'Mỗi từ chú ý đến từ nào',
+    'Giống thanh tìm kiếm',
+    'Tên gọi Query',
+    'Phía còn lại giống một database',
+    'Tên gọi Key',
+  ],
+  keywords: [
+    'Query',
+    'Key',
+    'Softmax',
+    'Self-Attention',
+  ],
+  conceptIds: [
+    'tr-sa-linear-step',
+    'tr-sa-query-net',
+    'tr-sa-query-1',
+    'tr-sa-query-2',
+    'tr-sa-queries-all',
+    'tr-sa-key-net',
+    'tr-sa-key-1',
+    'tr-sa-key-2',
+    'tr-sa-keys-all',
+    'tr-sa-qk-setup',
+    'tr-sa-qk-je',
+    'tr-sa-qk-suis',
+    'tr-sa-qk-etudiant',
+    'tr-sa-qk-scores',
+    'tr-sa-qk-matrix',
+    'tr-sa-qk-scale',
+    'tr-sa-qk-softmax',
+    'tr-sa-softmax-saturation',
+    'tr-sa-attn-done',
+    'tr-sa-qk-focus-q',
+    'tr-sa-qk-idea',
+    'tr-sa-qk-roles',
+    'tr-sa-qk-db',
+    'tr-sa-qk-named-k',
+  ],
+  pageCount: 24,
+};
+
+<MdxPage page={0}>
+
+## Đưa X qua một lớp Linear
+
+<TransformerVisual slide="sa-linear-step" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Lớp Linear thứ nhất
+
+<TransformerVisual slide="sa-query-net" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Số thứ nhất của Q
+
+<TransformerVisual slide="sa-query-1" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Số thứ hai của Q
+
+<TransformerVisual slide="sa-query-2" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Q cho mọi từ
+
+<TransformerVisual slide="sa-queries-all" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Lớp Linear thứ hai
+
+<TransformerVisual slide="sa-key-net" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Số thứ nhất của K
+
+<TransformerVisual slide="sa-key-1" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Số thứ hai của K
+
+<TransformerVisual slide="sa-key-2" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## K cho mọi từ
+
+<TransformerVisual slide="sa-keys-all" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nhân Q với K chuyển vị
+
+<TransformerVisual slide="sa-qk-setup" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Điểm mới: "Je" với chính nó
+
+<TransformerVisual slide="sa-qk-je" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Điểm mới: "Je" với "suis"
+
+<TransformerVisual slide="sa-qk-suis" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Điểm mới: "Je" với "étudiant"
+
+<TransformerVisual slide="sa-qk-etudiant" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## "Je" giờ chú ý vào "étudiant"
+
+<TransformerVisual slide="sa-qk-scores" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Ma trận điểm không còn đối xứng
+
+<TransformerVisual slide="sa-qk-matrix" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Thu nhỏ điểm
+
+<TransformerVisual slide="sa-qk-scale" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Softmax thành phần trăm
+
+<TransformerVisual slide="sa-qk-softmax" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Softmax bão hòa khi không chia
+
+<TransformerVisual slide="sa-softmax-saturation" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Ma trận trọng số Attention
+
+<TransformerVisual slide="sa-attn-done" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Mỗi từ chú ý đến từ nào
+
+<TransformerVisual slide="sa-qk-focus-q" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Giống thanh tìm kiếm
+
+<TransformerVisual slide="sa-qk-idea" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Tên gọi Query
+
+<TransformerVisual slide="sa-qk-roles" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Phía còn lại giống một database
+
+<TransformerVisual slide="sa-qk-db" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Tên gọi Key
+
+<TransformerVisual slide="sa-qk-named-k" />
+
+</MdxPage>

@@ -1,0 +1,128 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'decoder-only-and-bottlenecks',
+  locale: 'vi',
+  title: 'Decoder-only và hai bottleneck',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Bỏ Encoder',
+    'Đoán từ kế tiếp',
+    'Phần tính lặp lại',
+    'KV Cache',
+    'Từ mới đọc cache',
+    'Prefill và Decode',
+    'KV Cache lớn cỡ nào',
+    'Attention tăng theo bình phương',
+    'Các hướng giải quyết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Decoder-only',
+    'KV Cache',
+    'Prefill',
+    'Decode',
+    'Causal Mask',
+  ],
+  conceptIds: [
+    'tr-map-decoder-only',
+    'tr-do-drop',
+    'tr-do-loop',
+    'tr-do-waste',
+    'tr-do-cache',
+    'tr-do-read',
+    'tr-do-phases',
+    'tr-do-size',
+    'tr-do-n2',
+    'tr-do-next',
+    'tr-do-sources',
+  ],
+  pageCount: 11,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-decoder-only" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bỏ Encoder
+
+<TransformerVisual slide="do-drop" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Đoán từ kế tiếp
+
+<TransformerVisual slide="do-loop" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Phần tính lặp lại
+
+<TransformerVisual slide="do-waste" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## KV Cache
+
+<TransformerVisual slide="do-cache" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Từ mới đọc cache
+
+<TransformerVisual slide="do-read" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Prefill và Decode
+
+<TransformerVisual slide="do-phases" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## KV Cache lớn cỡ nào
+
+<TransformerVisual slide="do-size" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Attention tăng theo bình phương
+
+<TransformerVisual slide="do-n2" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Các hướng giải quyết
+
+<TransformerVisual slide="do-next" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Nguồn
+
+<TransformerVisual slide="do-sources" />
+
+</MdxPage>

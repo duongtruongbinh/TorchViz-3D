@@ -1,0 +1,238 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-activation-code-lab',
+  locale: 'vi',
+  title: 'Lab hàm kích hoạt',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Bảng cần nhớ',
+    'Mô hình có MLP',
+    'Có và không có hàm kích hoạt',
+    'Hai lớp Linear gộp làm một',
+    'Các hàm khác',
+    'SwiGLU',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'MLP',
+    'ReLU',
+    'GELU',
+    'SwiGLU',
+  ],
+  conceptIds: [
+    'tr-lab-activation',
+    'tr-acl-data',
+    'tr-acl-model',
+    'tr-acl-compare',
+    'tr-acl-collapse',
+    'tr-acl-others',
+    'tr-acl-swiglu',
+    'tr-acl-end',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-activation" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bảng cần nhớ
+
+Bản dịch của một động từ thường **tùy vào danh từ** đi kèm. "wear a shirt" là mặc áo, "wear a hat" là đội mũ. Lab này tạo một bảng ngẫu nhiên như vậy để mô hình phải nhớ từng cặp.
+
+<LabSetup parts="fit" />
+
+```python
+import torch
+
+VERBS, NOUNS, MEANINGS = 32, 96, 8
+pairs = torch.cartesian_prod(torch.arange(VERBS), VERBS + torch.arange(NOUNS))
+answers = torch.randint(0, MEANINGS, (len(pairs),), generator=torch.Generator().manual_seed(7))
+
+print(len(pairs))
+print(pairs[500], answers[500])      # động từ 5 đi với danh từ 32 + 20
+```
+
+```text
+3072
+tensor([ 5, 52]) tensor(0)
+```
+
+Có 3 072 cặp. Dòng sau là một cặp mẫu, động từ 5 đi với từ số 52 thì có **nghĩa số 0**.
+
+Vì bảng là ngẫu nhiên nên **không đoán được**. Ta chỉ đo mô hình nhớ được bao nhiêu cặp.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Mô hình có MLP
+
+MLP gồm hai lớp Linear, ở giữa là **hàm kích hoạt**.
+
+<TransformerVisual slide="ed-enc-mlp-what" anchor />
+
+Lớp MLP dưới đây nhận hàm kích hoạt làm tham số.
+
+```python
+from torch import nn
+
+D = 32
+
+class MLP(nn.Module):
+    def __init__(self, activation):
+        super().__init__()
+        self.up, self.down = nn.Linear(D, 128), nn.Linear(128, D)
+        self.activation = activation
+
+    def forward(self, x):
+        return self.down(self.activation(self.up(x)))
+
+class Model(nn.Module):
+    def __init__(self, mlp):
+        super().__init__()
+        self.embedding = nn.Embedding(VERBS + NOUNS, D)
+        self.attention = nn.MultiheadAttention(D, 4, batch_first=True)
+        self.mlp = mlp
+        self.out = nn.Linear(D, MEANINGS)
+
+    def forward(self, ids):
+        x = self.embedding(ids)
+        x = x + self.attention(x, x, x)[0]
+        if self.mlp:
+            x = x + self.mlp(x)
+        return self.out(x[:, 0])             # output của động từ
+```
+
+`Model` ghép embedding, attention và MLP. Nếu `mlp` là `None` thì **bước MLP bị bỏ qua**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Có và không có hàm kích hoạt
+
+Ta so ba trường hợp. `nn.Identity()` nghĩa là **không làm gì** giữa hai lớp Linear.
+
+```python
+import torch.nn.functional as F
+
+def train(name, make_mlp, lr=1e-2):
+    torch.manual_seed(0)
+    model = Model(make_mlp())
+    loss = lambda i: F.cross_entropy(model(pairs[i]), answers[i])
+    # fit là vòng lặp train có sẵn trong khối chuẩn bị
+    fit(model, loss, len(pairs), steps=1000, lr=lr, batch=256)
+    right = (model(pairs).argmax(dim=-1) == answers).float().mean()
+    print(f"{name:20} nhớ {100 * right:.1f}% số cặp")
+
+train("không có MLP", lambda: None)
+train("MLP không kích hoạt", lambda: MLP(nn.Identity()))
+train("MLP có ReLU", lambda: MLP(F.relu))
+```
+
+```text
+không có MLP         nhớ 79.4% số cặp
+MLP không kích hoạt  nhớ 79.6% số cặp
+MLP có ReLU          nhớ 99.9% số cặp
+```
+
+MLP không có hàm kích hoạt **gần như vô ích**, dù có thêm hơn 8 000 tham số.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Hai lớp Linear gộp làm một
+
+Không có gì ở giữa thì hai lớp Linear chỉ là **một phép nhân ma trận**. Ta nhân sẵn hai ma trận rồi so output với MLP, `True` nghĩa là hai cách ra cùng kết quả.
+
+```python
+mlp = MLP(nn.Identity())
+W = mlp.down.weight @ mlp.up.weight                       # gộp hai ma trận thành một
+b = mlp.down.weight @ mlp.up.bias + mlp.down.bias
+
+x = torch.randn(5, D)
+print(torch.allclose(mlp(x), x @ W.T + b, atol=1e-5))
+```
+
+```text
+True
+```
+
+Vậy thêm lớp mà không thêm hàm kích hoạt thì mạng **không mạnh hơn**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Các hàm khác
+
+ReLU gấp khúc ở số 0, GELU thì **cong mượt**.
+
+<TransformerVisual slide="rm-activation" anchor />
+
+Ta thử thêm sigmoid, tanh và GELU.
+
+```python
+for name, activation in [("sigmoid", torch.sigmoid), ("tanh", torch.tanh), ("GELU", F.gelu)]:
+    train(name, lambda: MLP(activation))
+
+train("sigmoid, lr lớn hơn", lambda: MLP(torch.sigmoid), lr=3e-2)
+```
+
+```text
+sigmoid              nhớ 92.6% số cặp
+tanh                 nhớ 99.6% số cặp
+GELU                 nhớ 99.7% số cặp
+sigmoid, lr lớn hơn  nhớ 96.9% số cặp
+```
+
+Tanh và GELU nhớ gần hết như ReLU. Sigmoid cần **learning rate lớn hơn** mới đến gần mức đó.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## SwiGLU
+
+Nhiều mô hình ngôn ngữ mới dùng SwiGLU. Nó có thêm một nhánh làm **cổng**, nhân vào nhánh chính.
+
+```python
+class SwiGLU(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.up, self.gate = nn.Linear(D, 85), nn.Linear(D, 85)   # nhỏ hơn vì có ba ma trận
+        self.down = nn.Linear(85, D)
+
+    def forward(self, x):
+        return self.down(F.silu(self.gate(x)) * self.up(x))
+
+train("SwiGLU", SwiGLU)
+```
+
+```text
+SwiGLU               nhớ 100.0% số cặp
+```
+
+SwiGLU nhớ **đủ mọi cặp**. Lớp ẩn được thu nhỏ từ 128 xuống 85 để số tham số **gần bằng** các MLP ở trên.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-activation-end" />
+
+Mỗi thanh là phần trăm cặp nhớ đúng, cùng learning rate 0.01. Có hàm kích hoạt thì hơn hẳn. Còn chọn hàm nào thì ở bài nhỏ này **chênh nhau rất ít**, trừ sigmoid.
+
+</MdxPage>

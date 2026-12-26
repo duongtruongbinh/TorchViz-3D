@@ -2148,6 +2148,12 @@ export function MdxPre({ children }: { children?: ReactNode }) {
   return <pre>{children}</pre>;
 }
 
+/** Wraps one Python fence that the reader runs but does not have to read. Starts closed. */
+function CodeToggle({ title, children }: { title: string; children?: ReactNode }) {
+  const code = extractTextFromNode(children).trim();
+  return <CodeBlock code={code} toggleLabel={title} showLineNumbers themeClasses={useLearningMdxTheme()} />;
+}
+
 const sharedAuthoredMdxComponents = {
   LessonNote,
   TextHighlight,
@@ -2173,6 +2179,7 @@ const sharedAuthoredMdxComponents = {
   BlockMath,
   EquationCallout,
   CodeLabStep,
+  CodeToggle,
   InteractiveStepper,
   Mermaid,
   MermaidDiagram,

@@ -1,0 +1,96 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-mlp',
+  locale: 'vi',
+  title: 'MLP và hàm kích hoạt',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Khác với Attention',
+    'Mục đích của MLP',
+    'Khối MLP',
+    'Khi không có hàm kích hoạt',
+    'Vai trò của hàm kích hoạt',
+    'ReLU và GELU',
+    'Residual Connection sau MLP',
+  ],
+  keywords: [
+    'MLP',
+    'ReLU',
+    'GELU',
+  ],
+  conceptIds: [
+    'tr-map-mlp',
+    'tr-mlp-alone',
+    'tr-mlp-purpose',
+    'tr-ed-enc-mlp-what',
+    'tr-mlp-no-activation',
+    'tr-mlp-bend',
+    'tr-rm-activation',
+    'tr-ed-enc-mlp-res',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-mlp" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Khác với Attention
+
+<TransformerVisual slide="mlp-alone" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Mục đích của MLP
+
+<TransformerVisual slide="mlp-purpose" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Khối MLP
+
+<TransformerVisual slide="ed-enc-mlp-what" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Khi không có hàm kích hoạt
+
+<TransformerVisual slide="mlp-no-activation" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Vai trò của hàm kích hoạt
+
+<TransformerVisual slide="mlp-bend" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## ReLU và GELU
+
+<TransformerVisual slide="rm-activation" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Residual Connection sau MLP
+
+<TransformerVisual slide="ed-enc-mlp-res" />
+
+</MdxPage>

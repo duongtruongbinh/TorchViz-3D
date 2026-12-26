@@ -1,0 +1,252 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-normalization-code-lab',
+  locale: 'vi',
+  title: 'Lab Normalization',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Tự tính LayerNorm',
+    'Đặt Normalization ở đâu',
+    'Các số lớn dần',
+    'Hai mức learning rate',
+    'Warmup cho Post-LN',
+    'RMSNorm',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'LayerNorm',
+    'RMSNorm',
+    'Post-LN',
+    'Pre-LN',
+    'Warmup',
+  ],
+  conceptIds: [
+    'tr-lab-normalization',
+    'tr-nol-layernorm',
+    'tr-nol-block',
+    'tr-nol-drift',
+    'tr-nol-lr',
+    'tr-nol-warmup',
+    'tr-nol-rms',
+    'tr-nol-end',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-normalization" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tự tính LayerNorm
+
+LayerNorm trừ trung bình rồi chia cho **độ lệch chuẩn** của từng vector.
+
+<TransformerVisual slide="nm-out" anchor />
+
+<LabSetup parts="positions gloss" />
+
+```python
+import torch
+from torch import nn
+
+x = torch.tensor([[2.0, 4.0, 6.0, 8.0]])
+mean = x.mean(dim=-1, keepdim=True)
+std = x.var(dim=-1, keepdim=True, unbiased=False).sqrt()
+
+print((x - mean) / std)
+print(nn.LayerNorm(4)(x).detach())
+```
+
+```text
+tensor([[-1.3416, -0.4472,  0.4472,  1.3416]])
+tensor([[-1.3416, -0.4472,  0.4472,  1.3416]])
+```
+
+Hai hàng **giống nhau**, vậy phép tính đúng với `nn.LayerNorm` của PyTorch.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Đặt Normalization ở đâu
+
+Post-LN chuẩn hóa **sau** phép cộng, Pre-LN chuẩn hóa **trước** mỗi khối.
+
+<TransformerVisual slide="nm-pre" anchor />
+
+```python
+D = 48
+
+class Block(nn.Module):
+    def __init__(self, where, norm):
+        super().__init__()
+        self.where = where
+        self.attention = nn.MultiheadAttention(D, 4, batch_first=True)
+        self.mlp = nn.Sequential(nn.Linear(D, 4 * D), nn.ReLU(), nn.Linear(4 * D, D))
+        self.norm1, self.norm2 = norm(D), norm(D)
+
+    def attend(self, x, is_pad):
+        return self.attention(x, x, x, key_padding_mask=is_pad)[0]
+
+    def forward(self, x, is_pad):
+        if self.where == "none":
+            x = x + self.attend(x, is_pad)
+            return x + self.mlp(x)
+        if self.where == "post":                              # cộng rồi mới chuẩn hóa
+            x = self.norm1(x + self.attend(x, is_pad))
+            return self.norm2(x + self.mlp(x))
+        x = x + self.attend(self.norm1(x), is_pad)            # Pre-LN: chuẩn hóa rồi mới vào
+        return x + self.mlp(self.norm2(x))
+```
+
+Cùng một khối, `where` chọn **không có, Post-LN hay Pre-LN**. Các trang sau chỉ đổi lựa chọn này.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Các số lớn dần
+
+Mỗi lớp lại cộng thêm vào vector, nên các số có thể **lớn dần**.
+
+<TransformerVisual slide="nm-drift" anchor />
+
+Ta xếp 6 lớp và đo độ lệch chuẩn sau mỗi lớp, khi chưa train. Mỗi dòng là một mô hình, **mỗi số là một lớp**.
+
+<CodeToggle title="Mô hình dịch từng từ gồm 6 khối">
+
+```python
+class WordTranslator(nn.Module):
+    def __init__(self, where, norm=nn.LayerNorm):
+        super().__init__()
+        self.embedding = nn.Embedding(len(EN), D)
+        self.blocks = nn.ModuleList(Block(where, norm) for _ in range(6))
+        self.last = norm(D) if where == "pre" else nn.Identity()
+        self.out = nn.Linear(D, len(VI))
+
+    def forward(self, ids):
+        x = self.embedding(ids) + positions(ids.shape[1], D)
+        self.sizes = []
+        for block in self.blocks:
+            x = block(x, ids == 0)
+            self.sizes.append(round(x.std().item(), 2))       # độ lớn của các số sau mỗi lớp
+        return self.out(self.last(x))
+```
+
+</CodeToggle>
+
+```python
+ids = torch.tensor([EN.encode("the girl sees the black dog".split())])
+for where in ("none", "post"):
+    torch.manual_seed(0)
+    model = WordTranslator(where)
+    model(ids)
+    print(where, model.sizes)
+```
+
+```text
+none [1.27, 1.43, 1.55, 1.65, 1.73, 1.94]
+post [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+```
+
+Không có Normalization thì độ lệch chuẩn tăng sau mỗi lớp, từ 1.27 lên **1.94**. Post-LN giữ nó đúng bằng 1.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Hai mức learning rate
+
+Ta train rất ngắn, chỉ 120 bước, ở một mức learning rate **vừa** (0.01) và một mức **lớn** (0.03). Kết quả là phần trăm câu test đúng mọi từ.
+
+```python
+def try_norm(name, lr, warmup=0, **options):
+    # run train mô hình rồi chấm trên tập test
+    scores, _ = run(lambda: WordTranslator(**options), steps=120, lr=lr, seeds=1,
+                 warmup=warmup, clip=None)
+    print(f"{name:10} lr {lr}: {scores[0]:5.1f}%")
+
+for lr in (0.01, 0.03):
+    try_norm("Không có", lr, where="none")
+    try_norm("Post-LN", lr, where="post")
+    try_norm("Pre-LN", lr, where="pre")
+```
+
+```text
+Không có   lr 0.01:  99.7%
+Post-LN    lr 0.01: 100.0%
+Pre-LN     lr 0.01: 100.0%
+Không có   lr 0.03:   0.0%
+Post-LN    lr 0.03:   0.0%
+Pre-LN     lr 0.03: 100.0%
+```
+
+Ở mức vừa, cách nào cũng học được. Ở mức lớn thì **chỉ còn Pre-LN** học được.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Warmup cho Post-LN
+
+Bài báo gốc dùng Post-LN kèm **warmup**, tức là tăng dần learning rate ở những bước đầu.
+
+<TransformerVisual slide="nm-warmup" anchor />
+
+```python
+try_norm("Post-LN", 0.03, warmup=80, where="post")
+```
+
+```text
+Post-LN    lr 0.03: 100.0%
+```
+
+Vẫn là learning rate 0.03, thêm 80 bước warmup thì Post-LN đi từ 0% lên **100%**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## RMSNorm
+
+RMSNorm bỏ bước trừ trung bình, chỉ chia cho **độ lớn** của vector.
+
+<TransformerVisual slide="nm-rms" anchor />
+
+Hai dòng đầu so cách tự tính với PyTorch, dòng cuối train thử với **learning rate 0.03**.
+
+```python
+rms = x / x.pow(2).mean(dim=-1, keepdim=True).sqrt()          # không trừ trung bình
+print(rms)
+print(nn.RMSNorm(4)(x).detach())
+
+try_norm("RMSNorm", 0.03, where="pre", norm=nn.RMSNorm)
+```
+
+```text
+tensor([[0.3651, 0.7303, 1.0954, 1.4606]])
+tensor([[0.3651, 0.7303, 1.0954, 1.4606]])
+RMSNorm    lr 0.03:  98.6%
+```
+
+RMSNorm ít phép tính hơn mà vẫn **đúng gần hết**.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-normalization-end" />
+
+Mỗi thanh là phần trăm câu test đúng mọi từ, với learning rate 0.03. Ở mức 0.01 thì cách nào cũng học được, nên Normalization ở đây giúp mô hình **chịu được learning rate lớn**.
+
+</MdxPage>

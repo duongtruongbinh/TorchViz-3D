@@ -1,0 +1,205 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-dropout-code-lab',
+  locale: 'vi',
+  title: 'Lab Dropout',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Chỉ có 200 câu',
+    'Mô hình học thuộc',
+    'Dropout làm gì',
+    'Train có Dropout',
+    'Label Smoothing',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'Dropout',
+    'Label Smoothing',
+    'Overfitting',
+  ],
+  conceptIds: [
+    'tr-lab-dropout',
+    'tr-drl-data',
+    'tr-drl-plain',
+    'tr-drl-dropout',
+    'tr-drl-train',
+    'tr-drl-smoothing',
+    'tr-drl-end',
+  ],
+  pageCount: 7,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-dropout" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Chỉ có 200 câu
+
+Các lab trước train trên 4 000 câu. Ở đây ta chỉ giữ **200 câu** để mô hình dễ học thuộc.
+
+<LabSetup parts="sentences translator fit score" />
+
+```python
+train = make(200, seed=0)                          # chỉ 200 câu
+test = make(400, seed=1, exclude=train)
+
+print(len(train), len(test))
+```
+
+```text
+200 400
+```
+
+Có 200 câu để train và 400 câu mới để test. Khối dưới đây đổi chúng thành **Token ID** cho các trang sau.
+
+<CodeToggle title="Đổi các câu thành Token ID">
+
+```python
+every = train + make(2000, seed=2)                 # chỉ dùng để có đủ từ vựng
+en_vocab = Vocab([english for english, _, _ in every])
+vi_vocab = Vocab([vietnamese for _, _, vietnamese in every])
+src, tgt = pairs(train, en_vocab, vi_vocab)
+test_src, test_tgt = pairs(test, en_vocab, vi_vocab)
+```
+
+</CodeToggle>
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Mô hình học thuộc
+
+Hàm này có sẵn chỗ cho Dropout và Label Smoothing, nhưng lần đầu ta **tắt cả hai**. Mỗi lần train xong, ta chấm trên câu đã train và trên câu mới.
+
+```python
+import torch
+import torch.nn.functional as F
+
+def train_model(dropout=0.0, smoothing=0.0):
+    torch.manual_seed(0)
+    model = Translator(len(en_vocab), len(vi_vocab), dropout=dropout)
+    loss = lambda i: F.cross_entropy(model(src[i], tgt[i, :-1]).flatten(0, 1),
+                                     tgt[i, 1:].flatten(), ignore_index=0,
+                                     label_smoothing=smoothing)
+    fit(model, loss, len(src), steps=400)                    # vòng lặp train
+    # translate viết từng từ, exact đếm phần trăm câu đúng
+    seen = exact(translate(model, src, tgt.shape[1]), tgt)
+    new = exact(translate(model, test_src, test_tgt.shape[1]), test_tgt)
+    print(f"câu đã train {seen:.1f}%, câu mới {new:.1f}%")
+    return model
+
+plain = train_model()
+```
+
+```text
+câu đã train 100.0%, câu mới 89.5%
+```
+
+Câu đã train thì đúng hết, câu mới thì kém hơn. Khoảng cách đó là **overfitting**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Dropout làm gì
+
+Lúc train, Dropout **tắt ngẫu nhiên** một phần các số.
+
+<TransformerVisual slide="nm-dropout" anchor />
+
+Ta thử trên một vector toàn số 1.
+
+```python
+from torch import nn
+
+torch.manual_seed(0)
+dropout = nn.Dropout(0.3)
+x = torch.ones(10)
+
+print(dropout(x))            # lúc train: khoảng 30% số bị tắt, số còn lại chia cho 0.7
+dropout.eval()
+print(dropout(x))            # lúc dùng: giữ nguyên
+```
+
+```text
+tensor([0.0000, 0.0000, 1.4286, 0.0000, 1.4286, 0.0000, 1.4286, 1.4286, 1.4286,
+        1.4286])
+tensor([1., 1., 1., 1., 1., 1., 1., 1., 1., 1.])
+```
+
+Các số còn lại được nhân lên để tổng **không bị hụt**.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Train có Dropout
+
+Mô hình không thể dựa vào vài số cố định, nên **khó học thuộc** hơn. Ta train lại với hai mức Dropout.
+
+```python
+for p in (0.1, 0.3):
+    print(f"Dropout {p}:", end=" ")
+    train_model(dropout=p)
+```
+
+```text
+Dropout 0.1: câu đã train 100.0%, câu mới 96.5%
+Dropout 0.3: câu đã train 100.0%, câu mới 97.2%
+```
+
+Câu đã train vẫn đúng hết, còn câu mới tăng từ 89.5% lên **khoảng 97%**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Label Smoothing
+
+Label Smoothing lấy một phần xác suất của từ đúng **chia cho cả từ vựng**.
+
+<TransformerVisual slide="nm-smooth" anchor />
+
+Ta train lại với smoothing 0.1, rồi xem mô hình tự tin bao nhiêu ở **những từ nó đoán sai**.
+
+```python
+smooth = train_model(smoothing=0.1)
+
+@torch.no_grad()
+def confidence_when_wrong(model):
+    prob, word = model(test_src, test_tgt[:, :-1]).softmax(dim=-1).max(dim=-1)
+    answer = test_tgt[:, 1:]
+    return 100 * prob[(answer != 0) & (word != answer)].mean()
+
+print(f"Không smoothing: tự tin {confidence_when_wrong(plain):.0f}% khi sai")
+print(f"Có smoothing:    tự tin {confidence_when_wrong(smooth):.0f}% khi sai")
+```
+
+```text
+câu đã train 100.0%, câu mới 88.8%
+Không smoothing: tự tin 75% khi sai
+Có smoothing:    tự tin 53% khi sai
+```
+
+Số câu đúng **không tăng** ở đây. Nhưng khi đoán sai, mô hình chỉ còn cho từ đó 53% xác suất thay vì 75%.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-dropout-end" />
+
+Mỗi thanh là phần trăm câu **chưa gặp** được dịch đúng mọi từ. Label Smoothing không thêm câu đúng, nhưng làm mô hình bớt tự tin khi sai. Hai cách sửa hai chuyện khác nhau.
+
+</MdxPage>

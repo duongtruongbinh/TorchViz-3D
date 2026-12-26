@@ -3,6 +3,65 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-26 — Weight Tying is its own lesson.** Lesson 1.5.37 `weight-tying` takes
+  the shared-matrix slides out of the real-model lesson and adds a worked score
+  table, a published result and three real models. The real-model lesson (now
+  1.5.38) shows the architecture map before each idea. Lessons after it moved up by
+  one number, chapter 1.5 has 51 lessons. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Residual stream in the Residual Connection lesson.** Ten new slides
+  explain the word residual, the deep-network problem before and after ResNet, and
+  the residual stream across blocks and words. New file
+  `transformer/ResidualVisuals.tsx`. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Decoder lessons follow the architecture figure.** Five Decoder
+  lessons became three (overview, Masked Self-Attention, Encoder-Decoder
+  Attention) and the mask moved in front of training. Chapter 1.5 now has 50
+  lessons, so files after 1.5.26 were renumbered. The overview has a slide on the
+  two inputs of the Decoder, drawn on the architecture map. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Purpose of the MLP and its activation.** The MLP lesson now contrasts
+  MLP with Attention, shows what the block is for and why it needs an activation
+  function. New file `transformer/MlpVisuals.tsx`. The Multi-Head lab prints the
+  attention matrix of each head. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Splitting d_model in the Multi-Head lesson.** Three new slides show
+  the even split, how Q is cut for each head and why the parameter count stays the
+  same. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — One slide table per Transformer visuals file.** Replaced the long
+  slide switches with `*_SLIDES` records in every file and removed unused props and
+  branches. Rendered slides were compared before and after. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Remarks and closing pages in the Transformer Code Labs.** Every cell
+  and output now has a guiding sentence, and all 18 labs end with a "Nhận xét" page
+  comparing results. The Vocabulary lab moved after Tokenization. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Code Lab code moved onto the pages.** Removed the `labs/` folder.
+  Shared Python is in `transformer/labCode.ts` and appears on each lab as a closed
+  `LabSetup` block, helper cells sit in the new shared `CodeToggle`. The labs no
+  longer download files. Opening pages now quote the outputs shown in the lab. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Transformer Code Labs in English and Vietnamese.** Changed the
+  shared lab task from French to English into English to Vietnamese, reran every
+  lab, and wrote the code pages of all 18 labs with lesson figures as anchors.
+  Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-25 — Transformer chapter split and Code Labs.** Split chapter 1.5
+  into 34 shorter lessons with 18 Code Labs between them, vocabulary and
+  tokenizers first. Redrew Word Embedding around a zoom panel on the architecture
+  map, merged the Token Embedding lesson into it, and removed that node. The
+  PyTorch code and measured results of the labs are in `labs/transformer/`. Each
+  lab has an opening page built from those results, table left and figure right; the
+  embedding and positional encoding labs also have their code pages. Synced catalog totals (1040 nodes, 588 published). Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-25 — Transformer chapter review and expansion.** Redid lessons 1.5.1
+  to 1.5.7 with numbers computed from one toy model and a complete Encoder block,
+  and added seventeen lessons (1.5.8 to 1.5.24) on training, masking,
+  normalization, tokenization, real models and eight research branches. Split the
+  visuals into `domains/deep-learning/transformer/`. Synced catalog totals (1012
+  nodes, 560 published). Record:
+  [docs/plans/2026-12-24-transformer-chapter-review-expansion.md](../docs/plans/2026-12-24-transformer-chapter-review-expansion.md).
 - **2026-12-21 — Learning Lab light-only shell and reuse cleanup.** Replaced the
   `getLearningLabTheme(theme)` factory with the static `LEARNING_LAB_THEME`,
   removing unreachable dark branches and the shell `theme` prop; routed direct

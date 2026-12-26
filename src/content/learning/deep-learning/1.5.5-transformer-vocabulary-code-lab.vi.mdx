@@ -1,0 +1,246 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-vocabulary-code-lab',
+  locale: 'vi',
+  title: 'Lab Vocabulary',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Dữ liệu',
+    'Từ ngoài từ vựng',
+    'Dịch câu có UNK',
+    'Vì sao lại là chiếc xe',
+    'Vì sao không viết ra UNK',
+    'Giảm dần từ vựng',
+    'Lỗi nằm ở đâu',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'Vocabulary',
+    'UNK',
+    'Token ID',
+  ],
+  conceptIds: [
+    'tr-lab-vocabulary',
+    'tr-vol-data',
+    'tr-vol-unk',
+    'tr-vol-translate',
+    'tr-vol-why',
+    'tr-vol-target',
+    'tr-vol-size',
+    'tr-vol-where',
+    'tr-vol-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-vocabulary" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dữ liệu
+
+Bộ câu này được chọn lại cho giống văn bản thật, vài từ **rất hay gặp** và nhiều từ hiếm.
+
+<LabSetup parts="skewed task" />
+
+```python
+from collections import Counter
+
+train = make_skewed(4000, seed=0)
+test = make_skewed(500, seed=1, exclude=train)
+frequency = Counter(word for english, _, _ in train for word in english)
+
+print(len(frequency), "từ tiếng Anh khác nhau")
+print(frequency.most_common(4))       # hay gặp nhất
+print(frequency.most_common()[-4:])   # ít gặp nhất
+```
+
+```text
+40 từ tiếng Anh khác nhau
+[('the', 8000), ('girl', 2219), ('it', 2180), ('small', 2011)]
+[('apple', 76), ('book', 73), ('cake', 65), ('flower', 61)]
+```
+
+"the" có mặt 8 000 lần, còn "cake" chỉ **65 lần**. Nếu phải bớt từ, ta sẽ bỏ các từ hiếm như "cake" trước.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Từ ngoài từ vựng
+
+Khi tách theo từ, từ nào không có trong từ vựng thì thành **`<UNK>`**.
+
+Hàm `keep(n)` chỉ giữ n từ hay gặp nhất. Mọi từ còn lại dùng chung token `<UNK>`.
+
+```python
+def keep(n):
+    known = {word for word, _ in frequency.most_common(n)}
+    return lambda words: [w if w in known else "<UNK>" for w in words]
+
+sentence = "the boy sees the cake because it is small"
+print(keep(40)(sentence.split()))
+print(keep(30)(sentence.split()))
+```
+
+```text
+['the', 'boy', 'sees', 'the', 'cake', 'because', 'it', 'is', 'small']
+['the', 'boy', 'sees', 'the', '<UNK>', 'because', 'it', 'is', 'small']
+```
+
+Giữ 40 từ thì câu còn nguyên. Giữ 30 từ thì "cake" nằm trong **10 từ bị bỏ**, nên mô hình không còn thấy chữ đó nữa.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Dịch câu có UNK
+
+`Task` đổi câu thành Token ID rồi gọi Transformer của PyTorch. Ta train **hai mô hình**, một với đủ 40 từ và một với 30 từ, rồi cho dịch cùng một câu.
+
+```python
+def train_with(n):
+    task = Task(train, test, cut=keep(n))
+    return task, task.train()
+
+full, full_model = train_with(40)
+small, small_model = train_with(30)
+print(full.translate(full_model, sentence))
+print(small.translate(small_model, sentence))
+```
+
+```text
+cậu bé thấy cái bánh vì nó nhỏ
+cậu bé thấy chiếc xe vì nó nhỏ
+```
+
+Dòng đầu là mô hình 40 từ, dịch đúng. Dòng sau là mô hình 30 từ, chỉ sai ở **đúng chỗ `<UNK>`**, phần còn lại vẫn đúng.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Vì sao lại là chiếc xe
+
+Năm từ chỉ đồ vật đều hiếm nên đều bị bỏ. Ta thay lần lượt từng từ vào cùng một câu, vẫn dùng mô hình 30 từ.
+
+```python
+for word in ("car", "apple", "book", "cake", "flower"):
+    translation = small.translate(small_model, f"the boy sees the {word} because it is small")
+    print(f"{word:7} {frequency[word]:3} lần   {translation}")
+```
+
+```text
+car     114 lần   cậu bé thấy chiếc xe vì nó nhỏ
+apple    76 lần   cậu bé thấy chiếc xe vì nó nhỏ
+book     73 lần   cậu bé thấy chiếc xe vì nó nhỏ
+cake     65 lần   cậu bé thấy chiếc xe vì nó nhỏ
+flower   61 lần   cậu bé thấy chiếc xe vì nó nhỏ
+```
+
+Năm câu khác nhau ra **cùng một bản dịch**, vì với mô hình, từ nào cũng là `<UNK>`. "car" gặp nhiều nhất trong năm từ, nên đoán "chiếc xe" là dễ trúng nhất.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Vì sao không viết ra UNK
+
+Ta chỉ bớt từ ở **câu tiếng Anh**. Câu tiếng Việt lúc train vẫn đủ từ, nên đáp án luôn là một từ thật.
+
+```python
+examples = [(small.cut(english), vietnamese) for english, _, vietnamese in train]
+start = "the boy sees the <UNK> because"
+for english, vietnamese in examples:
+    if " ".join(english).startswith(start):                  # vài cặp câu mô hình đã học
+        print(" ".join(english), " => ", " ".join(vietnamese))
+
+src = torch.tensor([small.en.encode(small.cut(sentence.split())) + [EOS]])
+tgt = torch.tensor([[EOS] + small.vi.encode("cậu bé thấy".split())])
+prob = small_model(src, tgt)[0, -1].softmax(dim=-1)          # từ tiếp theo sau "cậu bé thấy"
+for word in ("chiếc", "quyển", "cái", "quả", "bông", "<UNK>"):
+    print(f"{word:6} {100 * prob[small.vi.ids[word]]:4.1f}%")
+```
+
+```text
+the boy sees the <UNK> because he is big  =>  cậu bé thấy quyển sách vì cậu to
+the boy sees the <UNK> because it is big  =>  cậu bé thấy chiếc xe vì nó to
+the boy sees the <UNK> because he is big  =>  cậu bé thấy quả táo vì cậu to
+chiếc  29.6%
+quyển  20.2%
+cái    19.0%
+quả    15.9%
+bông   10.3%
+<UNK>   0.2%
+```
+
+Câu đầu và câu thứ ba giống hệt nhau ở tiếng Anh nhưng **đáp án khác nhau**, và không đáp án nào là `<UNK>`. Vì vậy mô hình chia xác suất cho năm đồ vật rồi chọn "chiếc", từ mở đầu của "chiếc xe".
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Giảm dần từ vựng
+
+Ta lặp lại việc trên với từ vựng nhỏ dần. Mỗi dòng cho biết bao nhiêu câu test **có `<UNK>`**, và bao nhiêu phần trăm câu dịch đúng mọi từ.
+
+```python
+for n in (40, 35, 30, 25, 20):
+    task, model = train_with(n)
+    unknown = sum("<UNK>" in keep(n)(english) for english, _, _ in test)
+    print(f"{n} từ: {unknown:3} trên {len(test)} câu có <UNK>, dịch đúng {task.score(model)}%")
+```
+
+```text
+40 từ:   0 trên 500 câu có <UNK>, dịch đúng 100.0%
+35 từ:  51 trên 500 câu có <UNK>, dịch đúng 92.0%
+30 từ: 204 trên 500 câu có <UNK>, dịch đúng 65.2%
+25 từ: 329 trên 500 câu có <UNK>, dịch đúng 47.8%
+20 từ: 450 trên 500 câu có <UNK>, dịch đúng 34.8%
+```
+
+Từ 40 xuống 20 từ, số câu có `<UNK>` tăng từ 0 lên **450 trên 500**, còn tỉ lệ dịch đúng giảm từ 100% xuống 34.8%.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Lỗi nằm ở đâu
+
+Mô hình 30 từ sai hơn một phần ba số câu. Ta tách câu test thành hai nhóm, **có** và **không có** `<UNK>`, để xem lỗi rơi vào đâu.
+
+```python
+cut = keep(30)
+with_unk = [e for e in test if "<UNK>" in cut(e[0])]
+without = [e for e in test if "<UNK>" not in cut(e[0])]
+
+for name, part in (("có <UNK>", with_unk), ("không có", without)):
+    print(name, len(part), "câu, đúng", Task(train, part, cut=cut).score(small_model), "%")
+```
+
+```text
+có <UNK> 204 câu, đúng 14.7 %
+không có 296 câu, đúng 100.0 %
+```
+
+Mọi câu sai đều nằm ở nhóm có `<UNK>`. Mô hình không kém đi, nó chỉ **mất thông tin** ở các từ bị bỏ.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-vocabulary-end" />
+
+Mỗi thanh là phần trăm câu dịch đúng mọi từ. Giữ mọi từ thì từ vựng thật sẽ rất lớn, mà từ mới vẫn thành `<UNK>`. Tách theo **subword** như BPE tránh được phần lớn chuyện này, và Lab Tokenizer và Transformer sẽ thử điều đó.
+
+</MdxPage>

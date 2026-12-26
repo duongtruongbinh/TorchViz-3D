@@ -1,0 +1,135 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'encoder-decoder-attention',
+  locale: 'vi',
+  title: 'Encoder-Decoder Attention',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Kết hợp thông tin từ Encoder',
+    'Query, Key, Value lấy từ đâu',
+    'Trọng số chú ý',
+    'Giá trị đầu ra',
+    'Multi-Head và Residual Connection',
+    'Khối nào cần mask',
+    'MLP và Residual Connection',
+    'Linear sang từ vựng đích',
+    'Softmax và từ được chọn',
+    'Các từ dịch tiếp theo',
+    'Tóm tắt Encoder và Decoder',
+  ],
+  keywords: [
+    'Encoder-Decoder Attention',
+    'Softmax',
+  ],
+  conceptIds: [
+    'tr-map-cross',
+    'tr-ed-x-need',
+    'tr-ed-x-qkv',
+    'tr-ed-x-weights',
+    'tr-ed-x-out',
+    'tr-ed-x-multihead',
+    'tr-mk-where',
+    'tr-ed-mlp-res',
+    'tr-ed-out-linear',
+    'tr-ed-out-pick',
+    'tr-ed-out-next',
+    'tr-ed-summary',
+  ],
+  pageCount: 12,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-cross" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Kết hợp thông tin từ Encoder
+
+<TransformerVisual slide="ed-x-need" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Query, Key, Value lấy từ đâu
+
+<TransformerVisual slide="ed-x-qkv" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Trọng số chú ý
+
+<TransformerVisual slide="ed-x-weights" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Giá trị đầu ra
+
+<TransformerVisual slide="ed-x-out" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Multi-Head và Residual Connection
+
+<TransformerVisual slide="ed-x-multihead" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Khối nào cần mask
+
+<TransformerVisual slide="mk-where" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## MLP và Residual Connection
+
+<TransformerVisual slide="ed-mlp-res" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Linear sang từ vựng đích
+
+<TransformerVisual slide="ed-out-linear" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Softmax và từ được chọn
+
+<TransformerVisual slide="ed-out-pick" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Các từ dịch tiếp theo
+
+<TransformerVisual slide="ed-out-next" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Tóm tắt Encoder và Decoder
+
+<TransformerVisual slide="ed-summary" />
+
+</MdxPage>

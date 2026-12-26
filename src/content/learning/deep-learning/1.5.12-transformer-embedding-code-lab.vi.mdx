@@ -1,0 +1,324 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-embedding-code-lab',
+  locale: 'vi',
+  title: 'Lab không gian Embedding',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Bốn nhóm nghĩa',
+    'Embedding chưa huấn luyện',
+    'Vẽ các vector chưa huấn luyện',
+    'Embedding của mô hình pretrained',
+    'Vẽ các vector pretrained',
+    'Đo độ gần bằng cosine',
+    'Từ gần nhất của mỗi từ',
+    'Nhờ huấn luyện hay nhờ vector dài',
+    'Từ gần nhất trong cả từ vựng',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'nn.Embedding',
+    'BERT',
+    'PCA',
+    'Cosine similarity',
+  ],
+  conceptIds: [
+    'tr-lab-embedding',
+    'tr-el-groups',
+    'tr-el-untrained',
+    'tr-el-untrained-plot',
+    'tr-el-pretrained',
+    'tr-el-pretrained-plot',
+    'tr-el-cosine',
+    'tr-el-nearest',
+    'tr-el-same-group',
+    'tr-el-neighbours',
+    'tr-el-end',
+  ],
+  pageCount: 11,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-embedding" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bốn nhóm nghĩa
+
+12 từ trong lab thuộc **bốn nhóm nghĩa**, mỗi nhóm ba từ.
+
+<TransformerVisual slide="el-groups" />
+
+Các hình sau giữ đúng bốn màu này. Nếu embedding hiểu nghĩa của từ, ba từ **cùng màu** phải nằm gần nhau, ví dụ "red" phải gần "blue" hơn là gần "monday".
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Embedding chưa huấn luyện
+
+`nn.Embedding(12, 3)` là một bảng 12 hàng, mỗi hàng 3 số. PyTorch điền vào đó các **số ngẫu nhiên**. Đưa Token ID vào thì lấy ra đúng hàng đó.
+
+<TransformerVisual slide="emb-lookup" anchor />
+
+```python
+import torch
+from torch import nn
+
+words = ["i", "you", "he",                      # đại từ
+         "student", "teacher", "professor",     # người ở trường
+         "monday", "tuesday", "thursday",       # thứ trong tuần
+         "red", "blue", "green"]                # màu sắc
+
+torch.manual_seed(0)
+small = nn.Embedding(12, 3)      # 12 từ, mỗi từ một vector 3 số
+token_ids = torch.arange(12)     # Token ID là index của từ trong words
+untrained = small(token_ids).detach()
+
+print(untrained.shape)
+print(untrained[0])              # vector của "i"
+```
+
+```text
+torch.Size([12, 3])
+tensor([-1.1258, -1.1524, -0.2506])
+```
+
+Output là 12 vector, mỗi vector 3 số. Vector của "i" lúc này chỉ là **ba số ngẫu nhiên**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Vẽ các vector chưa huấn luyện
+
+Theo bài lý thuyết, lúc chưa huấn luyện thì từ gần nghĩa vẫn **nằm xa nhau**.
+
+<TransformerVisual slide="emb-space-before" anchor />
+
+Ta vẽ bảng ngẫu nhiên vừa tạo.
+
+<CodeToggle title="Hàm vẽ các vector bằng PCA">
+
+```python
+import matplotlib.pyplot as plt
+from sklearn.decomposition import PCA
+
+def draw(vectors):
+    points = PCA(n_components=2).fit_transform(vectors)
+    plt.scatter(points[:, 0], points[:, 1], c=[i // 3 for i in range(12)])
+    for word, point in zip(words, points):
+        plt.annotate(word, point)
+    plt.show()
+```
+
+</CodeToggle>
+
+```python
+draw(untrained)
+```
+
+<TransformerVisual slide="el-untrained-plot" />
+
+Ba từ cùng nhóm **nằm rải rác**. "red", "blue" và "green" mỗi từ một nơi, "professor" cũng nằm xa "teacher". "monday" và "tuesday" sát nhau chỉ là tình cờ, vì "thursday" không ở gần đó.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Embedding của mô hình pretrained
+
+BERT là mô hình đã huấn luyện trên văn bản tiếng Anh. Ta chỉ lấy **bảng embedding** của nó.
+
+```python
+from transformers import AutoModel, AutoTokenizer
+
+name = "bert-base-uncased"
+tokenizer = AutoTokenizer.from_pretrained(name)
+big = AutoModel.from_pretrained(name).get_input_embeddings()
+
+token_ids = tokenizer.convert_tokens_to_ids(words)
+pretrained = big(torch.tensor(token_ids)).detach()
+
+print(big.weight.shape)          # 30 522 token, mỗi token 768 số
+print(token_ids[:3])             # Token ID của "i", "you", "he"
+print(pretrained.shape)
+```
+
+```text
+torch.Size([30522, 768])
+[1045, 2017, 2002]
+torch.Size([12, 768])
+```
+
+Vẫn là 12 từ đó, nhưng mỗi từ giờ là một vector **768 số** đã được học.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Vẽ các vector pretrained
+
+Sau khi huấn luyện, các từ gần nghĩa thường **nằm gần nhau**.
+
+<TransformerVisual slide="emb-near-meaning" anchor />
+
+Ta vẽ lại đúng 12 từ đó, lần này với bảng của BERT.
+
+```python
+draw(pretrained)
+```
+
+<TransformerVisual slide="el-pretrained-plot" />
+
+Ở đây "red", "green" và "blue" nằm sát nhau, thành nhóm **màu sắc**. "monday", "tuesday" và "thursday" thành nhóm **thứ trong tuần**. Hai nhóm đại từ và người ở trường cũng vậy.
+
+Không ai cho BERT biết các nhóm này. Nó tự học được từ **văn bản**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Đo độ gần bằng cosine
+
+PCA bỏ bớt thông tin, nên ta đo thẳng trên vector gốc bằng **góc giữa hai vector**.
+
+<TransformerVisual slide="emb-cosine" anchor />
+
+```python
+import torch.nn.functional as F
+
+def cosine(vectors):
+    unit = F.normalize(vectors, dim=1)   # đưa mọi vector về độ dài 1
+    return unit @ unit.T                 # tích vô hướng khi đó là cosine
+
+print(cosine(untrained)[7, 8])           # "tuesday" và "thursday"
+print(cosine(pretrained)[7, 8])
+```
+
+```text
+tensor(-0.3350)
+tensor(0.7903)
+```
+
+"tuesday" và "thursday" có cosine −0.34 khi chưa huấn luyện, và **0.79** trong BERT.
+
+Tính cho mọi cặp từ, ô càng đậm thì hai từ **càng gần nhau**.
+
+<TransformerVisual slide="el-cosine" />
+
+Mỗi khung màu là một nhóm, ví dụ khung cam so "red", "blue" và "green" với nhau. Ở bảng pretrained, các ô trong khung **đậm hơn hẳn** bên ngoài.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Từ gần nhất của mỗi từ
+
+Nếu embedding hiểu nghĩa, từ gần "red" nhất phải là **một màu khác**. Ta tìm từ có cosine cao nhất với từng từ, chỉ trong 12 từ này.
+
+```python
+def nearest(vectors):
+    scores = cosine(vectors).fill_diagonal_(-1)      # không tính chính từ đó
+    return [words[i] for i in scores.argmax(dim=1)]
+
+print(f"{'từ':12}{'ngẫu nhiên':12}BERT")
+for word, a, b in zip(words, nearest(untrained), nearest(pretrained)):
+    print(f"{word:12}{a:12}{b}")
+```
+
+```text
+từ          ngẫu nhiên  BERT
+i           blue        he
+you         teacher     i
+he          green       i
+student     you         teacher
+teacher     tuesday     professor
+professor   i           teacher
+monday      tuesday     tuesday
+tuesday     teacher     monday
+thursday    blue        monday
+red         teacher     blue
+blue        thursday    green
+green       he          blue
+```
+
+Ở bảng ngẫu nhiên, "red" lại gần "teacher" nhất. Trong BERT, "red" gần "blue", và từ nào cũng gần một từ **cùng nhóm nghĩa**.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhờ huấn luyện hay nhờ vector dài
+
+BERT hơn bảng ngẫu nhiên ở hai điểm. Nó đã được huấn luyện, và mỗi vector có 768 số thay vì 3. Để biết điểm nào quyết định, ta thử thêm một bảng **ngẫu nhiên nhưng cũng có 768 số**.
+
+Với mỗi bảng, ta đếm số từ có từ gần nhất cùng nhóm nghĩa. Ví dụ "red" gần "blue" nhất thì **được tính**, vì cả hai là màu. "red" gần "teacher" nhất thì **không tính**.
+
+```python
+group = {word: i // 3 for i, word in enumerate(words)}     # cứ 3 từ liền nhau là một nhóm
+
+def count(vectors):
+    return sum(group[a] == group[b] for a, b in zip(words, nearest(vectors)))
+
+random_768 = nn.Embedding(12, 768)(torch.arange(12)).detach()
+
+print("Ngẫu nhiên, 3 số:  ", count(untrained), "trên 12 từ")
+print("Ngẫu nhiên, 768 số:", count(random_768), "trên 12 từ")
+print("BERT, 768 số:      ", count(pretrained), "trên 12 từ")
+```
+
+```text
+Ngẫu nhiên, 3 số:   1 trên 12 từ
+Ngẫu nhiên, 768 số: 0 trên 12 từ
+BERT, 768 số:       12 trên 12 từ
+```
+
+Vector dài mà ngẫu nhiên thì vẫn không gom được từ cùng nhóm. Vậy các từ gần nghĩa nằm gần nhau là **nhờ huấn luyện**.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Từ gần nhất trong cả từ vựng
+
+Tìm trong toàn bộ 30 522 token, những token gần "student" nhất đều là **biến thể hoặc từ gần nghĩa** của nó.
+
+```python
+table = F.normalize(big.weight.detach(), dim=1)
+word_id = token_ids[words.index("student")]
+scores, ids = (table @ table[word_id]).topk(7)
+
+for score, i in zip(scores[1:], ids[1:]):    # bỏ chính từ "student"
+    print(tokenizer.convert_ids_to_tokens(i.item()), round(score.item(), 2))
+```
+
+```text
+students 0.75
+pupil 0.58
+classmate 0.53
+employee 0.52
+teacher 0.51
+pupils 0.5
+```
+
+"teacher" cũng nằm trong danh sách, vì nó hay xuất hiện ở **cùng ngữ cảnh** với "student".
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-embedding-end" />
+
+Mỗi thanh là số từ có từ gần nhất **cùng nhóm nghĩa**, trên tổng số 12 từ. Các lab sau không dùng bảng có sẵn mà cho mô hình tự học embedding từ bài dịch.
+
+</MdxPage>

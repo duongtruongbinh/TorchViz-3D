@@ -1,0 +1,168 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'inference-and-serving',
+  locale: 'vi',
+  title: 'Inference và serving',
+  headings: [
+    'Ba mục tiêu khi phục vụ',
+    'Bộ nhớ nhanh thì nhỏ',
+    'FlashAttention',
+    'Cache giữ chỗ quá nhiều',
+    'PagedAttention',
+    'Bộ nhớ thật sự được dùng',
+    'Dùng lại phần mở đầu chung',
+    'Tách prefill và decode',
+    'Bỏ bớt token khỏi cache',
+    'Giữ lại token đầu tiên',
+    'Quantization',
+    'Các cách nén mô hình',
+    'Speculative Decoding',
+    'Các cách đoán trước',
+    'Nguồn',
+  ],
+  keywords: [
+    'FlashAttention',
+    'PagedAttention',
+    'Quantization',
+    'Speculative Decoding',
+    'KV Cache',
+  ],
+  conceptIds: [
+    'tr-sv-goal',
+    'tr-sv-memory',
+    'tr-sv-flash',
+    'tr-sv-waste',
+    'tr-sv-paged',
+    'tr-sv-paged-num',
+    'tr-sv-prefix',
+    'tr-sv-split',
+    'tr-sv-evict',
+    'tr-sv-stream',
+    'tr-sv-quant',
+    'tr-sv-quant-table',
+    'tr-sv-spec',
+    'tr-sv-spec-table',
+    'tr-sv-sources',
+  ],
+  pageCount: 15,
+};
+
+<MdxPage page={0}>
+
+## Ba mục tiêu khi phục vụ
+
+<TransformerVisual slide="sv-goal" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bộ nhớ nhanh thì nhỏ
+
+<TransformerVisual slide="sv-memory" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## FlashAttention
+
+<TransformerVisual slide="sv-flash" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Cache giữ chỗ quá nhiều
+
+<TransformerVisual slide="sv-waste" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## PagedAttention
+
+<TransformerVisual slide="sv-paged" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Bộ nhớ thật sự được dùng
+
+<TransformerVisual slide="sv-paged-num" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Dùng lại phần mở đầu chung
+
+<TransformerVisual slide="sv-prefix" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Tách prefill và decode
+
+<TransformerVisual slide="sv-split" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Bỏ bớt token khỏi cache
+
+<TransformerVisual slide="sv-evict" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Giữ lại token đầu tiên
+
+<TransformerVisual slide="sv-stream" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Quantization
+
+<TransformerVisual slide="sv-quant" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Các cách nén mô hình
+
+<TransformerVisual slide="sv-quant-table" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Speculative Decoding
+
+<TransformerVisual slide="sv-spec" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Các cách đoán trước
+
+<TransformerVisual slide="sv-spec-table" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Nguồn
+
+<TransformerVisual slide="sv-sources" />
+
+</MdxPage>

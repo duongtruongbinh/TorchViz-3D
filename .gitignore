@@ -38,3 +38,6 @@ src/assets/learning/
 # Private AI skills and rules
 .agents/skills/ai-unslop/
 .agents/rules/ai-unslop.md
+
+# Python
+__pycache__/

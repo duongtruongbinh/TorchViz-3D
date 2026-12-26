@@ -1,7 +1,7 @@
 ---
 title: Learning Lab
 type: Active Subsystem
-updated: 2026-12-21
+updated: 2026-12-25
 ---
 
 # Learning Lab
@@ -24,8 +24,8 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 18 domains, 120 tracks, and 993 lesson nodes. Five hundred
-thirty-six Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
+The catalog contains 18 domains, 120 tracks, and 1039 lesson nodes. Five hundred
+eighty-seven Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
@@ -72,7 +72,7 @@ original Figures 2–5 and the cross-model analysis map in Table 1. Appendix
 findings are included where cited as evidence; the lessons do not reproduce the
 full appendices, bibliography or acknowledgments. The paragraph coverage ledger
 is maintained in the existing Spurious Forgetting curriculum plan.
-The other 457 nodes are navigable placeholders and render one shared localized
+The other 452 nodes are navigable placeholders and render one shared localized
 "content in progress" message. They do not carry legacy theory or practice
 payloads. These headline counts are verified against the typed catalog by
 `npm run check:catalog-stats`; see
@@ -281,6 +281,42 @@ already-correct initial parameters take zero passes. Interactive convergence
 is bounded at 5000 passes. The worked convergence example fixes bias to zero
 and converges in two stochastic passes or three batch passes. Authored exercises
 do not need a TorchViz Workspace entry point.
+
+The Transformer chapter (`self-attention-and-transformer`, 34 lessons and 18
+Code Labs) lives in `domains/deep-learning/transformer/`. It treats the model as
+a black box first (vocabulary, tokenizers, text cleaning), then opens it block by
+block. `ArchitectureMap.tsx` redraws figure 1 of the 2017 paper; it is the anchor
+of the chapter, and lessons open with a `map-*` slide that lights up only their
+own blocks. Every visuals file exports a `*_SLIDES` record (slide id to
+figure, usually built with `slide(lead, figure)` from `kit.tsx`), and
+`TransformerVisuals.tsx` merges them. To add a slide, add an entry to one of
+those records. Newer files draw only with `kit.tsx` (capsules, boxes, arrows,
+grids, bars, tables, sources); older ones also use `shared.tsx`. A lesson may take slides from several files, so refer to
+lessons by title, not by number.
+
+Numbers are never typed into a figure when they can be computed:
+`transformerNumbers.ts` runs the toy model ("Je suis étudiant" to "I am a
+student") step by step from two-decimal values, `tokenization.ts` runs BPE,
+WordPiece and the parameter count, and `researchNumbers.ts` covers the research
+lessons. Each has tests. Numbers made up for a picture say so on the slide.
+Thousands use a no-break space and decimals a point.
+
+Code Labs (`transformer-*-code-lab`) follow the lesson they test and reuse one
+English to Vietnamese sentence set, each changing one thing. `LabVisuals.tsx` draws
+their opening page from one data record per lab, with numbers taken from the
+outputs of the code pages. All Python lives on the pages, there is no separate code
+folder. `<LabSetup parts="..." />` shows the shared code of a lab (sentences,
+vocabulary, training loop, scoring) in one closed block, assembled from the named
+parts in `transformer/labCode.ts`. `<CodeToggle title="...">` around a Python fence
+closes a cell the reader runs but need not read, such as a plot or scoring helper.
+Both can be copied while closed. On the code pages,
+`<TransformerVisual slide="..." anchor />` repeats the lesson figure, smaller and
+without its lead sentence, before the code that checks what the figure claims.
+Code on a page is run verbatim before its output is pasted. Every cell has a sentence
+saying what it does and every output a remark saying what to look at. The last page,
+"Nhận xét", compares the results in a bar chart built by `end()` in `LabVisuals.tsx`.
+Vietnamese text calls the parts of a split word "token" (or "subword" for the splitting
+level), never "mảnh"; that word is only for image patches.
 
 Decision Tree (`decision-tree-splitting`, three tagged exercise nodes
 `decision-tree-root-intuition-practice`, `decision-tree-badminton-practice`, and

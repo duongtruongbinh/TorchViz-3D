@@ -1,0 +1,176 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-preprocessing-code-lab',
+  locale: 'vi',
+  title: 'Lab làm sạch văn bản',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Không làm sạch',
+    'Stemming',
+    'Bỏ Stopword',
+    'Bỏ dấu tiếng Việt',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'Stemming',
+    'Stopword',
+    'NLTK',
+  ],
+  conceptIds: [
+    'tr-lab-preprocessing',
+    'tr-ppl-base',
+    'tr-ppl-stem',
+    'tr-ppl-stop',
+    'tr-ppl-accents',
+    'tr-ppl-end',
+  ],
+  pageCount: 6,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-preprocessing" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Không làm sạch
+
+Hàm dưới đây làm sạch câu, train một Transformer nhỏ rồi dịch thử. Một câu chỉ tính là đúng khi đúng mọi từ. Trước hết ta **để nguyên câu** để có mốc so sánh.
+
+<LabSetup parts="sentences task" />
+
+```python
+train = make(4000, seed=0, tenses=True)
+test = make(500, seed=1, tenses=True, exclude=train)
+
+def try_cleaning(clean, *sentences):
+    # Task đổi câu thành Token ID, train một Transformer nhỏ rồi chấm
+    task = Task(train, test, cut=clean)
+    model = task.train()
+    print(f"Câu đúng: {task.score(model)}%")
+    for sentence in sentences:
+        print(" ".join(clean(sentence.split())), "=>", task.translate(model, sentence))
+
+try_cleaning(lambda words: words, "the girl calls the dog", "the girl called the dog")
+```
+
+```text
+Câu đúng: 100.0%
+the girl calls the dog => cô gái gọi con chó
+the girl called the dog => cô gái đã gọi con chó
+```
+
+"calls" là hiện tại nên thành "gọi", "called" là quá khứ nên thành **"đã gọi"**.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Stemming
+
+Stemming **cắt đuôi từ** theo luật.
+
+<TransformerVisual slide="pp-stem" anchor />
+
+NLTK có sẵn bộ cắt đuôi cho tiếng Anh.
+
+```python
+from nltk.stem.snowball import SnowballStemmer
+
+stem = SnowballStemmer("english").stem
+print([stem(word) for word in ("calls", "called", "calling")])
+
+try_cleaning(lambda words: [stem(w) for w in words],
+             "the girl calls the dog", "the girl called the dog")
+```
+
+```text
+['call', 'call', 'call']
+Câu đúng: 77.2%
+the girl call the dog => cô gái gọi con chó
+the girl call the dog => cô gái gọi con chó
+```
+
+"calls" và "called" thành cùng một câu, nên mô hình dịch **giống hệt nhau**. Thì của động từ đã mất.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Bỏ Stopword
+
+Danh sách stopword có cả những từ **mang nghĩa quan trọng**.
+
+<TransformerVisual slide="pp-harm" anchor />
+
+Dòng đầu của output cho biết "the", "is" và "not" **đều nằm trong** danh sách của NLTK.
+
+```python
+import nltk
+from nltk.corpus import stopwords
+
+nltk.download("stopwords", quiet=True)
+stops = set(stopwords.words("english"))
+print("the" in stops, "is" in stops, "not" in stops)
+
+try_cleaning(lambda words: [w for w in words if w not in stops],
+             "the girl is calling the dog", "the girl is not calling the dog")
+```
+
+```text
+True True True
+Câu đúng: 55.4%
+girl calling dog => cô gái đang gọi con chó
+girl calling dog => cô gái đang gọi con chó
+```
+
+Hai câu trái nghĩa thành **cùng một câu**, nên câu phủ định mất chữ "không".
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Bỏ dấu tiếng Việt
+
+Nhiều quy trình cũ còn bỏ dấu. Với tiếng Việt, bước này gộp **nhiều từ khác nghĩa** thành một.
+
+Hàm dưới đây tách dấu ra khỏi chữ rồi bỏ đi.
+
+```python
+import unicodedata
+
+def remove_accents(text):
+    text = unicodedata.normalize("NFD", text.replace("đ", "d"))     # tách dấu ra khỏi chữ
+    return "".join(c for c in text if not unicodedata.combining(c))
+
+for word in ("bán", "bàn", "bạn"):
+    print(word, "thành", remove_accents(word))
+print(remove_accents("con chó đen theo cô gái"))
+```
+
+```text
+bán thành ban
+bàn thành ban
+bạn thành ban
+con cho den theo co gai
+```
+
+Ba từ khác nghĩa đều thành "ban". Mô hình chỉ thấy "ban" nên phải **đoán nghĩa** từ các từ xung quanh.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-preprocessing-end" />
+
+Mỗi thanh là phần trăm câu test dịch đúng mọi từ. Trong lab này, câu để nguyên cho kết quả tốt nhất. Thì của động từ và chữ "not" bị xóa rồi thì **không mô hình nào** lấy lại được.
+
+</MdxPage>

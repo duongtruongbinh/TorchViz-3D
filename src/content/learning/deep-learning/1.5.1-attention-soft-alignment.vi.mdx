@@ -1,0 +1,136 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'attention-soft-alignment',
+  locale: 'vi',
+  title: 'Từ RNN đến Attention',
+  headings: [
+    'Nền tảng của kỷ nguyên LLM và AI Agent',
+    'Nhắc lại mạng hồi quy (RNN)',
+    'Recurrent: Sequence to Sequence',
+    'Recurrent: Sharing Weights',
+    'Recurrent: Feedback Loops',
+    'Hai mặt của tính hồi quy',
+    'Vì sao cần vượt qua RNN',
+    'Nút thắt song song hóa trên GPU',
+    'Transformer giải quyết bài toán của RNN như thế nào',
+    'Kiến trúc ta sẽ hiểu hết',
+    'Bắt đầu với bài toán Dịch máy (Machine Translation)',
+  ],
+  keywords: [
+    'Transformer',
+    'LLM',
+    'AI Agent',
+    'RNN',
+    'LSTM',
+    'Sharing Weights',
+    'Feedback Loops',
+    'Vanishing Gradient',
+    'Attention',
+    'Soft Lookup',
+    'Query',
+    'Key',
+    'Value',
+  ],
+  conceptIds: [
+    'tr-llm-agent-foundation',
+    'tr-rnn-overview',
+    'tr-rnn-seq2seq',
+    'tr-rnn-sharing-weights',
+    'tr-rnn-feedback-loops',
+    'tr-rnn-tradeoff',
+    'tr-rnn-vanishing-gradient',
+    'tr-rnn-parallelization',
+    'tr-rnn-to-transformer',
+    'tr-map-goal',
+    'tr-machine-translation-intro',
+  ],
+  pageCount: 11,
+};
+
+<MdxPage page={0}>
+
+## Nền tảng của kỷ nguyên LLM và AI Agent
+
+<TransformerVisual slide="intro-prose" assetPath="deep-learning/attention_is_all_you_need_paper.png" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Nhắc lại mạng hồi quy (RNN)
+
+<TransformerVisual slide="rnn-overview" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Recurrent: Sequence to Sequence
+
+<TransformerVisual slide="rnn-seq2seq" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Recurrent: Sharing Weights
+
+<TransformerVisual slide="rnn-sharing-weights" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Recurrent: Feedback Loops
+
+<TransformerVisual slide="rnn-feedback-loops" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Hai mặt của tính hồi quy
+
+<TransformerVisual slide="rnn-tradeoff" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Vì sao cần vượt qua RNN
+
+<TransformerVisual slide="rnn-long-range" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nút thắt song song hóa trên GPU
+
+<TransformerVisual slide="rnn-parallelization" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Transformer giải quyết bài toán của RNN như thế nào
+
+<TransformerVisual slide="rnn-to-transformer" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Kiến trúc ta sẽ hiểu hết
+
+<TransformerVisual slide="map-goal" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Bắt đầu với bài toán Dịch máy (Machine Translation)
+
+<TransformerVisual slide="machine-translation-intro" />
+
+</MdxPage>

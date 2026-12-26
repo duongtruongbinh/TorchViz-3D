@@ -1,0 +1,146 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'masked-self-attention',
+  locale: 'vi',
+  title: 'Masked Self-Attention',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'Cả câu đích vào cùng lúc',
+    'Nhìn thấy đáp án',
+    'Vì sao đó là vấn đề',
+    'Chặn đường nhìn về phía sau',
+    'Causal Mask',
+    'Thay bằng âm vô cực',
+    'Softmax sau khi che',
+    'Trọng số chú ý có mask',
+    'Công thức có mask',
+    'Khi dịch thì sao',
+    'Padding Mask',
+    'Residual Connection',
+  ],
+  keywords: [
+    'Causal Mask',
+    'Padding Mask',
+    'Self-Attention',
+  ],
+  conceptIds: [
+    'tr-map-mask',
+    'tr-mk-input',
+    'tr-mk-leak',
+    'tr-mk-cheat',
+    'tr-mk-block',
+    'tr-mk-rule',
+    'tr-mk-inf',
+    'tr-mk-softmax',
+    'tr-mk-attn',
+    'tr-mk-formula',
+    'tr-mk-infer',
+    'tr-tk-padmask',
+    'tr-ed-dec-res',
+  ],
+  pageCount: 13,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-mask" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Cả câu đích vào cùng lúc
+
+<TransformerVisual slide="mk-input" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Nhìn thấy đáp án
+
+<TransformerVisual slide="mk-leak" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Vì sao đó là vấn đề
+
+<TransformerVisual slide="mk-cheat" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Chặn đường nhìn về phía sau
+
+<TransformerVisual slide="mk-block" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Causal Mask
+
+<TransformerVisual slide="mk-rule" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Thay bằng âm vô cực
+
+<TransformerVisual slide="mk-inf" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Softmax sau khi che
+
+<TransformerVisual slide="mk-softmax" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Trọng số chú ý có mask
+
+<TransformerVisual slide="mk-attn" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Công thức có mask
+
+<TransformerVisual slide="mk-formula" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Khi dịch thì sao
+
+<TransformerVisual slide="mk-infer" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Padding Mask
+
+<TransformerVisual slide="tk-padmask" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Residual Connection
+
+<TransformerVisual slide="ed-dec-res" />
+
+</MdxPage>

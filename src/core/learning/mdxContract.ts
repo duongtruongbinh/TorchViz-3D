@@ -23,6 +23,7 @@ export const SHARED_LEARNING_MDX_COMPONENT_NAMES = [
   'BlockMath',
   'EquationCallout',
   'CodeLabStep',
+  'CodeToggle',
   'InteractiveStepper',
   'Mermaid',
   'MermaidDiagram',

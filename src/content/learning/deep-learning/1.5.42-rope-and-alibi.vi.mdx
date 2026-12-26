@@ -1,0 +1,76 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'rope-and-alibi',
+  locale: 'vi',
+  title: 'RoPE và ALiBi',
+  headings: [
+    'Vị trí trong kiến trúc',
+    'RoPE xoay vector theo vị trí',
+    'RoPE chỉ quan tâm khoảng cách',
+    'ALiBi trừ điểm theo khoảng cách',
+    'Đọc văn bản dài hơn lúc train',
+    'Nguồn',
+  ],
+  keywords: [
+    'RoPE',
+    'ALiBi',
+    'Position Interpolation',
+  ],
+  conceptIds: [
+    'tr-map-rope',
+    'tr-bd-rope',
+    'tr-bd-rope-rel',
+    'tr-bd-alibi',
+    'tr-bd-context',
+    'tr-bd-pos-sources',
+  ],
+  pageCount: 6,
+};
+
+<MdxPage page={0}>
+
+## Vị trí trong kiến trúc
+
+<TransformerVisual slide="map-rope" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## RoPE xoay vector theo vị trí
+
+<TransformerVisual slide="bd-rope" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## RoPE chỉ quan tâm khoảng cách
+
+<TransformerVisual slide="bd-rope-rel" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## ALiBi trừ điểm theo khoảng cách
+
+<TransformerVisual slide="bd-alibi" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Đọc văn bản dài hơn lúc train
+
+<TransformerVisual slide="bd-context" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Nguồn
+
+<TransformerVisual slide="bd-pos-sources" />
+
+</MdxPage>

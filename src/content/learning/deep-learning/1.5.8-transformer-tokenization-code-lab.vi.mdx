@@ -1,0 +1,271 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-tokenization-code-lab',
+  locale: 'vi',
+  title: 'Lab Tokenizer và Transformer',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Dạng động từ mới',
+    'Từ mới thành UNK',
+    'Dịch câu có UNK',
+    'Tách theo ký tự',
+    'BPE',
+    'Từ vựng quá nhỏ hoặc quá lớn',
+    'Unigram',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'BPE',
+    'Unigram',
+    'Subword',
+    'UNK',
+  ],
+  conceptIds: [
+    'tr-lab-tokenization',
+    'tr-tkl-data',
+    'tr-tkl-unk',
+    'tr-tkl-word',
+    'tr-tkl-char',
+    'tr-tkl-bpe',
+    'tr-tkl-size',
+    'tr-tkl-unigram',
+    'tr-tkl-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-tokenization" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dạng động từ mới
+
+Tập train có "follows" và "following", có cả "helped", nhưng **chưa bao giờ** có "followed". Tập test thì câu nào cũng có một dạng mới như vậy.
+
+<LabSetup parts="sentences task" />
+
+```python
+train = make(4000, seed=0, tenses=True)
+test = make(300, seed=2, tenses=True, new_form=True)     # câu nào cũng có một dạng động từ mới
+
+train_words = {word for english, _, _ in train for word in english}
+print("followed" in train_words)
+print("follows" in train_words, "following" in train_words, "helped" in train_words)
+```
+
+```text
+False
+True True True
+```
+
+Dòng đầu là `False`, vậy "followed" là **từ mới**. Dòng sau toàn `True`, nên "follow" và đuôi "ed" đều đã gặp ở những từ khác.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Từ mới thành UNK
+
+Cách đơn giản nhất là coi **mỗi từ là một token**. Ta lập từ vựng từ tập train, rồi tra câu mẫu trong đó.
+
+```python
+sentence = "the girl followed the black dog"
+
+task = Task(train, test)                          # lập từ vựng từ tập train
+ids = task.en.encode(sentence.split())            # mỗi từ là một token
+
+print(ids)
+print([task.en.words[i] for i in ids])            # đổi Token ID ngược lại thành từ
+```
+
+```text
+[50, 29, 2, 50, 8, 23]
+['the', 'girl', '<UNK>', 'the', 'black', 'dog']
+```
+
+"followed" không có trong từ vựng nên thành `<UNK>`. Từ đây mô hình **không biết** cô gái đã làm gì.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Dịch câu có UNK
+
+Ta train Transformer, cho nó dịch câu mẫu, rồi chấm trên 300 câu test. Bản dịch đúng của câu mẫu là **"cô gái đã theo con chó đen"**.
+
+```python
+model = task.train()
+
+print("Câu mẫu:", task.translate(model, sentence))
+print(f"Câu test đúng mọi từ: {task.score(model)}%")
+```
+
+```text
+Câu mẫu: cô gái
+Câu test đúng mọi từ: 0.0%
+```
+
+Mô hình viết được "cô gái" rồi **dừng ở chỗ động từ**. Tập train không có `<UNK>` nào nên nó chưa học cách xử lý, và câu test nào cũng có một từ như vậy nên không câu nào đúng.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Tách theo ký tự
+
+Tách theo ký tự thì không còn từ lạ, nhưng câu **dài hơn nhiều**.
+
+<TransformerVisual slide="tk-char" anchor />
+
+Từ trang này ta lặp lại hai bước vừa rồi và **chỉ đổi cách tách**. Khối dưới gói chúng thành hàm `try_tokenizer`.
+
+<CodeToggle title="Hàm try_tokenizer, train rồi in kết quả của một cách tách">
+
+```python
+def try_tokenizer(cut):
+    """cut nhận một danh sách từ và trả về danh sách token."""
+    task = Task(train, test, cut)
+    model = task.train()
+    length = sum(len(cut(english)) for english, _, _ in train) / len(train)
+    print("followed thành:", cut(["followed"]))
+    print(f"Độ dài trung bình: {length:.0f} token mỗi câu")
+    print("Câu mẫu:", task.translate(model, sentence))
+    print(f"Câu test đúng mọi từ: {task.score(model)}%")
+```
+
+</CodeToggle>
+
+```python
+try_tokenizer(lambda words: list(" ".join(words)))
+```
+
+```text
+followed thành: ['f', 'o', 'l', 'l', 'o', 'w', 'e', 'd']
+Độ dài trung bình: 48 token mỗi câu
+Câu mẫu: cô gái đã theo con chó đen
+Câu test đúng mọi từ: 62.0%
+```
+
+Câu mẫu đã dịch đúng, và hơn một nửa số câu test cũng vậy. Đổi lại, mỗi câu dài 48 token, trong khi tách theo từ chỉ cần **khoảng 10**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## BPE
+
+BPE cắt từ mới thành **những token quen thuộc**.
+
+<TransformerVisual slide="tk-sub" anchor />
+
+Ta train BPE với từ vựng 90 dòng.
+
+```python
+from tokenizers import Tokenizer, models, pre_tokenizers, trainers
+
+corpus = [" ".join(english) for english, _, _ in train]
+
+def bpe(size):
+    tokenizer = Tokenizer(models.BPE())
+    tokenizer.pre_tokenizer = pre_tokenizers.Metaspace()
+    trainer = trainers.BpeTrainer(vocab_size=size, show_progress=False)
+    tokenizer.train_from_iterator(corpus, trainer)
+    return lambda words: tokenizer.encode(" ".join(words)).tokens
+
+try_tokenizer(bpe(90))
+```
+
+```text
+followed thành: ['▁follow', 'ed']
+Độ dài trung bình: 14 token mỗi câu
+Câu mẫu: cô gái đã theo con chó đen
+Câu test đúng mọi từ: 90.3%
+```
+
+"followed" thành "follow" và "ed". Cả hai token đều đã gặp lúc train, nên mô hình hiểu **việc theo** và **quá khứ**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Từ vựng quá nhỏ hoặc quá lớn
+
+Số dòng của từ vựng quyết định từ bị cắt **vụn đến mức nào**.
+
+<TransformerVisual slide="vc-grow" anchor />
+
+Ta thử một từ vựng rất nhỏ, 35 dòng, và một từ vựng lớn, 200 dòng.
+
+```python
+for size in (35, 200):
+    print(f"--- BPE {size} dòng")
+    try_tokenizer(bpe(size))
+```
+
+```text
+--- BPE 35 dòng
+followed thành: ['▁', 'f', 'o', 'll', 'o', 'w', 'e', 'd']
+Độ dài trung bình: 32 token mỗi câu
+Câu mẫu: cô gái đã theo con chó đen
+Câu test đúng mọi từ: 87.7%
+--- BPE 200 dòng
+followed thành: ['▁follow', 'ed']
+Độ dài trung bình: 10 token mỗi câu
+Câu mẫu: cô gái theo con chó đen
+Câu test đúng mọi từ: 8.3%
+```
+
+BPE 35 cắt vụn nên mỗi câu dài tới 32 token. BPE 200 gộp mỗi từ lúc train thành một token, nên token "ed" đứng riêng **chưa từng được học** và bản dịch mất chữ "đã".
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Unigram
+
+Unigram đi từ nhiều token rồi **bỏ bớt**, nhưng cũng tách được từ mới thành các token quen thuộc.
+
+<TransformerVisual slide="tk-unigram" anchor />
+
+```python
+import io
+import sentencepiece as spm
+
+def unigram(size):
+    file = io.BytesIO()
+    spm.SentencePieceTrainer.train(sentence_iterator=iter(corpus), model_writer=file,
+                                   vocab_size=size, model_type="unigram", minloglevel=2)
+    model = spm.SentencePieceProcessor(model_proto=file.getvalue())
+    return lambda words: model.encode(" ".join(words), out_type=str)
+
+try_tokenizer(unigram(55))
+```
+
+```text
+followed thành: ['▁follow', 'ed']
+Độ dài trung bình: 23 token mỗi câu
+Câu mẫu: cô gái đã theo con chó đen
+Câu test đúng mọi từ: 99.3%
+```
+
+Unigram cắt mỗi câu thành 23 token, nhiều hơn BPE 90, nhưng dịch đúng **gần hết**.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-tokenization-end" />
+
+Mỗi thanh là phần trăm câu có **dạng động từ mới** được dịch đúng mọi từ. Token quá ngắn thì câu dài, token quá dài thì lại gặp từ lạ, nên phải thử để chọn cỡ từ vựng.
+
+</MdxPage>

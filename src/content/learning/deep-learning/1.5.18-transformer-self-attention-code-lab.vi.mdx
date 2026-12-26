@@ -1,0 +1,306 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-self-attention-code-lab',
+  locale: 'vi',
+  title: 'Lab Self-Attention',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Dữ liệu',
+    'Viết Self-Attention',
+    'Mô hình có công tắc',
+    'Bật từng phần',
+    'Mỗi từ nhìn vào đâu',
+    'Bỏ Q, K, V',
+    'Khi embedding được học',
+    'Bỏ phép chia cho căn của d',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'Self-Attention',
+    'Query Key Value',
+    'Softmax',
+  ],
+  conceptIds: [
+    'tr-lab-self-attention',
+    'tr-sal-data',
+    'tr-sal-attention',
+    'tr-sal-model',
+    'tr-sal-switch',
+    'tr-sal-weights',
+    'tr-sal-no-qkv',
+    'tr-sal-trained-embedding',
+    'tr-sal-no-scale',
+    'tr-sal-end',
+  ],
+  pageCount: 10,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-self-attention" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dữ liệu
+
+Vẫn là bài dịch từng từ. Ba chữ "the", "the" và "her" chỉ dịch đúng khi **nhìn các từ khác**.
+
+<LabSetup parts="positions gloss" />
+
+```python
+sentence = "the girl sees the black dog and it follows her"
+answer   = "cô gái thấy con đen chó và nó theo cô"
+for word, translation in zip(sentence.split(), answer.split()):
+    print(f"{word:8}{translation}")
+```
+
+```text
+the     cô
+girl    gái
+sees    thấy
+the     con
+black   đen
+dog     chó
+and     và
+it      nó
+follows theo
+her     cô
+```
+
+"the" thành "cô" vì đi với "girl", thành "con" vì đi với "dog". "her" thành "cô" vì chỉ cô gái ở đầu câu.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Viết Self-Attention
+
+Cả công thức nằm trong **bốn dòng** của hàm forward.
+
+<TransformerVisual slide="sa-formula" anchor />
+
+```python
+import math
+import torch
+from torch import nn
+
+D = 64
+
+class SelfAttention(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.q = nn.Linear(D, D, bias=False)
+        self.k = nn.Linear(D, D, bias=False)
+        self.v = nn.Linear(D, D, bias=False)
+
+    def forward(self, x, is_pad):
+        q, k, v = self.q(x), self.k(x), self.v(x)
+        scores = q @ k.transpose(1, 2) / math.sqrt(D)             # mỗi từ với mọi từ
+        scores = scores.masked_fill(is_pad[:, None], -math.inf)   # không nhìn <PAD>
+        self.weights = scores.softmax(dim=-1)                     # mỗi hàng cộng lại bằng 1
+        return self.weights @ v
+```
+
+`self.weights` được giữ lại để lát nữa xem **mỗi từ nhìn vào đâu**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Mô hình có công tắc
+
+Mỗi phần có thể **bật hoặc tắt**. Embedding là số ngẫu nhiên và được giữ cố định, nên chỉ attention mới học được cách nhìn các từ khác.
+
+```python
+class WordTranslator(nn.Module):
+    def __init__(self, use_positions=True, attention=SelfAttention, train_embedding=False):
+        super().__init__()
+        self.use_positions = use_positions
+        self.embedding = nn.Embedding(len(EN), D)
+        self.embedding.weight.requires_grad_(train_embedding)     # mặc định là giữ cố định
+        self.attention = attention() if attention else None
+        self.out = nn.Linear(D, len(VI))
+
+    def forward(self, ids):
+        x = self.embedding(ids)
+        if self.use_positions:
+            x = x + positions(ids.shape[1], D)
+        if self.attention:
+            x = x + self.attention(x, ids == 0)
+        return self.out(x)
+```
+
+`use_positions` bật tắt vị trí, `attention` bật tắt hoặc thay lớp attention. Các trang sau chỉ đổi **hai công tắc này**.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Bật từng phần
+
+Attention cho mỗi từ nhìn **mọi từ trong câu**. Vị trí cho biết các từ đó đứng ở đâu.
+
+<TransformerVisual slide="attention-intuition" anchor />
+
+Ta train ba lần, lần lượt chỉ có vị trí, chỉ có attention, rồi có cả hai. Mỗi dòng là phần trăm câu test đúng mọi từ và một câu dịch thử.
+
+```python
+def train(lr=1e-2, **options):
+    # run train mô hình rồi chấm trên tập test
+    scores, model = run(lambda: WordTranslator(**options), steps=1200, lr=lr, seeds=1)
+    print(f"{scores[0]:5.1f}%  {translate_words(model, sentence)}")
+    return model
+
+train(attention=None)            # chỉ có vị trí
+train(use_positions=False)       # chỉ có attention
+full = train()                   # có cả hai
+```
+
+```text
+  0.0%  con gái thấy con đen chó và nó theo bà
+  0.0%  con gái thấy con đen chó và nó theo cô
+100.0%  cô gái thấy con đen chó và nó theo cô
+```
+
+Thiếu một trong hai thì **không câu nào đúng**, vì hai chữ "the" luôn nhận cùng một bản dịch.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Mỗi từ nhìn vào đâu
+
+Một từ như "it" cần tìm từ mà nó **thay thế**, còn chiều ngược lại thì không cần.
+
+<TransformerVisual slide="sa-problem-oneway" anchor />
+
+Ta đọc thẳng ma trận trọng số của mô hình vừa train. Với mỗi từ, code in ra **từ được nhìn nhiều nhất** và trọng số của nó.
+
+```python
+words = sentence.split()
+ids = torch.tensor([EN.encode(words)])
+full(ids)
+weights = full.attention.weights[0]      # hàng là từ đang nhìn, cột là từ được nhìn
+
+for i in (0, 3, 9):
+    j = weights[i].argmax()
+    print(f"{words[i]} (từ {i}) nhìn {words[j]} (từ {j}): {weights[i, j]:.2f}")
+
+print(f"girl nhìn her: {weights[1, 9]:.2f}")
+```
+
+```text
+the (từ 0) nhìn girl (từ 1): 0.98
+the (từ 3) nhìn dog (từ 5): 0.97
+her (từ 9) nhìn girl (từ 1): 0.95
+girl nhìn her: 0.00
+```
+
+Mỗi chữ "the" nhìn **danh từ của nó**, còn "her" nhìn "girl". Không ai dạy mô hình điều này, nó tự học từ các cặp câu.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Bỏ Q, K, V
+
+Nếu tính điểm thẳng từ X thì từ nào cũng **giống chính nó nhất**.
+
+<TransformerVisual slide="sa-problem-diag" anchor />
+
+Lớp dưới đây dùng thẳng X thay cho Q, K và V. Số cuối của output là trọng số trung bình **mỗi từ dành cho chính nó**.
+
+```python
+class WithoutQKV(SelfAttention):
+    def forward(self, x, is_pad):
+        scores = x @ x.transpose(1, 2) / math.sqrt(D)
+        scores = scores.masked_fill(is_pad[:, None], -math.inf)
+        self.weights = scores.softmax(dim=-1)
+        return self.weights @ x
+
+plain = train(lr=3e-2, attention=WithoutQKV)
+plain(ids)
+print(plain.attention.weights[0].diagonal().mean())   # phần mỗi từ dành cho chính nó
+```
+
+```text
+  0.0%  con gái thấy con đen chó và nó theo bà
+tensor(0.9326)
+```
+
+Mỗi từ dành khoảng **93%** trọng số cho chính nó, nên không câu nào đúng.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Khi embedding được học
+
+Ở trên embedding bị giữ cố định. Nếu cho **học cả embedding** thì mô hình không có Q, K, V cũng làm được bài này.
+
+```python
+train(lr=3e-2, attention=WithoutQKV, train_embedding=True)
+```
+
+```text
+100.0%  cô gái thấy con đen chó và nó theo cô
+```
+
+Bài toán ở đây nhỏ, nên embedding tự gánh được phần việc của Q, K và V. Kết quả này **không có nghĩa** là mô hình thật bỏ được chúng.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Bỏ phép chia cho căn của d
+
+Với vector 64 chiều, các điểm rất lớn. Softmax khi đó dồn gần hết trọng số vào **một từ duy nhất**.
+
+Trong output, dòng đầu và dòng thứ ba có phép chia, dòng thứ hai và dòng cuối thì không.
+
+```python
+class WithoutScale(SelfAttention):
+    def forward(self, x, is_pad):
+        scores = self.q(x) @ self.k(x).transpose(1, 2)        # không chia cho căn của D
+        scores = scores.masked_fill(is_pad[:, None], -math.inf)
+        self.weights = scores.softmax(dim=-1)
+        return self.weights @ self.v(x)
+
+for attention in (SelfAttention, WithoutScale):
+    torch.manual_seed(0)
+    model = WordTranslator(attention=attention)               # chưa train
+    model(ids)
+    largest = model.attention.weights[0].max(dim=-1).values.mean()
+    print(f"trọng số lớn nhất mỗi hàng: {largest:.2f}")
+
+for lr, attention in ((1e-2, SelfAttention), (3e-2, WithoutScale)):
+    scores, _ = run(lambda: WordTranslator(attention=attention), steps=1200, lr=lr)
+    print([round(s, 1) for s in scores])        # 5 lần train
+```
+
+```text
+trọng số lớn nhất mỗi hàng: 0.18
+trọng số lớn nhất mỗi hàng: 0.74
+[100.0, 100.0, 97.9, 100.0, 100.0]
+[67.8, 0.0, 0.0, 12.7, 0.0]
+```
+
+Trước khi train, trọng số lớn nhất đã là 0.74 thay vì 0.18, và trong 5 lần train thì **ba lần không đúng câu nào**. Cách có phép chia đúng gần hết ở cả 5 lần.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-self-attention-end" />
+
+Mỗi thanh là phần trăm câu test dịch đúng mọi từ, khi embedding được giữ cố định. Mô hình ở đây chỉ có **một lớp**. Lab sau xếp nhiều lớp lên nhau.
+
+</MdxPage>

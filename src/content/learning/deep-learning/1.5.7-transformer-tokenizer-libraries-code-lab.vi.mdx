@@ -1,0 +1,263 @@
+export const lessonMetadata = {
+  domainId: 'deep-learning',
+  id: 'transformer-tokenizer-libraries-code-lab',
+  locale: 'vi',
+  title: 'Lab thư viện Tokenizer',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Hai câu để thử',
+    'Train BPE',
+    'Train WordPiece',
+    'Train Unigram',
+    'Gặp chữ lạ',
+    'GPT-2 cắt theo byte',
+    'Ba đời tokenizer của OpenAI',
+    'Tokenizer của BERT',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'BPE',
+    'WordPiece',
+    'Unigram',
+    'tiktoken',
+    'SentencePiece',
+  ],
+  conceptIds: [
+    'tr-lab-tokenizer-libraries',
+    'tr-tll-data',
+    'tr-tll-bpe',
+    'tr-tll-wordpiece',
+    'tr-tll-unigram',
+    'tr-tll-unknown',
+    'tr-tll-byte',
+    'tr-tll-openai',
+    'tr-tll-bert',
+    'tr-tll-end',
+  ],
+  pageCount: 10,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-tokenizer-libraries" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Hai câu để thử
+
+Các tokenizer tự train trong lab này chỉ được xem **câu tiếng Anh** của ta. Câu tiếng Việt dùng để thử thứ chúng chưa từng gặp.
+
+<LabSetup parts="sentences" />
+
+```python
+corpus = [" ".join(english) for english, _, _ in make(4000, seed=0, tenses=True)]
+english = "the boy is looking for the black car but does not see it"
+vietnamese = "cậu bé đang tìm chiếc xe màu đen nhưng không thấy"
+
+print(corpus[0])
+print(len(english.split()), len(vietnamese.split()))     # số từ của hai câu
+```
+
+```text
+the fairy called the king
+13 11
+```
+
+Câu tiếng Anh có 13 từ, câu tiếng Việt có 11 chữ. Các trang sau đếm xem mỗi tokenizer cắt chúng thành **bao nhiêu token**.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Train BPE
+
+BPE bắt đầu từ ký tự rồi **gộp dần** cặp hay đứng cạnh nhau nhất.
+
+<TransformerVisual slide="tk-merge" anchor />
+
+Thư viện `tokenizers` làm việc đó cho tới khi từ vựng đủ 50 dòng.
+
+```python
+from tokenizers import Tokenizer, models, pre_tokenizers, trainers
+
+bpe = Tokenizer(models.BPE(unk_token="[UNK]"))
+bpe.pre_tokenizer = pre_tokenizers.Metaspace()           # ▁ đánh dấu đầu một từ
+trainer = trainers.BpeTrainer(vocab_size=50, special_tokens=["[UNK]"], show_progress=False)
+bpe.train_from_iterator(corpus, trainer)
+
+print(bpe.encode(english).tokens)
+```
+
+```text
+['▁the', '▁b', 'o', 'y', '▁is', '▁', 'l', 'o', 'o', 'k', 'ing', '▁f', 'o', 'r', '▁the', '▁b', 'l', 'a', 'c', 'k', '▁ca', 'r', '▁b', 'u', 't', '▁d', 'o', 'e', 's', '▁', 'n', 'o', 't', '▁s', 'e', 'e', '▁it']
+```
+
+"the" và "it" đã thành một token. Đuôi **"ing"** cũng được gộp, còn "look" vẫn là từng ký tự.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Train WordPiece
+
+BPE ở trên đánh dấu **đầu từ** bằng `▁`. WordPiece thì ngược lại, dấu `##` nghĩa là token này **dính vào token trước**.
+
+<TransformerVisual slide="tk-marks" anchor />
+
+```python
+wordpiece = Tokenizer(models.WordPiece(unk_token="[UNK]"))
+wordpiece.pre_tokenizer = pre_tokenizers.Whitespace()
+trainer = trainers.WordPieceTrainer(vocab_size=50, special_tokens=["[UNK]"],
+                                    show_progress=False)
+wordpiece.train_from_iterator(corpus, trainer)
+
+print(wordpiece.encode("the boy is looking").tokens)
+```
+
+```text
+['the', 'b', '##o', '##y', 'is', 'l', '##o', '##o', '##k', '##ing']
+```
+
+"boy" thành "b", "##o", "##y". Bỏ dấu `##` rồi nối lại thì được **từ ban đầu**.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Train Unigram
+
+Unigram đi từ một từ vựng lớn rồi **bỏ dần** các token ít có ích.
+
+<TransformerVisual slide="tk-unigram" anchor />
+
+SentencePiece là thư viện hay dùng cho Unigram.
+
+```python
+import io
+import sentencepiece as spm
+
+file = io.BytesIO()
+spm.SentencePieceTrainer.train(sentence_iterator=iter(corpus), model_writer=file,
+                               vocab_size=50, model_type="unigram", minloglevel=2)
+unigram = spm.SentencePieceProcessor(model_proto=file.getvalue())
+
+print(unigram.encode("the boy is looking", out_type=str))
+```
+
+```text
+['▁', 't', 'he', '▁boy', '▁i', 's', '▁', 'l', 'o', 'o', 'k', 'ing']
+```
+
+Cùng dữ liệu và cùng 50 dòng, mỗi thuật toán chọn **một bộ token khác nhau**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Gặp chữ lạ
+
+Ta thử "cậu bé". Các câu tiếng Anh lúc train không có các chữ cái tiếng Việt có dấu như "ậ" và "é", nên hai tokenizer vừa train **không có token nào** cho chúng.
+
+```python
+print(bpe.encode("cậu bé").tokens)
+print(wordpiece.encode("cậu bé").tokens)
+```
+
+```text
+['▁', 'c', '[UNK]', 'u', '▁b', '[UNK]']
+['[UNK]', '[UNK]']
+```
+
+BPE chỉ mất đúng ký tự lạ. WordPiece thì bỏ **cả từ**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## GPT-2 cắt theo byte
+
+GPT-2 chạy BPE trên **byte** nên không bao giờ gặp ký tự lạ.
+
+<TransformerVisual slide="tk-byte" anchor />
+
+Ta xem "cat" và "cậu" thành những byte nào.
+
+```python
+import tiktoken
+
+gpt2 = tiktoken.get_encoding("gpt2")
+for word in ("cat", "cậu"):
+    ids = gpt2.encode(word)
+    print(word, len(ids), [gpt2.decode_single_token_bytes(i).hex(" ") for i in ids])
+```
+
+```text
+cat 1 ['63 61 74']
+cậu 5 ['63', 'e1', 'ba', 'ad', '75']
+```
+
+"cậu" chỉ có 3 chữ nhưng tốn **5 token**, vì riêng chữ "ậ" đã là 3 byte rời nhau.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Ba đời tokenizer của OpenAI
+
+Cột đầu là **số dòng của từ vựng**, hai cột sau là số token của hai câu. Từ vựng lớn hơn, train trên nhiều ngôn ngữ hơn, thì tiếng Việt **bớt bị cắt vụn**.
+
+```python
+for name in ("gpt2", "cl100k_base", "o200k_base"):
+    tokenizer = tiktoken.get_encoding(name)
+    print(f"{name:12} {tokenizer.n_vocab:7} token, "
+          f"tiếng Anh {len(tokenizer.encode(english))}, "
+          f"tiếng Việt {len(tokenizer.encode(vietnamese))}")
+```
+
+```text
+gpt2           50257 token, tiếng Anh 13, tiếng Việt 40
+cl100k_base   100277 token, tiếng Anh 13, tiếng Việt 24
+o200k_base    200019 token, tiếng Anh 13, tiếng Việt 13
+```
+
+Cùng một câu tiếng Việt, số token giảm từ 40 xuống **13**. Câu tiếng Anh thì không đổi.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Tokenizer của BERT
+
+BERT dùng WordPiece. Dòng đầu là bản chỉ học tiếng Anh, dòng sau là bản nhiều ngôn ngữ. Bản uncased bỏ dấu và chuyển thành chữ thường. Bản multilingual **giữ nguyên dấu**.
+
+```python
+from transformers import AutoTokenizer
+
+for name in ("bert-base-uncased", "bert-base-multilingual-cased"):
+    print(AutoTokenizer.from_pretrained(name).tokenize("cậu bé đang tìm chiếc xe"))
+```
+
+```text
+['ca', '##u', 'be', 'đ', '##ang', 'tim', 'chi', '##ec', 'x', '##e']
+['cậu', 'bé', 'đang', 'tìm', 'chiếc', 'xe']
+```
+
+Bản uncased biến "cậu" thành "cau" và "bé" thành "be", nên **mất luôn nghĩa** của từ.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-tokenizer-libraries-end" />
+
+Mỗi thanh là số token của câu tiếng Việt 11 chữ. Ba tokenizer này ra đời lần lượt, từ vựng lớn dần, và cắt tiếng Việt **ít vụn dần**. Lab sau xem cách cắt ảnh hưởng tới bản dịch ra sao.
+
+</MdxPage>
