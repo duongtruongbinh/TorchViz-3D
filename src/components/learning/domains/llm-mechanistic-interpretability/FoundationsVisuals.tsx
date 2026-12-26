@@ -77,7 +77,7 @@ const ReverseFig = () => {
   return (
     <Fig h={236} label="Chương trình được biên dịch thành file chạy và có thể dịch ngược. Thuật toán của mô hình nằm trong trọng số sau khi train, Mechanistic Interpretability đi chiều ngược lại">
       {row(18, 'Mã nguồn', 'File chạy', 'biên dịch', 'dịch ngược', false)}
-      {row(144, 'Các bước mô hình làm', 'Trọng số', 'train', 'Mechanistic Interpretability', true)}
+      {row(144, 'Các bước mô hình làm', 'Trọng số', 'tự hình thành khi train', 'Mechanistic Interpretability', true)}
     </Fig>
   );
 };
@@ -100,23 +100,25 @@ const WHY_SLIDES = {
     ]} />
   )),
   'why-box': slide(<>Ta thấy câu đi vào và từ đi ra. Phần nào ở giữa đã <B>tìm ra cái tên</B> thì nhìn từ ngoài không biết được.</>, <BlackBox />),
-  'why-two-ways': slide(<>Hai mô hình có thể cùng trả lời đúng mà <B>làm theo hai cách</B>. Gặp một cái tên khác, chỉ một cách còn đúng.</>, (
-    <Table size={16} head={['Hai mô hình giả định', 'Câu có "Oliver Window"', 'Câu có "Oliver Bridge"']} rows={[
-      ['Chép từ đứng sau "Oliver" lần trước', 'Window', 'Bridge'],
+  'why-two-ways': slide(<>Ba cách làm dưới đây đều đoán ra "Window". Đổi tên thì loại được cách đầu, còn hai cách sau vẫn <B>trả lời giống nhau</B>.</>, (
+    <Table size={16} head={['Cách làm', 'Câu có "Oliver Window"', 'Câu có "Oliver Bridge"']} rows={[
       ['Luôn đoán "Window" sau "Oliver"', 'Window', <Wrong key="w">Window</Wrong>],
+      ['Tìm "Oliver" lần trước, chép từ đứng ngay sau', 'Window', 'Bridge'],
+      ['Tìm chữ "went", chép từ đứng ngay trước', 'Window', 'Bridge'],
+      ['GPT-2 thật', 'Window, 48.5%', 'Bridge, 54.7%'],
     ]} />
   )),
   'why-numbers': slide(<>Mở GPT-2 ra, ta chỉ gặp <B>124 triệu con số</B>. Đọc từng số một không cho biết mô hình làm gì.</>, <WeightsFig />),
   'why-reverse': slide(<><B>Mechanistic Interpretability</B> là việc dịch ngược các con số đó thành những bước mà con người đọc hiểu được.</>, <ReverseFig />),
-  'why-four': slide(<>Đây là một trong bốn hướng giải thích mô hình. Ba hướng kia dừng trước khi chỉ ra <B>từng bước tính</B>.</>, (
-    <Table size={16} head={['Hướng', 'Câu hỏi']} rows={[
-      ['Behavioral', 'Đổi input thì output đổi ra sao'],
-      ['Attributional', 'Từ nào trong input ảnh hưởng nhiều nhất'],
-      ['Concept-based', 'Mô hình có biểu diễn khái niệm này không'],
-      [<B key="m">Mechanistic</B>, 'Phần nào bên trong tính ra câu trả lời, qua những bước nào'],
+  'why-answer': slide(<>Từ chữ "Oliver" cuối, <B>head 7.10</B> (lớp 7, head 10, đếm từ 0) dành 96% chú ý cho hai chữ "Window". Nó có quyết định câu trả lời không thì chương 4 mới kiểm.</>, <AnswerFig />),
+  'why-four': slide(<>Bereska và Gavves (2024) chia các cách giải thích mô hình thành <B>bốn hướng</B>. Khóa này học hướng cuối, và gặp lại hướng Concept-based ở chương 6.</>, (
+    <Table size={16} head={['Hướng', 'Cách làm', 'Với câu "Oliver Window"']} rows={[
+      ['Behavioral', 'Đổi input rồi xem output, không mở mô hình', 'Đổi "Window" thành "Bridge" thì mô hình có đoán "Bridge" không'],
+      ['Attributional', 'Đo mức ảnh hưởng của từng từ trong input', 'Từ nào khiến mô hình đoán "Window"'],
+      ['Concept-based', 'Tìm một khái niệm trong các vector bên trong', 'Có vector nào cho biết "Oliver" là tên người không'],
+      [<B key="m">Mechanistic</B>, 'Tìm các phần bên trong và cách chúng nối với nhau', 'Head nào tìm ra "Window", head nào giúp nó'],
     ]} />
   )),
-  'why-answer': slide(<>Đây là một mảnh của lời giải. Khi đọc chữ "Oliver" cuối, <B>head 7.10</B> dành 96% chú ý cho hai chữ "Window". Tên này nghĩa là lớp 7, head 10, đếm từ 0.</>, <AnswerFig />),
   'why-roadmap': slide(<>Khóa học đi qua <B>tám câu hỏi</B>. Ba chương đầu dùng lại chính câu "Oliver Window".</>, (
     <Table head={['Chương', 'Câu hỏi']} rows={[
       ['1. Mở hộp đen', 'Bên trong mô hình có gì'],
@@ -139,22 +141,8 @@ const WHY_SLIDES = {
 
 // ── 1.2 Feature và circuit ──
 
-const LevelsFig = () => (
-  <Fig h={196} label="Bốn mức từ nhỏ đến lớn: trọng số, feature, circuit, hành vi, mỗi mức có một ví dụ">
-    {([['Trọng số', '−0.22', 'gray'], ['Feature', 'đây là tên người', 'blue'], ['Circuit', 'tìm và chép tên', 'blue'], ['Hành vi', 'đoán "Window"', 'gray']] as const).map(([t, ex, tone], i) => {
-      const h = 58 + i * 34;
-      return (
-        <g key={t}>
-          <Box x={12 + i * 222} y={164 - h} w={208} h={h} t={t} tone={tone} size={18} />
-          <T x={116 + i * 222} y={188} size={15.5} weight={600}>{ex}</T>
-        </g>
-      );
-    })}
-  </Fig>
-);
-
 const FeatureFig = () => (
-  <Fig h={150} label="Token dog có các feature động vật, thú nuôi, có bốn chân">
+  <Fig h={178} label="Token dog có các feature động vật, thú nuôi, có bốn chân">
     <Box x={150} y={52} w={150} h={46} t="dog" size={18} />
     <T x={225} y={122} size={15} weight={500} color={MUTED}>con chó</T>
     {['là động vật', 'là thú nuôi', 'có bốn chân'].map((t, i) => (
@@ -163,25 +151,30 @@ const FeatureFig = () => (
         <Box x={470} y={6 + i * 48} w={240} h={42} t={t} tone="blue" size={16} />
       </g>
     ))}
+    <Note y={172}>Ví dụ của Rai và cộng sự, 2024</Note>
   </Fig>
 );
 
-// Illustrative 2D activations: x is "thực phẩm", y is "động vật"
-const O = [330, 262] as const;
+// Illustrative 2D activations. The two features are oblique on purpose: a feature is a direction, not one of the coordinates
+const O = [450, 256] as const;
 const U = 74;
 const at = (x: number, y: number) => [O[0] + x * U, O[1] - y * U] as const;
-const WORDS2D = [['chó', 0.5, 2.7], ['mèo', 1.1, 2.4], ['cà rốt', 2.8, 0.4], ['bánh mì', 2.6, 1]] as const;
+const WORDS2D = [['chó', -0.94, 2.24], ['mèo', -0.06, 2.51], ['cà rốt', 2.24, 1.75], ['bánh mì', 1.76, 2.17]] as const;
 
 const DirectionFig = () => (
-  <Fig h={306} label="Mỗi từ là một điểm. Đi theo hướng động vật gặp chó và mèo, đi theo hướng thực phẩm gặp cà rốt và bánh mì">
-    <Arrow pts={[O, at(0, 3.2)]} color={TONES.green.stroke} width={3.4} />
-    <Arrow pts={[O, at(3.6, 0)]} color={TONES.orange.stroke} width={3.4} />
-    <T x={O[0] - 14} y={O[1] - 200} size={16} weight={800} anchor="end" color={TONES.green.text}>hướng "động vật"</T>
-    <T x={at(3.6, 0)[0] + 10} y={O[1] + 6} size={16} weight={800} anchor="start" color={TONES.orange.text}>hướng "thực phẩm"</T>
+  <Fig h={306} label="Mỗi từ là một điểm. Đi theo hướng động vật gặp chó và mèo, đi theo hướng thực phẩm gặp cà rốt và bánh mì. Hai hướng này không trùng với trục nào">
+    <Arrow pts={[at(-3.4, 0), at(4.2, 0)]} width={1.6} />
+    <Arrow pts={[O, at(0, 3.2)]} width={1.6} />
+    <T x={at(4.2, 0)[0] + 10} y={O[1] + 5} size={15} weight={500} anchor="start" color={MUTED}>số thứ nhất</T>
+    <T x={O[0] + 12} y={at(0, 3.2)[1] + 8} size={15} weight={500} anchor="start" color={MUTED}>số thứ hai</T>
+    <Arrow pts={[O, at(-1.6, 2.77)]} color={TONES.green.stroke} width={3.6} />
+    <Arrow pts={[O, at(3.3, 1.89)]} color={TONES.orange.stroke} width={3.6} />
+    <T x={at(-1.6, 2.77)[0] - 12} y={at(-1.6, 2.77)[1] + 8} size={16} weight={800} anchor="end" color={TONES.green.text}>hướng "động vật"</T>
+    <T x={at(3.3, 1.89)[0] + 12} y={at(3.3, 1.89)[1] + 6} size={16} weight={800} anchor="start" color={TONES.orange.text}>hướng "thực phẩm"</T>
     {WORDS2D.map(([t, x, y]) => (
       <g key={t}>
         <circle cx={at(x, y)[0]} cy={at(x, y)[1]} r={7} fill={DEEP_BLUE} />
-        <T x={at(x, y)[0] + 14} y={at(x, y)[1] + 6} size={16} anchor="start">{t}</T>
+        <T x={at(x, y)[0] + 12} y={at(x, y)[1] - 6} size={16} anchor="start">{t}</T>
       </g>
     ))}
     <Note y={298}>Hình hai chiều chỉ để minh họa, activation của GPT-2 có 768 chiều</Note>
@@ -194,7 +187,7 @@ const MeasureFig = () => {
       <Box x={20} y={y} w={104} h={46} t={word} size={17} />
       <Vec x={150} y={y} v={v} tone="gray" />
       <T x={352} y={y + 30} size={20}>·</T>
-      <Vec x={376} y={y} v={['0', '1', '0']} tone="green" />
+      <Vec x={376} y={y} v={['1', '1', '−1']} tone="green" />
       <T x={578} y={y + 29} size={16} anchor="start" color={MUTED}>{sum}</T>
       <Box x={796} y={y} w={84} h={46} t={total} tone={on ? 'green' : 'gray'} size={19} />
     </g>
@@ -203,15 +196,15 @@ const MeasureFig = () => {
     <Fig h={196} label="Activation của chó nhân vô hướng với hướng động vật ra 3, của cà rốt ra 0">
       <T x={238} y={18} size={15} color={MUTED}>activation</T>
       <T x={464} y={18} size={15} color={TONES.green.text}>hướng "động vật"</T>
-      {row(30, 'chó', ['1', '3', '2'], '1×0 + 3×1 + 2×0 =', '3', true)}
-      {row(100, 'cà rốt', ['4', '0', '1'], '4×0 + 0×1 + 1×0 =', '0', false)}
+      {row(30, 'chó', ['1', '3', '1'], '1×1 + 3×1 + 1×(−1) =', '3', true)}
+      {row(100, 'cà rốt', ['1', '1', '2'], '1×1 + 1×1 + 2×(−1) =', '0', false)}
       <Note y={186}>{ILLUSTRATIVE}</Note>
     </Fig>
   );
 };
 
 const CarFig = () => (
-  <Fig h={246} label="Neuron cửa kính ở phía trên và neuron bánh xe ở phía dưới nối vào neuron ô tô">
+  <Fig h={266} label="Neuron cửa kính ở phía trên và neuron bánh xe ở phía dưới nối vào neuron ô tô">
     <g>
       <rect x={90} y={20} width={210} height={84} rx={16} fill={TONES.sky.fill} />
       <path d="M 148 84 L 166 42 H 224 L 242 84 z M 195 42 V 84" fill="#FFFFFF" stroke={TONES.sky.text} strokeWidth="3.5" strokeLinejoin="round" />
@@ -230,33 +223,39 @@ const CarFig = () => (
       {[644, 740].map((x) => <circle key={x} cx={x} cy={144} r={15} fill="#475569" stroke="#FFFFFF" strokeWidth="4" />)}
       <T x={692} y={212} size={17} weight={800}>ô tô</T>
     </g>
+    <Note y={258}>Ví dụ của Olah và cộng sự, 2020</Note>
   </Fig>
 );
 
-/** The two heads of the running example. Attention numbers are measured, the wire between them is proved in chapter 3. */
+/** Two heads of the running example. The attention numbers are measured, the link between them is only a hypothesis here. */
 const TwoHeadsFig = () => (
-  <Fig h={330} label="Head 4.11 ở chữ Window ghi rằng từ trước là Oliver. Head 7.10 ở chữ Oliver cuối tìm ghi chú đó và chép Window">
+  <Fig h={330} label="Từ chữ Window thứ hai, head 4.11 nhìn Oliver đứng ngay trước. Từ chữ Oliver cuối, head 7.10 nhìn Window">
     <SentenceRow y={114} tones={{ 9: 'orange', 10: 'green', 15: 'blue' }} fade />
     <path d={`M ${tokenX(10)} 110 C ${tokenX(10)} 76 ${tokenX(9)} 76 ${tokenX(9)} 100`} fill="none" stroke={TONES.orange.stroke} strokeWidth={3} />
     <Arrow pts={[[tokenX(9), 96], [tokenX(9), 111]]} color={TONES.orange.stroke} width={3} />
-    <Box x={246} y={8} w={420} h={56} t="Head 4.11 nhìn từ đứng ngay trước" sub={'ở "Window" nó ghi lại là trước đó có "Oliver"'} tone="orange" size={16} />
+    <Box x={246} y={8} w={420} h={56} t="Head 4.11 nhìn từ đứng ngay trước" sub={'từ "Window" nó nhìn "Oliver", 1.00'} tone="orange" size={16} />
     <path d={`M ${tokenX(15)} 152 C ${tokenX(15)} 220 ${tokenX(10)} 220 ${tokenX(10)} 166`} fill="none" stroke={DEEP_BLUE} strokeWidth={3} />
     <Arrow pts={[[tokenX(10), 170], [tokenX(10), 152]]} color={DEEP_BLUE} width={3} />
-    <Box x={400} y={226} w={420} h={56} t="Head 7.10 tìm từ có ghi chú đó" sub={'rồi chép "Window" sang làm từ kế tiếp'} tone="blue" size={16} />
-    <Note y={320}>Chương 3 sẽ kiểm chứng rằng hai head này thật sự nối với nhau</Note>
+    <Box x={400} y={226} w={420} h={56} t={'Head 7.10 nhìn từ đứng sau "Oliver"'} sub={'0.80 ở "Window" này, 0.16 ở "Window" đầu tiên'} tone="blue" size={16} />
+    <Note y={320}>Giả thuyết là 4.11 ghi lại từ đứng trước và 7.10 tìm ghi chú đó, chương 3 sẽ kiểm chứng</Note>
   </Fig>
 );
 
 const CONCEPT_SLIDES = {
-  'fc-levels': slide(<>Không ai đọc hiểu nổi 124 triệu con số. Ta gom chúng thành hai đơn vị có nghĩa là <B>feature</B> và <B>circuit</B>.</>, <LevelsFig />),
+  'fc-levels': slide(<>Không ai đọc hiểu nổi 124 triệu con số. Người ta mô tả mô hình bằng hai đơn vị lớn hơn là <B>feature</B> và <B>circuit</B>.</>, (
+    <Table size={16} head={['Câu hỏi', 'Đơn vị', 'Ví dụ trả lời']} rows={[
+      ['Mô hình biết gì về chữ "Oliver"', 'Feature', 'Đây là tên người'],
+      ['Mô hình làm thế nào để ra "Window"', 'Circuit', 'Một head ghi lại từ đứng trước, một head khác đọc ghi chú đó'],
+    ]} />
+  )),
   'fc-feature': slide(<><B>Feature</B> là một tính chất của input mà mô hình ghi lại bên trong và con người hiểu được.</>, <FeatureFig />),
   'fc-direction': slide(<>Khi đọc một từ, mô hình tạo ra một vector gọi là <B>activation</B>. Người ta cho rằng mỗi feature ứng với <B>một hướng</B> trong không gian của các vector này.</>, <DirectionFig />),
   'fc-measure': slide(<>Muốn biết một từ mang feature nhiều hay ít, ta lấy <B>tích vô hướng</B> của activation với hướng đó.</>, <MeasureFig />),
   'fc-car': slide(<>Nhiều feature nối với nhau để làm một việc thì tạo thành <B>circuit</B>. Trong mô hình ảnh InceptionV1, feature cửa kính và bánh xe ghép thành ô tô.</>, <CarFig />),
-  'fc-heads': slide(<>Trong mô hình ngôn ngữ, mỗi nút của circuit thường là <B>cả một head</B>. Circuit đoán ra "Window" cần ít nhất hai head.</>, <TwoHeadsFig />),
-  'fc-universal': slide(<>Cùng một circuit có thể xuất hiện ở nhiều mô hình. Hai loại head vừa rồi có cả trong GPT-2 lẫn <B>Qwen2.5</B>, một mô hình ra đời sau 5 năm.</>, (
+  'fc-heads': slide(<>Trong mô hình ngôn ngữ, một nút của circuit thường là <B>cả một attention head</B>. Hai head dưới đây có thể nối với nhau thành một circuit.</>, <TwoHeadsFig />),
+  'fc-universal': slide(<>Hai loại head vừa rồi có cả trong GPT-2 lẫn <B>Qwen2.5</B>, một mô hình ra đời sau 5 năm.</>, (
     <div>
-      <Table size={16} head={['Đo trên', 'GPT-2 small, 2019', 'Qwen2.5-0.5B, 2024']} rows={[
+      <Table size={16} head={['Đo trên', 'GPT-2 small, 2019', 'Qwen2.5-0.5B-Instruct, 2024']} rows={[
         ['Tổng số head', '144', '336'],
         ['Head nhìn từ đứng trước', '3', '8'],
         ['Head tìm và chép', '5', '12'],
@@ -265,10 +264,10 @@ const CONCEPT_SLIDES = {
     </div>
   )),
   'fc-hypotheses': slide(<>Ba ý vừa học đều là <B>giả thuyết</B>. Chúng đúng trong nhiều trường hợp nhưng chưa phải luôn luôn.</>, (
-    <Table size={16} head={['Giả thuyết', 'Điều chưa chắc']} rows={[
-      ['Mỗi feature là một hướng', 'Có feature cần nhiều chiều, như các ngày trong tuần xếp thành vòng tròn'],
-      ['Feature nối lại thành circuit', 'Năm 2025, cách lần circuit của Anthropic mới giải thích thỏa đáng khoảng một phần tư số câu họ thử'],
-      ['Các mô hình có circuit giống nhau', 'Kết quả hiện còn trái ngược nhau giữa các nghiên cứu'],
+    <Table size={16} head={['Giả thuyết', 'Điều chưa chắc', 'Nguồn']} rows={[
+      ['Mỗi feature là một hướng', 'Có feature cần nhiều chiều, như các ngày trong tuần xếp thành vòng tròn', 'Engels, 2024'],
+      ['Feature nối lại thành circuit', 'Cách lần circuit của Anthropic mới giải thích thỏa đáng khoảng một phần tư số câu họ thử', 'Lindsey, 2025'],
+      ['Các mô hình có circuit giống nhau', 'Nhiều mô hình có cùng loại head, nhưng cũng có mô hình train lại thì ra circuit khác', 'Rai, 2024'],
     ]} />
   )),
   'fc-sources': slide(<>Các nguồn dùng trong bài này.</>, <Sources items={[
@@ -277,17 +276,18 @@ const CONCEPT_SLIDES = {
     ['Olsson và cộng sự, 2022', 'In-context Learning and Induction Heads'],
     ['Lindsey và cộng sự, 2025', 'On the Biology of a Large Language Model'],
     ['Engels và cộng sự, 2024', 'Not All Language Model Features Are One-Dimensionally Linear'],
+    ['Qwen, 2024', 'Qwen2.5 Technical Report'],
   ]} />),
 };
 
 // ── 1.3 Residual stream là kênh chung ──
 
 const ReadWriteFig = () => (
-  <Fig h={250} label="Vector 2, trừ 1, 0, 1. Attention cộng thêm 3 vào số thứ ba, MLP cộng 1 vào số đầu và trừ 2 ở số cuối">
-    {([[10, ['2', '−1', '0', '1']], [338, ['2', '−1', '3', '1']], [666, ['3', '−1', '3', '−1']]] as const).map(([x, v], i) => (
-      <Vec key={x} x={x} y={166} v={v} tone="sky" pitch={54} focus={i === 1 ? [2] : i === 2 ? [0, 3] : undefined} />
+  <Fig h={250} label="Vector 2, trừ 1, 0, 1 cộng phần của Attention ra 3, 0, 3, trừ 1, cộng tiếp phần của MLP ra 2, 2, 4, 0">
+    {([[10, ['2', '−1', '0', '1']], [338, ['3', '0', '3', '−1']], [666, ['2', '2', '4', '0']]] as const).map(([x, v]) => (
+      <Vec key={x} x={x} y={166} v={v} tone="sky" pitch={54} />
     ))}
-    {([[236, 'Attention', 'green', ['0', '0', '3', '0']], [564, 'MLP', 'orange', ['1', '0', '0', '−2']]] as const).map(([x, t, tone, v]) => (
+    {([[236, 'Attention', 'green', ['1', '1', '3', '−2']], [564, 'MLP', 'orange', ['−1', '2', '1', '1']]] as const).map(([x, t, tone, v]) => (
       <g key={t}>
         <Arrow pts={[[x - 82, 162], [x - 82, 34], [x - 60, 34]]} width={2} />
         <Box x={x - 56} y={10} w={168} h={48} t={t} tone={tone} size={16} />
@@ -319,51 +319,67 @@ const SumFig = () => (
   </Fig>
 );
 
-const HeadSizeFig = () => (
-  <Fig h={226} label="Head đọc 64 số từ 768 số của residual stream, rồi ghi trở lại">
-    <rect x={20} y={164} width={860} height={34} rx={12} fill={TONES.sky.fill} stroke={DEEP_BLUE} strokeWidth={2} />
-    <T x={450} y={187} size={16} weight={800} color={DEEP_BLUE}>residual stream, 768 số</T>
-    <Arrow pts={[[270, 160], [270, 116]]} width={2.4} />
-    <T x={256} y={144} anchor="end" size={16}>đọc</T>
-    <Arrow pts={[[630, 116], [630, 160]]} color={TONES.green.stroke} width={3} />
-    <T x={646} y={144} anchor="start" size={16} color={TONES.green.text}>ghi</T>
-    <Box x={234} y={74} w={72} h={38} t="64 số" tone="green" size={15} />
-    <Arrow pts={[[310, 93], [360, 93]]} />
-    <Box x={364} y={64} w={172} h={58} t="Một head" tone="green" size={18} strong />
-    <Arrow pts={[[540, 93], [590, 93]]} />
-    <Box x={594} y={74} w={72} h={38} t="64 số" tone="green" size={15} />
-    <T x={450} y={34} size={16} weight={600} color={MUTED}>768 / 12 head = 64</T>
+/** What the last token starts with, and what it still needs from another token. */
+const OtherTokenFig = () => (
+  <Fig h={250} label="Vector của chữ Oliver cuối lúc đầu chỉ chứa thông tin về chính nó. Điều nó cần biết nằm ở chữ Window phía trước">
+    <SentenceRow y={104} tones={{ 10: 'green', 15: 'blue' }} fade />
+    <path d={`M ${tokenX(10)} 100 C ${tokenX(10)} 30 ${tokenX(15)} 30 ${tokenX(15)} 86`} fill="none" stroke={TONES.green.stroke} strokeWidth={3} strokeDasharray="7 6" />
+    <Arrow pts={[[tokenX(15), 86], [tokenX(15), 101]]} color={TONES.green.stroke} width={3} />
+    <T x={(tokenX(10) + tokenX(15)) / 2} y={36} size={16} color={TONES.green.text}>phải có đường chuyển sang</T>
+    <Box x={300} y={172} w={270} h={60} t={'Nằm ở "Window"'} sub={'từ này đứng sau "Oliver"'} tone="green" size={16} />
+    <Down x={tokenX(10)} y1={168} y2={142} color={TONES.green.stroke} />
+    <Box x={626} y={172} w={264} h={60} t={'Có sẵn ở "Oliver" cuối'} sub={'đây là chữ "Oliver"'} tone="blue" size={16} />
+    <Down x={tokenX(15)} y1={168} y2={142} color={DEEP_BLUE} />
+  </Fig>
+);
+
+/** One residual stream per token, drawn as horizontal lanes. `y` of each lane is LANES[i][1]. */
+const LANES = [['Oliver', 40], ['Window', 114], ['Oliver', 188]] as const;
+const Lanes = () => LANES.map(([t, y], i) => (
+  <g key={i}>
+    <Box x={16} y={y - 18} w={88} h={36} t={t} tone={i === 2 ? 'blue' : 'plain'} />
+    <Arrow pts={[[108, y], [884, y]]} color={DEEP_BLUE} width={5} />
+  </g>
+));
+
+const LanesFig = () => (
+  <Fig h={232} label="Ba token có ba residual stream riêng. MLP đọc và ghi trên cùng một kênh, attention chuyển thông tin từ kênh của Window sang kênh của Oliver cuối">
+    <Lanes />
+    <Arrow pts={[[300, 109], [300, 84], [326, 84]]} width={2.2} />
+    <Box x={328} y={64} w={86} h={36} t="MLP" tone="orange" />
+    <Arrow pts={[[416, 84], [442, 84], [442, 105]]} color={TONES.orange.stroke} width={2.8} />
+    <Arrow pts={[[650, 117], [650, 180]]} color={TONES.green.stroke} width={4} />
+    <T x={666} y={156} anchor="start" size={16} weight={800} color={TONES.green.text}>Attention</T>
   </Fig>
 );
 
 const FarFig = () => {
-  const x = (l: number) => 72 + l * 69;
+  const x = (l: number) => 180 + (l - 3) * 150;
+  const [oliver, window, last] = [LANES[0][1], LANES[1][1], LANES[2][1]];
   return (
-    <Fig h={226} label="Head 4.11 ghi vào residual stream ở lớp 4, các head ở lớp 5, 6 và 7 đọc lại">
-      <Arrow pts={[[24, 160], [888, 160]]} color={DEEP_BLUE} width={6} />
-      {Array.from({ length: 12 }).map((_, l) => <T key={l} x={x(l)} y={198} size={15} color={l >= 4 && l <= 7 ? DARK_INK : MUTED} weight={l >= 4 && l <= 7 ? 800 : 500}>{`Lớp ${l}`}</T>)}
-      <Box x={x(4) - 50} y={24} w={72} h={44} t="4.11" tone="orange" size={16} />
-      <Arrow pts={[[x(4) - 14, 72], [x(4) - 14, 154]]} color={TONES.orange.stroke} width={3.4} />
-      <T x={x(4) - 26} y={118} anchor="end" size={16} color={TONES.orange.text}>ghi</T>
-      {([['5.5', 5], ['6.9', 6], ['7.10', 7]] as const).map(([t, l]) => (
-        <g key={t}>
-          <Box x={x(l) - 32} y={24} w={64} h={44} t={t} tone="blue" size={16} />
-          <Arrow pts={[[x(l), 154], [x(l), 72]]} color={TONES.sky.stroke} width={2.4} />
-        </g>
-      ))}
-      <T x={x(7) + 16} y={118} anchor="start" size={16} color={DEEP_BLUE}>đọc</T>
+    <Fig h={246} label="Ở lớp 4, head 4.11 chuyển thông tin từ kênh của Oliver sang kênh của Window. Thông tin nằm lại đó tới lớp 7, nơi head 7.10 đọc và chuyển sang kênh của Oliver cuối">
+      <Lanes />
+      <path d={`M ${x(4)} ${window} H ${x(7)}`} stroke={TONES.orange.stroke} strokeWidth={9} />
+      <Arrow pts={[[x(4), oliver + 3], [x(4), window - 7]]} color={TONES.orange.stroke} width={4} />
+      <T x={x(4) + 14} y={83} anchor="start" size={16} weight={800} color={TONES.orange.text}>head 4.11 ghi</T>
+      <Arrow pts={[[x(7), window + 5], [x(7), last - 5]]} color={TONES.green.stroke} width={4} />
+      <T x={x(7) - 14} y={157} anchor="end" size={16} weight={800} color={TONES.green.text}>head 7.10 đọc</T>
+      {[4, 5, 6, 7].map((l) => <T key={l} x={x(l)} y={232} size={15} weight={600} color={MUTED}>{`Lớp ${l}`}</T>)}
     </Fig>
   );
 };
 
-const CrowdedFig = () => (
-  <Fig h={172} label="Residual stream có 768 chiều, còn các khối MLP có tổng cộng 36 864 neuron, gấp 48 lần">
-    <T x={20} y={24} anchor="start" size={16}>Residual stream</T>
-    <rect x={20} y={34} width={860 / 48} height={34} rx={6} fill={DEEP_BLUE} />
-    <T x={50} y={57} anchor="start" size={16} weight={800} color={DEEP_BLUE}>768 chiều</T>
-    <T x={20} y={108} anchor="start" size={16}>Neuron của 12 khối MLP</T>
-    <rect x={20} y={118} width={860} height={34} rx={8} fill={TONES.orange.stroke} opacity={0.7} />
-    <T x={450} y={141} size={16} weight={800}>12 × 3 072 = 36 864 neuron</T>
+/** Parts of the score of "Window" at the last token, measured in lab 1.4. */
+const ScoreFig = () => (
+  <Fig h={150} label="Điểm của Window bằng embedding trừ 0.1, cộng 12 attention 13.9, cộng 12 MLP 1.8, cộng hằng số 0.4, ra 16.0">
+    {([['Embedding', '−0.1', 'pink', 14], ['12 Attention', '13.9', 'green', 196], ['12 MLP', '1.8', 'orange', 378], ['Hằng số', '0.4', 'gray', 560], ['Điểm của "Window"', '16.0', 'blue', 740]] as const).map(([t, v, tone, x], i) => (
+      <g key={t}>
+        {i > 0 && <T x={x - 18} y={48} size={24}>{i === 4 ? '=' : '+'}</T>}
+        <Box x={x} y={12} w={146} h={56} t={v} tone={tone} size={22} />
+        <T x={x + 73} y={92} size={15.5} weight={600}>{t}</T>
+      </g>
+    ))}
+    <Note y={132}>Hằng số do Layer Norm cuối cộng vào. Điểm được so với điểm trung bình của mọi từ</Note>
   </Fig>
 );
 
@@ -403,33 +419,34 @@ const CreditFig = () => {
 };
 
 const NormFig = () => (
-  <Fig h={176} label="Residual stream đi qua Layer Norm trước khi vào Attention, kết quả cộng trở lại stream">
-    <Arrow pts={[[30, 146], [870, 146]]} color={DEEP_BLUE} width={6} />
-    <Arrow pts={[[190, 140], [190, 54], [262, 54]]} width={2.4} />
-    <Box x={266} y={28} w={160} h={52} t="Layer Norm" tone="amber" size={16.5} strong />
-    <Arrow pts={[[430, 54], [496, 54]]} width={2.4} />
-    <Box x={500} y={28} w={160} h={52} t="Attention" tone="green" size={16.5} />
-    <Arrow pts={[[664, 54], [730, 54], [730, 133]]} color={TONES.green.stroke} width={3} />
-    <Plus x={730} y={146} />
+  <Fig h={124} label="Vector cuối đi qua Layer Norm, được chia cho 16.79, rồi vào Unembedding để ra điểm của từng từ">
+    <Box x={14} y={22} w={170} h={60} t="Vector cuối" tone="sky" size={17} />
+    <Arrow pts={[[188, 52], [228, 52]]} />
+    <Box x={232} y={22} w={238} h={60} t="Layer Norm" sub="chia cho 16.79" tone="amber" size={17} strong />
+    <Arrow pts={[[474, 52], [510, 52]]} />
+    <Box x={514} y={22} w={150} h={60} t="Unembedding" tone="violet" size={17} />
+    <Arrow pts={[[668, 52], [720, 52]]} />
+    <Box x={724} y={22} w={162} h={60} t="Điểm của mỗi từ" tone="plain" size={16} />
+    <Note y={114}>16.79 là số đo được ở câu "Oliver Window"</Note>
   </Fig>
 );
 
 const RESIDUAL_SLIDES = {
+  'rc-other-token': slide(<>Lúc đầu, vector của chữ "Oliver" cuối chỉ cho biết <B>đây là chữ "Oliver"</B>. Muốn đoán "Window", nó phải nhận được thông tin từ một token khác.</>, <OtherTokenFig />),
   'rc-map': slide(<>Đây là <B>GPT-2 small</B>, mô hình ta mổ xẻ suốt khóa. Nó có 12 lớp, mỗi lớp gồm 12 attention head và một khối MLP.</>, <GptMap />),
   'rc-stream': slide(<>Mỗi token có một vector <B>768 số</B> chạy thẳng từ đầu đến cuối mô hình, gọi là <B>residual stream</B>.</>, <GptMap on={['stream']} />),
-  'rc-read-write': slide(<>Mỗi khối <B>đọc</B> vector hiện tại, tính ra một vector mới rồi <B>cộng</B> vào. Những số nó không đụng tới vẫn giữ nguyên.</>, <ReadWriteFig />),
-  'rc-sum': slide(<>Vì mọi khối chỉ cộng thêm, vector cuối cùng là <B>tổng của 25 phần</B>. Ta biết chính xác phần nào do khối nào ghi.</>, <SumFig />),
-  'rc-formula': slide(<>Viết thành công thức, với x là vector của token và mỗi lớp <B>ghi hai lần</B>.</>, (
+  'rc-read-write': slide(<>Mỗi khối <B>đọc</B> vector hiện tại, tính ra một vector mới rồi <B>cộng</B> vào. Vector cũ không bị thay, nó chỉ được cộng thêm.</>, <ReadWriteFig />),
+  'rc-lanes': slide(<>Mỗi token có một residual stream <B>riêng</B>. MLP chỉ làm việc trong kênh của một token, còn <B>attention</B> lấy thông tin từ kênh này ghi sang kênh khác.</>, <LanesFig />),
+  'rc-far': slide(<>Thông tin đã ghi nằm lại trong kênh cho tới khi có khối khác xóa. Vì vậy thứ head 4.11 ghi ở lớp 4 vẫn còn đó để head 7.10 ở lớp 7 <B>có thể đọc</B>.</>, <FarFig />),
+  'rc-sum': slide(<>Vì mọi khối chỉ cộng thêm, vector cuối cùng là <B>tổng của 25 phần</B>. Ta biết chính xác phần nào do khối nào ghi.</>, (
     <div className="space-y-6">
+      <SumFig />
       <Formula tex="x_{\text{cuối}} = x_{\text{embedding}} + \sum_{l=0}^{11} \left( \text{attention}_l + \text{mlp}_l \right)" />
-      <GptMap on={['embedding', 'attention', 'mlp']} />
     </div>
   )),
-  'rc-head-size': slide(<>Một head chỉ làm việc với <B>64 số</B>, nhỏ hơn residual stream 12 lần. Vì vậy mỗi head chỉ đọc và ghi trong một phần nhỏ của kênh chung.</>, <HeadSizeFig />),
-  'rc-far': slide(<>Thông tin đã ghi sẽ ở lại cho đến khi có khối khác xóa. Nhờ vậy một head ở lớp 4 có thể <B>gửi tin</B> cho các head ở những lớp sau.</>, <FarFig />),
-  'rc-crowded': slide(<>Kênh chung <B>rất chật</B>. Số neuron của GPT-2 nhiều gấp 48 lần số chiều của residual stream, nên nhiều thông tin phải nằm chồng lên nhau.</>, <CrowdedFig />),
+  'rc-norm': slide(<>Trước khi tính điểm các từ, vector cuối đi qua <B>Layer Norm</B> và bị chia cho một số. Cả 25 phần cùng chia cho số đó nên vẫn cộng lại được.</>, <NormFig />),
+  'rc-score': slide(<>Mỗi từ trong từ điển có một hướng riêng, và <B>điểm</B> của từ là tích vô hướng của vector cuối với hướng đó. Vector cuối là một tổng, nên điểm cũng là một tổng.</>, <ScoreFig />),
   'rc-credit': slide(<>Nhờ phép cộng, ta <B>chia được công</B> cho từng khối. Đây là mức mỗi khối đẩy điểm của "Window" lên ở câu "Oliver Window", đo trên GPT-2.</>, <CreditFig />),
-  'rc-norm': slide(<>Hình đơn giản này bỏ qua một bước. Trước khi đọc, mỗi khối đưa vector qua <B>Layer Norm</B>, nên khi chia công ta phải tính cả hệ số chia của bước đó.</>, <NormFig />),
   'rc-sources': slide(<>Các số về GPT-2 được đo ở lab kế tiếp. Cách nhìn residual stream lấy từ các nguồn sau.</>, <Sources items={[
     ['Elhage và cộng sự, 2021', 'A Mathematical Framework for Transformer Circuits. Bài này gọi residual stream là kênh liên lạc'],
     ['Radford và cộng sự, 2019', 'Language Models are Unsupervised Multitask Learners, bài giới thiệu GPT-2'],
@@ -449,7 +466,12 @@ const LAB_SLIDES = {
       ]} />
     </div>
   )),
-  'lab-activations-end': slide(<>Các lớp đầu hầu như không đẩy trực tiếp chữ "Window". Điều đó <B>chưa có nghĩa</B> là chúng vô ích, vì chúng có thể đã ghi thông tin cho các lớp sau đọc.</>, <CreditFig />),
+  'lab-activations-end': slide(<>Lab này mới chỉ <B>quan sát</B> GPT-2. Muốn biết phần nào thật sự cần thì phải tắt nó đi, chương 4 sẽ làm việc đó.</>, (
+    <Table size={16} head={['Đã thấy', 'Chưa biết']} rows={[
+      ['Head 7.10 nhìn vào hai chữ "Window"', 'Tắt nó đi thì GPT-2 còn đoán đúng không'],
+      ['Các lớp 0 đến 5 gần như không đẩy trực tiếp "Window"', 'Chúng có ghi thông tin cho các lớp sau không'],
+    ]} />
+  )),
 };
 
 export const FOUNDATION_SLIDES = { ...WHY_SLIDES, ...CONCEPT_SLIDES, ...RESIDUAL_SLIDES, ...LAB_SLIDES };

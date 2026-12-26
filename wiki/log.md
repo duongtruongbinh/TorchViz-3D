@@ -7,7 +7,9 @@ no `type` frontmatter required.)
   eight chapters and 42 lessons, theory interleaved with labs on GPT-2 small. The
   four lessons of chapter 1 are written, the rest are placeholders. Figures live in
   `domains/llm-mechanistic-interpretability/` and reuse the Transformer `kit.tsx`;
-  `GptMap.tsx` is the anchor figure of the course. Record:
+  `GptMap.tsx` is the anchor figure of the course. Chapter 1 was then revised: one
+  residual stream per token, a word's score as a sum, and no claim that a single
+  head is needed for the answer. Record:
   [docs/plans/2026-12-26-llm-mechanistic-interpretability-course.md](../docs/plans/2026-12-26-llm-mechanistic-interpretability-course.md).
 - **2026-12-26 — Weight Tying is its own lesson.** Lesson 1.5.37 `weight-tying` takes
   the shared-matrix slides out of the real-model lesson and adds a worked score

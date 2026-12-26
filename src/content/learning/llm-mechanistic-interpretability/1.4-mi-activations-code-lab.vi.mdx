@@ -176,29 +176,28 @@ Hook lấy những gì một khối ghi ra. Muốn biết head **đọc từ tok
 <MechInterpVisual slide="why-answer" anchor />
 
 ```python
-def looks_at(layer, head, position=-1):
+def looks_at(layer, head, position):
     weights = output.attentions[layer][0, head, position]
+    print(f"head {layer}.{head} ở {tokens[position]!r} (token {position}) nhìn")
     for w, i in zip(*weights.topk(3)):
         print(f"  {w:.2f}  {tokens[i]!r} (token {i})")
 
-print("head 4.11, từ token cuối")
-looks_at(4, 11)
-print("head 7.10, từ token cuối")
-looks_at(7, 10)
+looks_at(4, 11, 10)
+looks_at(7, 10, 15)
 ```
 
 ```text
-head 4.11, từ token cuối
-  1.00  ' Today' (token 14)
-  0.00  ' Oliver' (token 15)
-  0.00  '.' (token 13)
-head 7.10, từ token cuối
+head 4.11 ở ' Window' (token 10) nhìn
+  1.00  ' Oliver' (token 9)
+  0.00  ' Window' (token 10)
+  0.00  ' Oliver' (token 2)
+head 7.10 ở ' Oliver' (token 15) nhìn
   0.80  ' Window' (token 10)
   0.16  ' Window' (token 3)
   0.03  'My' (token 0)
 ```
 
-Head 4.11 nhìn đúng **từ đứng ngay trước**. Head 7.10 nhìn hai chữ "Window", cộng lại được 0.96.
+Từ "Window", head 4.11 nhìn đúng **từ đứng ngay trước**. Từ "Oliver" cuối, head 7.10 nhìn hai chữ "Window", cộng lại được 0.96.
 
 </MdxPage>
 
@@ -206,9 +205,9 @@ Head 4.11 nhìn đúng **từ đứng ngay trước**. Head 7.10 nhìn hai chữ
 
 ## Khối nào đẩy chữ Window
 
-Mỗi từ trong từ điển có một hướng riêng. Ta lấy **tích vô hướng** của từng phần với hướng đó, giống cách đo một feature, để biết phần đó đẩy "Window" lên bao nhiêu.
+Điểm của "Window" là một tổng, nên ta tính riêng **điểm của từng phần** để biết phần nào đẩy từ này lên nhiều nhất.
 
-<MechInterpVisual slide="fc-measure" anchor />
+<MechInterpVisual slide="rc-score" anchor />
 
 ```python
 final = saved["final"][0, -1]
@@ -225,6 +224,12 @@ def push(name):
 print("lớp  attention    mlp")
 for i in range(12):
     print(f"{i:3}{push(f'attention {i}'):11.2f}{push(f'mlp {i}'):7.2f}")
+
+constant = (gpt2.transformer.ln_f.bias @ direction).item()    # hằng số của Layer Norm cuối
+total = sum(push(name) for name in saved if name != "final") + constant
+logits = output.logits[0, -1]
+print(f"cộng 25 phần và hằng số {total:.2f}")
+print(f"điểm thật của GPT-2     {(logits[window] - logits.mean()).item():.2f}")
 ```
 
 ```text
@@ -241,9 +246,11 @@ lớp  attention    mlp
   9       2.30   0.68
  10       4.80   1.10
  11       2.85  -0.10
+cộng 25 phần và hằng số 15.98
+điểm thật của GPT-2     15.98
 ```
 
-Attention ở **lớp 7, 9, 10 và 11** góp nhiều nhất. Các khối MLP góp ít hơn hẳn trong câu này.
+Attention ở **lớp 7, 9, 10 và 11** góp nhiều nhất. Cộng cả 25 phần và hằng số thì ra **đúng điểm thật** của GPT-2.
 
 </MdxPage>
 

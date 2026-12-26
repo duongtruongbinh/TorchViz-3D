@@ -4,16 +4,16 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Residual stream là kênh chung',
   headings: [
+    'Thông tin nằm ở token khác',
     'GPT-2 small',
     'Residual stream',
     'Đọc rồi cộng vào',
-    'Vector cuối là một phép cộng',
-    'Công thức',
-    'Mỗi head dùng một phần nhỏ',
+    'Mỗi token một kênh',
     'Hai lớp xa nhau vẫn trao đổi được',
-    'Kênh chung rất chật',
+    'Vector cuối là một phép cộng',
+    'Layer Norm trước khi tính điểm',
+    'Điểm của một từ',
     'Chia công cho từng khối',
-    'Layer Norm',
     'Nguồn',
   ],
   keywords: [
@@ -24,16 +24,16 @@ export const lessonMetadata = {
     'Layer Norm',
   ],
   conceptIds: [
+    'mi-rc-other-token',
     'mi-rc-map',
     'mi-rc-stream',
     'mi-rc-read-write',
-    'mi-rc-sum',
-    'mi-rc-formula',
-    'mi-rc-head-size',
+    'mi-rc-lanes',
     'mi-rc-far',
-    'mi-rc-crowded',
-    'mi-rc-credit',
+    'mi-rc-sum',
     'mi-rc-norm',
+    'mi-rc-score',
+    'mi-rc-credit',
     'mi-rc-sources',
   ],
   pageCount: 11,
@@ -41,13 +41,21 @@ export const lessonMetadata = {
 
 <MdxPage page={0}>
 
+## Thông tin nằm ở token khác
+
+<MechInterpVisual slide="rc-other-token" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
 ## GPT-2 small
 
 <MechInterpVisual slide="rc-map" />
 
 </MdxPage>
 
-<MdxPage page={1}>
+<MdxPage page={2}>
 
 ## Residual stream
 
@@ -55,7 +63,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={2}>
+<MdxPage page={3}>
 
 ## Đọc rồi cộng vào
 
@@ -63,31 +71,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={3}>
-
-## Vector cuối là một phép cộng
-
-<MechInterpVisual slide="rc-sum" />
-
-</MdxPage>
-
 <MdxPage page={4}>
 
-## Công thức
+## Mỗi token một kênh
 
-<MechInterpVisual slide="rc-formula" />
+<MechInterpVisual slide="rc-lanes" />
 
 </MdxPage>
 
 <MdxPage page={5}>
-
-## Mỗi head dùng một phần nhỏ
-
-<MechInterpVisual slide="rc-head-size" />
-
-</MdxPage>
-
-<MdxPage page={6}>
 
 ## Hai lớp xa nhau vẫn trao đổi được
 
@@ -95,27 +87,35 @@ export const lessonMetadata = {
 
 </MdxPage>
 
+<MdxPage page={6}>
+
+## Vector cuối là một phép cộng
+
+<MechInterpVisual slide="rc-sum" />
+
+</MdxPage>
+
 <MdxPage page={7}>
 
-## Kênh chung rất chật
+## Layer Norm trước khi tính điểm
 
-<MechInterpVisual slide="rc-crowded" />
+<MechInterpVisual slide="rc-norm" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Chia công cho từng khối
+## Điểm của một từ
 
-<MechInterpVisual slide="rc-credit" />
+<MechInterpVisual slide="rc-score" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Layer Norm
+## Chia công cho từng khối
 
-<MechInterpVisual slide="rc-norm" />
+<MechInterpVisual slide="rc-credit" />
 
 </MdxPage>
 

@@ -2,7 +2,7 @@
 title: "Khóa mới: LLM Mechanistic Interpretability"
 status: executing
 created: 2026-12-26T14:00:00+07:00
-updated: 2026-12-26T14:02:58+07:00
+updated: 2026-12-26T15:35:00+07:00
 author: Claude Code
 task: "Tạo một khóa riêng về LLM Mechanistic Interpretability, phủ cả lĩnh vực, lấy video Circuit Tracing của Neural Breakdown with AVB làm khung."
 supersedes: []
@@ -225,3 +225,9 @@ Commit theo phase trên nhánh `feat/llm-mechanistic-interpretability`. Chỉ pu
   - Bảng so sánh với Qwen2.5-0.5B dùng ngưỡng 50% chú ý. GPT-2 có 3 head nhìn từ đứng trước và 5 induction head, Qwen2.5 có 8 và 12. Số chuỗi đo là 16 với GPT-2 và 4 với Qwen2.5.
   - Trong hình của bài 1.2, việc head 4.11 nối với head 7.10 chưa được chứng minh. Trang đó ghi rõ là để tới chương 3.
   - Lab 1.4 chạy hai lần cho output giống hệt nhau.
+- 2026-12-26: Theo góp ý, trang "Bốn hướng giải thích một mô hình" (1.1) ghi rõ nguồn là Bereska và Gavves (2024), thêm ví dụ "Oliver Window" cho cả bốn hướng và nói hướng nào gặp lại ở chương sau.
+- 2026-12-26: Người dùng gửi tài liệu tự viết về Sparse Autoencoder và circuit IOI, cho phép chọn lọc để bổ sung bài, và yêu cầu dùng subagent để thiết kế bài. Bốn subagent soạn bản thiết kế ngoài repo: rà soát chương 1, chương 2 và 3, chương 4, chương 5 và 6.
+  - Đã chạy lại các thí nghiệm chính của tài liệu về IOI và Sparse Autoencoder lớp 7, các số đều khớp.
+  - Không lấy ba kết luận. Shrinkage không phải nguyên nhân chính làm xác suất giảm từ 52.99% xuống 39.84%, vì bù lại độ co chỉ lên 43 đến 44%. Steering bằng latent #17676 có tác dụng ở câu gốc, nhưng ở 6 câu khác chỉ 2 câu nhắc tới khí hậu hoặc "warming". J++ Lens chưa được chứng minh là hơn Logit Lens ở các lớp đầu.
+  - Chương 1 sửa theo bản rà soát. Bài 1.2 không còn nói câu trả lời "cần" head 4.11 và 7.10. Bài 1.3 mở bằng vấn đề, thêm trang mỗi token một kênh và trang điểm của một từ, sửa trang Layer Norm vì hình cũ vẽ nhầm chỗ. Hai trang về kích thước head và độ chật của residual stream chuyển sang chương 2 và chương 5. Lab 1.4 cộng 25 phần ra đúng điểm thật 15.98.
+  - Đo trên câu "Oliver Window": thay cả 5 induction head bằng giá trị lấy từ câu không có tên lặp thì xác suất từ 48.5% còn khoảng 3%, 5 head ngẫu nhiên ở lớp 4 đến 8 vẫn giữ 44 đến 50%. Thay riêng một head thì gần như không đổi. Thay bằng 0 lại cho 98%, nên bài 4.1 phải nói rõ cách tắt.
