@@ -1,0 +1,172 @@
+import type { LearningTableOfContents, LearningTocLessonSeed, LearningTocTrackSeed } from '../../../core/learning/types.ts';
+
+// Lessons written so far. A lesson moves here when its MDX file lands.
+const PUBLISHED = new Set<string>([
+  'mi-why-look-inside',
+  'mi-features-and-circuits',
+  'mi-residual-stream',
+  'mi-activations-code-lab',
+]);
+
+const lesson = (id: string, en: string, vi: string): LearningTocLessonSeed => ({
+  id,
+  title: { en, vi },
+  status: 'available',
+  contentStatus: PUBLISHED.has(id) ? 'published' : 'missing',
+});
+
+const chapters: LearningTocTrackSeed[] = [
+  {
+    id: 'mi-foundations',
+    text: {
+      title: { en: '1. Opening the Black Box', vi: '1. Mở hộp đen' },
+      description: {
+        en: 'Why we look inside a model, the units used to describe it, and the residual stream every block shares.',
+        vi: 'Vì sao cần nhìn vào bên trong mô hình, các đơn vị dùng để mô tả, và residual stream mà mọi khối dùng chung.',
+      },
+    },
+    lessonIds: [
+      lesson('mi-why-look-inside', 'Why Look Inside a Model', 'Vì sao cần mở mô hình'),
+      lesson('mi-features-and-circuits', 'Features and Circuits', 'Feature và circuit'),
+      lesson('mi-residual-stream', 'The Residual Stream Is a Shared Channel', 'Residual stream là kênh chung'),
+      lesson('mi-activations-code-lab', 'Lab: Reading GPT-2 Activations', 'Lab lấy activation từ GPT-2'),
+    ],
+  },
+  {
+    id: 'mi-attention-heads',
+    text: {
+      title: { en: '2. Reading Attention Heads', vi: '2. Đọc attention head' },
+      description: {
+        en: 'What each head looks for, what it copies, and what the model would predict after each layer.',
+        vi: 'Mỗi head tìm gì, chép gì, và mô hình đoán gì sau từng lớp.',
+      },
+    },
+    lessonIds: [
+      lesson('mi-in-context-learning', 'In-Context Learning', 'In-context learning'),
+      lesson('mi-what-heads-look-for', 'Each Head Looks for One Thing', 'Mỗi head tìm một thứ'),
+      lesson('mi-head-scores-code-lab', 'Lab: Scoring the 144 Heads of GPT-2', 'Lab đo 144 head của GPT-2'),
+      lesson('mi-logit-lens', 'Logit Lens', 'Logit lens'),
+      lesson('mi-logit-lens-code-lab', 'Lab: Logit Lens', 'Lab logit lens'),
+      lesson('mi-qk-ov-circuits', 'QK and OV Circuits', 'QK circuit và OV circuit'),
+      lesson('mi-qk-ov-code-lab', 'Lab: Reading Heads from Weights', 'Lab đọc head từ trọng số'),
+    ],
+  },
+  {
+    id: 'mi-induction-heads',
+    text: {
+      title: { en: '3. Induction Heads', vi: '3. Induction head' },
+      description: {
+        en: 'How two heads work together to repeat a pattern, and how to prove it.',
+        vi: 'Hai head phối hợp để lặp lại một mẫu ra sao, và cách chứng minh điều đó.',
+      },
+    },
+    lessonIds: [
+      lesson('mi-head-composition', 'How Heads Compose', 'Các head ghép với nhau'),
+      lesson('mi-induction-circuit', 'The Induction Circuit', 'Induction circuit'),
+      lesson('mi-induction-evidence', 'Evidence for Induction Heads', 'Bằng chứng về induction head'),
+      lesson('mi-induction-circuit-code-lab', 'Lab: Finding the Induction Circuit', 'Lab tìm induction circuit'),
+      lesson('mi-induction-training-code-lab', 'Lab: Watching an Induction Head Form', 'Lab induction head hình thành'),
+    ],
+  },
+  {
+    id: 'mi-causal-interventions',
+    text: {
+      title: { en: '4. Causal Interventions', vi: '4. Can thiệp nhân quả' },
+      description: {
+        en: 'Change one part of the model and measure what happens to the answer.',
+        vi: 'Thay đổi một phần của mô hình rồi đo xem câu trả lời thay đổi thế nào.',
+      },
+    },
+    lessonIds: [
+      lesson('mi-ablation', 'Observation Is Not Enough', 'Quan sát chưa đủ'),
+      lesson('mi-activation-patching', 'Activation Patching', 'Activation Patching'),
+      lesson('mi-activation-patching-code-lab', 'Lab: Activation Patching', 'Lab Activation Patching'),
+      lesson('mi-ioi-circuit', 'The IOI Circuit', 'Circuit IOI'),
+      lesson('mi-ioi-code-lab', 'Lab: The IOI Circuit', 'Lab circuit IOI'),
+      lesson('mi-automated-circuit-discovery', 'Automated Circuit Discovery', 'Tìm circuit tự động'),
+      lesson('mi-factual-recall', 'Where Facts Are Stored', 'Sự kiện được lưu ở đâu'),
+    ],
+  },
+  {
+    id: 'mi-superposition-sae',
+    text: {
+      title: { en: '5. Superposition and Sparse Autoencoders', vi: '5. Superposition và Sparse Autoencoder' },
+      description: {
+        en: 'Why one neuron carries several meanings, and how to pull those meanings apart.',
+        vi: 'Vì sao một neuron mang nhiều nghĩa, và cách tách các nghĩa đó ra.',
+      },
+    },
+    lessonIds: [
+      lesson('mi-polysemantic-neurons', 'One Neuron, Many Meanings', 'Một neuron mang nhiều nghĩa'),
+      lesson('mi-superposition', 'Superposition', 'Superposition'),
+      lesson('mi-toy-model-code-lab', 'Lab: A Toy Model of Superposition', 'Lab mô hình đồ chơi'),
+      lesson('mi-sparse-autoencoder', 'Sparse Autoencoders', 'Sparse Autoencoder'),
+      lesson('mi-sae-evaluation', 'Evaluating Sparse Autoencoders', 'Đánh giá Sparse Autoencoder'),
+      lesson('mi-sae-code-lab', 'Lab: Reading GPT-2 Features', 'Lab đọc feature của GPT-2'),
+    ],
+  },
+  {
+    id: 'mi-probing-steering',
+    text: {
+      title: { en: '6. Probing and Steering', vi: '6. Probing và Steering' },
+      description: {
+        en: 'Read a concept from the activations, then add it back to change the answer.',
+        vi: 'Đọc một khái niệm từ activation, rồi cộng nó vào để đổi câu trả lời.',
+      },
+    },
+    lessonIds: [
+      lesson('mi-probing', 'Probing', 'Probing'),
+      lesson('mi-concepts-as-directions', 'Concepts as Directions', 'Khái niệm là một hướng'),
+      lesson('mi-sentiment-probe-code-lab', 'Lab: A Sentiment Probe', 'Lab probe cảm xúc'),
+      lesson('mi-steering', 'Steering', 'Steering'),
+      lesson('mi-refusal-direction', 'The Refusal Direction', 'Hướng từ chối'),
+      lesson('mi-steering-code-lab', 'Lab: Sentiment Steering', 'Lab steering cảm xúc'),
+    ],
+  },
+  {
+    id: 'mi-circuit-tracing',
+    text: {
+      title: { en: '7. Circuit Tracing', vi: '7. Circuit tracing' },
+      description: {
+        en: 'Replace the hard-to-read parts of a model and trace how an answer is formed.',
+        vi: 'Thay các phần khó đọc của mô hình rồi lần theo đường tạo ra câu trả lời.',
+      },
+    },
+    lessonIds: [
+      lesson('mi-transcoders', 'Transcoders', 'Transcoder'),
+      lesson('mi-attribution-graphs', 'Attribution Graphs', 'Attribution graph'),
+      lesson('mi-two-step-reasoning', 'Two-Step Reasoning', 'Hai bước suy luận'),
+      lesson('mi-planning-and-arithmetic', 'Planning and Arithmetic', 'Lên kế hoạch và làm toán'),
+    ],
+  },
+  {
+    id: 'mi-applications-limits',
+    text: {
+      title: { en: '8. Applications and Limits', vi: '8. Ứng dụng và giới hạn' },
+      description: {
+        en: 'Where interpretability helps today, where simpler methods win, and what is still open.',
+        vi: 'Interpretability giúp được gì hiện nay, khi nào cách đơn giản tốt hơn, và điều gì chưa có lời giải.',
+      },
+    },
+    lessonIds: [
+      lesson('mi-hidden-objectives', 'Auditing Hidden Objectives', 'Kiểm tra mục tiêu ẩn'),
+      lesson('mi-simple-baselines', 'When Simple Methods Win', 'Khi cách đơn giản thắng'),
+      lesson('mi-open-problems', 'Open Problems', 'Những câu hỏi còn mở'),
+    ],
+  },
+];
+
+export const learningTableOfContents = {
+  id: 'llm-mechanistic-interpretability',
+  text: {
+    title: { en: 'LLM Mechanistic Interpretability', vi: 'LLM Mechanistic Interpretability' },
+    description: {
+      en: 'Open a real language model, find which part does what, and test the claim by changing that part.',
+      vi: 'Mở một mô hình ngôn ngữ thật, tìm xem phần nào làm việc gì, rồi kiểm chứng bằng cách thay đổi phần đó.',
+    },
+  },
+  status: 'active',
+  fallbackLocales: ['vi'],
+  chapters,
+  sectionKinds: ['theory', 'code'],
+} satisfies LearningTableOfContents;

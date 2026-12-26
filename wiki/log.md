@@ -3,6 +3,12 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-26 — New course: LLM Mechanistic Interpretability.** A new domain with
+  eight chapters and 42 lessons, theory interleaved with labs on GPT-2 small. The
+  four lessons of chapter 1 are written, the rest are placeholders. Figures live in
+  `domains/llm-mechanistic-interpretability/` and reuse the Transformer `kit.tsx`;
+  `GptMap.tsx` is the anchor figure of the course. Record:
+  [docs/plans/2026-12-26-llm-mechanistic-interpretability-course.md](../docs/plans/2026-12-26-llm-mechanistic-interpretability-course.md).
 - **2026-12-26 — Weight Tying is its own lesson.** Lesson 1.5.37 `weight-tying` takes
   the shared-matrix slides out of the real-model lesson and adds a worked score
   table, a published result and three real models. The real-model lesson (now

@@ -39,10 +39,10 @@ test('typed catalog materializes domain metadata and content lifecycle counts', 
   assert.ok(learningCatalog.domains.some((domain) => domain.id === 'fundamentals'));
   assert.ok(learningCatalog.domains.some((domain) => domain.id === 'cv'));
   assert.ok(learningCatalog.domains.some((domain) => domain.id === 'nlp'));
-  assert.equal(learningTableOfContents.length, 18);
-  assert.equal(learningCatalog.domains.length, 18);
-  assert.equal(learningCatalog.tracks.length, 120);
-  assert.equal(learningCatalog.lessons.length, 1039);
+  assert.equal(learningTableOfContents.length, 19);
+  assert.equal(learningCatalog.domains.length, 19);
+  assert.equal(learningCatalog.tracks.length, 128);
+  assert.equal(learningCatalog.lessons.length, 1081);
   assert.equal(learningCatalog.routeAliases?.length, 15);
   const lifecycleCounts = Object.fromEntries(['available', 'next', 'locked'].map((status) => [
     status,
@@ -73,7 +73,7 @@ test('fully published and updating domains are prioritized without disturbing ca
   );
   assert.deepEqual(
     prioritizedDomains.filter((item) => item.readinessState === 'updating').map((item) => item.domain.id),
-    ['deep-learning', 'cv', 'llm-ai-engineering', 'llm-unlearning', 'mlops-llmops-production-systems', 'aiops', 'evolutionary-algorithms', 'ai-projects'],
+    ['deep-learning', 'cv', 'llm-ai-engineering', 'llm-unlearning', 'llm-mechanistic-interpretability', 'mlops-llmops-production-systems', 'aiops', 'evolutionary-algorithms', 'ai-projects'],
   );
   assert.deepEqual(
     prioritizedDomains.map((item) => item.domain.id),
@@ -85,6 +85,7 @@ test('fully published and updating domains are prioritized without disturbing ca
       'cv',
       'llm-ai-engineering',
       'llm-unlearning',
+      'llm-mechanistic-interpretability',
       'mlops-llmops-production-systems',
       'aiops',
       'evolutionary-algorithms',
@@ -108,7 +109,7 @@ test('Learning Home summaries preserve canonical domain metadata, order, readine
   const readiness = getLearningDomainReadiness(learningCatalog);
   const summaries = getLearningHomeDomainSummaries(learningCatalog);
 
-  assert.equal(summaries.length, 18);
+  assert.equal(summaries.length, 19);
   assert.deepEqual(
     summaries.map(({ domain, isReady, readinessState }) => ({ domain, isReady, readinessState })),
     readiness,
@@ -119,7 +120,7 @@ test('Learning Home summaries preserve canonical domain metadata, order, readine
   );
   assert.deepEqual(
     readiness.filter((item) => item.readinessState === 'updating').map((item) => item.domain.id),
-    ['deep-learning', 'cv', 'llm-ai-engineering', 'llm-unlearning', 'mlops-llmops-production-systems', 'aiops', 'evolutionary-algorithms', 'ai-projects'],
+    ['deep-learning', 'cv', 'llm-ai-engineering', 'llm-unlearning', 'llm-mechanistic-interpretability', 'mlops-llmops-production-systems', 'aiops', 'evolutionary-algorithms', 'ai-projects'],
   );
   assert.deepEqual(
     summaries.map(({ domain, lessonCount }) => [
@@ -465,7 +466,7 @@ test('learning catalog ids resolve and first-party lessons have display text', (
 
 test('only active authored domains and tagged CV exercise lessons carry authored content', () => {
   const missingLessons = learningCatalog.lessons.filter((lesson) => lesson.contentStatus === 'missing');
-  assert.equal(missingLessons.length, 452);
+  assert.equal(missingLessons.length, 490);
   for (const lesson of missingLessons) {
     assert.deepEqual(lesson.text?.theory, []);
     assert.deepEqual(getLearningLessonText(getStrings('vi').learningLab, lesson, 'vi').theory, ['Nội dung đang hoàn thiện.']);
@@ -479,6 +480,7 @@ test('only active authored domains and tagged CV exercise lessons carry authored
   const researchPapersPublished = publishedLessons.filter((lesson) => lesson.domainId === 'research-papers');
   assert.equal(researchPapersPublished.length, 53);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-unlearning').length, 66);
+  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-mechanistic-interpretability').length, 4);
   const salesForecastingTrack = getLearningTrack(learningCatalog, 'ai-projects', 'sales-forecasting-project');
   assert.ok(salesForecastingTrack);
   assert.deepEqual(

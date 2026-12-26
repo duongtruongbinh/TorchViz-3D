@@ -16,6 +16,7 @@ import {
   Dna,
   FolderKanban,
   Eraser,
+  Microscope,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -31,6 +32,7 @@ export const DOMAIN_ICONS: Record<LearningDomainId, LucideIcon> = {
   'llm-ai-engineering': Cpu,
   'continual-learning-llm': RefreshCw,
   'llm-unlearning': Eraser,
+  'llm-mechanistic-interpretability': Microscope,
   'mlops-llmops-production-systems': ServerCog,
   aiops: ServerCog,
   'ai-system-design': Network,
@@ -101,6 +103,12 @@ export const DOMAIN_CARD_PALETTES: Record<LearningDomainId, {
     glow: 'bg-[#F6F2FF]/42',
     icon: 'bg-[#F7F3FF] text-[#55437E]',
     accent: 'bg-[#7660A6]',
+  },
+  'llm-mechanistic-interpretability': {
+    visual: 'bg-[#B5CDDC]',
+    glow: 'bg-[#EFF8FD]/42',
+    icon: 'bg-[#EEF7FC] text-[#2F5D78]',
+    accent: 'bg-[#4F86A6]',
   },
   'mlops-llmops-production-systems': {
     visual: 'bg-[#A7C8CF]',

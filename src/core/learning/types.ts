@@ -8,6 +8,7 @@ export type LearningDomainId =
   | 'llm-ai-engineering'
   | 'continual-learning-llm'
   | 'llm-unlearning'
+  | 'llm-mechanistic-interpretability'
   | 'mlops-llmops-production-systems'
   | 'aiops'
   | 'ai-system-design'
