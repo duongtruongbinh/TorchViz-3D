@@ -5,18 +5,15 @@ export const lessonMetadata = {
   title: 'Encoder - Decoder',
   headings: [
     'Vị trí trong kiến trúc',
-    'Encoder',
     'Mục tiêu của Encoder',
-    'Decoder',
-    'Decoder nhận thông tin từ Encoder',
-    'Token đầu vào của Decoder',
+    'Encoder tính song song',
     'Mục tiêu của Decoder',
+    'Hai input của Decoder',
     'Dịch từ đầu tiên',
     'Dịch từ thứ hai',
-    'Dịch từ thứ ba',
-    'Dịch từ thứ tư',
-    'Kết thúc bằng EOS',
     'Auto-regressive',
+    'Phần đầu của Decoder',
+    'Đổi EOS thành vector',
   ],
   keywords: [
     'Encoder',
@@ -25,20 +22,17 @@ export const lessonMetadata = {
   ],
   conceptIds: [
     'tr-map-encoder-decoder',
-    'tr-ed-encoder-intro',
     'tr-ed-encoder-goal',
-    'tr-ed-decoder-intro',
-    'tr-ed-dec-link',
-    'tr-ed-dec-input',
+    'tr-ed-par-gpu',
     'tr-ed-decoder-goal',
+    'tr-map-two-inputs',
     'tr-ed-ar-first',
     'tr-ed-ar-second',
-    'tr-ed-ar-third',
-    'tr-ed-ar-fourth',
-    'tr-ed-ar-end',
     'tr-ed-ar-summary',
+    'tr-map-decoder',
+    'tr-ed-dec-pe',
   ],
-  pageCount: 13,
+  pageCount: 10,
 };
 
 <MdxPage page={0}>
@@ -51,45 +45,21 @@ export const lessonMetadata = {
 
 <MdxPage page={1}>
 
-## Encoder
-
-<TransformerVisual slide="ed-encoder-intro" />
-
-</MdxPage>
-
-<MdxPage page={2}>
-
 ## Mục tiêu của Encoder
 
 <TransformerVisual slide="ed-encoder-goal" />
 
 </MdxPage>
 
+<MdxPage page={2}>
+
+## Encoder tính song song
+
+<TransformerVisual slide="ed-par-gpu" />
+
+</MdxPage>
+
 <MdxPage page={3}>
-
-## Decoder
-
-<TransformerVisual slide="ed-decoder-intro" />
-
-</MdxPage>
-
-<MdxPage page={4}>
-
-## Decoder nhận thông tin từ Encoder
-
-<TransformerVisual slide="ed-dec-link" />
-
-</MdxPage>
-
-<MdxPage page={5}>
-
-## Token đầu vào của Decoder
-
-<TransformerVisual slide="ed-dec-input" />
-
-</MdxPage>
-
-<MdxPage page={6}>
 
 ## Mục tiêu của Decoder
 
@@ -97,7 +67,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={4}>
+
+## Hai input của Decoder
+
+<TransformerVisual slide="map-two-inputs" />
+
+</MdxPage>
+
+<MdxPage page={5}>
 
 ## Dịch từ đầu tiên
 
@@ -105,7 +83,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={6}>
 
 ## Dịch từ thứ hai
 
@@ -113,34 +91,26 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
-
-## Dịch từ thứ ba
-
-<TransformerVisual slide="ed-ar-third" />
-
-</MdxPage>
-
-<MdxPage page={10}>
-
-## Dịch từ thứ tư
-
-<TransformerVisual slide="ed-ar-fourth" />
-
-</MdxPage>
-
-<MdxPage page={11}>
-
-## Kết thúc bằng EOS
-
-<TransformerVisual slide="ed-ar-end" />
-
-</MdxPage>
-
-<MdxPage page={12}>
+<MdxPage page={7}>
 
 ## Auto-regressive
 
 <TransformerVisual slide="ed-ar-summary" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Phần đầu của Decoder
+
+<TransformerVisual slide="map-decoder" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Đổi EOS thành vector
+
+<TransformerVisual slide="ed-dec-pe" />
 
 </MdxPage>

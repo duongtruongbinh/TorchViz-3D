@@ -111,6 +111,48 @@ export const ArchitectureMap = ({ on }: { on?: readonly Part[] }) => (
   </Fig>
 );
 
+/** Number of an input, shown on its arrow and again next to its name. */
+const Badge = ({ x, y, n }: { x: number; y: number; n: number }) => (
+  <g>
+    <circle cx={x} cy={y} r="15" fill="#205089" />
+    <T x={x} y={y + 6} size={17} weight={800} color="#FFFFFF">{n}</T>
+  </g>
+);
+
+/** The map with the two inputs of the Decoder named, and the words that enter at the bottom. */
+function TwoInputs() {
+  const words = (cx: number, list: readonly string[], tone: ToneName, w: number) =>
+    list.map((t, i) => <Box key={t} x={cx + (i - 1) * (w + 8) - w / 2} y={684} w={w} h={34} t={t} tone={tone} size={15} />);
+  return (
+    <Fig w={800} h={724} max="max-w-3xl" label="Decoder nhận hai input. Input 1 là output của Encoder, đi vào khối chú ý thứ hai. Input 2 là các từ đã dịch, đi vào từ dưới cùng">
+      <MapBody on={['link', 'dec-in', 'dec-emb', 'dec-cross']} />
+      {words(EX, ['Je', 'suis', 'étudiant'], 'green', 84)}
+      {words(DX, ['<EOS>', 'I', 'am'], 'orange', 76)}
+      <Badge x={320} y={270} n={1} />
+      <Badge x={DX - 108} y={663} n={2} />
+      <Badge x={66} y={106} n={1} />
+      <T x={92} y={104} size={18} weight={800} anchor="start">Output của Encoder</T>
+      <T x={92} y={128} size={15.5} color={MUTED} anchor="start">cho biết nghĩa của câu gốc</T>
+      <Badge x={66} y={196} n={2} />
+      <T x={92} y={194} size={18} weight={800} anchor="start">Các từ đã dịch</T>
+      <T x={92} y={218} size={15.5} color={MUTED} anchor="start">cho biết đã dịch đến đâu</T>
+    </Fig>
+  );
+}
+
+/** The map with a ring around N× and around the frame that N× repeats. */
+const RepeatMap = () => (
+  <Fig w={800} h={682} max="max-w-3xl" label="Ký hiệu N× đứng cạnh khung Encoder và khung Decoder, mỗi khung được lặp lại N lần">
+    <MapBody />
+    {[[EX - 142, 290, 240, EX - 189, 400], [DX - 118, 130, 400, DX + 151, 320]].map(([x, y, h, nx, ny]) => (
+      <g key={x} fill="none" stroke="#205089" strokeWidth="3">
+        <rect x={x} y={y} width="260" height={h} rx="18" />
+        <rect x={nx} y={ny} width="38" height="22" rx="7" strokeWidth="2" />
+      </g>
+    ))}
+  </Fig>
+);
+
 const map = (lead: React.ReactNode, on?: readonly Part[]) => slide(lead, <ArchitectureMap on={on} />);
 
 export const MAP_SLIDES = {
@@ -127,14 +169,24 @@ export const MAP_SLIDES = {
   'map-residual': map(<>Các đường vòng qua mỗi khối là <B>Residual Connection</B>. Chúng tạo ra phần "Add" trong ô Add & Norm.</>, ['enc-res', 'dec-res', 'cross-res']),
   'map-multi-head': map(<>Ta đã có một Self-Attention. Khối trong hình chạy nhiều cái như vậy cùng lúc, nên có tên <B>Multi-Head</B>.</>, ['enc-att']),
   'map-mlp': map(<>Khối cuối trong Encoder là <B>Feed Forward</B>, tên bài báo gốc dùng cho MLP.</>, ['enc-ff']),
-  'map-encoder-decoder': map(<>Nửa trái là <B>Encoder</B>, nửa phải là <B>Decoder</B>. Bài này nói hai nửa làm việc với nhau thế nào.</>),
-  'map-decoder': map(<>Phần đầu của Decoder <B>giống Encoder</B>, chỉ khác là nó nhận các từ đã dịch.</>, ['dec-in', 'dec-emb', 'dec-pe', 'dec-mask']),
+  'map-encoder-decoder': map(<>Nửa trái là <B>Encoder</B>, vừa học xong. Nửa phải là <B>Decoder</B>. Bài này cho thấy hai nửa làm việc với nhau thế nào.</>),
+  'map-two-inputs': slide(<>Decoder nhận <B>hai input</B> là output của Encoder và các từ đã dịch. Có {'<EOS>'} đứng đầu nên các từ đã dịch lùi sang phải một ô, vì vậy hình ghi <B>"shifted right"</B>.</>, <TwoInputs />),
+  'map-decoder': map(<>Đi từ dưới lên, Decoder cũng bắt đầu bằng <B>Embedding</B> và <B>Positional Encoding</B> như Encoder, chỉ khác là nó nhận các từ đã dịch.</>, ['dec-in', 'dec-emb', 'dec-pe']),
   'map-cross': map(<>Output của Encoder đi vào <B>khối chú ý thứ hai</B> của Decoder. Từ đó đi lên là ra từ kế tiếp.</>, ['link', 'dec-cross', 'dec-ff', 'linear', 'softmax', 'prob']),
   'map-training': map(<>Khi train, ta biết trước cả câu dịch ở <B>Outputs</B> lẫn từ đúng phải có ở <B>trên cùng</B>.</>, ['dec-in', 'prob']),
-  'map-decoding': map(<>Transformer chỉ cho ra <B>xác suất</B> của từng từ. Chọn từ nào là việc của ta.</>, ['softmax', 'prob']),
-  'map-mask': map(<>Khối chú ý đầu tiên của Decoder có thêm chữ <B>Masked</B>. Bài này giải thích chữ đó.</>, ['dec-mask']),
-  'map-norm': map(<>Ô Add & Norm xuất hiện <B>năm lần</B>. Phần Add đã học, còn lại là phần Norm.</>, ['enc-norm', 'dec-norm', 'cross-norm']),
-  'map-done': map(<>Bạn đã hiểu mọi khối trong hình. Còn lại ký hiệu <B>N×</B>, nghĩa là lặp lại khối đó N lần.</>),
+  'map-decoding': map(<>Một từ có thể có <B>nhiều cách dịch</B> khác nhau. Khi sinh văn bản, mỗi bước Transformer cho ra <B>xác suất của toàn bộ các từ</B> trong từ vựng, và ta có thể điều chỉnh <B>cách chọn từ</B>.</>, ['softmax', 'prob']),
+  'map-mask': map(<>Khối tiếp theo là Multi-Head Attention có thêm chữ <B>Masked</B>. Bài này giải thích chữ đó.</>, ['dec-mask']),
+  'map-norm': map(<>Chúng ta sẽ cần thêm một số bước chuẩn hóa <B>Normalization</B> nhằm giúp các số không lớn dần qua nhiều lớp và việc huấn luyện <B>ổn định hơn</B>. Đó là phần Norm trong ô Add & Norm.</>, ['enc-norm', 'dec-norm', 'cross-norm']),
+  'map-tying': map(<>Ba khối đang sáng đều có một ma trận với <B>mỗi từ trong từ vựng một hàng số</B>. Bài này cho thấy chúng có thể dùng chung một ma trận.</>, ['enc-emb', 'dec-emb', 'linear']),
+  'map-done': map(<>Bạn đã hiểu mọi khối trong hình. Bài này đi từ <B>dưới lên</B>, xem ở từng khối mô hình thật khác ví dụ của ta chỗ nào.</>),
+  'map-rm-width': map(<>Bắt đầu từ <B>Embedding</B>, khối đổi mỗi token thành một vector. Vector trong ví dụ của ta có 4 số.</>, ['enc-emb', 'dec-emb']),
+  'map-rm-scale': map(<>Tiếp theo, vector của token được <B>cộng</B> với Positional Encoding. Mô hình thật làm thêm một bước ngay trước phép cộng này.</>, ['enc-emb', 'dec-emb', 'enc-pe', 'dec-pe']),
+  'map-rm-pe': map(<><B>Positional Encoding</B> ghi vị trí bằng các sóng sin và cos. Sóng nhanh hay chậm tùy vào một con số gọi là cơ số.</>, ['enc-pe', 'dec-pe']),
+  'map-rm-heads': map(<>Đi lên nữa là ba khối <B>Attention</B>, khối nào cũng chia thành nhiều head. Ví dụ của ta dùng nhiều nhất 3 head.</>, ['enc-att', 'dec-mask', 'dec-cross']),
+  'map-rm-ffn': map(<>Sau Attention là <B>Feed Forward</B>, tức MLP. Trong ví dụ, nó mở vector từ 4 lên 8 số rồi thu về 4 số.</>, ['enc-ff', 'dec-ff']),
+  'map-rm-layers': slide(<>Ký hiệu <B>N×</B> ở hai bên nghĩa là lặp lại cả khung đó N lần. Ví dụ của ta chỉ có một khung mỗi bên.</>, <RepeatMap />),
+  'map-rm-params': map(<>Giờ đếm xem mô hình thật có bao nhiêu tham số. Các khối đang sáng chứa <B>gần hết tham số</B>.</>, ['enc-emb', 'dec-emb', 'enc-att', 'dec-mask', 'dec-cross', 'enc-ff', 'dec-ff', 'linear']),
+  'map-rm-models': map(<>Các mô hình sau vẫn theo khung này và đổi vài bộ phận. Hai chỗ đổi rõ nhất là <B>Positional Encoding</B> và <B>Norm</B>.</>, ['enc-pe', 'dec-pe', 'enc-norm', 'dec-norm', 'cross-norm']),
   'map-decoder-only': map(<>Bỏ Encoder và khối nối sang nó, phần còn lại là một mô hình <B>decoder-only</B>.</>, ['dec-in', 'dec-emb', 'dec-pe', 'dec-mask', 'dec-norm', 'dec-res', 'dec-ff', 'linear', 'softmax', 'prob']),
   'map-rope': map(<>Transformer gốc cộng vị trí ở <B>dưới cùng</B>. RoPE và ALiBi đưa vị trí vào <B>bên trong</B> khối chú ý.</>, ['enc-pe', 'dec-pe', 'enc-att', 'dec-mask']),
 };

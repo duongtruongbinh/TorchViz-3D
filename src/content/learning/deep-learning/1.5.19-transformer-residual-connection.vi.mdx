@@ -19,11 +19,23 @@ export const lessonMetadata = {
     'Cộng X với Z phẩy',
     'Cộng cho mọi từ',
     'Đường tắt giữ thông tin gốc',
+    'Vì sao gọi là Residual',
+    'Trước khi có ResNet',
+    'Nghịch lý của mạng sâu',
+    'Đường tắt giúp giữ nguyên input',
+    'Sau khi có ResNet',
+    'Residual stream',
+    'Mỗi khối cộng thêm một phần',
+    'Mỗi từ một dòng',
     'Đường tắt giúp huấn luyện',
+    'Gradient đi qua một khối',
+    'Tránh vanishing gradient',
   ],
   keywords: [
     'Residual Connection',
-    'Gradient',
+    'Residual stream',
+    'ResNet',
+    'Vanishing gradient',
   ],
   conceptIds: [
     'tr-map-residual',
@@ -41,9 +53,19 @@ export const lessonMetadata = {
     'tr-mh-res-add',
     'tr-mh-res-all',
     'tr-mh-res-keep',
+    'tr-rs-name',
+    'tr-rs-before',
+    'tr-rs-copy',
+    'tr-rs-keep',
+    'tr-rs-after',
+    'tr-rs-stream',
+    'tr-rs-sum',
+    'tr-rs-words',
     'tr-mh-res-grad',
+    'tr-rs-grad-one',
+    'tr-rs-grad',
   ],
-  pageCount: 16,
+  pageCount: 26,
 };
 
 <MdxPage page={0}>
@@ -168,8 +190,88 @@ export const lessonMetadata = {
 
 <MdxPage page={15}>
 
+## Vì sao gọi là Residual
+
+<TransformerVisual slide="rs-name" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Trước khi có ResNet
+
+<TransformerVisual slide="rs-before" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Nghịch lý của mạng sâu
+
+<TransformerVisual slide="rs-copy" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Đường tắt giúp giữ nguyên input
+
+<TransformerVisual slide="rs-keep" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Sau khi có ResNet
+
+<TransformerVisual slide="rs-after" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Residual stream
+
+<TransformerVisual slide="rs-stream" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Mỗi khối cộng thêm một phần
+
+<TransformerVisual slide="rs-sum" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Mỗi từ một dòng
+
+<TransformerVisual slide="rs-words" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
 ## Đường tắt giúp huấn luyện
 
 <TransformerVisual slide="mh-res-grad" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Gradient đi qua một khối
+
+<TransformerVisual slide="rs-grad-one" />
+
+</MdxPage>
+
+<MdxPage page={25}>
+
+## Tránh vanishing gradient
+
+<TransformerVisual slide="rs-grad" />
 
 </MdxPage>

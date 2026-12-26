@@ -24,8 +24,8 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 18 domains, 120 tracks, and 1040 lesson nodes. Five hundred
-eighty-eight Vietnamese-first lessons have authored content: seventy-seven in `deep-learning`,
+The catalog contains 18 domains, 120 tracks, and 1039 lesson nodes. Five hundred
+eighty-seven Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI

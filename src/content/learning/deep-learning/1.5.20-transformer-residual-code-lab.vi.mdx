@@ -175,7 +175,9 @@ for depth in (2, 4, 8):
 8 lớp: có 0.38, không 1.00
 ```
 
-Cosine gần 1 nghĩa là mọi từ có **gần như cùng một vector**, nên lớp cuối không còn cách nào phân biệt chúng.
+Cosine gần 1 nghĩa là mọi từ có **gần như cùng một vector**. Khi chưa train, mỗi từ chú ý gần đều đến cả câu, nên từ nào cũng nhận về gần đúng trung bình của câu. Có đường tắt, cosine chỉ quanh 0.34 đến 0.39 dù mạng sâu bao nhiêu.
+
+Mạng 2 lớp hiện 1.00 là do **làm tròn**. Các vector vẫn còn lệch nhau một chút, nên khi train mô hình vẫn tách được chúng. Từ 4 lớp, phần lệch này gần như mất hẳn, lớp cuối nhận cùng một vector ở mọi vị trí và viết ra cùng một từ như đã thấy ở mạng 8 lớp.
 
 </MdxPage>
 

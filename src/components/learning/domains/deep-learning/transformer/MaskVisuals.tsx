@@ -6,7 +6,7 @@ const HIDE = '#F1F5F9';
 const LEAK = TONES.red;
 const EMPTY: Cell = { fill: '#F8FAFC' };
 
-type Stage = 'leak' | 'rule' | 'scores' | 'inf' | 'row' | 'attn';
+type Stage = 'leak' | 'rule' | 'inf' | 'row' | 'attn';
 const cellOf = (stage: Stage) => (i: number, j: number): Cell => {
   const future = j > i;
   const s = show(DEC_SELF.scores[i][j]);
@@ -17,8 +17,6 @@ const cellOf = (stage: Stage) => (i: number, j: number): Cell => {
     }
     case 'rule':
       return future ? { fill: HIDE, t: '✕', color: '#94A3B8' } : { fill: TONES.blue.fill, t: '✓', color: DEEP_BLUE };
-    case 'scores':
-      return { t: s, fill: future ? HIDE : TONES.blue.fill, color: DARK_INK };
     case 'inf':
       return future ? { t: '−∞', fill: LEAK.fill, color: LEAK.text } : { t: s, fill: TONES.blue.fill };
     case 'row':
@@ -121,27 +119,13 @@ function Where() {
   );
 }
 
-function DecoderOnlyFig() {
-  return (
-    <Fig h={262} label="Mô hình decoder-only như GPT dùng cùng mask cho mọi vị trí">
-      <Tokens x={62} y={20} items={['Hôm', 'nay', 'trời', 'rất']} w={84} />
-      {[0, 1, 2, 3].map((i) => <Down key={i} x={104 + i * 94} y1={58} y2={90} />)}
-      <Box x={54} y={94} w={384} h={62} t="Khối có Masked Self-Attention" tone="blue" size={17} strong />
-      {[0, 1, 2, 3].map((i) => <Down key={i} x={104 + i * 94} y1={160} y2={192} />)}
-      <Tokens x={62} y={196} items={['nay', 'trời', 'rất', 'đẹp']} w={84} tones={[undefined, undefined, undefined, 'green']} />
-      <Grid x={570} y={50} rows={4} cols={4} cw={58} ch={42} gap={6} rowLabels={['Hôm', 'nay', 'trời', 'rất']} colLabels={['Hôm', 'nay', 'trời', 'rất']} cell={cellOf('rule')} />
-    </Fig>
-  );
-}
-
 export const MASK_SLIDES = {
-  'mk-input': slide(<>Khi train, <B>cả câu đích</B> đi vào Decoder cùng lúc. Self-Attention vì vậy nhìn thấy mọi từ, kể cả từ phía sau.</>, <FullInput />),
+  'mk-input': slide(<>Khi train, ta đã có sẵn câu dịch đúng nên đưa <B>cả câu đích</B> vào Decoder cùng lúc. Self-Attention vì vậy nhìn thấy mọi từ, kể cả từ phía sau.</>, <FullInput />),
   'mk-leak': slide(<>Đây là trọng số chú ý nếu không che gì. {'<EOS>'} đang phải đoán "I", nhưng lại dành <strong style={{ color: LEAK.text }}>35%</strong> để nhìn thẳng vào "I".</>, <MaskGrid stage="leak" note={side(76, ['nhìn trước đáp án'], LEAK.text)} />),
   'mk-cheat': slide(<>Mô hình sẽ học cách <B>chép đáp án</B>. Đến lúc dịch thật, các từ phía sau chưa tồn tại nên nó không còn gì để chép.</>, <Arcs masked={false} />),
   'mk-block': slide(<>Vì vậy ta chặn mọi đường nhìn về phía sau. Từ "I" chỉ còn thấy <B>{'<EOS>'} và chính nó</B>.</>, <Arcs masked />),
   'mk-rule': slide(<>Áp dụng cho mọi hàng, ta được một hình tam giác. Nó gọi là <B>Causal Mask</B>.</>, <MaskGrid stage="rule" note={side(140, ['✓ được nhìn', '✕ bị che'], DEEP_BLUE)} />),
-  'mk-scores': slide(<>Quay lại phép tính. Đây là điểm số <B>Q · Kᵀ ÷ √2</B> của năm token, chưa che gì.</>, <MaskGrid stage="scores" />),
-  'mk-inf': slide(<>Trước khi qua softmax, ta thay mọi ô phía sau bằng <B>−∞</B>.</>, <MaskGrid stage="inf" />),
+  'mk-inf': slide(<>Ta sửa ở bảng điểm số Q · Kᵀ ÷ √2, <B>trước khi qua softmax</B>. Mọi ô phía sau được thay bằng <B>−∞</B>.</>, <MaskGrid stage="inf" />),
   'mk-softmax': slide(<>Với hàng "I", e mũ −∞ bằng 0, nên softmax chia hết 100% cho <B>hai ô còn lại</B>.</>, <MaskGrid stage="row" />),
   'mk-attn': slide(<>Làm vậy cho mọi hàng. Mỗi hàng vẫn có tổng bằng 1, và <B>không từ nào nhìn thấy tương lai</B>.</>, <MaskGrid stage="attn" />),
   'mk-formula': slide(<>Trong công thức, mask M là ma trận có số 0 ở ô được nhìn và −∞ ở ô bị che, <B>cộng vào điểm số</B>.</>, (
@@ -153,6 +137,5 @@ export const MASK_SLIDES = {
     </>
   )),
   'mk-infer': slide(<>Khi dịch, các từ phía sau chưa có nên <B>không có gì để che</B>. Lượt đầu chỉ có {'<EOS>'} với trọng số 1.0.</>, <Growing />),
-  'mk-where': slide(<>Trong Transformer gốc, chỉ <B>Self-Attention của Decoder</B> cần mask này.</>, <Where />),
-  'mk-gpt': slide(<>Bỏ Encoder và giữ lại phần Decoder có mask, ta được mô hình <B>decoder-only</B> như GPT, chuyên đoán từ kế tiếp.</>, <DecoderOnlyFig />),
+  'mk-where': slide(<>Khối này <B>không cần mask</B>, vì câu nguồn đã biết đủ từ đầu. Trong Transformer gốc, chỉ Self-Attention của Decoder phải che các từ phía sau.</>, <Where />),
 };

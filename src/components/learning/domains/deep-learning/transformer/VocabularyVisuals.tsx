@@ -1,10 +1,10 @@
 // Vocabulary
-import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Frame, Grid, MUTED, slide, T, TONES, type ToneName } from './kit';
-import { BASE_MODEL, millions, thousands } from './tokenization';
+import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Frame, MUTED, slide, T, TONES, type ToneName } from './kit';
+import { BASE_MODEL, thousands } from './tokenization';
 import { EN_VOCAB, FR_VOCAB } from './transformerNumbers';
 
 const SHARED = [...FR_VOCAB, ...EN_VOCAB.filter((t) => t !== '<EOS>')];
-const { vocab: V, d: D } = BASE_MODEL;
+const { vocab: V } = BASE_MODEL;
 
 function VocabList({ x, y, items, title, tone, w = 230 }: { x: number; y: number; items: ReadonlyArray<string>; title: string; tone: ToneName; w?: number }) {
   return (
@@ -132,52 +132,6 @@ const RealSizes = () => (
   </Fig>
 );
 
-/** The three places where a matrix has one row (or column) per vocabulary entry. */
-function ThreeMatrices({ tied, cost }: { tied?: boolean; cost?: boolean }) {
-  const items = [
-    { cx: 170, t: 'Embedding của Encoder', tone: 'green' as const },
-    { cx: 450, t: 'Embedding của Decoder', tone: 'sky' as const },
-    { cx: 730, t: 'Lớp Linear cuối', tone: 'violet' as const },
-  ];
-  const tone = (t: ToneName): ToneName => (tied ? 'blue' : t);
-  return (
-    <Fig h={cost ? 330 : 270} label="Ba ma trận có kích thước theo từ vựng">
-      {items.map((m) => (
-        <g key={m.t}>
-          <T x={m.cx} y={24} size={15.5} weight={800} color={TONES[tone(m.tone)].text}>{m.t}</T>
-          <Grid x={m.cx - 61} y={62} rows={6} cols={4} cw={28} ch={22} gap={4} cell={() => ({ fill: tied ? '#A9C3E3' : TONES[m.tone].fill })} />
-          <T x={m.cx} y={52} size={14} weight={600} color={MUTED}>512</T>
-          <T x={m.cx - 74} y={144} anchor="end" size={14} weight={600} color={MUTED}>37 000</T>
-          <T x={m.cx} y={244} size={15} weight={800}>{tied ? 'E' : `${millions(V * D)} số`}</T>
-        </g>
-      ))}
-      {tied && <Arrow pts={[[262, 138], [312, 138]]} color={DEEP_BLUE} head={false} dash="5 5" />}
-      {tied && <Arrow pts={[[542, 138], [592, 138]]} color={DEEP_BLUE} head={false} dash="5 5" />}
-      {cost && <T x={450} y={304} size={17} weight={800} color={DEEP_BLUE}>{`${millions(3 * V * D)} số giảm còn ${millions(V * D)} số`}</T>}
-    </Fig>
-  );
-}
-
-function TieHow() {
-  return (
-    <Fig h={330} label="Điểm của mỗi từ là tích vô hướng giữa vector cuối và hàng embedding của từ đó">
-      <Box x={330} y={8} w={240} h={46} t="Vector cuối của Decoder" tone="blue" strong />
-      {EN_VOCAB.map((t, i) => {
-        const cx = 106 + i * 172;
-        return (
-          <g key={t}>
-            <Arrow pts={[[450, 58], [cx, 112]]} />
-            <Box x={cx - 74} y={116} w={148} h={54} t={t} sub={`hàng ${SHARED.indexOf(t)} của E`} tone={t === '<EOS>' ? 'orange' : 'sky'} />
-            <Down x={cx} y1={174} y2={214} />
-            <Box x={cx - 48} y={218} w={96} h={40} t={i === 2 ? 'cao nhất' : 'thấp'} tone={i === 2 ? 'green' : 'gray'} strong={i === 2} />
-          </g>
-        );
-      })}
-      <T x={450} y={300} size={15} weight={600} color={MUTED}>điểm = vector cuối · hàng của từ</T>
-    </Fig>
-  );
-}
-
 // The GPT-4 split comes from running its tokenizer (tiktoken, cl100k_base); leading spaces are left out.
 const SPLITS: ReadonlyArray<{ name: string; tokens: readonly string[]; tone: ToneName }> = [
   { name: 'GPT-4', tokens: ['Je', 'suis', 'ét', 'udiant'], tone: 'gray' },
@@ -219,7 +173,4 @@ export const VOCABULARY_SLIDES = {
   'vc-size': slide(<>Tách theo chữ cái thì từ vựng nhỏ, nhưng mỗi câu cần <B>nhiều token</B>. Tách theo từ thì ít token, nhưng <B>từ vựng rất lớn</B>.</>, <SizeTrade />),
   'vc-grow': slide(<>Một số thuật toán như <B>BPE</B> và <B>WordPiece</B> bắt đầu từ chữ cái rồi thêm dần các token dài hơn. Chúng dừng khi từ vựng đủ số dòng ta đặt trước.</>, <Grow />),
   'vc-real': slide(<>Số dòng đặt trước đó gọi là <B>vocab_size</B>. Không có con số đúng cho mọi trường hợp, nên mỗi mô hình <B>chọn một khác</B>.</>, <RealSizes />),
-  'vc-three': slide(<>Kích thước từ vựng xuất hiện ở <B>ba ma trận</B>. Với 37 000 token và vector 512 số, mỗi ma trận có gần 19 triệu số.</>, <ThreeMatrices />),
-  'vc-tie': slide(<>Khi dùng từ vựng chung, Transformer gốc cho cả ba nơi dùng <B>cùng một ma trận E</B>. Cách này gọi là <B>Weight Tying</B>.</>, <ThreeMatrices tied cost />),
-  'vc-tie-how': slide(<>Lớp cuối dùng lại E bằng cách so vector cuối với <B>từng hàng của E</B>. Từ nào giống nhất thì được điểm cao nhất.</>, <TieHow />),
 };

@@ -15,13 +15,15 @@ import {
   SA_WORDS,
   SA_X,
   SA_Z,
+  SaLeadText,
   type SaRows,
   saSub,
   type SaTone,
   SaVec,
 } from './shared';
-import { slide } from './kit';
-import { ENC_EMB, ENC_HEADS, ENC_PE, ENC_R, ENC_R_ONE, ENC_ZP, ENC_ZP_ONE, showRows, showWeights, WO_ONE_HEAD } from './transformerNumbers';
+import multiHeadLab from './multiHeadLab.json';
+import { Box, Down, Fig, Grid, slide, T, TONES, Vec } from './kit';
+import { ENC_EMB, ENC_HEADS, ENC_HEADS_W, ENC_PE, ENC_R, ENC_R_ONE, ENC_ZP, ENC_ZP_ONE, showRows, showWeights, WO_ONE_HEAD } from './transformerNumbers';
 
 // ───────────────── recap of the encoder path, then Residual Connection ─────────────────
 // One column per word (StatQuest layout), flow top → bottom. `stage` reveals one more band per slide.
@@ -410,6 +412,105 @@ function MhInitSvg() {
   );
 }
 
+// d_model divided between the heads: 3 heads × 2 numbers of the example above, next to an even split into 2 heads
+const HEAD_TONES = ['green', 'pink', 'sky'] as const;
+
+function MhSplitSvg() {
+  const cols = [
+    { cx: 310, n: 3, t: 'Ví dụ trong bài, 3 head', sum: '3 × 2 = 6 số', wo: '(6 → 4)' },
+    { cx: 690, n: 2, t: 'Chia đều, 2 head', sum: '2 × 2 = 4 số, bằng X', wo: '(4 → 4)' },
+  ] as const;
+  const w = 100; // one head output: 2 numbers, pitch 46
+  const rowLabel = (y: number, t: string) => <T x={112} y={y} anchor="end" weight={800}>{t}</T>;
+  return (
+    <Fig h={420} label="Ba head mỗi head 2 số ghép thành 6 số, hai head mỗi head 2 số ghép lại vừa đúng 4 số">
+      {rowLabel(77, 'X của "Je"')}
+      {rowLabel(187, 'Z từng head')}
+      {rowLabel(277, 'Ghép lại')}
+      {cols.map(({ cx, n, t, sum, wo }) => {
+        const gap = 14;
+        const hx = (k: number) => cx - (n * w + (n - 1) * gap) / 2 + k * (w + gap);
+        return (
+          <g key={t}>
+            <T x={cx} y={26} size={17} weight={800} color={DEEP_BLUE}>{t}</T>
+            <Vec x={cx - 96} y={50} v={SA_X[0]} pitch={46} />
+            {HEAD_TONES.slice(0, n).map((tone, k) => (
+              <g key={tone}>
+                <Down x={hx(k) + w / 2} y1={98} y2={134} />
+                <T x={hx(k) + w / 2} y={153} size={14} weight={800} color={TONES[tone].text}>Head {k + 1}</T>
+                <Vec x={hx(k)} y={161} v={MH_Z_HEADS[k][0]} tone={tone} pitch={46} />
+                <Down x={hx(k) + w / 2} y1={209} y2={245} />
+                <Vec x={cx - (n * w) / 2 + k * w} y={251} v={MH_Z_HEADS[k][0]} tone={tone} pitch={46} />
+              </g>
+            ))}
+            <T x={cx} y={316} size={16} weight={800} color={n === 2 ? DEEP_BLUE : DARK_INK}>{sum}</T>
+            <Down x={cx} y1={326} y2={350} />
+            <rect x={cx - 84} y={354} width="168" height="30" rx="15" fill={SA_WEIGHT.fill} stroke={SA_WEIGHT.stroke} strokeWidth="1.6" />
+            <text x={cx} y={374} textAnchor="middle" fontSize="15" fontWeight="800" fill={SA_WEIGHT.text}>{'× '}{saSub('W', 'O')}{` ${wo}`}</text>
+          </g>
+        );
+      })}
+      <T x={690} y={408} size={14} weight={500} color={MUTED}>vẫn giữ để trộn kết quả của hai head</T>
+    </Fig>
+  );
+}
+
+// One 4 × 4 W_Q is the W_Q of two heads side by side, so Q can be computed once and then cut
+const MH_WQ_BOTH = showWeights(ENC_HEADS_W[0].q.map((row, i) => [...row, ...ENC_HEADS_W[1].q[i]]));
+const MH_Q_HEADS = ENC_HEADS.slice(0, 2).map((h) => showRows(h.q)[0]);
+
+function MhCutSvg() {
+  const tone = (k: number) => TONES[HEAD_TONES[k]];
+  return (
+    <Fig h={300} label="X nhân W_Q ra Q gồm 4 số, hai số đầu cho head 1, hai số sau cho head 2">
+      <T x={116} y={62} weight={800}>X của "Je"</T>
+      <Vec x={20} y={104} v={SA_X[0]} pitch={46} />
+      <T x={232} y={132} size={22}>×</T>
+      <text x="372" y="22" textAnchor="middle" fontSize="15" fontWeight="800" fill={DARK_INK}>{saSub('W', 'Q')} (4 × 4)</text>
+      <Grid x={260} y={36} rows={4} cols={4} cw={52} ch={40} cell={(i, j) => ({ t: MH_WQ_BOTH[i][j], fill: tone(j < 2 ? 0 : 1).fill, color: tone(j < 2 ? 0 : 1).text })} />
+      <T x={515} y={132} size={22}>=</T>
+      <T x={654} y={62} weight={800}>Q của "Je", 4 số</T>
+      {MH_Q_HEADS.map((q, k) => {
+        const x = 546 + k * 108; // half of Q, 108 wide
+        const hx = x + (k ? 22 : -22);
+        return (
+          <g key={HEAD_TONES[k]}>
+            <Vec x={x} y={104} v={q} tone={HEAD_TONES[k]} pitch={50} />
+            <Down x={x + 54} y1={152} y2={206} />
+            <Vec x={hx} y={214} v={q} tone={HEAD_TONES[k]} pitch={50} strong />
+            <T x={hx + 54} y={280} weight={800} color={tone(k).text}>Head {k + 1}</T>
+          </g>
+        );
+      })}
+      <line x1="654" y1="92" x2="654" y2="268" stroke="#64748B" strokeWidth="2" strokeDasharray="6 5" />
+    </Fig>
+  );
+}
+
+// W_Q of the original Transformer (d_model = 512): the same square, whole or cut into 8 strips
+function MhSameParamsSvg() {
+  const side = 224;
+  const strip = side / 8;
+  const y0 = 62;
+  return (
+    <Fig h={370} label="W_Q của 1 head 512 × 512 và của 8 head, mỗi head 512 × 64, đều có 262 144 tham số">
+      {[
+        { cx: 250, t: '1 head', size: '512 × 512', n: 1 },
+        { cx: 650, t: '8 head, mỗi head 64 số', size: '8 × (512 × 64)', n: 8 },
+      ].map(({ cx, t, size, n }) => (
+        <g key={t}>
+          <T x={cx} y={26} size={17} weight={800}>{t}</T>
+          {n === 1
+            ? <Box x={cx - side / 2} y={y0} w={side} h={side} rx={10} t={saSub('W', 'Q')} size={22} tone="blue" />
+            : Array.from({ length: n }, (_, k) => <Box key={k} x={cx - side / 2 + k * strip + 1.5} y={y0} w={strip - 3} h={side} rx={6} t={k + 1} size={14} tone="blue" />)}
+          <T x={cx} y={y0 + side + 32} size={15} weight={600} color={MUTED}>{size}</T>
+          <T x={cx} y={y0 + side + 58} size={18} weight={800} color={DEEP_BLUE}>{'262\u00a0144 tham số'}</T>
+        </g>
+      ))}
+    </Fig>
+  );
+}
+
 function MhHeadCountSvg() {
   const rows = [
     { name: 'Transformer gốc (base)', d: 512, h: 8, tone: '#94A3B8' },
@@ -442,9 +543,56 @@ function MhHeadCountSvg() {
   );
 }
 
+// Attention matrices of the 4-head model trained in the Multi-Head lab (output of its code page)
+const { words: LAB_WORDS, attention: LAB_ATTENTION } = multiHeadLab;
+const LAB_CW = 37;
+
+/** Rows of attention weights: darker means larger, weights from 0.1 up are written out. */
+function LabWeights({ x, y, rows, labels }: { x: number; y: number; rows: ReadonlyArray<readonly number[]>; labels: readonly string[] }) {
+  return (
+    <g>
+      {LAB_WORDS.map((w, j) => <T key={`c${j}`} x={x + j * LAB_CW + LAB_CW / 2} y={y - 8} size={12} weight={600}>{w}</T>)}
+      {rows.map((row, i) => (
+        <g key={`r${i}`}>
+          <T x={x - 8} y={y + i * 33 + 21} size={13} weight={600} anchor="end">{labels[i]}</T>
+          {row.map((v, j) => (
+            <g key={`c${j}`}>
+              <rect x={x + j * LAB_CW} y={y + i * 33} width={LAB_CW - 2} height={31} rx="4" fill={DEEP_BLUE} fillOpacity={Math.max(0.04, v)} />
+              {v >= 0.1 && <T x={x + j * LAB_CW + LAB_CW / 2 - 1} y={y + i * 33 + 20} size={12} color={v > 0.65 ? '#FFFFFF' : DARK_INK}>{v.toFixed(2)}</T>}
+            </g>
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+}
+
+const LabMatrices = () => (
+  <Fig h={800} label="Ma trận Attention 10 × 10 của bốn head cho cùng một câu, mỗi head tập trung vào những ô khác nhau">
+    {LAB_ATTENTION.map((rows, h) => {
+      const x = 66 + (h % 2) * 454;
+      const y = 54 + Math.floor(h / 2) * 408;
+      return (
+        <g key={`h${h}`}>
+          <T x={x + LAB_CW * 5} y={y - 32} size={16} weight={800} color={DEEP_BLUE}>Head {h + 1}</T>
+          <LabWeights x={x} y={y} rows={rows} labels={LAB_WORDS} />
+        </g>
+      );
+    })}
+  </Fig>
+);
+
+const LabHerRows = () => (
+  <Fig w={460} h={160} max="max-w-xl" label="Hàng của từ her trong ma trận Attention của bốn head">
+    <LabWeights x={74} y={24} rows={LAB_ATTENTION.map((m) => m[9])} labels={['Head 1', 'Head 2', 'Head 3', 'Head 4']} />
+  </Fig>
+);
+
 const flow = (lead: React.ReactNode, props: Omit<React.ComponentProps<typeof MhEncoderFlow>, 'uid'>) => slide(lead, (uid) => <MhEncoderFlow uid={uid} {...props} />);
 
 export const MULTI_HEAD_SLIDES = {
+  'mhl-matrices': () => <LabMatrices />,
+  'mhl-her': () => <LabHerRows />,
   'mh-recap-sentence': flow(<>Cùng nhìn lại đường đi của câu <B>"Je suis étudiant"</B> qua các node đã học.</>, { stage: 0 }),
   'mh-recap-emb': flow(<><B>Token Embedding</B> đổi mỗi từ thành một <B>vector</B>.</>, { stage: 1 }),
   'mh-recap-pos': flow(<><B>Positional Encoding</B> cộng thêm giá trị riêng của <B>từng vị trí</B>, nên đảo thứ tự từ là ra vector khác.</>, { stage: 2 }),
@@ -479,8 +627,16 @@ export const MULTI_HEAD_SLIDES = {
       ))}
     </div>
   )),
-  'mh-heads-count': slide(<><B>Càng nhiều head</B> thì càng có thể học nhiều kiểu quan hệ. Mỗi head trong các mô hình này đều có 64 chiều, nên thêm head thì d<sub>model</sub> cũng lớn theo.</>, <MhHeadCountSvg />),
+  'mh-heads-count': slide(<><B>Càng nhiều head</B> thì càng có thể học nhiều kiểu quan hệ. Các mô hình này giữ mỗi head ở 64 chiều, nên muốn thêm head thì phải tăng d<sub>model</sub>.</>, <MhHeadCountSvg />),
   'mh-heads-concat': slide(<>Đầu ra của các head được <B>ghép lại</B> thành một vector 6 số.</>, (uid) => <MhConcatSvg uid={uid} showWo={false} />),
   'mh-heads-wo': slide(<>W<sub>O</sub> đưa 6 số về <B>4 số</B>, cùng kích thước với X nên đường tắt cộng được.</>, (uid) => <MhConcatSvg uid={uid} showWo />),
   'mh-heads-summary': flow(<>Nhiều Self-Attention chạy song song rồi ghép lại như vậy gọi là <B>Multi-Head Attention</B>.</>, { stage: 8, zpFill: 3, rFill: 3, heads: true }),
+  'mh-heads-split': slide(<>Số chiều của X gọi là <B>d<sub>model</sub></B>, ở đây là 4. Mô hình thật thường <B>chia đều</B> d<sub>model</sub> cho các head, nên ghép lại là vừa đủ.</>, <MhSplitSvg />),
+  'mh-heads-cut': slide(<>Chỗ được cắt là <B>Q</B>, không phải X. Mỗi head vẫn nhìn cả X, vì X nhân W<sub>Q</sub> ra Q đủ 4 số rồi mới cắt cho hai head. K và V cũng được cắt như vậy.</>, (
+    <>
+      <MhCutSvg />
+      <SaLeadText>Q dài bằng X, nên ngay từ đầu cần chọn số chiều của X <B>chia hết cho số head</B>. Transformer gốc chọn 512 chiều và 8 head, mỗi head được 64 số.</SaLeadText>
+    </>
+  )),
+  'mh-heads-params': slide(<>Vì chia đều nên thêm head <B>không thêm tham số</B>. Đổi lại, mỗi head có ít chiều hơn. Đây là W<sub>Q</sub> khi d<sub>model</sub> = 512 như Transformer gốc.</>, <MhSameParamsSvg />),
 };

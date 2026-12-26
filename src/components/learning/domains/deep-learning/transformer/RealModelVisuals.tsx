@@ -150,9 +150,9 @@ export const REAL_MODEL_SLIDES = {
   'rm-layers': slide(<>Bài báo gốc xếp chồng <B>6 khối</B> mỗi bên. Khối Decoder nào cũng nhìn vào đầu ra của khối Encoder cuối.</>, <Layers />),
   'rm-scale': slide(<>Trước khi cộng vị trí, embedding được <B>nhân với √512</B>. Cách hiểu thường gặp là để vector vị trí không lấn át nghĩa của từ.</>, <EmbScale />),
   'rm-pe': slide(<>Chương này dùng cơ số 10 để thấy sóng thay đổi. Bài báo dùng <B>10000</B>, nên các chiều chậm không lặp lại trong một câu dài.</>, <PeBase />),
-  'rm-activation': slide(<>MLP của bài báo gốc dùng ReLU. Nhiều mô hình sau dùng các hàm <B>mượt hơn</B>, như GELU của GPT-2.</>, <Activation />),
+  'rm-activation': slide(<><B>ReLU</B> của bài báo gốc giữ nguyên số dương và đổi số âm thành 0. Nhiều mô hình sau dùng các hàm <B>mượt hơn</B>, như GELU của GPT-2.</>, <Activation />),
   'rm-params': slide(<>Cộng mọi ma trận lại, ta được khoảng <B>63 triệu tham số</B>. Bài báo công bố 65 triệu và không nói rõ cách đếm.</>, <Params />),
-  'rm-models': slide(<>Các mô hình sau vẫn giữ khung này nhưng <B>đổi từng bộ phận</B>.</>, (
+  'rm-models': slide(<>Đặt ba mô hình thật cạnh nhau. Số khối, số head và độ dài vector đều <B>tăng dần</B>.</>, (
     <Table size={14.5} head={['', 'Transformer (2017)', 'GPT-2 small (2019)', 'Llama 3 8B (2024)']} rows={[
       ['Kiến trúc', 'Encoder và Decoder', 'chỉ Decoder', 'chỉ Decoder'],
       ['Số khối', '6 + 6', 12, 32],

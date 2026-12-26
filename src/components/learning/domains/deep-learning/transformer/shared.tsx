@@ -208,7 +208,6 @@ export const ED_ORANGE: SaTone = { fill: '#FDEBD3', stroke: '#F0A04B', text: '#B
 
 export const ED_NEUTRAL: SaTone = { fill: '#F1F5F9', stroke: '#94A3B8', text: '#334155' };
 
-export const ED_VIOLET: SaTone = { fill: '#F0E9FB', stroke: '#8B6BC6', text: '#5B3F99' };
 
 export const ED_BLUE: SaTone = { fill: '#EAF1FB', stroke: DEEP_BLUE, text: DEEP_BLUE };
 

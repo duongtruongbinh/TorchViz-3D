@@ -6,7 +6,6 @@ import {
   ED_BLUE,
   ED_NEUTRAL,
   ED_ORANGE,
-  ED_VIOLET,
   EdMarker,
   edRole,
   EdWordChip,
@@ -28,9 +27,7 @@ import {
   CROSS_HEADS,
   CROSS_HEADS_W,
   CROSS_R,
-  CROSS_R_ONE,
   CROSS_ZP,
-  CROSS_ZP_ONE,
   DEC_EMB,
   DEC_INPUT,
   DEC_MLP,
@@ -38,18 +35,15 @@ import {
   DEC_PE,
   DEC_R,
   DEC_SELF,
-  DEC_SELF_W,
   DEC_TARGET,
   DEC_X,
   DEC_ZP,
   EN_VOCAB,
-  ENC_HEADS_W,
   ENC_MLP,
   ENC_OUT,
   ENC_R,
   LOGITS,
   PROBS,
-  show,
   showProducts,
   showRows,
   showWeights,
@@ -69,27 +63,17 @@ const ED_OUT_VOCAB = EN_VOCAB;
 
 function EdArchSvg({
   uid,
-  dec = 'none',
-  hi,
-  panel,
-  oneHot = false,
-  noLink = false,
+  decoder = false,
 }: {
   uid: string;
-  dec?: 'none' | 'frame' | 'start' | 'run' | 'embed';
-  hi?: 'enc' | 'dec';
-  panel?: 'enc-goal';
-  oneHot?: boolean;
-  noLink?: boolean;
+  decoder?: boolean; // the Decoder next to the Encoder, otherwise what the Encoder is for
 }) {
   const arr = `${uid}-edA`;
   const gray = '#94A3B8';
-  const encOp = dec === 'embed' ? 0.22 : hi === 'dec' ? 0.4 : 1;
-  const decOp = hi === 'enc' ? 0.4 : 1;
   const orange = { fill: '#FDEBD3', stroke: '#F0A04B', text: '#B45309' };
-  const band = (x: number, y: number, label: string, dashed = false, strong = false, h = 46) => (
+  const band = (x: number, y: number, label: string, dashed = false, h = 46) => (
     <g key={`${x}${y}`}>
-      <rect x={x} y={y} width="320" height={h} rx="14" fill={strong ? '#EAF1FB' : '#FFFFFF'} stroke={dashed ? '#CBD5E1' : strong ? DEEP_BLUE : '#D5DEEA'} strokeWidth={strong ? 2.2 : 1.8} strokeDasharray={dashed ? '6 5' : undefined} />
+      <rect x={x} y={y} width="320" height={h} rx="14" fill="#FFFFFF" stroke={dashed ? '#CBD5E1' : '#D5DEEA'} strokeWidth="1.8" strokeDasharray={dashed ? '6 5' : undefined} />
       <text x={x + 160} y={y + h / 2 + 6} textAnchor="middle" fontSize="15" fontWeight="700" fill={dashed ? MUTED : DARK_INK}>{label}</text>
     </g>
   );
@@ -105,7 +89,7 @@ function EdArchSvg({
       </defs>
 
       {/* ── Encoder ── */}
-      <g opacity={encOp}>
+      <g>
         {SA_WORDS.map((w, i) => (
           <g key={w}>
             <rect x={58 + i * 110} y="22" width="104" height="32" rx="12" fill={SA_WORD_COLORS[i].fill} />
@@ -115,7 +99,7 @@ function EdArchSvg({
         {down(220, 58, 68, 'ea')}
         <rect x="20" y="70" width="400" height="360" rx="24" fill="#FFFBEA" stroke="#F3C6D3" strokeWidth="2.6" />
         <text x="44" y="104" fontSize="22" fontWeight="800" fill={DARK_INK}>Encoder</text>
-        {ED_ENC_BANDS.map((b, i) => band(60, ED_ENC_BAND_Y[i], b, false, false, 36))}
+        {ED_ENC_BANDS.map((b, i) => band(60, ED_ENC_BAND_Y[i], b, false, 36))}
         {[0, 1, 2, 3, 4].map((i) => down(220, ED_ENC_BAND_Y[i] + 38, ED_ENC_BAND_Y[i + 1] - 2, `eb${i}`))}
         {down(220, 432, 462, 'ec')}
         <text x="100" y="494" textAnchor="end" fontSize="13.5" fontWeight="800" fill={DARK_INK}>Output của</text>
@@ -126,7 +110,7 @@ function EdArchSvg({
       </g>
 
       {/* ── what the Encoder is for ── */}
-      {panel === 'enc-goal' && (
+      {!decoder && (
         <g>
           <text x="650" y="120" textAnchor="middle" fontSize="19" fontWeight="800" fill={DEEP_BLUE}>"Je" trước và sau Encoder</text>
           <text x="530" y="180" fontSize="14.5" fontWeight="800" fill={DARK_INK}>Vào, chỉ biết "Je"</text>
@@ -140,124 +124,68 @@ function EdArchSvg({
       )}
 
       {/* ── Decoder frame ── */}
-      {(dec === 'frame' || dec === 'start' || dec === 'run') && (
-        <g opacity={decOp}>
-          {(dec === 'run' || dec === 'start') && (
-            <g>
+      {decoder && (
+        <g>
               <rect x="620" y="22" width="120" height="32" rx="12" fill={orange.fill} stroke={orange.stroke} strokeWidth="1.6" />
               <text x="680" y="44" textAnchor="middle" fontSize="15" fontWeight="800" fill={orange.text}>{'<EOS>'}</text>
-            </g>
-          )}
-          {(dec === 'run' || dec === 'start') && down(680, 58, 68, 'da')}
+          {down(680, 58, 68, 'da')}
           <rect x="480" y="70" width="400" height="360" rx="24" fill="#EEF6FF" stroke="#BBD3F2" strokeWidth="2.6" />
           <text x="504" y="104" fontSize="22" fontWeight="800" fill={DARK_INK}>Decoder</text>
           {ED_DEC_BANDS.map((b, i) => band(520, ED_BAND_Y[i], b, i >= 2))}
           {[0, 1, 2].map((i) => down(680, ED_BAND_Y[i] + 48, ED_BAND_Y[i + 1] - 2, `db${i}`))}
-          {dec === 'run' && (
-            <g>
-              {down(680, 432, 462, 'dc')}
+          {down(680, 432, 462, 'dc')}
               {['I', 'am', 'a', 'student', '<EOS>'].map((t, i) => (
                 <g key={`${t}${i}`}>
                   <rect x={510 + i * 74} y="470" width="66" height="34" rx="12" fill={i === 4 ? orange.fill : '#FFFFFF'} stroke={i === 4 ? orange.stroke : '#CBD5E1'} strokeWidth="1.6" />
                   <text x={543 + i * 74} y="492" textAnchor="middle" fontSize="14" fontWeight="800" fill={i === 4 ? orange.text : DARK_INK}>{t}</text>
                 </g>
               ))}
-              
-            </g>
-          )}
           {/* Encoder output goes into the Decoder */}
-          {!noLink && <path d="M 332 546 H 452 V 297 H 516" fill="none" stroke="#64748B" strokeWidth="2.4" strokeLinejoin="round" markerEnd={`url(#${arr})`} />}
+          <path d="M 332 546 H 452 V 297 H 516" fill="none" stroke="#64748B" strokeWidth="2.4" strokeLinejoin="round" markerEnd={`url(#${arr})`} />
         </g>
       )}
 
-      {/* ── Decoder Word Embedding zoom ── */}
-      {dec === 'embed' && (
-        <g>
-          <text x="680" y="40" textAnchor="middle" fontSize="19" fontWeight="800" fill={DEEP_BLUE}>Token Embedding của Decoder</text>
-          <text x="680" y="82" textAnchor="middle" fontSize="13.5" fill={MUTED}>từ vựng đầu ra (tiếng Anh)</text>
-          {ED_OUT_VOCAB.map((t, i) => {
-            const cx = 552 + i * 72;
-            const isEos = i === 4;
-            const on = oneHot && isEos;
-            return (
-              <g key={t}>
-                <line x1={cx} y1="184" x2="680" y2="236" stroke={on ? orange.stroke : '#D5DEEA'} strokeWidth={on ? 2.6 : 1.6} />
-                <rect x={cx - 31} y="110" width="62" height="44" rx="12" fill={on ? orange.fill : '#FFFFFF'} stroke={on ? orange.stroke : '#CBD5E1'} strokeWidth={on ? 2.4 : 1.8} />
-                {oneHot && <text x={cx} y="139" textAnchor="middle" fontSize="18" fontWeight="800" fill={isEos ? orange.text : MUTED}>{isEos ? '1' : '0'}</text>}
-                <text x={cx} y="176" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={on ? orange.text : DARK_INK}>{t}</text>
-              </g>
-            );
-          })}
-          <rect x="540" y="236" width="280" height="60" rx="16" fill="#FFFFFF" stroke="#F0A04B" strokeWidth="2.4" />
-          <text x="680" y="272" textAnchor="middle" fontSize="16" fontWeight="800" fill="#B45309">Linear (Embedding)</text>
-          {down(680, 298, 336, 'zl')}
-          <SaVec x={564} y={344} values={oneHot ? ED_EOS_VEC : ['?', '?', '?', '?']} word={0} pitch={56} tone={orange} />
-          {oneHot && (
-            <text x="680" y="420" textAnchor="middle" fontSize="14.5" fontWeight="800" fill="#B45309">4 số biểu diễn token {'<EOS>'}</text>
-          )}
-        </g>
-      )}
     </svg>
   );
 }
 
-// ── Part 2: one reusable unit per word, then the Decoder's first unit ──
-const ED_UNIT_BANDS_ENC = ['Token Embedding', 'Positional Encoding', 'Q, K, V', 'Self-Attention', 'Residual Connection', 'MLP', 'Residual Connection'] as const;
+// One copy of the Encoder unit per word, every step lit because all words are computed at once
+const ED_UNIT_BANDS = ['Token Embedding', 'Positional Encoding', 'Q, K, V', 'Self-Attention', 'Residual Connection', 'MLP', 'Residual Connection'] as const;
 
-const ED_UNIT_BANDS_DEC = ['Token Embedding', 'Positional Encoding', 'Self-Attention', 'Residual Connection'] as const;
-
-const ED_DEC_ORDER = ['pe', 'sa', 'qkv', 'attn', 'res'] as const;
-
-type EdDecStage = (typeof ED_DEC_ORDER)[number];
-
-// Unit columns: `lit` highlights one step across every column, 'all' lights everything.
-function EdColsSvg({ kind, cols, lit, tokens: tokensIn, pos, fresh }: { kind: 'enc' | 'dec'; cols: 1 | 3; lit?: number | readonly number[] | 'all'; tokens?: ReadonlyArray<string>; pos?: boolean; fresh?: number }) {
-  const enc = kind === 'enc';
-  const bands = enc ? ED_UNIT_BANDS_ENC : ED_UNIT_BANDS_DEC;
-  const tokens = tokensIn ?? (enc ? ['Je', 'suis', 'étudiant'] : ['<EOS>', '?', '?']);
-  const pitch = enc ? 66 : 84;
+function EdParallelSvg() {
+  const pitch = 66;
   const y0 = 116;
-  const gray = '#94A3B8';
-  const frameH = y0 + (bands.length - 1) * pitch + 46 + 24 - 70;
-  const colX = (c: number) => 36 + c * 262;
-  const orange = { fill: '#FDEBD3', stroke: '#F0A04B', text: '#B45309' };
+  const last = (ED_UNIT_BANDS.length - 1) * pitch;
   return (
-    <svg viewBox={`0 0 900 ${70 + frameH + 12}`} className="w-full max-w-5xl mx-auto h-auto" role="img" aria-label={enc ? 'Đơn vị xử lý một từ của Encoder, nhân bản cho mọi từ' : 'Đơn vị xử lý một từ của Decoder, nhân bản cho mọi từ dịch ra'}>
-      <rect x="14" y="70" width={cols === 1 ? 290 : 800} height={frameH} rx="24" fill={enc ? '#FFFBEA' : '#EEF6FF'} stroke={enc ? '#F3C6D3' : '#BBD3F2'} strokeWidth="2.6" />
-      <text x="36" y="102" fontSize="20" fontWeight="800" fill={DARK_INK}>{enc ? 'Encoder' : 'Decoder'}</text>
-      {Array.from({ length: cols }).map((_, c) => {
-        const x = colX(c);
-        const ghost = !enc && c > 0 && tokens[c] === '?';
-        const isFresh = fresh === c;
-        const tokFill = enc ? SA_WORD_COLORS[c].fill : ghost ? '#FFFFFF' : isFresh ? '#EAF1FB' : orange.fill;
-        const tokText = enc ? SA_WORD_COLORS[c].text : ghost ? MUTED : isFresh ? DEEP_BLUE : orange.text;
+    <svg viewBox={`0 0 900 ${y0 + last + 82}`} className="w-full max-w-5xl mx-auto h-auto" role="img" aria-label="Ba từ đi qua ba bản sao của cùng các khối trong Encoder, tính cùng một lúc">
+      <rect x="14" y="70" width="800" height={y0 + last} rx="24" fill="#FFFBEA" stroke="#F3C6D3" strokeWidth="2.6" />
+      <text x="36" y="102" fontSize="20" fontWeight="800" fill={DARK_INK}>Encoder</text>
+      {SA_WORDS.map((w, c) => {
+        const x = 36 + c * 262;
         return (
-          <g key={c}>
-            <rect x={x + 60} y="18" width="110" height="30" rx="11" fill={tokFill} stroke={ghost ? '#CBD5E1' : 'none'} strokeDasharray={ghost ? '5 4' : undefined} />
-            <text x={x + 115} y="38" textAnchor="middle" fontSize="15" fontWeight="800" fill={tokText}>{tokens[c]}</text>
-            {pos && <text x={x + 115} y="64" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={MUTED}>{`vị trí ${c + 1}`}</text>}
-            {bands.map((b, i) => {
+          <g key={w}>
+            <rect x={x + 60} y="18" width="110" height="30" rx="11" fill={SA_WORD_COLORS[c].fill} />
+            <text x={x + 115} y="38" textAnchor="middle" fontSize="15" fontWeight="800" fill={SA_WORD_COLORS[c].text}>{w}</text>
+            {ED_UNIT_BANDS.map((b, i) => {
               const y = y0 + i * pitch;
-              const on = lit === 'all' || lit === i || (Array.isArray(lit) && lit.includes(i));
               return (
                 <g key={i}>
-                  <rect x={x} y={y} width="230" height="46" rx="14" fill={on ? '#EAF1FB' : '#FFFFFF'} stroke={ghost ? '#CBD5E1' : on ? DEEP_BLUE : '#D5DEEA'} strokeWidth={on ? 2.4 : 1.8} strokeDasharray={ghost ? '6 5' : undefined} />
-                  <text x={x + 115} y={y + 29} textAnchor="middle" fontSize="15" fontWeight="700" fill={ghost ? MUTED : DARK_INK}>{b}</text>
-                  {i < bands.length - 1 && <path d={`M ${x + 115} ${y + 48} V ${y + pitch - 3}`} stroke={gray} strokeWidth="2" strokeDasharray={ghost ? '4 4' : undefined} fill="none" />}
+                  <rect x={x} y={y} width="230" height="46" rx="14" fill="#EAF1FB" stroke={DEEP_BLUE} strokeWidth="2.4" />
+                  <text x={x + 115} y={y + 29} textAnchor="middle" fontSize="15" fontWeight="700" fill={DARK_INK}>{b}</text>
+                  {i < ED_UNIT_BANDS.length - 1 && <path d={`M ${x + 115} ${y + 48} V ${y + pitch - 3}`} stroke="#94A3B8" strokeWidth="2" fill="none" />}
                 </g>
               );
             })}
           </g>
         );
       })}
-      {cols === 3 && <text x="846" y={y0 + ((bands.length - 1) * pitch) / 2 + 30} textAnchor="middle" fontSize="20" fontWeight="800" fill={MUTED} fontStyle="italic">etc.</text>}
+      <text x="846" y={y0 + last / 2 + 30} textAnchor="middle" fontSize="20" fontWeight="800" fill={MUTED} fontStyle="italic">etc.</text>
     </svg>
   );
 }
 
-// Decoder: the first unit, for the single token <EOS>, flowing top → bottom
-function EdDecFlowSvg({ uid, stage }: { uid: string; stage: EdDecStage }) {
-  const at = (s: EdDecStage) => ED_DEC_ORDER.indexOf(stage) >= ED_DEC_ORDER.indexOf(s);
+// The first blocks of the Decoder for the single token <EOS>, down to X or down to R
+function EdDecFlowSvg({ uid, full = false }: { uid: string; full?: boolean }) {
   const arr = `${uid}-edDA`;
   const gray = '#94A3B8';
   const orange = { fill: '#FDEBD3', stroke: '#F0A04B', text: '#B45309' };
@@ -280,10 +208,8 @@ function EdDecFlowSvg({ uid, stage }: { uid: string; stage: EdDecStage }) {
   ];
   const z = row(DEC_SELF.z);
   const roleTone = (k: SaRole) => ({ fill: SA_ROLE[k].fill, stroke: SA_ROLE[k].color, text: SA_ROLE[k].color });
-  const score = show(DEC_SELF.scores[0][0]);
-  const showQKV = at('qkv');
   return (
-    <svg viewBox={`0 0 900 ${{ pe: 256, sa: 380, qkv: 380, attn: 480, res: 600 }[stage]}`} className="w-full max-w-5xl mx-auto h-auto" role="img" aria-label="Đơn vị đầu tiên của Decoder xử lý token EOS">
+    <svg viewBox={`0 0 900 ${full ? 600 : 256}`} className="w-full max-w-5xl mx-auto h-auto" role="img" aria-label="Các khối đầu tiên của Decoder xử lý token EOS">
       <defs>
         <marker id={arr} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto" overflow="visible">
           <path d="M 0 0.5 L 10 5 L 0 9.5 z" fill={gray} />
@@ -295,42 +221,27 @@ function EdDecFlowSvg({ uid, stage }: { uid: string; stage: EdDecStage }) {
 
       {lab(70, 'Token Embedding')}
       <SaVec x={204} y={70} values={ED_EOS_VEC} word={0} pitch={56} tone={orange} />
-      {at('pe') && (
-        <g>
-          <text x="320" y="127" textAnchor="middle" fontSize="18" fontWeight="800" fill={MUTED}>+</text>
-          {lab(134, 'Positional Encoding', 'vị trí đầu tiên')}
-          <SaVec x={204} y={134} values={row(DEC_PE)} word={0} pitch={56} tone={peTone} />
-          {down(178, 196)}
-          {lab(198, 'X', 'từ + vị trí')}
-          <SaVec x={204} y={198} values={xv} word={0} pitch={56} tone={xTone} />
-        </g>
-      )}
+      <text x="320" y="127" textAnchor="middle" fontSize="18" fontWeight="800" fill={MUTED}>+</text>
+      {lab(134, 'Positional Encoding', 'vị trí đầu tiên')}
+      <SaVec x={204} y={134} values={row(DEC_PE)} word={0} pitch={56} tone={peTone} />
+      {down(178, 196)}
+      {lab(198, 'X', 'từ + vị trí')}
+      <SaVec x={204} y={198} values={xv} word={0} pitch={56} tone={xTone} />
 
-      {at('sa') && (
+      {full && (
         <g>
           {down(242, 266)}
           <rect x="160" y="268" width="320" height="96" rx="18" fill="#F4FBF3" stroke="#7FB27A" strokeWidth="2.4" />
-          <text x="320" y="288" textAnchor="middle" fontSize="14" fontWeight="800" fill="#3E6B43">Self-Attention</text>
-          {showQKV &&
-            qkv.map((r, i) => (
+          <text x="320" y="288" textAnchor="middle" fontSize="14" fontWeight="800" fill="#3E6B43">Masked Self-Attention</text>
+          {qkv.map((r, i) => (
               <g key={r.k}>
                 <text x={216 + i * 104} y="307" textAnchor="middle" fontSize="13" fontWeight="800" fill={SA_ROLE[r.k].color}>{SA_ROLE[r.k].name}</text>
                 <SaVec x={168 + i * 104} y={314} values={r.v} word={0} pitch={44} size={14} tone={roleTone(r.k)} />
               </g>
             ))}
-        </g>
-      )}
-
-      {at('attn') && (
-        <g>
           {down(366, 384)}
           {lab(386, 'Z', 'đầu ra Self-Attention')}
           <SaVec x={260} y={386} values={z} word={0} pitch={56} tone={roleTone('v')} />
-        </g>
-      )}
-
-      {at('res') && (
-        <g>
           {down(430, 442)}
           {lab(444, <>{'Z′ = Z · '}{saSub('W', 'O')}</>, '2 → 4 số')}
           <SaVec x={204} y={444} values={row(DEC_ZP)} word={0} pitch={56} tone={roleTone('v')} />
@@ -346,23 +257,6 @@ function EdDecFlowSvg({ uid, stage }: { uid: string; stage: EdDecStage }) {
         </g>
       )}
 
-      {/* ── side notes ── */}
-      {stage === 'attn' && (
-        <g>
-          {[
-            { y: 250, t: '① Query · Key ÷ √2', v: `${show(DEC_SELF.raw[0][0])} ÷ 1.41 = ${score}`, hi: false },
-            { y: 328, t: '② softmax', v: `chỉ có một điểm số nên softmax([${score}]) = [1.0]`, hi: true },
-            { y: 406, t: '③ nhân với Value', v: `Z = 1.0 × [${qkv[2].v.join(', ')}] = [${z.join(', ')}]`, hi: false },
-          ].map((r, i) => (
-            <g key={r.y}>
-              <rect x="486" y={r.y} width="404" height="58" rx="14" fill={r.hi ? '#EAF1FB' : '#FFFFFF'} stroke={r.hi ? DEEP_BLUE : '#C0C8D6'} strokeWidth={r.hi ? 2.4 : 1.8} />
-              <text x="506" y={r.y + 24} fontSize="14.5" fontWeight="800" fill={r.hi ? DEEP_BLUE : DARK_INK}>{r.t}</text>
-              <text x="506" y={r.y + 45} fontSize="13.5" fill={MUTED}>{r.v}</text>
-              {i < 2 && <line x1="688" y1={r.y + 60} x2="688" y2={r.y + 76} stroke={gray} strokeWidth="2.2" markerEnd={`url(#${arr})`} />}
-            </g>
-          ))}
-        </g>
-      )}
     </svg>
   );
 }
@@ -372,7 +266,8 @@ const ED_AR_TOKENS = DEC_INPUT;
 
 const ED_AR_OUT = DEC_TARGET;
 
-function EdArSvg({ uid, step, summary = false }: { uid: string; step: 0 | 1 | 2 | 3 | 4; summary?: boolean }) {
+function EdArSvg({ uid, step }: { uid: string; step: 0 | 1 | 4 }) {
+  const summary = step === 4;
   const arr = `${uid}-edAr`;
   const arrOr = `${uid}-edArO`;
   const gray = '#94A3B8';
@@ -439,15 +334,11 @@ function EdArSvg({ uid, step, summary = false }: { uid: string; step: 0 | 1 | 2 
       ))}
 
       {/* Feedback: the output becomes the next input */}
-      {(step < 4 || summary) && (
-        <g>
-          <rect x={x0 + inputs.length * (chipW + 8)} y="30" width={chipW} height="34" rx="12" fill="#FFFFFF" stroke="#B83280" strokeWidth="1.8" strokeDasharray="5 4" />
-          <text x={x0 + inputs.length * (chipW + 8) + chipW / 2} y="53" textAnchor="middle" fontSize="15" fontWeight="800" fill="#B83280">{step < 4 ? out : '…'}</text>
-          <path d={`M ${outX + 56} 428 H 890 V 47 H ${x0 + inputs.length * (chipW + 8) + chipW + 10}`} fill="none" stroke="#B83280" strokeWidth="2.4" strokeDasharray="7 5" strokeLinejoin="round" markerEnd={`url(#${arrOr})`} />
-          <text x="898" y="240" fontSize="13" fontWeight="800" fill="#B83280">đưa lại</text>
-          <text x="898" y="258" fontSize="13" fontWeight="800" fill="#B83280">làm input</text>
-        </g>
-      )}
+      <rect x={x0 + inputs.length * (chipW + 8)} y="30" width={chipW} height="34" rx="12" fill="#FFFFFF" stroke="#B83280" strokeWidth="1.8" strokeDasharray="5 4" />
+      <text x={x0 + inputs.length * (chipW + 8) + chipW / 2} y="53" textAnchor="middle" fontSize="15" fontWeight="800" fill="#B83280">{summary ? '…' : out}</text>
+      <path d={`M ${outX + 56} 428 H 890 V 47 H ${x0 + inputs.length * (chipW + 8) + chipW + 10}`} fill="none" stroke="#B83280" strokeWidth="2.4" strokeDasharray="7 5" strokeLinejoin="round" markerEnd={`url(#${arrOr})`} />
+      <text x="898" y="240" fontSize="13" fontWeight="800" fill="#B83280">đưa lại</text>
+      <text x="898" y="258" fontSize="13" fontWeight="800" fill="#B83280">làm input</text>
       {summary && (
         <text x="566" y="332" textAnchor="middle" fontSize="19" fontWeight="800" fill="#B83280">Auto-regressive</text>
       )}
@@ -455,34 +346,7 @@ function EdArSvg({ uid, step, summary = false }: { uid: string; step: 0 | 1 | 2 
   );
 }
 
-// Same layer, two independent weight sets: the Encoder's W_Q, W_K, W_V versus the Decoder's own
-function EdWeightsDiffSvg() {
-  const roles: SaRole[] = ['q', 'k', 'v'];
-  const panel = (x: number, title: string, fill: string, stroke: string, w: Record<SaRole, ReadonlyArray<ReadonlyArray<number>>>) => (
-    <g>
-      <rect x={x} y="14" width="400" height="306" rx="24" fill={fill} stroke={stroke} strokeWidth="2.6" />
-      <text x={x + 200} y="52" textAnchor="middle" fontSize="21" fontWeight="800" fill={DARK_INK}>{title}</text>
-      {roles.map((r, i) => {
-        const x0 = x + 16 + i * 126;
-        return (
-          <g key={r}>
-            <text x={x0 + 58} y="92" textAnchor="middle" fontSize="18" fontWeight="800" fill={SA_ROLE[r].color}>{saSub('W', r.toUpperCase(), SA_ROLE[r].color)}</text>
-            {showWeights(w[r]).map((row, j) => <SaVec key={j} x={x0} y={106 + j * 48} values={row} word={0} pitch={54} size={16} tone={edRole(r)} />)}
-          </g>
-        );
-      })}
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 900 334" className="w-full max-w-5xl mx-auto h-auto" role="img" aria-label="Bộ trọng số W_Q, W_K, W_V của Encoder và của Decoder là hai bộ khác nhau">
-      {panel(16, 'Encoder', '#FFFBEA', '#F3C6D3', ENC_HEADS_W[0])}
-      <text x="450" y="182" textAnchor="middle" fontSize="36" fontWeight="800" fill="#B83280">≠</text>
-      {panel(484, 'Decoder', '#EEF6FF', '#BBD3F2', DEC_SELF_W)}
-    </svg>
-  );
-}
-
-// ── Part 3: Encoder-Decoder attention, Multi-Head, MLP, Linear + Softmax ──
+// ── Encoder-Decoder attention, Multi-Head, MLP, Linear + Softmax ──
 // Everything below follows the first Decoder token, <EOS> (row 0 of every Decoder matrix).
 const CROSS = CROSS_HEADS[0]; // one head for the hand computation; the Multi-Head slide adds the other two
 const first = (m: ReadonlyArray<ReadonlyArray<number>>): readonly string[] => showRows([m[0]])[0];
@@ -500,34 +364,32 @@ const ED_X_COLS = showProducts(CROSS.attn[0], transpose(CROSS.v));
 const ED_X_PROD: SaRows = SA_WORDS.map((_, i) => ED_X_COLS.map((col) => col[i])); // weight × Value, one row per source word
 const ED_X_Z = first(CROSS.z);
 
-// Encoder-Decoder (cross) attention for the token <EOS>: the slide-30 figure stays on top, the detail is a zoom panel below
-function EdCrossSvg({ uid, stage }: { uid: string; stage: 'need' | 'key' | 'value' | 'query' | 'weights' | 'out' | 'res' }) {
+// Encoder-Decoder (cross) attention for the token <EOS>: the blocks stay on top, the detail is a zoom panel below
+function EdCrossSvg({ uid, stage }: { uid: string; stage: 'need' | 'qkv' | 'weights' | 'out' }) {
   const a = `${uid}-edXa`;
   const gray = '#94A3B8';
-  const resStage = stage === 'res';
-  const zoom = stage !== 'need' && !resStage;
-  const q3 = stage === 'key' || stage === 'value' || stage === 'query';
-  const panelH: Record<string, number> = { key: 540, value: 540, query: 540, weights: 710, out: 990 };
+  const zoom = stage !== 'need';
+  const panelH = { need: 0, qkv: 540, weights: 710, out: 990 }[stage];
   const lbl = (x: number, y: number, t: string, anchor: 'start' | 'middle' | 'end' = 'start', color: string = DARK_INK) => (
     <text x={x} y={y} textAnchor={anchor} fontSize="14.5" fontWeight="800" fill={color}>{t}</text>
   );
   const vArrow = (x: number, y1: number, y2: number) => <line x1={x} y1={y1} x2={x} y2={y2} stroke={gray} strokeWidth="2.2" markerEnd={`url(#${a})`} />;
   return (
-    <svg viewBox={zoom ? `0 0 1120 ${panelH[stage] + 416}` : `90 0 920 ${resStage ? 626 : 386}`} className={`w-full mx-auto h-auto ${zoom ? 'max-w-none' : 'max-w-5xl'}`} role="img" aria-label="Encoder-Decoder Attention: kết hợp output của Encoder với vector của Decoder">
+    <svg viewBox={zoom ? `0 0 1120 ${panelH + 416}` : '90 0 920 386'} className={`w-full mx-auto h-auto ${zoom ? 'max-w-none' : 'max-w-5xl'}`} role="img" aria-label="Encoder-Decoder Attention: kết hợp output của Encoder với vector của Decoder">
       <defs><EdMarker id={a} /></defs>
       <g transform="translate(80,0)">
-      {/* ── anchor: the slide-30 figure ── */}
+      {/* ── the blocks ── */}
       <rect x="20" y="120" width="310" height="232" rx="22" fill="#FFFBEA" stroke="#F3C6D3" strokeWidth="2.6" />
       <text x="44" y="152" fontSize="20" fontWeight="800" fill={DARK_INK}>Encoder</text>
       <text x="44" y="177" fontSize="14.5" fill={MUTED}>output của Encoder</text>
       {ED_ENC_OUT.map((row, i) => <SaVec key={i} x={44} y={190 + i * 52} values={row} word={i} pitch={56} />)}
-      <rect x="470" y="14" width="440" height={resStage ? 600 : 360} rx="24" fill="#EEF6FF" stroke="#BBD3F2" strokeWidth="2.6" />
+      <rect x="470" y="14" width="440" height="360" rx="24" fill="#EEF6FF" stroke="#BBD3F2" strokeWidth="2.6" />
       <text x="494" y="46" fontSize="20" fontWeight="800" fill={DARK_INK}>Decoder</text>
       <rect x="520" y="62" width="340" height="38" rx="12" fill="#FFFFFF" stroke="#D5DEEA" strokeWidth="1.8" />
       <text x="690" y="86" textAnchor="middle" fontSize="14" fontWeight="700" fill={DARK_INK}>Token Embedding + Positional Encoding</text>
       <line x1="690" y1="102" x2="690" y2="122" stroke={gray} strokeWidth="2" markerEnd={`url(#${a})`} />
       <rect x="520" y="124" width="340" height="44" rx="12" fill="#F1F5F9" stroke="#CBD5E1" strokeWidth="1.8" />
-      <text x="690" y="151" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DARK_INK}>Self-Attention + Residual</text>
+      <text x="690" y="151" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DARK_INK}>Masked Self-Attention + Residual</text>
       <line x1="690" y1="170" x2="690" y2="196" stroke={gray} strokeWidth="2" markerEnd={`url(#${a})`} />
       <text x="574" y="228" textAnchor="end" fontSize="14" fontWeight="800" fill={DARK_INK}>R</text>
       <SaVec x={584} y={198} values={ED_X_R} word={0} pitch={56} tone={ED_ORANGE} />
@@ -535,31 +397,11 @@ function EdCrossSvg({ uid, stage }: { uid: string; stage: 'need' | 'key' | 'valu
       <rect x="520" y="274" width="340" height="64" rx="14" fill="#F4FBF3" stroke="#7FB27A" strokeWidth="2.8" />
       <text x="690" y="312" textAnchor="middle" fontSize="17" fontWeight="800" fill="#3E6B43">Encoder-Decoder Attention</text>
       <path d="M 334 306 H 514" fill="none" stroke="#64748B" strokeWidth="2.6" markerEnd={`url(#${a})`} />
-      {resStage && (
-        <g>
-          <line x1="690" y1="340" x2="690" y2="364" stroke={gray} strokeWidth="2.2" markerEnd={`url(#${a})`} />
-          <text x="616" y="394" textAnchor="end" fontSize="14" fontWeight="800" fill="#5B3F99">Z</text>
-          <SaVec x={630} y={368} values={ED_X_Z} word={0} pitch={56} tone={ED_VIOLET} />
-          <line x1="690" y1="412" x2="690" y2="436" stroke={gray} strokeWidth="2.2" markerEnd={`url(#${a})`} />
-          <text x="710" y="430" fontSize="13.5" fontWeight="800" fill="#5B3F99">{'× '}{saSub('W', 'O')}{' (2 → 4)'}</text>
-          <text x="590" y="466" textAnchor="end" fontSize="14" fontWeight="800" fill="#5B3F99">Z′</text>
-          <SaVec x={594} y={440} values={first(CROSS_ZP_ONE)} word={0} pitch={46} tone={ED_VIOLET} />
-          <line x1="690" y1="484" x2="690" y2="498" stroke={gray} strokeWidth="2.2" />
-          <circle cx="690" cy="512" r="12" fill="#FFFFFF" stroke="#64748B" strokeWidth="1.8" />
-          <text x="690" y="518" textAnchor="middle" fontSize="18" fontWeight="800" fill="#475569">+</text>
-          <path d="M 822 219 H 872 V 512 H 706" fill="none" stroke="#64748B" strokeWidth="2.2" strokeLinejoin="round" markerEnd={`url(#${a})`} />
-          <text x="864" y="352" textAnchor="end" fontSize="13" fontWeight="800" fill="#475569">Residual</text>
-          <text x="864" y="368" textAnchor="end" fontSize="13" fontWeight="800" fill="#475569">Connection</text>
-          <line x1="690" y1="526" x2="690" y2="546" stroke={gray} strokeWidth="2.2" markerEnd={`url(#${a})`} />
-          <text x="590" y="574" textAnchor="end" fontSize="14" fontWeight="800" fill={DARK_INK}>R′</text>
-          <SaVec x={594} y={548} values={first(CROSS_R_ONE)} word={0} pitch={46} strong />
-        </g>
-      )}
       {stage === 'need' && <text x="424" y="294" textAnchor="middle" fontSize="22" fontWeight="800" fill="#B83280">?</text>}
 
       </g>
       {zoom && (() => {
-        // Three vertical columns (Query | Key | Value); each reads top → bottom: input, × W, = result. One column is added per slide.
+        // Three vertical columns (Query | Key | Value); each reads top → bottom: input, × W, = result.
         const col = (cx: number, kind: 'q' | 'k' | 'v', title: string, src: string, xLabel: string, xRows: ReadonlyArray<readonly string[]>, w: SaRows, res: SaRows) => {
           const x0 = cx - 160; // input (200 wide) × W (104 wide) centred in a 360-wide column
           const q = kind === 'q';
@@ -585,22 +427,14 @@ function EdCrossSvg({ uid, stage }: { uid: string; stage: 'need' | 'key' | 'valu
         return (
           <g>
             <path d="M 600 338 L 36 400 M 940 338 L 1084 400" stroke="#7FB27A" strokeWidth="1.6" strokeDasharray="5 4" fill="none" />
-            <rect x="20" y="400" width="1080" height={panelH[stage]} rx="20" fill="#F4FBF3" stroke="#7FB27A" strokeWidth="2" strokeDasharray="7 5" />
+            <rect x="20" y="400" width="1080" height={panelH} rx="20" fill="#F4FBF3" stroke="#7FB27A" strokeWidth="2" strokeDasharray="7 5" />
             <text x="40" y="430" fontSize="15" fontWeight="800" fill="#3E6B43">Bên trong Encoder-Decoder Attention</text>
-            {q3 && <g>
+            {stage === 'qkv' && <g>
             {col(200, 'q', 'Query', 'lấy từ Decoder', 'R (1 × 4)', [ED_X_R], ED_X_WQ, [ED_X_Q])}
-            {stage !== 'query' && (
-              <g>
-                {sep(380)}
-                {col(560, 'k', 'Key', 'lấy từ Encoder', 'Output Encoder (3 × 4)', ED_ENC_OUT, ED_X_WK, ED_X_K)}
-              </g>
-            )}
-            {stage === 'value' && (
-              <g>
-                {sep(740)}
-                {col(920, 'v', 'Value', 'lấy từ Encoder', 'Output Encoder (3 × 4)', ED_ENC_OUT, ED_X_WV, ED_X_V)}
-              </g>
-            )}
+            {sep(380)}
+            {col(560, 'k', 'Key', 'lấy từ Encoder', 'Output Encoder (3 × 4)', ED_ENC_OUT, ED_X_WK, ED_X_K)}
+            {sep(740)}
+            {col(920, 'v', 'Value', 'lấy từ Encoder', 'Output Encoder (3 × 4)', ED_ENC_OUT, ED_X_WV, ED_X_V)}
             </g>}
             {(stage === 'weights' || stage === 'out') && (
               <g>
@@ -674,7 +508,7 @@ function EdMiniMap({ uid, active }: { uid: string; active: number }) {
   const a = `${uid}-edSt`;
   const boxes: ReadonlyArray<readonly [string, string?]> = [
     ['Token Embedding', '+ Positional Encoding'],
-    ['Self-Attention', '+ Residual'],
+    ['Masked Self-Attention', '+ Residual'],
     ['Encoder-Decoder', 'Attention + Residual'],
     ['MLP', '+ Residual'],
     ['Linear'],
@@ -765,7 +599,7 @@ function EdMlpSvg({ uid, stage, enc = false }: { uid: string; stage: 'what' | 'r
 }
 
 // Linear to the target vocabulary → Softmax → pick the first translated word
-function EdOutSvg({ uid, stage }: { uid: string; stage: 'linear' | 'softmax' | 'pick' }) {
+function EdOutSvg({ uid, stage }: { uid: string; stage: 'linear' | 'pick' }) {
   const a = `${uid}-edOu`;
   const gray = '#94A3B8';
   const x0 = 141;
@@ -789,7 +623,7 @@ function EdOutSvg({ uid, stage }: { uid: string; stage: 'linear' | 'softmax' | '
       <text key={t} x={cell(i)} y={y} textAnchor="middle" fontSize="13.5" fontWeight={i === 2 ? '800' : '600'} fill={i === 2 ? DEEP_BLUE : MUTED}>{t}</text>
     ));
   return (
-    <svg viewBox={`0 0 640 ${stage === 'linear' ? 224 : stage === 'softmax' ? 392 : 490}`} className="w-full max-w-5xl mx-auto h-auto" role="img" aria-label="Linear ra 5 số, softmax thành xác suất, chọn từ có xác suất cao nhất">
+    <svg viewBox={`0 0 640 ${stage === 'linear' ? 224 : 490}`} className="w-full max-w-5xl mx-auto h-auto" role="img" aria-label="Linear ra 5 số, softmax thành xác suất, chọn từ có xác suất cao nhất">
       <defs><EdMarker id={a} /></defs>
       {lab(10, "R″", 'đầu ra của Decoder')}
       <SaVec x={204} y={10} values={first(DEC_OUT)} word={0} pitch={56} />
@@ -861,7 +695,7 @@ function EdFullSvg({ uid }: { uid: string }) {
   const am = `${uid}-edFm`;
   const gray = '#94A3B8';
   const enc = ['Token Embedding', 'Positional Encoding', 'Multi-Head Self-Attention', 'Add (Residual)', 'MLP', 'Add (Residual)'];
-  const dec = ['Token Embedding', 'Positional Encoding', 'Multi-Head Self-Attention', 'Add (Residual)', 'Encoder-Decoder Attention', 'Add (Residual)', 'MLP', 'Add (Residual)', 'Linear', 'Softmax'];
+  const dec = ['Token Embedding', 'Positional Encoding', 'Masked Multi-Head Self-Attention', 'Add (Residual)', 'Encoder-Decoder Attention', 'Add (Residual)', 'MLP', 'Add (Residual)', 'Linear', 'Softmax'];
   const y0 = 84;
   const pitch = 48;
   const bandBox = (x: number, y: number, t: string, kind: 'main' | 'add' | 'cross' | 'out') => (
@@ -915,53 +749,24 @@ function EdFullSvg({ uid }: { uid: string }) {
 }
 
 export const ENCODER_DECODER_SLIDES = {
-  'ed-enc-mlp-what': slide(<>Khối <B>MLP</B> gồm hai lớp Linear với hàm kích hoạt ReLU ở giữa. Nó xử lý <B>từng từ riêng lẻ</B>.</>, (uid) => <EdMlpSvg uid={uid} stage="what" enc />),
+  'ed-enc-mlp-what': slide(<>Khối <B>MLP</B> gồm hai lớp Linear, ở giữa là <B>hàm kích hoạt</B> ReLU. Lớp đầu mở 4 số thành 8 số, lớp sau đưa về 4 số.</>, (uid) => <EdMlpSvg uid={uid} stage="what" enc />),
   'ed-enc-mlp-res': slide(<>Đầu ra của MLP lại được cộng <B>Residual Connection</B>. Kết quả là <B>output của Encoder</B> mà Decoder sẽ dùng.</>, (uid) => <EdMlpSvg uid={uid} stage="res" enc />),
-  'ed-encoder-intro': slide(<>Cả phần ta vừa học, từ Token Embedding đến MLP và Residual Connection, gọi chung là <B>Encoder</B>.</>, (uid) => <EdArchSvg uid={uid} />),
-  'ed-encoder-goal': slide(<>Encoder có nhiệm vụ <B>hiểu câu đầu vào</B>, biến mỗi từ thành một vector mang ngữ cảnh của cả câu.</>, (uid) => <EdArchSvg uid={uid} panel="enc-goal" />),
-  'ed-decoder-intro': slide(<>Phần thứ hai của Transformer là <B>Decoder</B>, có nhiệm vụ <B>dịch</B> ra câu đích.</>, (uid) => <EdArchSvg uid={uid} dec="frame" hi="dec" noLink />),
-  'ed-dec-link': slide(<>Để dịch đúng, Decoder <B>phải nhận thông tin từ Encoder</B>.</>, (uid) => <EdArchSvg uid={uid} dec="frame" />),
-  'ed-dec-input': slide(<>Decoder còn cần một <B>token đầu vào</B> để bắt đầu. Ở đây ta dùng <B>{'<EOS>'}</B> (End of Sentence), nhiều mô hình khác dùng <B>{'<SOS>'}</B> (Start of Sentence).</>, (uid) => <EdArchSvg uid={uid} dec="start" />),
-  'ed-decoder-goal': slide(<>Từ hai nguồn đó, Decoder <B>viết ra câu đích</B> từng từ một.</>, (uid) => <EdArchSvg uid={uid} dec="run" />),
+  'ed-encoder-goal': slide(<>Cả phần vừa học gọi chung là <B>Encoder</B>. Nó <B>hiểu câu đầu vào</B>, biến mỗi từ thành một vector mang ngữ cảnh của cả câu.</>, (uid) => <EdArchSvg uid={uid} />),
+  'ed-decoder-goal': slide(<><B>Decoder</B> nhận output của Encoder cùng một token bắt đầu, rồi <B>viết ra câu đích</B>. Ở đây token bắt đầu là {'<EOS>'}, nhiều mô hình khác dùng {'<SOS>'}.</>, (uid) => <EdArchSvg uid={uid} decoder />),
   'ed-ar-first': slide(<>Đầu tiên, Decoder nhận <B>{'<EOS>'}</B> cùng output của Encoder và dịch ra <B>"I"</B>.</>, (uid) => <EdArSvg uid={uid} step={0} />),
   'ed-ar-second': slide(<>Để dịch tiếp, ta <B>đưa lại từ vừa dịch ra</B> vào input. Decoder dịch ra <B>"am"</B>.</>, (uid) => <EdArSvg uid={uid} step={1} />),
-  'ed-ar-third': slide(<>Lại đưa "am" vào input. Decoder nhìn cả ba token và dịch ra <B>"a"</B>.</>, (uid) => <EdArSvg uid={uid} step={2} />),
-  'ed-ar-fourth': slide(<>Đưa "a" vào input, Decoder dịch ra từ <B>"student"</B>.</>, (uid) => <EdArSvg uid={uid} step={3} />),
-  'ed-ar-end': slide(<>Đưa "student" vào input, Decoder dịch ra <B>{'<EOS>'}</B> và quá trình dịch <B>kết thúc</B>.</>, (uid) => <EdArSvg uid={uid} step={4} />),
-  'ed-ar-summary': slide(<>Cách làm này gọi là <B>Auto-regressive</B>, từ vừa sinh ra trở thành input để <B>dự đoán từ kế tiếp</B>.</>, (uid) => <EdArSvg uid={uid} step={4} summary />),
-  'ed-dec-embed': slide(<>Token đầu vào của Decoder cũng đi qua <B>Token Embedding</B>, lần này với bộ từ vựng của <B>tiếng Anh</B>.</>, (uid) => <EdArchSvg uid={uid} dec="embed" />),
-  'ed-dec-onehot': slide(<>Đặt <B>1</B> cho {'<EOS>'} và <B>0</B> cho mọi từ còn lại, ta được 4 số biểu diễn {'<EOS>'}.</>, (uid) => <EdArchSvg uid={uid} dec="embed" oneHot />),
-  'ed-unit-one': slide(<>Nhìn lại Encoder, ta chỉ cần <B>một đơn vị duy nhất</B> để xử lý một từ.</>, <EdColsSvg kind="enc" cols={1} />),
-  'ed-unit-copies': slide(<>Nếu có thêm từ, ta chỉ cần <B>tạo thêm bản sao</B> của cùng đơn vị đó.</>, <EdColsSvg kind="enc" cols={3} />),
-  'ed-par-emb': slide(<>Nhờ vậy Transformer tính cho mọi từ <B>cùng một lúc</B>, bắt đầu từ Token Embedding.</>, <EdColsSvg kind="enc" cols={3} lit={0} />),
-  'ed-par-pe': slide(<>Rồi cộng <B>Positional Encoding</B> cho tất cả các từ cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={1} />),
-  'ed-par-qkv': slide(<>Rồi tính <B>Query, Key và Value</B> của tất cả các từ cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={2} />),
-  'ed-par-sa': slide(<>Khi đã có đủ Key và Value, <B>Self-Attention</B> của các từ cũng được tính cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={3} />),
-  'ed-par-res': slide(<>Rồi cộng <B>Residual Connection</B> cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={4} />),
-  'ed-par-mlp': slide(<>Cuối cùng là <B>MLP</B> và Residual Connection thứ hai, cũng cùng lúc.</>, <EdColsSvg kind="enc" cols={3} lit={[5, 6]} />),
-  'ed-par-gpu': slide(<>Làm nhiều phép tính cùng lúc là thế mạnh của <B>GPU</B>, nên câu dài vẫn được xử lý nhanh.</>, <EdColsSvg kind="enc" cols={3} lit="all" />),
-  'ed-dec-unit': slide(<>Decoder cũng dùng <B>một đơn vị duy nhất</B>, sao chép cho mỗi từ dịch ra.</>, <EdColsSvg kind="dec" cols={3} />),
-  'ed-dec-same-diff': slide(<>Các bản sao <B>dùng chung trọng số</B>, giống Encoder. Khác ở chỗ khi dịch, token đầu vào của bản sao sau <B>chưa biết</B>, phải chờ bản sao trước.</>, <EdColsSvg kind="dec" cols={3} pos />),
-  'ed-dec-next-input': slide(<>Bản sao thứ hai <B>chờ</B> bản sao thứ nhất dịch ra "I", rồi nhận "I" làm token đầu vào.</>, <EdColsSvg kind="dec" cols={3} pos fresh={1} tokens={['<EOS>', 'I', '?']} />),
-  'ed-dec-pe': slide(<>Với {'<EOS>'}, ta cộng <B>Positional Encoding</B> của vị trí đầu tiên để ra vector X.</>, (uid) => <EdDecFlowSvg uid={uid} stage="pe" />),
-  'ed-dec-sa': slide(<>Dù mới chỉ có {'<EOS>'}, ta vẫn cần <B>Self-Attention</B> để về sau theo dõi các từ đã dịch. Ví dụ dùng một head cho gọn.</>, (uid) => <EdDecFlowSvg uid={uid} stage="sa" />),
-  'ed-dec-qkv': slide(<>Từ X, ta tính <B>Query, Key và Value</B> giống như trước.</>, (uid) => <EdDecFlowSvg uid={uid} stage="qkv" />),
-  'ed-dec-attn': slide(<>Chỉ có một token nên softmax ra <B>1.0</B>, và Z chính là Value của {'<EOS>'}.</>, (uid) => <EdDecFlowSvg uid={uid} stage="attn" />),
-  'ed-dec-diff': slide(<>Bộ trọng số tạo Query, Key, Value của Decoder <B>khác</B> bộ trọng số của Encoder.</>, <EdWeightsDiffSvg />),
-  'ed-dec-res': slide(<>Nhân W<sub>O</sub> rồi cộng <B>Residual Connection</B> như trước, ta được R.</>, (uid) => <EdDecFlowSvg uid={uid} stage="res" />),
+  'ed-ar-summary': slide(<>Cứ lặp lại như vậy cho đến khi Decoder viết ra <B>{'<EOS>'}</B>. Cách làm này gọi là <B>Auto-regressive</B>, từ vừa sinh ra trở thành input để đoán từ kế tiếp.</>, (uid) => <EdArSvg uid={uid} step={4} />),
+  'ed-par-gpu': slide(<>Mỗi từ đi qua một bản sao của cùng các khối, nên Encoder tính mọi từ <B>cùng một lúc</B>. Đó là thế mạnh của <B>GPU</B>, vì vậy câu dài vẫn được xử lý nhanh.</>, <EdParallelSvg />),
+  'ed-dec-pe': slide(<>{'<EOS>'} đi qua <B>Token Embedding</B> của tiếng Anh, rồi cộng <B>Positional Encoding</B> của vị trí đầu tiên để ra X.</>, (uid) => <EdDecFlowSvg uid={uid} />),
+  'ed-dec-res': slide(<>Phần còn lại <B>giống Encoder</B>, chỉ khác là Decoder có bộ trọng số riêng. Nhân W<sub>O</sub> rồi cộng Residual Connection, ta được <B>R</B> để đưa lên khối tiếp theo.</>, (uid) => <EdDecFlowSvg uid={uid} full />),
   'ed-x-need': slide(<>Decoder đã có R của {'<EOS>'} nhưng chưa nhìn thấy câu gốc. <B>Encoder-Decoder Attention</B> đưa output của Encoder vào.</>, (uid) => <EdCrossSvg uid={uid} stage="need" />),
-  'ed-x-key': slide(<><B>Key</B> lấy từ <B>Encoder</B>, bằng output của Encoder nhân W<sub>K</sub>. Mỗi từ gốc có một Key.</>, (uid) => <EdCrossSvg uid={uid} stage="key" />),
-  'ed-x-value': slide(<><B>Value</B> cũng lấy từ <B>Encoder</B>, nhưng nhân với W<sub>V</sub>.</>, (uid) => <EdCrossSvg uid={uid} stage="value" />),
-  'ed-x-query': slide(<><B>Query</B> lấy từ <B>Decoder</B>, bằng R nhân W<sub>Q</sub>.</>, (uid) => <EdCrossSvg uid={uid} stage="query" />),
+  'ed-x-qkv': slide(<><B>Query</B> lấy từ <B>Decoder</B>. <B>Key</B> và <B>Value</B> lấy từ output của <B>Encoder</B>.</>, (uid) => <EdCrossSvg uid={uid} stage="qkv" />),
   'ed-x-weights': slide(<>So Query của {'<EOS>'} với Key của từng từ gốc, rồi qua <B>softmax</B> để biết nên chú ý từ gốc nào.</>, (uid) => <EdCrossSvg uid={uid} stage="weights" />),
   'ed-x-out': slide(<>Nhân trọng số với <B>Value</B> của từng từ gốc rồi cộng lại, ta được <B>Z</B>.</>, (uid) => <EdCrossSvg uid={uid} stage="out" />),
-  'ed-x-res': slide(<>Nhân <B>W<sub>O</sub></B> để đưa Z về 4 số, rồi cộng <B>Residual Connection</B>.</>, (uid) => <EdCrossSvg uid={uid} stage="res" />),
-  'ed-x-multihead': slide(<>Thật ra các khối chú ý của Decoder cũng là <B>Multi-Head</B>. Thêm hai head nữa, ta được <B>R′</B> dùng cho các bước sau.</>, (uid) => <EdWithMap uid={uid} active={2}><MhConcatSvg uid={uid} showWo label={'Của token <EOS>'} zHeads={CROSS_HEADS.map((h) => first(h.z))} zOut={first(CROSS_ZP)} add={{ name: 'R', values: ED_X_R, outName: 'R′', out: first(CROSS_R) }} /></EdWithMap>),
-  'ed-mlp-what': slide(<>Tiếp theo là khối <B>MLP</B> như ở Encoder, với bộ trọng số riêng.</>, (uid) => <EdWithMap uid={uid} active={3}><EdMlpSvg uid={uid} stage="what" /></EdWithMap>),
-  'ed-mlp-res': slide(<>Đầu ra của MLP lại được cộng <B>Residual Connection</B>.</>, (uid) => <EdWithMap uid={uid} active={3}><EdMlpSvg uid={uid} stage="res" /></EdWithMap>),
+  'ed-x-multihead': slide(<>Khối này cũng là <B>Multi-Head</B>. Ghép Z của ba head, nhân W<sub>O</sub> rồi cộng <B>Residual Connection</B>, ta được R′.</>, (uid) => <EdWithMap uid={uid} active={2}><MhConcatSvg uid={uid} showWo label={'Của token <EOS>'} zHeads={CROSS_HEADS.map((h) => first(h.z))} zOut={first(CROSS_ZP)} add={{ name: 'R', values: ED_X_R, outName: 'R′', out: first(CROSS_R) }} /></EdWithMap>),
+  'ed-mlp-res': slide(<>Tiếp theo là <B>MLP</B> và <B>Residual Connection</B> như ở Encoder, với bộ trọng số riêng.</>, (uid) => <EdWithMap uid={uid} active={3}><EdMlpSvg uid={uid} stage="res" /></EdWithMap>),
   'ed-out-linear': slide(<>Một lớp <B>Linear</B> đổi vector cuối thành 5 điểm số, mỗi điểm ứng với <B>một từ tiếng Anh</B> trong từ vựng.</>, (uid) => <EdWithMap uid={uid} active={4}><EdOutSvg uid={uid} stage="linear" /></EdWithMap>),
-  'ed-out-softmax': slide(<><B>Softmax</B> đổi 5 điểm số thành xác suất.</>, (uid) => <EdWithMap uid={uid} active={5}><EdOutSvg uid={uid} stage="softmax" /></EdWithMap>),
-  'ed-out-pick': slide(<>Từ có xác suất cao nhất là từ dịch đầu tiên: <B>"I"</B>.</>, (uid) => <EdWithMap uid={uid} active={5}><EdOutSvg uid={uid} stage="pick" /></EdWithMap>),
+  'ed-out-pick': slide(<><B>Softmax</B> đổi 5 điểm số thành xác suất. Từ có xác suất cao nhất là <B>"I"</B>, đó là từ dịch đầu tiên.</>, (uid) => <EdWithMap uid={uid} active={5}><EdOutSvg uid={uid} stage="pick" /></EdWithMap>),
   'ed-out-next': slide(<>Với các từ sau, ta đưa từ vừa chọn vào input rồi <B>lặp lại</B>, cho đến khi chọn được <B>{'<EOS>'}</B>.</>, <EdStepsSvg />),
   'ed-summary': slide(<><B>Encoder</B> hiểu câu gốc. <B>Decoder</B> dựa vào đó và các từ đã dịch để chọn từ kế tiếp.</>, (uid) => <EdFullSvg uid={uid} />),
 };

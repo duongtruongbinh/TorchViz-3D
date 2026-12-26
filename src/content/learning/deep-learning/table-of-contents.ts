@@ -454,14 +454,8 @@ const chapters: LearningTocTrackSeed[] = [
         contentStatus: 'published',
       },
       {
-        id: 'transformer-parallel-computation',
-        title: { en: 'Parallel Computation', vi: 'Tính song song' },
-        status: 'available',
-        contentStatus: 'published',
-      },
-      {
-        id: 'transformer-decoder',
-        title: { en: 'Inside the Decoder', vi: 'Bên trong Decoder' },
+        id: 'masked-self-attention',
+        title: { en: 'Masked Self-Attention', vi: 'Masked Self-Attention' },
         status: 'available',
         contentStatus: 'published',
       },
@@ -474,6 +468,12 @@ const chapters: LearningTocTrackSeed[] = [
       {
         id: 'transformer-seq2seq-code-lab',
         title: { en: 'Encoder-Decoder Lab', vi: 'Lab Encoder-Decoder' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'transformer-mask-code-lab',
+        title: { en: 'Causal Mask Lab', vi: 'Lab Causal Mask' },
         status: 'available',
         contentStatus: 'published',
       },
@@ -492,18 +492,6 @@ const chapters: LearningTocTrackSeed[] = [
       {
         id: 'transformer-decoding-code-lab',
         title: { en: 'Choosing the Next Word Lab', vi: 'Lab cách chọn từ' },
-        status: 'available',
-        contentStatus: 'published',
-      },
-      {
-        id: 'masked-self-attention',
-        title: { en: 'Masked Self-Attention', vi: 'Masked Self-Attention' },
-        status: 'available',
-        contentStatus: 'published',
-      },
-      {
-        id: 'transformer-mask-code-lab',
-        title: { en: 'Causal Mask Lab', vi: 'Lab Causal Mask' },
         status: 'available',
         contentStatus: 'published',
       },
@@ -528,6 +516,12 @@ const chapters: LearningTocTrackSeed[] = [
       {
         id: 'transformer-dropout-code-lab',
         title: { en: 'Dropout Lab', vi: 'Lab Dropout' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'weight-tying',
+        title: { en: 'Weight Tying', vi: 'Weight Tying' },
         status: 'available',
         contentStatus: 'published',
       },

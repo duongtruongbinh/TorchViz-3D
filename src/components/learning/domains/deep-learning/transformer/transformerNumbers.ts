@@ -247,9 +247,6 @@ export const DEC_SELF = DEC.self;
 export const DEC_ZP = DEC.selfZp;
 export const DEC_R = DEC.r;
 export const CROSS_HEADS = DEC.heads;
-/** One-head view of the Encoder-Decoder Attention (before the other heads are added). */
-export const CROSS_ZP_ONE = matmul(CROSS_HEADS[0].z, WO_ONE_HEAD);
-export const CROSS_R_ONE = matadd(DEC_R, CROSS_ZP_ONE);
 export const CROSS_ZP = DEC.crossZp;
 export const CROSS_R = DEC.crossR;
 export const DEC_MLP = DEC.mlp;

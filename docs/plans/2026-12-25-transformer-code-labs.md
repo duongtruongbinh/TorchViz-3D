@@ -195,6 +195,27 @@ Người dùng yêu cầu không có thư mục riêng cho code lab. Phần cầ
 5. Số để vẽ hình của lab không gian Embedding chuyển vào thư mục của component.
 6. Xóa `labs/`. Chạy lại nguyên văn mọi trang, lấy code thẳng từ MDX, rồi so với output trong bài.
 
+# Bản sửa 6: phần Decoder đi theo thứ tự khối trong hình
+
+Người dùng thấy phần Decoder dài và nhiều node. Yêu cầu là đi theo flow của hình kiến trúc, một node tổng quan Encoder - Decoder, đi nhanh qua phần đầu của Decoder, rồi một node riêng cho Masked Attention.
+
+| Node mới | Nội dung | Gộp từ |
+|---|---|---|
+| 1.5.25 Encoder - Decoder, 9 trang | Tổng quan, tính song song trong 1 trang, viết từng từ, Embedding và vị trí của Decoder | Encoder - Decoder (13 trang), Tính song song (9), nửa đầu Bên trong Decoder (12) |
+| 1.5.26 Masked Self-Attention, 13 trang | Chuyển lên trước, thêm trang Residual Connection để nối sang khối sau | Masked Self-Attention (15) |
+| 1.5.27 Encoder-Decoder Attention, 12 trang | Query, Key, Value trong 1 trang, khối nào cần mask, MLP, Linear, Softmax | Encoder-Decoder Attention (16) |
+| 1.5.28 và 1.5.29 | Lab Encoder-Decoder, rồi Lab Causal Mask | Đổi thứ tự |
+
+Training, cách chọn từ và lab của nó giữ số 1.5.30 đến 1.5.32. Normalization trở đi lùi hai số. Chương còn 50 bài. Hai bài bị gộp được xóa file, slide và mã hình không còn dùng cũng xóa.
+
+# Bản sửa 7: tách Weight Tying, nhắc lại hình neo ở bài mô hình thật
+
+Yêu cầu của người dùng là "Tách Weight Tying thành 1 node riêng" và ở bài "Từ ví dụ nhỏ đến mô hình thật", "trước mỗi ý cần brief lại hình neo ý đang nói ở chỗ nào".
+
+1. Bài mới `weight-tying` đặt ngay trước bài "Từ ví dụ nhỏ đến mô hình thật", vì trang đếm tham số của bài đó cần ý "Embedding dùng chung". Bài lấy ba trang `vc-three`, `vc-tie`, `vc-tie-how`, thêm trang hình neo, trang hai chiều dùng của ma trận E, trang tính điểm bằng số, và trang mô hình nào dùng. Nguồn phải kiểm trước khi ghi số.
+2. Bài "Từ ví dụ nhỏ đến mô hình thật" xếp lại theo chiều từ dưới lên của hình neo. Trước mỗi ý có một trang hình neo, làm sáng đúng khối sắp nói và nhắc lại khối đó làm gì, ví dụ của chương dùng số nào.
+3. File MDX từ 1.5.37 trở đi lùi một số. Tổng số bài của Learning Lab tăng một.
+
 # Trang đầu của mỗi lab
 
 Cùng một khung ngắn, theo `learning-lab-authoring.md`, có một câu ví dụ thật:
@@ -306,3 +327,24 @@ Mỗi lab hoàn chỉnh gồm trang đầu, trang viết component, trang chạy
 - 2026-12-26: Theo góp ý, ma trận V ở bài Value và Self-Attention tô màu theo hàng, mỗi hàng mang màu của từ như X và Z. W_V dùng một màu trọng số như W_Q và W_K. Áp dụng cho trang 2 đến 7 vì chúng dùng chung hình.
 - 2026-12-26: Theo yêu cầu "check code dư thừa bỏ đi, hoặc xem thử có refactor để giảm code nhưng output tương đương được không", dọn mã hình của chương 1.5. Các `switch` dài và các component chỉ bọc một hình chuyển thành bảng `*_SLIDES` như những file mới hơn. Trang của bài Positional Encoding dùng chung `posSlide` và `waveSlide`. Bỏ các prop và nhánh không bao giờ chạy (đo bằng coverage khi vẽ mọi slide), bỏ `export` thừa và số trang cũ trong comment. Mã giảm từ 12 324 xuống khoảng 11 050 dòng.
 - 2026-12-26: Kiểm tra việc dọn mã: vẽ 510 lượt dùng slide trước và sau rồi so HTML. 508 lượt giống nhau, chỉ bớt vài thẻ `<g>` rỗng. Trang "vị trí 2 và 20" của bài Positional Encoding đổi nhỏ, bốn ô của hàng cuối nay có góc bo giống ba hàng trên. Slide `intro-prose` không vẽ được ngoài ứng dụng nên được xem bằng ảnh chụp. `tsc`, `biome`, 198 test, build, `check:catalog-stats` đều đạt.
+- 2026-12-26: Theo góp ý, nhận xét ở trang 5 của Lab Residual Connection dài hơn và sửa ý nói quá. Đo mạng không có đường tắt với 10 seed trước khi train, mạng 2 lớp còn lệch khoảng 0.4% giữa các từ, mạng 4 và 8 lớp gần như không còn lệch.
+- 2026-12-26: Người dùng thấy bài Multi-Head Attention chưa nói về việc chia số chiều cho các head. Thêm ba trang "Chia đều số chiều cho các head", "Cắt Q, K, V cho từng head" và "Thêm head không thêm tham số" sau trang đặt tên Multi-Head Attention. Trang "Bao nhiêu head là đủ" chuyển xuống cuối vì cần ý này. Bài có 14 trang. Lab Multi-Head dùng hình chia đều làm neo.
+- 2026-12-26: Theo góp ý, trang "Cắt Q, K, V cho từng head" nói rõ chỗ được cắt là Q, không phải X, và ghi chú vì vậy cần chọn số chiều của X chia hết cho số head ngay từ đầu. Câu về chia hết ở trang trước chuyển sang trang này.
+- 2026-12-26: Người dùng hỏi "nhìn vào đâu" ở Lab Multi-Head là Z hay ma trận Attention. Trang đó nay nói rõ là đọc hàng của "her" trong ma trận Attention của từng head.
+- 2026-12-26: Theo góp ý, Lab Multi-Head in đủ ma trận Attention của bốn head ở trang mới "Ma trận Attention của từng head", trang sau đọc riêng hàng của "her". Số lấy từ chính lần train trong bài, lưu ở `transformer/multiHeadLab.json`. Lab có 6 trang.
+- 2026-12-26: Theo góp ý, bài MLP thêm trang "Khác với Attention", "Mục đích của MLP" và hai trang về vai trò của hàm kích hoạt. Ý MLP là bộ nhớ lấy từ tóm tắt bài của Geva và cộng sự (EMNLP 2021, arXiv 2012.14913). Trang Residual Connection chuyển xuống cuối. Bài có 8 trang, hình mới ở `transformer/MlpVisuals.tsx`.
+- 2026-12-26: Người dùng yêu cầu rút gọn phần Decoder và đi theo flow của hình. Ghi thành "Bản sửa 6" và làm theo.
+- 2026-12-26: Xong "Bản sửa 6". Phần Decoder còn 3 bài lý thuyết với 34 trang, trước là 5 bài với 65 trang. `EncoderDecoderVisuals.tsx` giảm từ 967 xuống 772 dòng. Tổng số bài của Learning Lab là 1038, trong đó 586 bài đã có nội dung.
+- 2026-12-26: Người dùng thấy các hình sau trang đầu chạy từ trên xuống, ngược với hình neo chạy từ dưới lên. Sau đó người dùng quyết định giữ nguyên các hình này vì vẽ lại phải sửa nhiều.
+- 2026-12-26: Theo yêu cầu, bài Encoder - Decoder thêm trang 5 "Hai input của Decoder" (`map-two-inputs`), vẽ ngay trên hình neo. Input 1 là output của Encoder, input 2 là các từ đã dịch. Trang cuối đổi tên từ "Input của Decoder" thành "Đổi EOS thành vector" để không trùng ý. Bài có 10 trang, phần Decoder có 35 trang.
+- 2026-12-26: Người dùng chỉ ra câu "Transformer chỉ cho ra xác suất của từng từ" chỉ đúng với bài toán sinh văn bản. Câu dẫn trang đầu bài "Cách chọn từ khi dịch" nay nói rõ điều này.
+- 2026-12-26: Theo góp ý, câu dẫn đó nói thêm một từ có thể có nhiều cách dịch khác nhau.
+- 2026-12-26: Theo góp ý, câu dẫn đó nói mỗi bước cho ra xác suất của toàn bộ các từ trong từ vựng và ta có thể điều chỉnh cách chọn từ.
+- 2026-12-26: Theo góp ý, câu dẫn trang đầu bài Normalization nói vì sao cần chuẩn hóa thay vì đếm số ô Add & Norm.
+- 2026-12-26: Theo yêu cầu, bài Residual Connection giải thích chữ residual, kể động lực trước và sau ResNet, và phân tích residual stream bằng hình chạy ngang. Thêm 9 trang (`rs-*`) trong file mới `transformer/ResidualVisuals.tsx`, bài có 25 trang. Số liệu ResNet lấy từ bảng 2 của He và cộng sự (2015, arXiv 1512.03385). Cách nói mỗi khối đọc và cộng vào residual stream lấy từ Elhage và cộng sự (2021). Hình residual stream ghi rõ là chưa vẽ phần Norm.
+- 2026-12-26: Người dùng thấy trang gradient cuối bài Residual Connection chưa rõ ý. Tách thành "Gradient đi qua một khối" (vì sao là 1 + 0.1) và "Tránh vanishing gradient" (qua nhiều khối, ghi rõ hậu quả với lớp đầu). Bài có 26 trang.
+- 2026-12-26: Người dùng thấy màu trang "Tránh vanishing gradient" chói. Đổi sang cột xám và xanh nhạt, chiều cao là độ lớn gradient. Hai trang cùng kiểu trong bài cũng bỏ màu đỏ.
+- 2026-12-26: Theo góp ý, trang "Tránh vanishing gradient" bỏ hình cột, vẽ lại giống trang "Gradient đi qua một khối" nhưng nối 4 khối liên tiếp.
+- 2026-12-26: Người dùng yêu cầu tách Weight Tying thành node riêng và nhắc lại hình neo trước mỗi ý ở bài mô hình thật. Ghi thành "Bản sửa 7" và làm theo.
+- 2026-12-26: Xong "Bản sửa 7". Bài mới 1.5.37 "Weight Tying" có 7 trang, hình ở `transformer/WeightTyingVisuals.tsx`. Bài "Từ ví dụ nhỏ đến mô hình thật" là 1.5.38, có 20 trang, trong đó 8 trang nhắc lại hình neo. Nguồn là mục 3.4 của Vaswani và cộng sự (2017), bảng 8 của Press và Wolf (2017, arXiv 1608.05859), file config của GPT-2, Llama 3 8B và Llama 3.2 1B. Trang tính điểm dùng đúng vector của Decoder và ma trận embedding trong ví dụ của chương. Chương 1.5 có 51 bài, Learning Lab có 1039 bài, 587 bài đã có nội dung.
+- 2026-12-26: Theo yêu cầu, chương 1.5 không còn nhắc tên tài liệu khóa học. Bài "Nên bắt đầu nghiên cứu từ đâu" nói rõ các bài toán mở và mức tài nguyên là nhận định chung, không phải số liệu đo được.

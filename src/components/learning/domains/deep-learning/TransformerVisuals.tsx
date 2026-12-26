@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { EMBEDDING_SLIDES } from './transformer/EmbeddingVisuals';
 import { ENCODER_DECODER_SLIDES } from './transformer/EncoderDecoderVisuals';
+import { MLP_SLIDES } from './transformer/MlpVisuals';
 import { MULTI_HEAD_SLIDES } from './transformer/MultiHeadVisuals';
 import { POSITIONAL_SLIDES } from './transformer/PositionalVisuals';
 import { IntroProseSlide, RNN_SLIDES } from './transformer/RnnVisuals';
@@ -9,9 +10,11 @@ import { MASK_SLIDES } from './transformer/MaskVisuals';
 import { NORMALIZATION_SLIDES } from './transformer/NormalizationVisuals';
 import { PREPROCESSING_SLIDES } from './transformer/PreprocessingVisuals';
 import { REAL_MODEL_SLIDES } from './transformer/RealModelVisuals';
+import { RESIDUAL_SLIDES } from './transformer/ResidualVisuals';
 import { TOKENIZATION_SLIDES } from './transformer/TokenizationVisuals';
 import { TRAINING_SLIDES } from './transformer/TrainingVisuals';
 import { VOCABULARY_SLIDES } from './transformer/VocabularyVisuals';
+import { WEIGHT_TYING_SLIDES } from './transformer/WeightTyingVisuals';
 import { DECODER_ONLY_SLIDES } from './transformer/DecoderOnlyVisuals';
 import { BLOCK_DESIGN_SLIDES } from './transformer/BlockDesignVisuals';
 import { MOE_SLIDES } from './transformer/MoeVisuals';
@@ -36,6 +39,8 @@ const SLIDES = {
   ...POSITIONAL_SLIDES,
   ...SELF_ATTENTION_SLIDES,
   ...MULTI_HEAD_SLIDES,
+  ...RESIDUAL_SLIDES,
+  ...MLP_SLIDES,
   ...ENCODER_DECODER_SLIDES,
   ...TRAINING_SLIDES,
   ...MASK_SLIDES,
@@ -44,6 +49,7 @@ const SLIDES = {
   ...TOKENIZATION_SLIDES,
   ...PREPROCESSING_SLIDES,
   ...REAL_MODEL_SLIDES,
+  ...WEIGHT_TYING_SLIDES,
   ...DECODER_ONLY_SLIDES,
   ...BLOCK_DESIGN_SLIDES,
   ...MOE_SLIDES,

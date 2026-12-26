@@ -42,7 +42,7 @@ test('typed catalog materializes domain metadata and content lifecycle counts', 
   assert.equal(learningTableOfContents.length, 18);
   assert.equal(learningCatalog.domains.length, 18);
   assert.equal(learningCatalog.tracks.length, 120);
-  assert.equal(learningCatalog.lessons.length, 1040);
+  assert.equal(learningCatalog.lessons.length, 1039);
   assert.equal(learningCatalog.routeAliases?.length, 15);
   const lifecycleCounts = Object.fromEntries(['available', 'next', 'locked'].map((status) => [
     status,

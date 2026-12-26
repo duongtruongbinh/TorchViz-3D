@@ -7,6 +7,7 @@ export const lessonMetadata = {
     'Input, output và điều sẽ thấy',
     'Chia thành nhiều head',
     'Train trong 300 bước',
+    'Ma trận Attention của từng head',
     'Mỗi head nhìn vào đâu',
     'Nhận xét',
   ],
@@ -20,10 +21,11 @@ export const lessonMetadata = {
     'tr-lab-multi-head',
     'tr-mhl-model',
     'tr-mhl-train',
+    'tr-mhl-matrices',
     'tr-mhl-heads',
     'tr-mhl-end',
   ],
-  pageCount: 5,
+  pageCount: 6,
 };
 
 <MdxPage page={0}>
@@ -40,7 +42,7 @@ export const lessonMetadata = {
 
 Vector 32 chiều được chia đều cho các head, rồi output của chúng được **ghép lại**.
 
-<TransformerVisual slide="mh-heads-concat" anchor />
+<TransformerVisual slide="mh-heads-split" anchor />
 
 PyTorch làm sẵn việc này. Ta chỉ đổi số head.
 
@@ -110,13 +112,9 @@ Với 1 head, kết quả **phụ thuộc vào may rủi**, có lần chỉ đú
 
 <MdxPage page={3}>
 
-## Mỗi head nhìn vào đâu
+## Ma trận Attention của từng head
 
-Các head có thể học **những kiểu quan hệ khác nhau**.
-
-<TransformerVisual slide="mh-heads-idea" anchor />
-
-Ta train mô hình 4 head lâu hơn, rồi xem từng head nhìn vào đâu khi dịch chữ "her". Từ cần tìm là **"girl"**.
+Ta train mô hình 4 head lâu hơn rồi dịch một câu. Mỗi head có một **ma trận Attention** riêng, cỡ 10 × 10 vì câu có 10 từ.
 
 ```python
 sentence = "the girl sees the black dog and it follows her"
@@ -126,13 +124,68 @@ _, model = run(lambda: WordTranslator(4), steps=1000, lr=2e-2, seeds=1)
 print(translate_words(model, sentence))
 
 model(torch.tensor([EN.encode(words)]))
-for head, weights in enumerate(model.weights[0], start=1):
-    j = weights[9].argmax()                    # hàng 9 là từ "her"
-    print(f"head {head} nhìn nhiều nhất vào {words[j]} (từ {j}): {weights[9, j]:.2f}")
+attention = model.weights[0]                 # ma trận Attention của cả 4 head
+print(attention.shape)
 ```
 
 ```text
 cô gái thấy con đen chó và nó theo cô
+torch.Size([4, 10, 10])
+```
+
+<CodeToggle title="Hàm vẽ ma trận Attention của từng head">
+
+```python
+import matplotlib.pyplot as plt
+
+def draw_heads(attention):
+    _, axes = plt.subplots(2, 2, figsize=(12, 12))
+    for head, ax in enumerate(axes.flat):
+        weights = attention[head].detach()
+        ax.imshow(weights, cmap="Blues", vmin=0, vmax=1)
+        ax.set_title(f"Head {head + 1}")
+        ax.set_xticks(range(10), words)
+        ax.set_yticks(range(10), words)
+        for i in range(10):
+            for j in range(10):
+                if weights[i, j] >= 0.1:           # chỉ ghi số ở các ô đáng kể
+                    ax.text(j, i, f"{weights[i, j]:.2f}", ha="center")
+    plt.show()
+```
+
+</CodeToggle>
+
+```python
+draw_heads(attention)
+```
+
+<TransformerVisual slide="mhl-matrices" />
+
+Mỗi hàng là từ đang dịch, mỗi cột là từ được nhìn tới, ô càng đậm thì trọng số càng lớn. Ô dưới 0.1 không ghi số. Cùng một câu nhưng bốn ma trận **khác hẳn nhau**.
+
+Ở hàng "the" thứ hai, head 1, 3 và 4 đều đậm nhất tại "dog". Điều này hợp lý, vì phải biết danh từ là "dog" mới dịch "the" thành "con".
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Mỗi head nhìn vào đâu
+
+Các head có thể học **những kiểu quan hệ khác nhau**.
+
+<TransformerVisual slide="mh-heads-idea" anchor />
+
+Ta lấy riêng hàng của "her" trong bốn ma trận. Để dịch đúng chữ này, mô hình cần tìm ra **"girl"**.
+
+<TransformerVisual slide="mhl-her" />
+
+```python
+for head, weights in enumerate(attention, start=1):
+    j = weights[9].argmax()                  # hàng 9 là từ "her"
+    print(f"head {head} nhìn nhiều nhất vào {words[j]} (từ {j}): {weights[9, j]:.2f}")
+```
+
+```text
 head 1 nhìn nhiều nhất vào dog (từ 5): 0.69
 head 2 nhìn nhiều nhất vào girl (từ 1): 0.35
 head 3 nhìn nhiều nhất vào girl (từ 1): 0.68
@@ -143,7 +196,7 @@ Head 2 và 3 nhìn "girl", đúng từ cần tìm. Hai head còn lại nhìn ch�
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={5}>
 
 ## Nhận xét
 

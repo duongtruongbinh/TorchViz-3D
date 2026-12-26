@@ -11,14 +11,18 @@ export const lessonMetadata = {
     'Trọng số khởi tạo ngẫu nhiên',
     'Mỗi head một kiểu quan hệ',
     'Bằng chứng từ các nghiên cứu',
-    'Bao nhiêu head là đủ',
     'Ghép các head lại',
     'Qua lớp Linear về 4 số',
     'Multi-Head Attention',
+    'Chia đều số chiều cho các head',
+    'Cắt Q, K, V cho từng head',
+    'Thêm head không thêm tham số',
+    'Bao nhiêu head là đủ',
   ],
   keywords: [
     'Multi-Head Attention',
     'Head',
+    'd_model',
   ],
   conceptIds: [
     'tr-map-multi-head',
@@ -28,12 +32,15 @@ export const lessonMetadata = {
     'tr-mh-heads-init',
     'tr-mh-heads-idea',
     'tr-mh-heads-expect',
-    'tr-mh-heads-count',
     'tr-mh-heads-concat',
     'tr-mh-heads-wo',
     'tr-mh-heads-summary',
+    'tr-mh-heads-split',
+    'tr-mh-heads-cut',
+    'tr-mh-heads-params',
+    'tr-mh-heads-count',
   ],
-  pageCount: 11,
+  pageCount: 14,
 };
 
 <MdxPage page={0}>
@@ -94,21 +101,13 @@ export const lessonMetadata = {
 
 <MdxPage page={7}>
 
-## Bao nhiêu head là đủ
-
-<TransformerVisual slide="mh-heads-count" />
-
-</MdxPage>
-
-<MdxPage page={8}>
-
 ## Ghép các head lại
 
 <TransformerVisual slide="mh-heads-concat" />
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={8}>
 
 ## Qua lớp Linear về 4 số
 
@@ -116,10 +115,42 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={9}>
 
 ## Multi-Head Attention
 
 <TransformerVisual slide="mh-heads-summary" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Chia đều số chiều cho các head
+
+<TransformerVisual slide="mh-heads-split" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Cắt Q, K, V cho từng head
+
+<TransformerVisual slide="mh-heads-cut" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Thêm head không thêm tham số
+
+<TransformerVisual slide="mh-heads-params" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Bao nhiêu head là đủ
+
+<TransformerVisual slide="mh-heads-count" />
 
 </MdxPage>

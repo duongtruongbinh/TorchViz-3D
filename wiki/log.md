@@ -3,6 +3,32 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-26 — Weight Tying is its own lesson.** Lesson 1.5.37 `weight-tying` takes
+  the shared-matrix slides out of the real-model lesson and adds a worked score
+  table, a published result and three real models. The real-model lesson (now
+  1.5.38) shows the architecture map before each idea. Lessons after it moved up by
+  one number, chapter 1.5 has 51 lessons. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Residual stream in the Residual Connection lesson.** Ten new slides
+  explain the word residual, the deep-network problem before and after ResNet, and
+  the residual stream across blocks and words. New file
+  `transformer/ResidualVisuals.tsx`. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Decoder lessons follow the architecture figure.** Five Decoder
+  lessons became three (overview, Masked Self-Attention, Encoder-Decoder
+  Attention) and the mask moved in front of training. Chapter 1.5 now has 50
+  lessons, so files after 1.5.26 were renumbered. The overview has a slide on the
+  two inputs of the Decoder, drawn on the architecture map. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Purpose of the MLP and its activation.** The MLP lesson now contrasts
+  MLP with Attention, shows what the block is for and why it needs an activation
+  function. New file `transformer/MlpVisuals.tsx`. The Multi-Head lab prints the
+  attention matrix of each head. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
+- **2026-12-26 — Splitting d_model in the Multi-Head lesson.** Three new slides show
+  the even split, how Q is cut for each head and why the parameter count stays the
+  same. Record:
+  [docs/plans/2026-12-25-transformer-code-labs.md](../docs/plans/2026-12-25-transformer-code-labs.md).
 - **2026-12-26 — One slide table per Transformer visuals file.** Replaced the long
   slide switches with `*_SLIDES` records in every file and removed unused props and
   branches. Rendered slides were compared before and after. Record:
