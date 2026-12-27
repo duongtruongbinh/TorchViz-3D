@@ -37,6 +37,13 @@ const PUBLISHED = new Set<string>([
   'mi-steering',
   'mi-refusal-direction',
   'mi-steering-code-lab',
+  'mi-transcoders',
+  'mi-attribution-graphs',
+  'mi-two-step-reasoning',
+  'mi-planning-and-arithmetic',
+  'mi-hidden-objectives',
+  'mi-simple-baselines',
+  'mi-open-problems',
 ]);
 
 const lesson = (id: string, en: string, vi: string): LearningTocLessonSeed => ({

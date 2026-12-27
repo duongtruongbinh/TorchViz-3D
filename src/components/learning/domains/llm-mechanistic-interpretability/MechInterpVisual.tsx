@@ -1,8 +1,10 @@
 import { useId } from 'react';
 import type { SlideFn } from '../deep-learning/transformer/kit';
 import { AnchorContext } from '../deep-learning/transformer/shared';
+import { BASELINE_SLIDES, HIDDEN_SLIDES, OPEN_SLIDES } from './ApplicationVisuals';
 import { ATTENTION_SLIDES } from './AttentionVisuals';
 import { ABLATION_SLIDES, PATCHING_SLIDES } from './CausalVisuals';
+import { GRAPH_SLIDES, PLAN_SLIDES, TRANSCODER_SLIDES, TWO_STEP_SLIDES } from './CircuitTracingVisuals';
 import { DISCOVERY_SLIDES, IOI_SLIDES } from './CircuitVisuals';
 import { CONCEPT_SLIDES, PROBE_SLIDES, REFUSAL_SLIDES, STEERING_SLIDES } from './DirectionVisuals';
 import { FACT_SLIDES } from './FactVisuals';
@@ -15,10 +17,11 @@ import { NEURON_SLIDES, SUPERPOSITION_SLIDES } from './SuperpositionVisuals';
 // One table of slides per chapter
 const SLIDES = {
   ...FOUNDATION_SLIDES, ...ATTENTION_SLIDES, ...INDUCTION_SLIDES, ...ABLATION_SLIDES, ...PATCHING_SLIDES, ...IOI_SLIDES, ...DISCOVERY_SLIDES, ...FACT_SLIDES,
-  ...NEURON_SLIDES, ...SUPERPOSITION_SLIDES, ...SAE_SLIDES, ...SAE_CHECK_SLIDES, ...PROBE_SLIDES, ...CONCEPT_SLIDES, ...STEERING_SLIDES, ...REFUSAL_SLIDES, ...LAB_SLIDES,
+  ...NEURON_SLIDES, ...SUPERPOSITION_SLIDES, ...SAE_SLIDES, ...SAE_CHECK_SLIDES, ...PROBE_SLIDES, ...CONCEPT_SLIDES, ...STEERING_SLIDES, ...REFUSAL_SLIDES,
+  ...TRANSCODER_SLIDES, ...GRAPH_SLIDES, ...TWO_STEP_SLIDES, ...PLAN_SLIDES, ...HIDDEN_SLIDES, ...BASELINE_SLIDES, ...OPEN_SLIDES, ...LAB_SLIDES,
 };
 
-export type MechInterpSlide = keyof typeof SLIDES;
+type MechInterpSlide = keyof typeof SLIDES;
 
 /** `anchor` repeats a lesson figure in a Code Lab, smaller and without its lead sentence. */
 export function MechInterpVisual({ slide, anchor = false }: { slide: MechInterpSlide; anchor?: boolean }) {

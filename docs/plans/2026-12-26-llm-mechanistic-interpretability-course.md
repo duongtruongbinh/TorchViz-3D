@@ -2,7 +2,7 @@
 title: "Khóa mới: LLM Mechanistic Interpretability"
 status: executing
 created: 2026-12-26T14:00:00+07:00
-updated: 2026-12-27T22:00:00+07:00
+updated: 2026-12-27T23:30:00+07:00
 author: Claude Code
 task: "Tạo một khóa riêng về LLM Mechanistic Interpretability, phủ cả lĩnh vực, lấy video Circuit Tracing của Neural Breakdown with AVB làm khung."
 supersedes: []
@@ -254,3 +254,9 @@ Commit theo phase trên nhánh `feat/llm-mechanistic-interpretability`. Chỉ pu
   - Bài 6.5 chỉ có lý thuyết, không có vị trí, công thức hay code để bỏ hướng từ chối.
   - Số lấy từ paper đã được một subagent đối chiếu độc lập. Các lỗi về phạm vi tìm được (cỡ mô hình, chiều can thiệp, đơn vị đo) đã sửa trước khi viết.
   - Cả 4 lab đã chạy lại từ file trong repo, output khớp từng dòng.
+- 2026-12-27: Người dùng yêu cầu làm tiếp chương 7 và 8. Xong phase 6 với 7 bài lý thuyết, 70 trang.
+  - Bài 8.2 thêm hai paper so với plan, Peng và cộng sự (2025) và Movva và cộng sự (2025), vì AxBench và Kantamneni không có bằng chứng cho việc SAE giúp tìm điều chưa biết.
+  - Trang "Đúng trung bình, lệch từng câu" (8.3) dùng một phép đo mới bằng code của lab 4.5. Circuit 26 head giữ 78% hiệu logit khi tính gộp 32 câu, nhưng từng câu trải từ −129% đến 293%. Đã chạy lại và khớp.
+  - Bài của Cammarata (2026) nằm ở trang nguồn của 7.2 và một trang của 8.3, ghi là quan điểm chưa có chứng minh.
+  - Vài số không in trong paper mà đọc từ hình (28% ở 7.1, 0.98 ở 7.4, AUC 0.72 và 0.83 cùng độ mạnh theo ngôn ngữ ở 8.2). Các trang đó đều ghi rõ.
+  - Một subagent đối chiếu độc lập 70 trang với paper, tìm ra 8 lỗi. Nặng nhất là mũi tên sai chỗ ở hình bài thơ, chữ "trung bình" dùng cho số tính gộp, và một thuật ngữ gán nhầm tác giả. Đã kiểm lại ở nguồn rồi sửa hết.

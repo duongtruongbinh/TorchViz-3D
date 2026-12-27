@@ -3,6 +3,11 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-27 — Mechanistic Interpretability chapters 7 and 8.** Seven theory lessons:
+  transcoders, attribution graphs, two-step reasoning, planning and arithmetic in Claude
+  3.5 Haiku, then auditing a hidden objective, SAEs against simple baselines and open
+  problems. All 42 lessons of the course are now written. Figures are in
+  `CircuitTracingVisuals.tsx` and `ApplicationVisuals.tsx`.
 - **2026-12-27 — Mechanistic Interpretability chapters 5 and 6.** Twelve lessons:
   polysemantic neurons, superposition, Sparse Autoencoders and how far to trust them,
   probing, concepts as directions, steering and the refusal direction, with four labs
