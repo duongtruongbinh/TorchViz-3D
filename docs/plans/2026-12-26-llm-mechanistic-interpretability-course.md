@@ -1,6 +1,6 @@
 ---
 title: "Khóa mới: LLM Mechanistic Interpretability"
-status: executing
+status: done
 created: 2026-12-26T14:00:00+07:00
 updated: 2026-12-27T23:30:00+07:00
 author: Claude Code
@@ -260,3 +260,7 @@ Commit theo phase trên nhánh `feat/llm-mechanistic-interpretability`. Chỉ pu
   - Bài của Cammarata (2026) nằm ở trang nguồn của 7.2 và một trang của 8.3, ghi là quan điểm chưa có chứng minh.
   - Vài số không in trong paper mà đọc từ hình (28% ở 7.1, 0.98 ở 7.4, AUC 0.72 và 0.83 cùng độ mạnh theo ngôn ngữ ở 8.2). Các trang đó đều ghi rõ.
   - Một subagent đối chiếu độc lập 70 trang với paper, tìm ra 8 lỗi. Nặng nhất là mũi tên sai chỗ ở hình bài thơ, chữ "trung bình" dùng cho số tính gộp, và một thuật ngữ gán nhầm tác giả. Đã kiểm lại ở nguồn rồi sửa hết.
+- 2026-12-27: Xong phase 7. Đọc lại chữ của cả 42 bài, 394 trang.
+  - Rút gọn hai câu dẫn bị dài (4.5 và 4.6). Bỏ 6 `export` không ai dùng. Không có slide thừa, trùng hay thiếu, và tiêu đề trong mục lục khớp với từng bài.
+  - Khóa đã đủ 42 bài nên Learning Home tự xếp vào nhóm hoàn thành. Danh sách mong đợi trong test đã cập nhật.
+  - Các lab không đổi từ lần chạy lại ở phase 3 đến 5 nên không chạy lại. Nhánh chưa push.

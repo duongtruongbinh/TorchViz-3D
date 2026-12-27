@@ -2,7 +2,7 @@
 // Every lesson shows this map and lights up only the part it is about.
 import { Arrow, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, Plus, T, TONES } from '../deep-learning/transformer/kit';
 
-export type GptPart = 'embedding' | 'stream' | 'attention' | 'mlp' | 'unembedding';
+type GptPart = 'embedding' | 'stream' | 'attention' | 'mlp' | 'unembedding';
 
 const FADED = 0.22;
 const Y = 176;

@@ -43,7 +43,7 @@ const StepsFig = () => (
   </Fig>
 );
 
-export const MoversFig = () => (
+const MoversFig = () => (
   <Fig h={262} label="Đóng góp vào điểm Mary trừ điểm John. Head 9.9 +1.67, 9.6 +0.87, 10.0 +0.62, head 10.7 −1.12. Cả bốn đều nhìn Mary">
     <T x={430} y={18} size={14} weight={600} color={MUTED}>đẩy điểm Mary trừ điểm John</T>
     <T x={800} y={18} size={14} weight={600} color={MUTED}>nhìn "Mary"</T>
@@ -66,7 +66,7 @@ export const MoversFig = () => (
 );
 
 /** Where head 9.9 looks, before and after the four heads get the output of a sentence in which Mary gives. */
-export const SteerFig = () => (
+const SteerFig = () => (
   <Fig h={284} label="Head 9.9 bình thường nhìn Mary 0.66, John 0.11. Sau khi chép output của bốn head từ câu Mary là người đưa, nó nhìn Mary 0.07, John 0.66">
     {([['Câu gốc', 0.66, 0.11, 22], ['Sau khi chép', 0.07, 0.66, 182]] as const).map(([t, m, j, y]) => (
       <g key={t}>
@@ -158,7 +158,7 @@ export const WholeFig = () => {
   );
 };
 
-export const FaithFig = () => (
+const FaithFig = () => (
   <Fig h={126} label="Hiệu logit khi dùng đủ 144 head là 3.56, khi chỉ giữ 26 head là 3.10">
     <Bars x={90} y={6} labelW={150} w={480} h={34} gap={12} full={3.56} best={1} tone="gray" bestTone="blue" items={[['Đủ 144 head', 3.56], ['Chỉ 26 head', 3.1]]} />
     <Note y={116}>Hiệu logit trung bình, Wang và cộng sự, 2022</Note>
@@ -341,7 +341,7 @@ export const DISCOVERY_SLIDES = {
   )),
   'dc-agree': slide(<>Ta chép output từng head trong bài IOI, đo thật rồi so với ước lượng. Hai cách gần như <B>trùng nhau</B>, mà ước lượng nhanh hơn nhiều.</>, <AgreeFig />),
   'dc-fail': slide(<>Giờ ta chép <B>cả vector</B> ở chữ "John" thứ hai. Đo thật thì câu trả lời trở về hẳn, còn ước lượng nói gần như không có gì. Thay đổi quá lớn thì đường thẳng không theo kịp đường cong.</>, <FailFig />),
-  'dc-choose': slide(<>Syed và cộng sự (2023) chấm cả hai cách theo circuit đã tìm bằng tay. Ước lượng nhỉnh hơn ở hai bài và gần bằng ở bài thứ ba, nên hợp để <B>quét nhanh trước</B>, rồi mới đo thật những chỗ nổi lên.</>, (
+  'dc-choose': slide(<>Syed và cộng sự (2023) chấm hai cách theo circuit tìm bằng tay. Ước lượng nhỉnh hơn ở hai bài, gần bằng ở bài thứ ba, nên hợp để <B>quét nhanh trước</B> khi đo thật.</>, (
     <div>
       <Table size={16} head={['Bài toán', 'Ước lượng bằng gradient', 'ACDC']} rows={[
         ['IOI', <Hot key="i">0.904</Hot>, '0.868'],

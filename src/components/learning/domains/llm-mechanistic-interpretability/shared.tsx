@@ -50,7 +50,7 @@ export const Mat = ({ k }: { k: 'Q' | 'K' | 'V' | 'O' }) => <>W<tspan dy="0.28em
 export const ILLUSTRATIVE = 'Số chỉ để minh họa';
 export const Note = ({ x = 450, y, children }: { x?: number; y: number; children: React.ReactNode }) => <T x={x} y={y} size={14} weight={500} color={MUTED}>{children}</T>;
 
-export type RunRow = { text: string; tone?: ToneName; v?: readonly string[]; vTone?: ToneName; note?: string; out: string; outTone?: ToneName; open?: boolean };
+type RunRow = { text: string; tone?: ToneName; v?: readonly string[]; vTone?: ToneName; note?: string; out: string; outTone?: ToneName; open?: boolean };
 
 /** Two runs of the same model on one scale. Only the vector on the stream differs; `copy` is the arrow between the two vectors. */
 export function TwoRuns({ rows, copy }: { rows: readonly [RunRow, RunRow]; copy?: { tone: ToneName; label: string } }) {
