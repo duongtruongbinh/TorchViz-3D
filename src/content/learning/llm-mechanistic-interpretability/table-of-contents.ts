@@ -25,6 +25,18 @@ const PUBLISHED = new Set<string>([
   'mi-ioi-code-lab',
   'mi-automated-circuit-discovery',
   'mi-factual-recall',
+  'mi-polysemantic-neurons',
+  'mi-superposition',
+  'mi-toy-model-code-lab',
+  'mi-sparse-autoencoder',
+  'mi-sae-evaluation',
+  'mi-sae-code-lab',
+  'mi-probing',
+  'mi-concepts-as-directions',
+  'mi-sentiment-probe-code-lab',
+  'mi-steering',
+  'mi-refusal-direction',
+  'mi-steering-code-lab',
 ]);
 
 const lesson = (id: string, en: string, vi: string): LearningTocLessonSeed => ({

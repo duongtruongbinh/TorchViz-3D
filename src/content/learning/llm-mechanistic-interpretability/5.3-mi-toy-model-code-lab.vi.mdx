@@ -1,0 +1,250 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-toy-model-code-lab',
+  locale: 'vi',
+  title: 'Lab mô hình đồ chơi',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Dữ liệu dày và dữ liệu thưa',
+    'Mô hình nén rồi đọc lại',
+    'Train',
+    'Thưa hơn thì giữ được nhiều hơn',
+    'Ba cách xếp',
+    'Đọc lại một feature và hai feature',
+    'Bỏ ReLU',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'Superposition',
+    'ReLU',
+  ],
+  conceptIds: [
+    'mi-lab-toy',
+    'mi-lab-tm-data',
+    'mi-lab-tm-model',
+    'mi-lab-tm-train',
+    'mi-lab-tm-sparse',
+    'mi-lab-toy-planes',
+    'mi-lab-tm-read',
+    'mi-lab-tm-no-relu',
+    'mi-lab-toy-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-toy" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dữ liệu dày và dữ liệu thưa
+
+Mỗi feature là một số từ 0 đến 1 và chỉ bật với **xác suất `p_on`**.
+
+```python
+import math
+import torch
+
+torch.manual_seed(0)
+num_features, dim = 5, 2
+
+def make_data(p_on, n=1024):
+    values = torch.rand(n, num_features)            # độ mạnh từ 0 đến 1
+    is_on = torch.rand(n, num_features) < p_on      # mỗi feature bật với xác suất p_on
+    return values * is_on
+
+print(make_data(1.0, 2))
+print(make_data(0.05, 2))
+```
+
+```text
+tensor([[0.4963, 0.7682, 0.0885, 0.1320, 0.3074],
+        [0.6341, 0.4901, 0.8964, 0.4556, 0.6323]])
+tensor([[0.0000, 0.0000, 0.0000, 0.0000, 0.0000],
+        [0.5529, 0.0000, 0.0000, 0.0000, 0.0000]])
+```
+
+Ở hai hàng đầu mọi feature đều bật. Ở hai hàng sau hầu như toàn số 0.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Mô hình nén rồi đọc lại
+
+Mỗi cột của `W` là **hướng của một feature** trong mặt phẳng. Cùng ma trận đó dùng để nén và để đọc lại.
+
+<MechInterpVisual slide="sp-five" anchor />
+
+```python
+def forward(x, W, b, relu=True):
+    hidden = x @ W.T                 # nén 5 số còn 2 số
+    out = hidden @ W + b             # đọc lại 5 số từ 2 số
+    return torch.relu(out) if relu else out
+```
+
+Số `b` làm việc của ngưỡng ở bài trước, và mô hình tự học nó.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Train
+
+Sai số của feature đầu được tính nặng hơn một chút, nên nếu phải bỏ bớt, mô hình **bỏ feature cuối**.
+
+```python
+importance = 0.9 ** torch.arange(num_features)     # feature đầu quan trọng hơn một chút
+
+def train(p_on, relu=True, seed=0):
+    torch.manual_seed(seed)
+    W = torch.nn.Parameter(torch.randn(dim, num_features) * 0.5)   # mỗi cột là một hướng
+    b = torch.nn.Parameter(torch.zeros(num_features))
+    optimizer = torch.optim.Adam([W, b], lr=0.01)
+    for step in range(2500):
+        x = make_data(p_on)
+        loss = (importance * (x - forward(x, W, b, relu)) ** 2).mean()
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+    x = make_data(p_on, 200_000)     # đo lại trên dữ liệu mới
+    loss = (importance * (x - forward(x, W, b, relu)) ** 2).mean()
+    return W.detach(), b.detach(), loss.item()
+
+W, b, loss = train(p_on=1.0)
+print("ma trận W", tuple(W.shape), " sai số", round(loss, 4))
+```
+
+```text
+ma trận W (2, 5)  sai số 0.0366
+```
+
+`W` có 2 hàng và 5 cột, mỗi cột là một hướng.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Thưa hơn thì giữ được nhiều hơn
+
+Train lại ở ba mức thưa. Mỗi mức chạy **năm lần** với khởi tạo khác nhau.
+
+```python
+def show(W):
+    for i in range(num_features):
+        length = W[:, i].norm().item()
+        angle = math.degrees(math.atan2(W[1, i], W[0, i])) % 360
+        place = f", góc {angle:.0f} độ" if length > 0.5 else ", bị bỏ"
+        print(f"  feature {i + 1}: dài {length:.2f}{place}")
+
+for p_on in (1.0, 0.2, 0.05):
+    runs = [train(p_on, seed=s) for s in range(5)]        # 5 lần khởi tạo khác nhau
+    W, b, loss = min(runs, key=lambda r: r[2])            # giữ lần có sai số nhỏ nhất
+    kept = [(r[0].norm(dim=0) > 0.5).sum().item() for r in runs]
+    print(f"mỗi feature bật {p_on:.0%} số lần, số feature giữ được ở 5 lần chạy: {kept}")
+    show(W)
+```
+
+```text
+mỗi feature bật 100% số lần, số feature giữ được ở 5 lần chạy: [2, 2, 2, 2, 2]
+  feature 1: dài 1.00, góc 326 độ
+  feature 2: dài 1.00, góc 56 độ
+  feature 3: dài 0.02, bị bỏ
+  feature 4: dài 0.02, bị bỏ
+  feature 5: dài 0.02, bị bỏ
+mỗi feature bật 20% số lần, số feature giữ được ở 5 lần chạy: [4, 4, 4, 5, 4]
+  feature 1: dài 1.01, góc 186 độ
+  feature 2: dài 1.01, góc 276 độ
+  feature 3: dài 1.00, góc 6 độ
+  feature 4: dài 1.00, góc 96 độ
+  feature 5: dài 0.01, bị bỏ
+mỗi feature bật 5% số lần, số feature giữ được ở 5 lần chạy: [5, 5, 5, 5, 5]
+  feature 1: dài 1.15, góc 31 độ
+  feature 2: dài 1.14, góc 247 độ
+  feature 3: dài 1.12, góc 105 độ
+  feature 4: dài 1.13, góc 318 độ
+  feature 5: dài 1.13, góc 176 độ
+```
+
+Dữ liệu dày thì mô hình chỉ giữ 2 feature. Dữ liệu thưa nhất thì lần nào nó cũng giữ **cả 5**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Ba cách xếp
+
+<MechInterpVisual slide="lab-toy-planes" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Đọc lại một feature và hai feature
+
+Dùng mô hình ở mức 5%. Ta bật riêng feature 1, rồi bật **feature 1 và feature 5** cùng lúc.
+
+```python
+def read(on):                        # W và b lúc này là của mức 5%
+    x = torch.zeros(num_features)
+    x[[i - 1 for i in on]] = 1.0
+    print("bật", on)
+    print("  trước ReLU", [round(v, 2) for v in forward(x, W, b, relu=False).tolist()])
+    print("  sau ReLU  ", [round(v, 2) for v in forward(x, W, b).tolist()])
+
+read([1])
+read([1, 5])
+```
+
+```text
+bật [1]
+  trước ReLU [1.08, -1.32, 0.12, 0.13, -1.3]
+  sau ReLU   [1.08, 0.0, 0.12, 0.13, 0.0]
+bật [1, 5]
+  trước ReLU [0.02, -0.9, 0.52, -0.87, -0.02]
+  sau ReLU   [0.02, 0.0, 0.52, 0.0, 0.0]
+```
+
+Bật một thì đọc lại gần đúng. Bật hai thì mô hình báo **feature 3**, là feature nằm giữa hai hướng đó, như bài trước đã đoán.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Bỏ ReLU
+
+Cuối cùng ta bỏ ReLU, tức là **không lọc nhiễu** nữa.
+
+```python
+for p_on in (1.0, 0.2, 0.05):
+    with_relu = min((train(p_on, True, s) for s in range(3)), key=lambda r: r[2])
+    without = train(p_on, False)
+    kept = (without[0].norm(dim=0) > 0.5).sum().item()
+    print(f"bật {p_on:4.0%}   có ReLU {with_relu[2]:.4f}   không ReLU {without[2]:.4f}   "
+          f"số feature khi không có ReLU {kept}")
+```
+
+```text
+bật 100%   có ReLU 0.0366   không ReLU 0.0366   số feature khi không có ReLU 2
+bật  20%   có ReLU 0.0119   không ReLU 0.0248   số feature khi không có ReLU 2
+bật   5%   có ReLU 0.0014   không ReLU 0.0070   số feature khi không có ReLU 2
+```
+
+Không có ReLU thì mô hình chỉ giữ 2 feature ở cả ba mức, dù dữ liệu thưa tới đâu.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-toy-end" />
+
+</MdxPage>

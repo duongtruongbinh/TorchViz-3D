@@ -1,9 +1,11 @@
-// First and last page of the labs of chapters 2 to 4. Numbers are the printed outputs of those labs.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, slide, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
+// First and last page of the labs of chapters 2 to 6. Numbers are the printed outputs of those labs.
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, slide, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 import { WholeFig } from './CircuitVisuals';
+import { AddFig, ProbeFig } from './DirectionVisuals';
 import { GptMap } from './GptMap';
 import { HeadsNetFig } from './InductionVisuals';
-import { Note } from './shared';
+import { SaeFig } from './SaeVisuals';
+import { Hot, Note, Ray } from './shared';
 
 const Intro = ({ rows, children }: { rows: readonly [string, string, string]; children?: React.ReactNode }) => (
   <div className="space-y-5">
@@ -109,6 +111,50 @@ const BackupFig = () => (
   </div>
 );
 
+const ToyFig = () => (
+  <Fig h={150} label="Năm số được nén còn hai số bằng W, rồi đọc lại thành năm số bằng chính W, cộng b và ReLU">
+    <Vec x={20} y={36} v={['x1', 'x2', 'x3', 'x4', 'x5']} pitch={46} />
+    <Arrow pts={[[262, 58], [372, 58]]} />
+    <T x={317} y={40} size={15}>nén bằng W</T>
+    <Box x={380} y={26} w={100} h={64} t="2 số" tone="blue" size={20} />
+    <Arrow pts={[[488, 58], [640, 58]]} />
+    <T x={564} y={40} size={15}>đọc lại bằng W</T>
+    <T x={564} y={84} size={15}>cộng b, rồi ReLU</T>
+    <Vec x={650} y={36} v={['x1', 'x2', 'x3', 'x4', 'x5']} pitch={46} />
+    <Note y={136}>Năm số đọc lại phải giống năm số ban đầu</Note>
+  </Fig>
+);
+
+// Directions printed by lab 5.3: [feature, angle in degrees, length]
+const PLANES = [
+  ['bật 100% số lần', [[1, 326, 1], [2, 56, 1]]],
+  ['bật 20% số lần', [[1, 186, 1.01], [2, 276, 1.01], [3, 6, 1], [4, 96, 1]]],
+  ['bật 5% số lần', [[1, 31, 1.15], [2, 247, 1.14], [3, 105, 1.12], [4, 318, 1.13], [5, 176, 1.13]]],
+] as const;
+
+const PlanesFig = () => (
+  <Fig h={286} label="Hướng của các feature sau khi train. Bật 100% thì giữ 2 hướng vuông góc, bật 20% giữ 4 hướng, bật 5% giữ 5 hướng gần thành ngũ giác">
+    {PLANES.map(([t, rays], i) => {
+      const x = 150 + i * 300;
+      return (
+        <g key={t}>
+          <path d={`M ${x - 118} 126 H ${x + 118} M ${x} 12 V 240`} stroke="#E2E8F0" strokeWidth={2} />
+          {rays.map(([f, deg, len]) => {
+            const a = (deg * Math.PI) / 180;
+            return (
+              <g key={f}>
+                <Ray o={[x, 126]} v={[Math.cos(a) * len, Math.sin(a) * len]} u={78} tone="blue" />
+                <T x={x + Math.cos(a) * (len * 78 + 18)} y={132 - Math.sin(a) * (len * 78 + 18)} size={17} weight={800} color={DEEP_BLUE}>{f}</T>
+              </g>
+            );
+          })}
+          <T x={x} y={272} size={17}>{`${t}, giữ ${rays.length}`}</T>
+        </g>
+      );
+    })}
+  </Fig>
+);
+
 export const LAB_SLIDES = {
   'lab-scores': slide(<>Ta cho cả 144 head làm <B>cùng một bài kiểm tra</B>, rồi chấm điểm xem head nào nhìn theo kiểu nào.</>, (
     <Intro rows={['16 chuỗi, mỗi chuỗi có 50 token ngẫu nhiên lặp lại hai lần', 'Bốn bảng điểm, mỗi bảng 12 lớp x 12 head', 'Mỗi kiểu nhìn chỉ có vài head, còn 46 head chủ yếu nhìn token đầu']}><GptMap on={['attention']} /></Intro>
@@ -144,4 +190,35 @@ export const LAB_SLIDES = {
   )),
   'lab-ioi': slide(<>Ta tự kiểm lại circuit của bài trước trên <B>32 câu</B>. Lab cũng cho thấy một chuyện lạ khi tắt ba head quan trọng nhất.</>, <WholeFig />),
   'lab-ioi-end': slide(<>Tắt một head mà câu trả lời vẫn còn <B>không có nghĩa</B> là head đó không làm gì. McGrath và cộng sự (2023) gọi việc lớp sau bù lại một phần này là <B>Hydra effect</B>, và thấy nó cả ở một mô hình 7 tỉ tham số.</>, <BackupFig />),
+  'lab-toy': slide(<>Ta bắt một mô hình ghi <B>5 feature vào 2 số</B> rồi đọc lại đủ 5. Sau đó đổi độ thưa của dữ liệu và xem nó giữ được mấy feature.</>, (
+    <Intro rows={['Các vector 5 số được tạo ngẫu nhiên, dày hoặc thưa', 'Hướng của từng feature trong mặt phẳng, và sai số', 'Dữ liệu càng thưa thì mô hình giữ được càng nhiều feature']}><ToyFig /></Intro>
+  )),
+  'lab-toy-planes': slide(<>Vẽ các hướng vừa in ra. Dữ liệu càng thưa, mô hình càng dám xếp các hướng <B>không vuông góc</B>.</>, <PlanesFig />),
+  'lab-toy-end': slide(<>Năm feature vừa trong hai chiều nhờ <B>dữ liệu thưa và ReLU</B>. Thiếu một trong hai thì chỉ còn hai feature.</>, (
+    <Table size={17} head={['Dữ liệu', 'ReLU', 'Số feature giữ được']} rows={[['Dày, bật 100%', 'có', '2'], ['Thưa, bật 5%', 'có', <Hot key="h">5</Hot>], ['Thưa, bật 5%', 'không', '2']]} />
+  )),
+  'lab-sae': slide(<>Ta tách vector của "Window" thành các latent, kiểm tên của chúng, rồi <B>tắt từng cái</B> xem GPT-2 đổi ý ra sao.</>, (
+    <Intro rows={['Câu "My friend Oliver Window …" và một số câu ngắn', 'Độ mạnh của các latent, và xác suất của câu trả lời khi sửa chúng', 'Tên gọi hay sai, và latent mạnh nhất chưa chắc giúp câu trả lời']}><SaeFig /></Intro>
+  )),
+  'lab-sae-end': slide(<>SAE cho ta những phần đọc được. Nhưng tên gọi, độ mạnh và vai trò của mỗi phần đều phải <B>kiểm riêng</B>.</>, (
+    <Table size={16} head={['Dễ tưởng là', 'Lab này thấy']} rows={[
+      ['Tên của latent nói đúng nghĩa', 'latent "các vấn đề toàn cầu" chủ yếu nhận ra chữ "global"'],
+      ['Latent mạnh nhất giúp nhiều nhất', 'tắt nó thì đáp án tăng từ 53.0% lên 75.9%'],
+      ['Bản dựng lại dùng thay được', '"Window" từ 48.5% còn 0.4%'],
+    ]} />
+  )),
+  'lab-probe': slide(<>Ta đoán một câu nhận xét phim là khen hay chê <B>chỉ từ vector</B> bên trong GPT-2, rồi làm lại với một GPT-2 chưa train.</>, (
+    <Intro rows={['1 200 câu nhận xét phim đã có nhãn, lấy từ bộ SST-2', 'Tỉ lệ đoán đúng ở từng lớp, trên các câu mới', 'GPT-2 đã train cho điểm cao hơn hẳn, và xáo nhãn thì điểm về mức đoán bừa']}><ProbeFig /></Intro>
+  )),
+  'lab-probe-end': slide(<>Vector của GPT-2 có chứa cảm xúc của câu. Lab này <B>chưa cho biết</B> GPT-2 có dùng nó khi viết hay không, bài steering sẽ thử.</>, (
+    <Fig h={216} label="Tỉ lệ đúng trên câu mới. Đoán bừa 52%, xáo nhãn lớp 7 53%, GPT-2 ngẫu nhiên lớp 7 53%, đã train ở embedding 69%, đã train ở lớp 7 81%">
+      <Bars x={60} y={6} labelW={260} w={440} h={30} gap={10} full={1} best={[3, 4]} tone="gray" bestTone="blue" fmt={(v) => `${Math.round(v * 100)}%`} items={[['Đoán bừa', 0.52], ['Xáo nhãn, lớp 7', 0.53], ['GPT-2 ngẫu nhiên, lớp 7', 0.53], ['GPT-2 đã train, embedding', 0.69], ['GPT-2 đã train, lớp 7', 0.81]]} />
+    </Fig>
+  )),
+  'lab-steer': slide(<>Ta tìm hướng cảm xúc của Qwen2.5 từ sáu cặp câu, đẩy mô hình về phía chê và xem khi nào câu <B>bắt đầu hỏng</B>.</>, (
+    <Intro rows={['Sáu cặp câu khen và chê, và sáu chủ đề khác để viết thử', 'Câu mô hình viết, mức tích cực và độ lạ của câu', 'Đẩy vừa thì đổi giọng, đẩy mạnh thì câu hỏng']}><AddFig /></Intro>
+  )),
+  'lab-steer-end': slide(<>Hệ số −2 đổi được giọng văn, còn hướng ngẫu nhiên <B>thì không</B>. Đẩy về phía khen hầu như không thấy gì, vì mô hình vốn đã viết toàn câu khen.</>, (
+    <Table size={17} head={['Đẩy', 'Mức tích cực', 'Độ lạ']} rows={[['Không đẩy', '0.97', '0.77'], ['Hướng cảm xúc, hệ số −2', <Hot key="h">0.05</Hot>, '2.11'], ['Hướng ngẫu nhiên cùng độ dài', '0.88 đến 0.99', '0.95 đến 1.46'], ['Hướng cảm xúc, hệ số −4', '0.21', <Hot key="w" tone="orange">4.87</Hot>]]} />
+  )),
 };

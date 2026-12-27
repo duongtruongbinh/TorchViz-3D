@@ -126,3 +126,14 @@ export const Hot = ({ tone = 'blue', children }: { tone?: ToneName; children: Re
 
 /** Small grey line under an HTML table. */
 export const TableNote = ({ children }: { children: React.ReactNode }) => <div className="mt-4 text-center text-[#64748B]" style={{ fontSize: '15px' }}>{children}</div>;
+
+/** Arrow from the origin `o` along `v`, `u` pixels per unit, y pointing up. `at` places the label in the same units. */
+export function Ray({ o, v, u, tone, label, at, anchor = 'middle', width = 4, dash, op }: { o: readonly [number, number]; v: readonly [number, number]; u: number; tone: ToneName; label?: string; at?: readonly [number, number]; anchor?: 'start' | 'middle' | 'end'; width?: number; dash?: string; op?: number }) {
+  const [lx, ly] = at ?? [v[0] * 1.12, v[1] * 1.12];
+  return (
+    <g opacity={op}>
+      <Arrow pts={[o, [o[0] + v[0] * u, o[1] - v[1] * u]]} color={TONES[tone].stroke} width={width} dash={dash} />
+      {label && <T x={o[0] + lx * u} y={o[1] - ly * u} anchor={anchor} size={17} weight={800} color={TONES[tone].text}>{label}</T>}
+    </g>
+  );
+}

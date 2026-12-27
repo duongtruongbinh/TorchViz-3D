@@ -2,7 +2,7 @@
 title: "Khóa mới: LLM Mechanistic Interpretability"
 status: executing
 created: 2026-12-26T14:00:00+07:00
-updated: 2026-12-27T20:30:00+07:00
+updated: 2026-12-27T22:00:00+07:00
 author: Claude Code
 task: "Tạo một khóa riêng về LLM Mechanistic Interpretability, phủ cả lĩnh vực, lấy video Circuit Tracing của Neural Breakdown with AVB làm khung."
 supersedes: []
@@ -245,3 +245,12 @@ Commit theo phase trên nhánh `feat/llm-mechanistic-interpretability`. Chỉ pu
   - Lab 4.5 giữ 26 head được 78% hiệu logit, Wang và cộng sự (2022) báo 87%. Hai cách tắt khác nhau nên bài ghi là không so trực tiếp được. Lab chỉ có 4 khung câu và một seed.
   - Mọi số lấy từ paper đã được một subagent đối chiếu độc lập với bản arXiv. Hình hai vùng của bài 4.7 phác theo ảnh trong paper, ranh giới lớp đọc bằng mắt và có ghi trên trang.
   - Cả 2 lab đã chạy lại từ file trong repo, output khớp từng dòng.
+- 2026-12-27: Người dùng yêu cầu làm tiếp chương 5 và 6. Xong phase 5 với 12 bài, 109 trang, trong đó có 4 lab.
+  - Bài của Cammarata (2026) nằm ở một trang mỗi bài 5.1, 5.2 và 5.5. Kết quả 88% ở bài 5.5 đo trên mô hình ảnh ConvNeXt, trang đó ghi rõ là chưa phải mô hình ngôn ngữ.
+  - Lab 5.3 có thêm trang vẽ ba cách xếp hướng đo được. Với dữ liệu bật 20%, 4 trong 5 lần chạy giữ 4 feature, một lần giữ 5, nên lab in cả danh sách.
+  - Lab 5.6 thay residual bằng bản SAE dựng lại thì "Window" từ 48.5% còn 0.4%. Đối chứng cùng độ lệch theo hướng ngẫu nhiên cho 6 đến 56%.
+  - Lab 6.3 chọn lớp 7 vì cao nhất trên chính tập test, nên bài chỉ nói "cao nhất", không gọi là lớp tốt nhất. Tập test có 400 câu, sai số khoảng 2 đến 3 điểm phần trăm.
+  - Lab 6.6 chọn lớp 12 và hệ số −2 sau khi thử vài lớp, với bộ chủ đề trùng một phần với bộ dùng trong bài.
+  - Bài 6.5 chỉ có lý thuyết, không có vị trí, công thức hay code để bỏ hướng từ chối.
+  - Số lấy từ paper đã được một subagent đối chiếu độc lập. Các lỗi về phạm vi tìm được (cỡ mô hình, chiều can thiệp, đơn vị đo) đã sửa trước khi viết.
+  - Cả 4 lab đã chạy lại từ file trong repo, output khớp từng dòng.

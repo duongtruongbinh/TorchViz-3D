@@ -25,20 +25,21 @@ explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
 The catalog contains 19 domains, 128 tracks, and 1081 lesson nodes. Six hundred
-ten Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
+twenty-two Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
 chapters), fifty-three in `research-papers`, fifteen in `evolutionary-algorithms`,
 eight in `ai-projects`, eighty-nine in `fundamentals`, sixty-six in
-`llm-unlearning`, twenty-three in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
+`llm-unlearning`, thirty-five in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
 The `llm-mechanistic-interpretability` domain has eight chapters and 42 lessons.
-Chapters 1 to 4 are written. Its MDX uses one component, `MechInterpVisual slide="…"`.
+Chapters 1 to 6 are written. Its MDX uses one component, `MechInterpVisual slide="…"`.
 Slide tables follow the chapters, chapter 4 is split over `CausalVisuals.tsx`,
-`CircuitVisuals.tsx` and `FactVisuals.tsx`, and lab pages are in `LabVisuals.tsx`.
+`CircuitVisuals.tsx` and `FactVisuals.tsx`, chapter 5 over `SuperpositionVisuals.tsx`
+and `SaeVisuals.tsx`, chapter 6 is `DirectionVisuals.tsx`, and lab pages are in `LabVisuals.tsx`.
 `GptMap` is the anchor figure. `shared.tsx` holds the token row and attention arcs of
 any sentence (`sentenceParts`), the two-run patching figure and the per-layer and
 per-head plots; `causalData.ts` holds the measurements over all 144 heads. The drawing kit is imported from the Transformer
@@ -80,7 +81,7 @@ original Figures 2–5 and the cross-model analysis map in Table 1. Appendix
 findings are included where cited as evidence; the lessons do not reproduce the
 full appendices, bibliography or acknowledgments. The paragraph coverage ledger
 is maintained in the existing Spurious Forgetting curriculum plan.
-The other 471 nodes are navigable placeholders and render one shared localized
+The other 459 nodes are navigable placeholders and render one shared localized
 "content in progress" message. They do not carry legacy theory or practice
 payloads. These headline counts are verified against the typed catalog by
 `npm run check:catalog-stats`; see
@@ -655,7 +656,7 @@ currently unused `kandel2000principles` book record because the cited 2000
 edition has no stable open primary landing page in the survey metadata.
 
 Search indexes catalog metadata for all nodes and authored body text only for
-published MDX. The shared placeholder body is not indexed, preventing 471
+published MDX. The shared placeholder body is not indexed, preventing 459
 missing nodes from overwhelming authored results. Matching is case-insensitive
 and Vietnamese-diacritic-insensitive.
 

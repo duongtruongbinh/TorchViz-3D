@@ -3,6 +3,12 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-27 — Mechanistic Interpretability chapters 5 and 6.** Twelve lessons:
+  polysemantic neurons, superposition, Sparse Autoencoders and how far to trust them,
+  probing, concepts as directions, steering and the refusal direction, with four labs
+  (toy model, GPT-2 features, sentiment probe, sentiment steering on Qwen2.5). Figures
+  are in `SuperpositionVisuals.tsx`, `SaeVisuals.tsx` and `DirectionVisuals.tsx`. The
+  refusal lesson is theory only.
 - **2026-12-27 — Mechanistic Interpretability chapter 4.** Seven lessons on causal
   intervention: ablation, activation patching, the IOI circuit, automated circuit
   discovery and where facts are stored, with two labs. Figures are in
