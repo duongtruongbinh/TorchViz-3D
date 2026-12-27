@@ -76,7 +76,7 @@ const AnswerFig = () => (
 
 const WHY_SLIDES = {
   'why-guess': slide(<>"Oliver Window" là một cái tên bịa. Nhưng khi gặp lại chữ "Oliver", GPT-2 đoán ngay từ tiếp theo là <B>"Window"</B>.</>, <GuessFig />),
-  'why-learned': slide(<>GPT-2 không nhớ sẵn cái tên này. Nó <B>học ngay trong câu</B>, và nhắc càng nhiều thì đoán càng chắc.</>, (
+  'why-learned': slide(<>Trọng số của GPT-2 không lưu sẵn cái tên này. Nó <B>lấy tên từ câu đưa vào</B>, và nhắc càng nhiều thì đoán càng chắc.</>, (
     <Table size={16} head={['Câu đưa vào', 'Thứ hạng của "Window"', 'Xác suất']} rows={[
       ['Today Oliver', '24 297', 'gần 0%'],
       ['My friend Oliver Window went to school. Today Oliver', '23', '0.4%'],
