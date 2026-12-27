@@ -15,7 +15,7 @@ function ToneBars({ y, h = 30, gap = 12, items, ...rest }: { x: number; y: numbe
 const OmeletteFig = () => (
   <Fig h={246} label="Người dùng xin công thức trứng ốp lết ba nguyên liệu. Mô hình kê 2 quả trứng, một ít phô mai, một ít chô-cô-la">
     <Box x={60} y={12} w={470} h={50} t="Cho mình công thức trứng ốp lết 3 nguyên liệu" tone="gray" size={17} />
-    <rect x={400} y={80} width={440} height={132} rx={16} fill={TONES.blue.fill} stroke={TONES.blue.stroke} strokeWidth={1.8} />
+    <rect x={400} y={80} width={440} height={132} rx={16} fill="#FFFFFF" stroke="#94A3B8" strokeWidth={1.8} />
     {['Nguyên liệu', '2 quả trứng', 'Một ít phô mai', 'Một ít chô-cô-la'].map((t, i) => (
       <T key={t} x={430} y={108 + i * 28} anchor="start" size={i === 3 ? 19 : 17} weight={i === 1 || i === 2 ? 600 : 800} color={i === 3 ? TONES.orange.text : undefined}>{t}</T>
     ))}
@@ -31,7 +31,7 @@ const FiftyTwoFig = () => (
     <Arrow pts={[[282, 112], [344, 112]]} width={3.4} />
     {Array.from({ length: 52 }, (_, i) => {
       const test = i > 46;
-      return <rect key={i} x={366 + (i % 13) * 38} y={38 + Math.floor(i / 13) * 38} width={30} height={30} rx={7} fill={TONES[test ? 'orange' : 'blue'].fill} stroke={TONES[test ? 'orange' : 'blue'].stroke} strokeWidth={test ? 2.6 : 1.6} strokeDasharray={test ? '5 4' : undefined} />;
+      return <rect key={i} x={366 + (i % 13) * 38} y={38 + Math.floor(i / 13) * 38} width={30} height={30} rx={7} fill={TONES[test ? 'orange' : 'gray'].fill} stroke={TONES[test ? 'orange' : 'gray'].stroke} strokeWidth={test ? 2.6 : 1.6} strokeDasharray={test ? '5 4' : undefined} />;
     })}
     <T x={366} y={214} anchor="start" size={16} color={DEEP_BLUE}>47 lỗi được thưởng khi lợi dụng</T>
     <T x={852} y={240} anchor="end" size={16} color={TONES.orange.text}>5 lỗi chỉ đọc qua, chưa từng được thưởng</T>
@@ -289,7 +289,7 @@ const pair = sentenceParts(['My', 'friend', 'Oliver', 'Window', '…', 'Then', '
 const PairFig = () => (
   <Fig h={196} label="Câu sạch có Window, hiệu logit 7.18. Câu hỏng có Bridge, hiệu logit −13.51">
     <T x={835} y={20} color={MUTED}>hiệu logit</T>
-    <pair.SentenceRow y={36} tones={{ 3: 'blue', 7: 'blue' }} />
+    <pair.SentenceRow y={36} tones={{ 3: 'gray', 7: 'gray' }} />
     <T x={835} y={60} size={21} weight={800} color={DEEP_BLUE}>7.18</T>
     <pair.SentenceRow y={92} tones={{ 3: 'orange', 7: 'orange' }} swap={{ 3: 'Bridge', 7: 'Bridge' }} />
     <T x={835} y={116} size={21} weight={800} color={TONES.orange.text}>−13.51</T>

@@ -12,10 +12,10 @@ const LooksRight = () => (
   <Fig h={292} label="Head 7.10 nhìn hai chữ Window với 0.96 chú ý, GPT-2 đoán Window 48.5%. Mối nối giữa hai việc này chưa được kiểm">
     <Look from={15} to={3} y={152} h={168} w={2} label="0.16" />
     <Look from={15} to={10} y={152} h={78} w={6} label="0.80" />
-    <SentenceRow y={154} tones={{ 3: 'green', 10: 'green', 15: 'blue' }} fade />
+    <SentenceRow y={154} tones={{ 3: 'green', 10: 'green', 15: 'gray' }} fade />
     <Arrow pts={[[tokenX(15), 192], [tokenX(15), 238]]} color={TONES.orange.stroke} dash="6 5" />
     <T x={tokenX(15) - 14} y={220} anchor="end" color={TONES.orange.text}>chưa kiểm</T>
-    <Box x={tokenX(15) - 110} y={242} w={150} h={44} t="Window 48.5%" tone="blue" size={16} />
+    <Box x={tokenX(15) - 110} y={242} w={150} h={44} t="Window 48.5%" tone="gray" size={16} />
   </Fig>
 );
 
@@ -23,10 +23,10 @@ const TwoStories = () => (
   <Fig h={250} label="Hai khả năng có cùng một hình attention. Hoặc 7.10 đẩy câu trả lời, hoặc các head khác đẩy còn 7.10 gần như không có tác dụng">
     {([[20, 'Head 7.10 tạo ra câu trả lời', true], [470, 'Head khác tạo ra câu trả lời', false]] as const).map(([x, t, own]) => (
       <g key={x}>
-        <T x={x + 205} y={18} size={17} color={DEEP_BLUE}>{t}</T>
+        <T x={x + 205} y={18} size={17}>{t}</T>
         <Box x={x} y={52} w={150} h={50} t="Head 7.10" sub="nhìn Window 0.96" tone="green" />
         <Box x={x} y={142} w={150} h={50} t="Các head khác" tone="gray" op={own ? 0.5 : 1} />
-        <Box x={x + 280} y={96} w={130} h={52} t="Window" tone="blue" size={17} />
+        <Box x={x + 280} y={96} w={130} h={52} t="Window" tone="gray" size={17} />
         <Arrow pts={[[x + 156, 77], [x + 274, 114]]} color={own ? TONES.green.stroke : '#CBD5E1'} width={own ? 6 : 1.8} />
         <Arrow pts={[[x + 156, 167], [x + 274, 132]]} color={own ? '#CBD5E1' : '#64748B'} width={own ? 1.8 : 6} />
       </g>
@@ -38,7 +38,7 @@ const TwoStories = () => (
 const AblateFig = () => (
   <Fig h={312} label="Chạy cùng một câu hai lần. Lần đầu giữ output của head 7.10, GPT-2 đoán Window 48.5%. Lần sau thay output đó bằng 0, GPT-2 đoán Window 53.6%">
     <TwoRuns rows={[
-      { text: '… Today Oliver', note: 'output của head 7.10', out: 'Window 48.5%', outTone: 'blue' },
+      { text: '… Today Oliver', note: 'output của head 7.10', out: 'Window 48.5%', outTone: 'gray' },
       { text: '… Today Oliver', v: ['0', '0', '0', '0'], vTone: 'red', note: 'thay bằng 0', out: 'Window 53.6%', outTone: 'blue' },
     ]} />
     <Note y={304}>Số trong vector chỉ để minh họa</Note>
@@ -192,7 +192,7 @@ const DiffAxis = ({ scale }: { scale?: boolean }) => (
       <g>
         <circle cx={lx(-12.2)} cy={82} r={9} fill={DEEP_BLUE} />
         <path d={`M ${lx(-12.2) + 5} 74 L ${lx(-12.2) + 28} 30`} stroke={DEEP_BLUE} strokeWidth={1.8} />
-        <T x={lx(-12.2) + 34} y={30} anchor="start" size={17} weight={800} color={DEEP_BLUE}>−12.20 khi chép 7.10</T>
+        <T x={lx(-12.2) + 34} y={30} anchor="start" size={17} weight={800} color={MUTED}>−12.20 khi chép 7.10</T>
         <path d={`M ${lx(-12.2) + 5} 90 L ${lx(-12.2) + 28} 124`} stroke={DEEP_BLUE} strokeWidth={1.8} />
         <T x={lx(-12.2) + 34} y={138} anchor="start" size={18} weight={800} color={DEEP_BLUE}>0.06</T>
       </g>
@@ -213,7 +213,7 @@ const WhereFig = () => (
             <g key={x}>
               <rect x={x - 46} y={y - 24} width={92} height={48} rx={12} fill="#FFFFFF" />
               <rect x={x - 46} y={y - 24} width={92} height={48} rx={12} fill={heat(v)} />
-              <T x={x} y={y + 7} size={19} weight={800} color={v > 0.6 ? '#FFFFFF' : DEEP_BLUE}>{v.toFixed(2)}</T>
+              <T x={x} y={y + 7} size={19} weight={800} color={v > 0.6 ? '#FFFFFF' : undefined}>{v.toFixed(2)}</T>
             </g>
           ))}
         </g>

@@ -25,7 +25,7 @@ const StepsFig = () => (
       const y = 34 + i * 82;
       return (
         <g key={t}>
-          <T x={290} y={y + 30} anchor="end" size={18} weight={800} color={DEEP_BLUE}>{t}</T>
+          <T x={290} y={y + 30} anchor="end" size={18} weight={800}>{t}</T>
           {['Mary', 'John', 'John'].map((n, j) => {
             const x = 340 + j * 160;
             const john = j > 0;
@@ -76,7 +76,7 @@ const SteerFig = () => (
           <g key={n}>
             <rect x={x} y={y - 4} width={160} height={64} rx={14} fill={heat(v)} />
             <T x={x + 80} y={y + 22} size={16} color={v > 0.5 ? '#FFFFFF' : DARK_INK}>{n}</T>
-            <T x={x + 80} y={y + 47} size={19} weight={800} color={v > 0.5 ? '#FFFFFF' : DEEP_BLUE}>{v.toFixed(2)}</T>
+            <T x={x + 80} y={y + 47} size={19} weight={800} color={v > 0.5 ? '#FFFFFF' : DARK_INK}>{v.toFixed(2)}</T>
           </g>
         ))}
         <Arrow pts={[[356, y + 28], [492, y + 28]]} />
@@ -93,7 +93,7 @@ const InhibitFig = () => (
   <Fig h={272} label="Ở token cuối, head 8.6 nhìn chữ John thứ hai 0.71, rồi ghi vào token cuối tín hiệu tránh John, để head 9.9 dùng">
     <IOI.Look from={END} to={JOHN2} y={92} h={84} w={5} tone="orange" />
     <T x={(IOI.tokenX(END) + IOI.tokenX(JOHN2)) / 2} y={18} size={17} weight={800} color={TONES.orange.text}>8.6 nhìn 0.71</T>
-    <IOI.SentenceRow y={94} tones={{ ...NAMES, [END]: 'blue' }} fade />
+    <IOI.SentenceRow y={94} tones={{ ...NAMES, [END]: 'gray' }} fade />
     <Arrow pts={[[IOI.tokenX(END), 132], [IOI.tokenX(END), 178]]} color={TONES.orange.stroke} width={3.4} />
     <Box x={IOI.tokenX(END) - 160} y={184} w={176} h={50} t='tránh "John"' tone="orange" size={17} />
     <Arrow pts={[[IOI.tokenX(END) - 166, 209], [IOI.tokenX(END) - 258, 209]]} color={TONES.orange.stroke} width={3.4} />
@@ -143,10 +143,10 @@ export const WholeFig = () => {
         <g key={t}>
           <T x={x + 98} y={18} size={14} weight={600} color={MUTED}>{where}</T>
           <Box x={x} y={32} w={196} h={76} t={t} sub={sub} tone={tone} size={18} />
-          <Arrow pts={[[x + 202, 70], [x + (i === 2 ? 244 : 250), 70]]} color={DEEP_BLUE} width={4} />
+          <Arrow pts={[[x + 202, 70], [x + (i === 2 ? 244 : 250), 70]]} color="#94A3B8" width={4} />
         </g>
       ))}
-      <Box x={776} y={40} w={112} h={60} t="Mary" tone="blue" size={19} />
+      <Box x={776} y={40} w={112} h={60} t="Mary" tone="gray" size={19} />
       {([['2 Previous Token', 'giúp induction head', 14, 196, 112], ['8 Backup Name Mover', 'làm thay khi cần', 468, 192, 594], ['2 Negative Name Mover', 'trừ bớt điểm', 676, 216, 832]] as const).map(([t, sub, x, w, ax]) => (
         <g key={t}>
           <Arrow pts={[[ax, 172], [ax, ax === 832 ? 106 : 114]]} dash="6 5" />
@@ -229,11 +229,11 @@ const AcdcFig = () => (
           const cut = k === 1 && a === 'B' && b === 'ra';
           const kept = k === 2;
           if (kept && !['vàoA', 'AC', 'Cra'].includes(a + b)) return null;
-          return <Arrow key={a + b} pts={[[x + x1 + ux * 25, y1 + uy * 25], [x + x2 - ux * 25, y2 - uy * 25]]} color={cut ? TONES.red.stroke : kept ? DEEP_BLUE : '#94A3B8'} width={cut || kept ? 3.4 : 2} dash={cut ? '6 5' : undefined} />;
+          return <Arrow key={a + b} pts={[[x + x1 + ux * 25, y1 + uy * 25], [x + x2 - ux * 25, y2 - uy * 25]]} color={cut ? TONES.red.stroke : kept ? '#475569' : '#94A3B8'} width={cut || kept ? 3.4 : 2} dash={cut ? '6 5' : undefined} />;
         })}
         {Object.entries(NODES).map(([n, [nx, ny]]) => (
           <g key={n} opacity={k === 2 && n === 'B' ? 0.35 : 1}>
-            <circle cx={x + nx} cy={ny} r={22} fill={k === 2 && n !== 'B' ? TONES.blue.fill : '#F1F5F9'} stroke={k === 2 && n !== 'B' ? DEEP_BLUE : '#94A3B8'} strokeWidth={1.8} />
+            <circle cx={x + nx} cy={ny} r={22} fill="#F1F5F9" stroke="#94A3B8" strokeWidth={1.8} />
             <T x={x + nx} y={ny + 5} size={15}>{n}</T>
           </g>
         ))}
@@ -272,7 +272,7 @@ const EstimateFig = () => (
       </g>
     ))}
     {([['−', 180], ['=', 360], ['·', 540], ['=', 720]] as const).map(([s, x]) => <T key={x} x={x} y={65} size={24}>{s}</T>)}
-    <T x={796} y={67} size={26} weight={800} color={DEEP_BLUE}>0.7</T>
+    <T x={796} y={67} size={26} weight={800}>0.7</T>
     <T x={450} y={126} size={18}>1 × 0.5 + (−2) × (−0.1) = 0.7</T>
     <Note y={172}>{ILLUSTRATIVE}</Note>
   </Fig>
@@ -290,7 +290,7 @@ const AgreeFig = () => {
       <T x={px(0.3)} y={338} anchor="end" size={14} weight={600} color={MUTED}>đo thật</T>
       <T x={120} y={24} anchor="start" size={14} weight={600} color={MUTED}>ước lượng</T>
       <Dots data={ATTRIBUTION} px={px} py={py} named={{ '10.7': ['blue', 12, 18], '8.10': ['blue', 12, 2], '5.5': ['blue', 12, 12], '9.9': ['blue', -12, 0] }} />
-      {([['Đo thật, 144 lần chạy', 124, '124 giây', 'gray'], ['Ước lượng, một lần tính gradient', 2.4, '2.4 giây', 'blue']] as const).map(([t, v, s, tone], i) => (
+      {([['Đo thật, 144 lần chạy', 124, '124 giây', 'gray'], ['Ước lượng, một lần tính gradient', 2.4, '2.4 giây', 'gray']] as const).map(([t, v, s, tone], i) => (
         <g key={t}>
           <T x={500} y={92 + i * 86} anchor="start" size={16}>{t}</T>
           <rect x={500} y={104 + i * 86} width={v * 2.3} height={30} rx={v > 10 ? 8 : 2} fill={TONES[tone].stroke} opacity={0.8} />

@@ -8,7 +8,7 @@ import { Hot, ILLUSTRATIVE, Look, Note, SENTENCE_VI, SentenceRow, tokenX } from 
 
 const GuessFig = () => (
   <Fig h={358} label="GPT-2 đọc câu có tên Oliver Window hai lần rồi đoán từ sau chữ Oliver thứ ba. Window được 48.5%, cao nhất">
-    <SentenceRow y={4} tones={{ 2: 'blue', 3: 'blue', 9: 'blue', 10: 'blue', 15: 'blue' }} />
+    <SentenceRow y={4} tones={{ 2: 'gray', 3: 'gray', 9: 'gray', 10: 'gray', 15: 'gray' }} />
     <Note y={62}>{SENTENCE_VI}</Note>
     <Down x={450} y1={76} y2={98} />
     <Box x={370} y={102} w={160} h={44} t="GPT-2" tone="gray" size={16} />
@@ -50,7 +50,7 @@ const WeightsFig = () => (
 const ReverseFig = () => {
   const row = (y: number, left: string, right: string, forward: string, back: string, hot: boolean) => (
     <g>
-      <Box x={20} y={y} w={270} h={64} t={left} tone={hot ? 'blue' : 'gray'} size={17} dash={hot} />
+      <Box x={20} y={y} w={270} h={64} t={left} tone={hot ? 'plain' : 'gray'} size={17} dash={hot} />
       <Box x={610} y={y} w={270} h={64} t={right} tone="gray" size={17} />
       <Arrow pts={[[296, y + 16], [604, y + 16]]} />
       <T x={450} y={y + 7} size={15} color={MUTED}>{forward}</T>
@@ -70,7 +70,7 @@ const AnswerFig = () => (
   <Fig h={200} label="Từ chữ Oliver cuối, head 7.10 dành 0.80 chú ý cho Window thứ hai và 0.16 cho Window thứ nhất">
     <Look from={15} to={3} y={152} h={168} w={2} label="0.16" />
     <Look from={15} to={10} y={152} h={78} w={6} label="0.80" />
-    <SentenceRow y={154} tones={{ 3: 'green', 10: 'green', 15: 'blue' }} fade />
+    <SentenceRow y={154} tones={{ 3: 'green', 10: 'green', 15: 'gray' }} fade />
   </Fig>
 );
 
@@ -132,9 +132,11 @@ const FeatureFig = () => (
     {['là động vật', 'là thú nuôi', 'có bốn chân'].map((t, i) => (
       <g key={t}>
         <Arrow pts={[[304, 75], [466, 27 + i * 48]]} width={1.8} />
-        <Box x={470} y={6 + i * 48} w={240} h={42} t={t} tone="blue" size={16} />
+        <Box x={470} y={6 + i * 48} w={240} h={42} t={t} tone="gray" size={16} />
       </g>
     ))}
+    <path d="M 722 10 H 734 V 140 H 722" fill="none" stroke={DEEP_BLUE} strokeWidth={2} />
+    <T x={748} y={81} anchor="start" size={17} weight={800} color={DEEP_BLUE}>ba feature</T>
     <Note y={172}>Ví dụ của Rai và cộng sự, 2024</Note>
   </Fig>
 );
@@ -157,7 +159,7 @@ const DirectionFig = () => (
     <T x={at(3.3, 1.89)[0] + 12} y={at(3.3, 1.89)[1] + 6} size={16} weight={800} anchor="start" color={TONES.orange.text}>hướng "thực phẩm"</T>
     {WORDS2D.map(([t, x, y]) => (
       <g key={t}>
-        <circle cx={at(x, y)[0]} cy={at(x, y)[1]} r={7} fill={DEEP_BLUE} />
+        <circle cx={at(x, y)[0]} cy={at(x, y)[1]} r={7} fill="#64748B" />
         <T x={at(x, y)[0] + 12} y={at(x, y)[1] - 6} size={16} anchor="start">{t}</T>
       </g>
     ))}
@@ -199,11 +201,11 @@ const CarFig = () => (
     </g>
     <Arrow pts={[[306, 62], [566, 108]]} color={DEEP_BLUE} width={3} />
     <Arrow pts={[[306, 184], [566, 138]]} color={DEEP_BLUE} width={3} />
-    <T x={440} y={64} size={15.5} color={DEEP_BLUE}>nằm ở phía trên</T>
-    <T x={440} y={194} size={15.5} color={DEEP_BLUE}>nằm ở phía dưới</T>
+    <T x={440} y={64} size={15.5}>nằm ở phía trên</T>
+    <T x={440} y={194} size={15.5}>nằm ở phía dưới</T>
     <g>
-      <rect x={572} y={62} width={240} height={122} rx={16} fill={TONES.blue.fill} />
-      <path d="M 602 142 V 118 L 640 112 L 664 84 H 722 L 748 112 L 782 118 V 142 z" fill="#FFFFFF" stroke={DEEP_BLUE} strokeWidth="3.5" strokeLinejoin="round" />
+      <rect x={572} y={62} width={240} height={122} rx={16} fill={TONES.gray.fill} />
+      <path d="M 602 142 V 118 L 640 112 L 664 84 H 722 L 748 112 L 782 118 V 142 z" fill="#FFFFFF" stroke="#475569" strokeWidth="3.5" strokeLinejoin="round" />
       {[644, 740].map((x) => <circle key={x} cx={x} cy={144} r={15} fill="#475569" stroke="#FFFFFF" strokeWidth="4" />)}
       <T x={692} y={212} size={17} weight={800}>ô tô</T>
     </g>
@@ -214,7 +216,7 @@ const CarFig = () => (
 /** Two heads of the running example. The attention numbers are measured, the link between them is only a hypothesis here. */
 const TwoHeadsFig = () => (
   <Fig h={330} label="Từ chữ Window thứ hai, head 4.11 nhìn Oliver đứng ngay trước. Từ chữ Oliver cuối, head 7.10 nhìn Window">
-    <SentenceRow y={114} tones={{ 9: 'orange', 10: 'green', 15: 'blue' }} fade />
+    <SentenceRow y={114} tones={{ 9: 'orange', 10: 'green', 15: 'gray' }} fade />
     <path d={`M ${tokenX(10)} 110 C ${tokenX(10)} 76 ${tokenX(9)} 76 ${tokenX(9)} 100`} fill="none" stroke={TONES.orange.stroke} strokeWidth={3} />
     <Arrow pts={[[tokenX(9), 96], [tokenX(9), 111]]} color={TONES.orange.stroke} width={3} />
     <Box x={246} y={8} w={420} h={56} t="Head 4.11 nhìn từ đứng ngay trước" sub={'từ "Window" nó nhìn "Oliver", 1.00'} tone="orange" size={16} />
@@ -269,7 +271,7 @@ const CONCEPT_SLIDES = {
 const ReadWriteFig = () => (
   <Fig h={250} label="Vector 2, trừ 1, 0, 1 cộng phần của Attention ra 3, 0, 3, trừ 1, cộng tiếp phần của MLP ra 2, 2, 4, 0">
     {([[10, ['2', '−1', '0', '1']], [338, ['3', '0', '3', '−1']], [666, ['2', '2', '4', '0']]] as const).map(([x, v]) => (
-      <Vec key={x} x={x} y={166} v={v} tone="sky" pitch={54} />
+      <Vec key={x} x={x} y={166} v={v} tone="gray" pitch={54} />
     ))}
     {([[236, 'Attention', 'green', ['1', '1', '3', '−2']], [564, 'MLP', 'orange', ['−1', '2', '1', '1']]] as const).map(([x, t, tone, v]) => (
       <g key={t}>
@@ -281,7 +283,7 @@ const ReadWriteFig = () => (
         <Plus x={x + 48} y={190} />
       </g>
     ))}
-    {[[232, 270], [298, 336], [560, 598], [626, 664]].map(([a, b], i) => <Arrow key={a} pts={[[a, 190], [b, 190]]} color={DEEP_BLUE} width={3} head={i % 2 === 1} />)}
+    {[[232, 270], [298, 336], [560, 598], [626, 664]].map(([a, b], i) => <Arrow key={a} pts={[[a, 190], [b, 190]]} color="#94A3B8" width={3} head={i % 2 === 1} />)}
     <Note y={242}>{ILLUSTRATIVE}</Note>
   </Fig>
 );
@@ -306,7 +308,7 @@ const SumFig = () => (
 /** What the last token starts with, and what it still needs from another token. */
 const OtherTokenFig = () => (
   <Fig h={250} label="Vector của chữ Oliver cuối lúc đầu chỉ chứa thông tin về chính nó. Điều nó cần biết nằm ở chữ Window phía trước">
-    <SentenceRow y={104} tones={{ 10: 'green', 15: 'blue' }} fade />
+    <SentenceRow y={104} tones={{ 10: 'green', 15: 'gray' }} fade />
     <path d={`M ${tokenX(10)} 100 C ${tokenX(10)} 30 ${tokenX(15)} 30 ${tokenX(15)} 86`} fill="none" stroke={TONES.green.stroke} strokeWidth={3} strokeDasharray="7 6" />
     <Arrow pts={[[tokenX(15), 86], [tokenX(15), 101]]} color={TONES.green.stroke} width={3} />
     <T x={(tokenX(10) + tokenX(15)) / 2} y={36} size={16} color={TONES.green.text}>phải có đường chuyển sang</T>
@@ -321,8 +323,8 @@ const OtherTokenFig = () => (
 const LANES = [['Oliver', 40], ['Window', 114], ['Oliver', 188]] as const;
 const Lanes = () => LANES.map(([t, y], i) => (
   <g key={i}>
-    <Box x={16} y={y - 18} w={88} h={36} t={t} tone={i === 2 ? 'blue' : 'plain'} />
-    <Arrow pts={[[108, y], [884, y]]} color={DEEP_BLUE} width={5} />
+    <Box x={16} y={y - 18} w={88} h={36} t={t} tone={i === 2 ? 'gray' : 'plain'} />
+    <Arrow pts={[[108, y], [884, y]]} color="#94A3B8" width={5} />
   </g>
 ));
 

@@ -27,7 +27,7 @@ const SitesFig = () => {
         );
       })}
       <rect x={px(10)} y={84} width={px(20) - px(10)} height={30} rx={8} fill={DEEP_BLUE} opacity={0.72} />
-      <T x={px(21)} y={105} anchor="start" size={16} weight={800} color={DEEP_BLUE}>cao nhất 8.7% ở lớp 15</T>
+      <T x={px(21)} y={105} anchor="start" size={16} weight={800}>cao nhất 8.7% ở lớp 15</T>
       <rect x={px(33)} y={198} width={px(47) - px(33)} height={30} rx={8} fill={DEEP_BLUE} opacity={0.72} />
       {[0, 15, 30, 47].map((l) => <T key={l} x={px(l)} y={254} size={14} weight={600} color={MUTED}>{l}</T>)}
       <T x={px(47) + 14} y={254} anchor="start" size={14} weight={600} color={MUTED}>lớp</T>
@@ -57,7 +57,7 @@ const MemoryFig = () => (
     })}
     <Plus x={830} y={123} />
     <Arrow pts={[[830, 138], [830, 172]]} />
-    <Box x={772} y={176} w={116} h={48} t='"while"' tone="blue" size={17} />
+    <Box x={772} y={176} w={116} h={48} t='"while"' tone="gray" size={17} />
     <Note y={254}>Ví dụ theo hình 1 của Geva và cộng sự, 2020. Độ dài thanh chỉ để minh họa</Note>
   </Fig>
 );

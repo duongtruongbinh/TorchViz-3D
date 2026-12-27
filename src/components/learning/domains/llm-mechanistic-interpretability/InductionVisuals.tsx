@@ -7,14 +7,14 @@ import { Hot, ILLUSTRATIVE, Look, Mat, Note, SentenceRow, tokenX } from './share
 
 const StrangersFig = () => (
   <Fig h={296} label="Theo bảng QK, Window đứng hạng 17 477 trong 50 257 token khi head 7.10 đọc Oliver. Trong câu, head này lại dành 0.80 và 0.16 cho hai chữ Window">
-    <Box x={150} y={10} w={120} h={42} t="Oliver" tone="blue" size={17} />
+    <Box x={150} y={10} w={120} h={42} t="Oliver" tone="gray" size={17} />
     <Arrow pts={[[274, 31], [386, 31]]} dash="6 5" />
     <Box x={390} y={10} w={120} h={42} t="Window" tone="gray" size={17} />
     <T x={530} y={28} anchor="start" size={16}>theo bảng QK</T>
     <T x={530} y={49} anchor="start" weight={600} color={MUTED}>hạng 17 477 trong 50 257 token</T>
     <Look from={15} to={3} y={246} h={156} w={2} label="0.16" />
     <Look from={15} to={10} y={246} h={74} w={6} label="0.80" />
-    <SentenceRow y={248} tones={{ 3: 'green', 10: 'green', 15: 'blue' }} fade />
+    <SentenceRow y={248} tones={{ 3: 'green', 10: 'green', 15: 'gray' }} fade />
     <T x={40} y={150} anchor="start" size={16}>khi đọc câu</T>
   </Fig>
 );
@@ -25,7 +25,7 @@ const StackFig = () => {
     <Fig h={236} label="Vector ở chữ Window khi tới lớp 7 gồm embedding, phần của lớp 0 đến 3, phần head 4.11 ghi và phần của các khối khác. Head 7.10 đọc cả tổng này">
       <T x={230} y={18} size={16}>Vector ở chữ "Window", ngay trước lớp 7</T>
       {parts.map(([t, tone], i) => <Box key={t} x={70} y={184 - i * 50} w={320} h={44} rx={8} t={t} tone={tone} size={15.5} strong={tone === 'orange'} />)}
-      <Arrow pts={[[398, 131], [560, 131]]} color={DEEP_BLUE} width={4} />
+      <Arrow pts={[[398, 131], [560, 131]]} width={4} />
       <T x={479} y={119} size={16} color={DEEP_BLUE}>đọc cả tổng</T>
       <Box x={566} y={98} w={220} h={66} t="Head 7.10" sub="ở lớp 7" tone="green" size={18} />
     </Fig>
@@ -34,8 +34,8 @@ const StackFig = () => {
 
 const ThreeDoorsFig = () => (
   <Fig h={296} label="Phần head trước ghi vào residual stream có thể đi vào head sau qua W_Q, W_K hoặc W_V">
-    <rect x={20} y={228} width={860} height={36} rx={12} fill={TONES.sky.fill} stroke={DEEP_BLUE} strokeWidth={2} />
-    <T x={450} y={252} size={16} weight={800} color={DEEP_BLUE}>residual stream</T>
+    <rect x={20} y={228} width={860} height={36} rx={12} fill={TONES.gray.fill} stroke="#94A3B8" strokeWidth={2} />
+    <T x={450} y={252} size={16} weight={800} color={MUTED}>residual stream</T>
     <Box x={40} y={120} w={150} h={54} t="Head trước" tone="orange" size={17} />
     <Arrow pts={[[115, 178], [115, 224]]} color={TONES.orange.stroke} width={3.4} />
     <T x={128} y={206} anchor="start" color={TONES.orange.text}>ghi</T>
@@ -129,20 +129,20 @@ const Slot = ({ x, title, on, tone, dim }: { x: number; title: string; on: reado
     }} />
   </g>
 );
-const RowNames = ({ x }: { x: number }) => ROWS.map((t, i) => <T key={i} x={x} y={rowY(i) + 25} anchor="end" size={16} color={i === 3 ? DEEP_BLUE : DARK_INK}>{t}</T>);
+const RowNames = ({ x }: { x: number }) => ROWS.map((t, i) => <T key={i} x={x} y={rowY(i) + 25} anchor="end" size={16} color={DARK_INK}>{t}</T>);
 const NOTE_H = 262;
 
 const TwoPlacesFig = () => {
   const xs = [150, 350, 550, 750];
   return (
     <Fig h={240} label="Ở chữ Window chỉ có thông tin đây là Window. Oliver cuối tìm chữ đứng sau Oliver. Hai bên chưa khớp nhau">
-      <Box x={230} y={10} w={240} h={60} t={'đây là chữ "Window"'} tone="gray" size={16} />
-      <Box x={620} y={10} w={260} h={60} t={'tìm chữ đứng sau "Oliver"'} tone="blue" size={16} />
+      <Box x={230} y={10} w={240} h={60} t={'đây là chữ "Window"'} tone="blue" size={16} />
+      <Box x={620} y={10} w={260} h={60} t={'tìm chữ đứng sau "Oliver"'} tone="gray" size={16} />
       <Down x={350} y1={148} y2={76} />
-      <Down x={750} y1={148} y2={76} color={DEEP_BLUE} />
+      <Down x={750} y1={148} y2={76} />
       <Arrow pts={[[614, 40], [478, 40]]} dash="6 5" color={TONES.red.stroke} />
       <T x={546} y={28} size={15} color={TONES.red.text}>không khớp</T>
-      {ROWS.map((t, i) => <Box key={i} x={xs[i] - 60} y={154} w={120} h={44} t={t} tone={i === 3 ? 'blue' : 'plain'} size={17} />)}
+      {ROWS.map((t, i) => <Box key={i} x={xs[i] - 60} y={154} w={120} h={44} t={t} tone={i === 3 ? 'gray' : 'plain'} size={17} />)}
       <Note y={228}>Câu rút gọn còn bốn token để dễ theo dõi</Note>
     </Fig>
   );
@@ -151,7 +151,7 @@ const TwoPlacesFig = () => {
 const SlotsFig = () => (
   <Fig h={NOTE_H} label="Bảng bốn token. Ngăn từ này ghi đúng chữ của token đó, ngăn từ trước còn trống">
     <RowNames x={196} />
-    <Slot x={214} title={'ngăn "từ này"'} on={SELF} tone="blue" />
+    <Slot x={214} title={'ngăn "từ này"'} on={SELF} tone="gray" />
     <Slot x={512} title={'ngăn "từ trước"'} on={[-1, -1, -1, -1]} tone="orange" />
     <Note y={258}>{ILLUSTRATIVE}</Note>
   </Fig>
@@ -160,7 +160,7 @@ const SlotsFig = () => (
 const Step1Fig = () => (
   <Fig h={NOTE_H} label="Head 4.11 chép chữ ở ngăn từ này của mỗi hàng sang ngăn từ trước của hàng dưới. Hàng Window nhận ghi chú Oliver">
     <RowNames x={136} />
-    <Slot x={154} title={'ngăn "từ này"'} on={SELF} tone="blue" />
+    <Slot x={154} title={'ngăn "từ này"'} on={SELF} tone="gray" />
     <Slot x={612} title={'ngăn "từ trước"'} on={BEFORE} tone="orange" />
     {[0, 1, 2].map((i) => <Arrow key={i} pts={[[364, rowY(i) + 19], [600, rowY(i + 1) + 19]]} color={TONES.orange.stroke} width={i === 0 ? 4.5 : 2} op={i === 0 ? 1 : 0.55} />)}
     <T x={482} y={rowY(0) - 6} size={16} color={TONES.orange.text}>head 4.11 ghi</T>
@@ -174,9 +174,9 @@ const LOOK = [0.02, 0.95, 0.02, 0.02] as const;
 
 const Step2Fig = () => (
   <Fig h={NOTE_H + 8} label="Query của Oliver cuối là 2, 0, 0. Key lấy từ ngăn từ trước, chỉ hàng Window khớp với điểm 4 và nhận 0.95 chú ý">
-    <T x={118} y={98} size={16} color={DEEP_BLUE}>query của "Oliver" cuối</T>
-    <Vec x={36} y={112} v={['2', '0', '0']} tone="blue" pitch={52} />
-    <Arrow pts={[[214, 135], [262, 135]]} color={DEEP_BLUE} />
+    <T x={118} y={98} size={16} color={MUTED}>query của "Oliver" cuối</T>
+    <Vec x={36} y={112} v={['2', '0', '0']} tone="gray" pitch={52} />
+    <Arrow pts={[[214, 135], [262, 135]]} />
     <RowNames x={344} />
     <T x={459} y={18} size={16} weight={800} color={TONES.orange.text}>key, từ ngăn "từ trước"</T>
     <Grid x={360} y={rowY(0)} rows={4} cols={3} cw={CW} ch={CH} gap={GAP} colLabels={WORDS} size={17} cell={(i, j) => {
@@ -210,7 +210,7 @@ const PatternFig = () => {
   const xs = [170, 330, 490, 650];
   const row = (y: number, items: readonly string[], next: string) => (
     <g>
-      {items.map((t, i) => <Box key={i} x={xs[i] - 56} y={y} w={112} h={42} t={t} tone={i === 3 ? 'blue' : i === 1 ? 'green' : 'plain'} size={18} />)}
+      {items.map((t, i) => <Box key={i} x={xs[i] - 56} y={y} w={112} h={42} t={t} tone={i === 3 ? 'gray' : i === 1 ? 'green' : 'plain'} size={18} />)}
       <Arrow pts={[[710, y + 21], [746, y + 21]]} />
       <Box x={750} y={y} w={120} h={42} t={next} tone="green" size={18} />
     </g>
@@ -248,7 +248,7 @@ const NotePushFig = () => {
         );
       })}
       <path d={`M 24 ${zero} H 876`} stroke="#64748B" strokeWidth={1.6} />
-      <SentenceRow y={200} tones={{ 3: 'orange', 10: 'orange', 15: 'blue' }} fade />
+      <SentenceRow y={200} tones={{ 3: 'orange', 10: 'orange', 15: 'gray' }} fade />
       <Note y={256}>Phần điểm trước softmax của head 7.10, khi nó đọc từ "Oliver" cuối</Note>
     </Fig>
   );

@@ -14,7 +14,7 @@ const AskFig = () => (
         <Box x={8} y={y} w={336} h={64} t={t} sub={sub} size={14} />
         <Arrow pts={[[350, y + 32], [398, y + 32]]} />
         <Vec x={406} y={y + 11} v={v} pitch={56} />
-        <Arrow pts={[[590, y + 32], [638, y + 32]]} color={DEEP_BLUE} />
+        <Arrow pts={[[590, y + 32], [638, y + 32]]} />
         <Box x={646} y={y + 6} w={236} h={52} t="khen hay chê" tone="blue" size={18} dash />
       </g>
     ))}
@@ -26,15 +26,15 @@ const PRAISE = [[560, 60], [606, 92], [536, 26], [640, 48], [600, 132], [500, 56
 const BLAME = [[330, 190], [286, 160], [372, 214], [250, 212], [306, 230], [400, 178], [350, 152], [272, 118]] as const;
 
 const LineFig = () => (
-  <Fig h={296} label="Chấm xanh là câu khen, chấm cam là câu chê, một đường thẳng tách hai nhóm. Câu mới nằm phía xanh nên đoán là khen">
-    {PRAISE.map(([x, y]) => <Dot key={`${x}`} x={x} y={y} tone="blue" />)}
+  <Fig h={296} label="Chấm xanh lá là câu khen, chấm cam là câu chê, một đường thẳng tách hai nhóm. Câu mới nằm phía xanh lá nên đoán là khen">
+    {PRAISE.map(([x, y]) => <Dot key={`${x}`} x={x} y={y} tone="green" />)}
     {BLAME.map(([x, y]) => <Dot key={`${x}`} x={x} y={y} tone="orange" />)}
-    <path d="M 372 18 L 540 240" stroke="#475569" strokeWidth={3} />
-    <Arrow pts={[[456, 129], [526, 76]]} color={DEEP_BLUE} width={4} />
-    <T x={500} y={132} anchor="start" size={16} weight={800} color={DEEP_BLUE}>hướng w</T>
-    <circle cx={616} cy={176} r={9} fill="#FFFFFF" stroke={DEEP_BLUE} strokeWidth={3} />
+    <path d="M 372 18 L 540 240" stroke={DEEP_BLUE} strokeWidth={3} />
+    <Arrow pts={[[456, 129], [526, 76]]} color="#475569" width={4} />
+    <T x={500} y={132} anchor="start" size={16} weight={800}>hướng w</T>
+    <circle cx={616} cy={176} r={9} fill="#FFFFFF" stroke="#475569" strokeWidth={3} />
     <T x={634} y={182} anchor="start" size={16}>câu mới</T>
-    <T x={700} y={54} anchor="start" size={17} weight={800} color={DEEP_BLUE}>khen</T>
+    <T x={700} y={54} anchor="start" size={17} weight={800} color={TONES.green.text}>khen</T>
     <T x={216} y={186} anchor="end" size={17} weight={800} color={TONES.orange.text}>chê</T>
     <T x={450} y={268} size={17}>điểm = vector · w + b, dương thì đoán là khen</T>
     <Note y={290}>Hình chỉ để minh họa</Note>
@@ -48,9 +48,9 @@ export const ProbeFig = () => (
       const x = 40 + i * 168;
       return (
         <g key={l}>
-          <Box x={x} y={124} w={120} h={52} t={`Lớp ${l}`} tone="gray" size={17} />
-          <Down x={x + 60} y1={118} y2={72} color={DEEP_BLUE} dash="6 5" />
-          <Box x={x + 10} y={22} w={100} h={44} t="probe" tone="blue" size={16} rx={22} />
+          <Box x={x} y={124} w={120} h={52} t={`Lớp ${l}`} tone="plain" size={17} />
+          <Down x={x + 60} y1={118} y2={72} dash="6 5" />
+          <Box x={x + 10} y={22} w={100} h={44} t="probe" tone="gray" size={16} rx={22} />
         </g>
       );
     })}
@@ -70,7 +70,7 @@ const ControlFig = () => {
       {([['Đường thẳng', 97.2, 71.2, '26.0', 8], ['MLP một lớp ẩn', 97.3, 92.8, '4.5', 116]] as const).map(([t, a, b, d, y]) => (
         <g key={t}>
           <T x={20} y={y + 42} anchor="start" size={18}>{t}</T>
-          {bar(y, a, 'từ loại', 'blue')}
+          {bar(y, a, 'từ loại', 'gray')}
           {bar(y + 38, b, 'nhãn bốc thăm', 'orange')}
           <T x={870} y={y + 42} anchor="end" size={18} weight={d === '4.5' ? 800 : 500} color={d === '4.5' ? DEEP_BLUE : MUTED}>{`chênh ${d}`}</T>
         </g>
@@ -121,11 +121,11 @@ const mid = (ps: ReadonlyArray<readonly [number, number]>) => [ps.reduce((s, p) 
 const MeansFig = () => {
   const [a, b] = [mid(BLAME), mid(PRAISE)];
   return (
-    <Fig h={276} label="Chấm cam là từ chê, chấm xanh là từ khen. Mũi tên từ trung bình nhóm chê tới trung bình nhóm khen là hướng cảm xúc">
-      {PRAISE.map(([x, y]) => <Dot key={x} x={x} y={y} tone="blue" />)}
+    <Fig h={276} label="Chấm cam là từ chê, chấm xanh lá là từ khen. Mũi tên từ trung bình nhóm chê tới trung bình nhóm khen là hướng cảm xúc">
+      {PRAISE.map(([x, y]) => <Dot key={x} x={x} y={y} tone="green" />)}
       {BLAME.map(([x, y]) => <Dot key={x} x={x} y={y} tone="orange" />)}
       <Arrow pts={[a, b]} color={DEEP_BLUE} width={5} />
-      {([[a, 'trung bình nhóm chê', 'orange', -26, 'end'], [b, 'trung bình nhóm khen', 'blue', 110, 'start']] as const).map(([[x, y], t, tone, dx, anchor]) => (
+      {([[a, 'trung bình nhóm chê', 'orange', -26, 'end'], [b, 'trung bình nhóm khen', 'green', 110, 'start']] as const).map(([[x, y], t, tone, dx, anchor]) => (
         <g key={t}>
           <path d={`M ${x - 12} ${y} H ${x + 12} M ${x} ${y - 12} V ${y + 12}`} stroke={TONES[tone].text} strokeWidth={5} />
           <T x={anchor === 'end' ? 226 : x + dx} y={y + 6} anchor={anchor} size={16} color={TONES[tone].text}>{t}</T>
@@ -138,7 +138,7 @@ const MeansFig = () => {
 };
 
 const WORDS: ReadonlyArray<readonly [string, ToneName, ReadonlyArray<readonly [string, number]>]> = [
-  ['Từ khen', 'blue', [['amazing', 0.5], ['pleasant', 0.64], ['brilliant', 0.66], ['delightful', 0.68], ['fantastic', 0.73], ['perfect', 0.89]]],
+  ['Từ khen', 'green', [['amazing', 0.5], ['pleasant', 0.64], ['brilliant', 0.66], ['delightful', 0.68], ['fantastic', 0.73], ['perfect', 0.89]]],
   ['Từ trung tính', 'gray', [['wooden', -0.1], ['short', 0.03], ['Italian', 0.11], ['long', 0.13], ['blue', 0.16], ['early', 0.42]]],
   ['Từ chê', 'orange', [['painful', -1.26], ['disgusting', -1.16], ['dreadful', -1.07], ['worst', -0.72], ['boring', -0.64], ['disappointing', -0.59]]],
 ];
@@ -180,8 +180,8 @@ const DaysFig = () => {
         const side = Math.abs(a) > 8;
         return (
           <g key={t}>
-            <circle cx={x} cy={y} r={8} fill={DEEP_BLUE} />
-            <T x={side ? x + (a > 0 ? 18 : -18) : x} y={side ? y + 6 : y + (b > 0 ? -16 : 28)} anchor={side ? (a > 0 ? 'start' : 'end') : 'middle'} size={17} weight={800} color={DEEP_BLUE}>{t}</T>
+            <circle cx={x} cy={y} r={8} fill="#475569" />
+            <T x={side ? x + (a > 0 ? 18 : -18) : x} y={side ? y + 6 : y + (b > 0 ? -16 : 28)} anchor={side ? (a > 0 ? 'start' : 'end') : 'middle'} size={17}>{t}</T>
           </g>
         );
       })}
@@ -197,7 +197,7 @@ const FlatFig = () => {
       <path d={`M ${px(-17)} 80 H ${px(19.4)}`} stroke="#94A3B8" strokeWidth={2.4} />
       {[...DAYS].sort((a, b) => a[1] - b[1]).map(([t, v], i) => {
         const hot = t === 'Thứ Hai' || t === 'Thứ Sáu';
-        const tone = hot ? 'orange' : 'blue';
+        const tone = hot ? 'orange' : 'gray';
         return (
           <g key={t}>
             <circle cx={px(v)} cy={80} r={9} fill={TONES[tone].stroke} />
@@ -216,7 +216,7 @@ export const CONCEPT_SLIDES = {
   'cd-same': slide(<>Tigges và cộng sự (2023) tìm hướng cảm xúc bằng nhiều cách. Các hướng tìm được <B>gần trùng nhau</B>, còn hướng ngẫu nhiên thì vuông góc.</>, (
     <Fig h={244} label="Cosine với hướng hiệu hai trung bình. Logistic regression 0.99, PCA 0.95, DAS 0.87, K-means 0.83, hướng ngẫu nhiên 0.01">
       <T x={450} y={16} color={MUTED}>cosine với hướng hiệu hai trung bình</T>
-      <Bars x={60} y={32} labelW={210} w={470} h={28} gap={9} best={[0, 1, 2, 3]} tone="gray" bestTone="blue" items={[['Logistic regression', 0.99], ['PCA', 0.95], ['DAS', 0.87], ['K-means', 0.83], ['Hướng ngẫu nhiên', 0.01]]} />
+      <Bars x={60} y={32} labelW={210} w={470} h={28} gap={9} best={4} tone="gray" bestTone="orange" items={[['Logistic regression', 0.99], ['PCA', 0.95], ['DAS', 0.87], ['K-means', 0.83], ['Hướng ngẫu nhiên', 0.01]]} />
       <Note y={234}>GPT-2 small, lớp đầu</Note>
     </Fig>
   )),
@@ -261,13 +261,13 @@ const NudgeFig = () => (
   <Fig h={218} label="Khi không đẩy, Qwen2.5 viết chuyến tàu là trải nghiệm thú vị. Đẩy về phía chê thì nó viết chuyến tàu dài và chán">
     <path d="M 80 70 H 820" stroke="#94A3B8" strokeWidth={2.4} />
     <T x={80} y={44} anchor="start" size={16} color={TONES.orange.text}>phía chê</T>
-    <T x={820} y={44} anchor="end" size={16} color={DEEP_BLUE}>phía khen</T>
+    <T x={820} y={44} anchor="end" size={16} color={TONES.green.text}>phía khen</T>
     <Arrow pts={[[632, 70], [262, 70]]} color={TONES.orange.stroke} width={5} />
-    <Dot x={650} y={70} tone="blue" r={12} />
+    <Dot x={650} y={70} tone="green" r={12} />
     <Dot x={244} y={70} tone="orange" r={12} />
     <T x={446} y={54} size={16} weight={800} color={TONES.orange.text}>đẩy</T>
     <Box x={40} y={112} w={390} h={62} t="The train ride was long and boring." sub="Chuyến tàu dài và chán" tone="orange" size={16} />
-    <Box x={470} y={112} w={390} h={62} t="A train ride is an exhilarating …" sub="Đi tàu là một trải nghiệm đầy phấn khích" tone="blue" size={16} />
+    <Box x={470} y={112} w={390} h={62} t="A train ride is an exhilarating …" sub="Đi tàu là một trải nghiệm đầy phấn khích" tone="green" size={16} />
     <Note y={208}>Qwen2.5-0.5B, hai câu này lấy từ lab 6.6</Note>
   </Fig>
 );

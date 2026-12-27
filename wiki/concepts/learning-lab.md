@@ -733,7 +733,8 @@ Slides built on the Transformer `kit.tsx` keep one focus per page. The lead has 
 bold blue phrase (`B`), or two when the page compares exactly two things, and the
 figure or table lights only the place that shows it. Page titles are dark ink, the
 head and first column of `Table` are quiet, and one cell is lit with `Hot` or one
-column with `hl`. Orange means wrong or worse. A course lightens the other figure
+column with `hl`. Blue belongs to the bold phrase only: the token being read, vectors,
+residual stream lines and context boxes stay gray. Orange means wrong or worse. A course lightens the other figure
 labels by setting `--fig-label` on its wrapper, as `MechInterpVisual` does.
 
 `LearningLabView` keeps a shallow left sidebar: Home followed by top-level

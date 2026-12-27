@@ -7,7 +7,8 @@ no `type` frontmatter required.)
   with the title and the table head. `lessonTitleText` is now dark ink in every course;
   `Table` and `Sources` in `kit.tsx` are quieter (Transformer lessons included); figure
   labels of the Mechanistic Interpretability course are lighter through `--fig-label`.
-  Its leads and tables were reviewed page by page so each lights one idea.
+  Its leads and tables were reviewed page by page so each lights one idea. Blue in its
+  figures now marks only that idea; reading tokens, vectors and stream lines are gray.
 - **2026-12-27 — Mechanistic Interpretability chapters 7 and 8.** Seven theory lessons:
   transcoders, attribution graphs, two-step reasoning, planning and arithmetic in Claude
   3.5 Haiku, then auditing a hidden objective, SAEs against simple baselines and open

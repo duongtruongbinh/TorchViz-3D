@@ -41,8 +41,8 @@ const SplitFig = () => {
       <T x={o[0] - 74} y={o[1] + 88} size={16} color={MUTED}>mã HTML</T>
       <Arrow pts={[o, [o[0] + 3 * u, o[1]]]} color={DEEP_BLUE} width={4} />
       <Arrow pts={[[o[0] + 3 * u, o[1]], [o[0] + 3 * u, o[1] - 2 * u + 8]]} color={DEEP_BLUE} width={4} />
-      <circle cx={o[0] + 3 * u} cy={o[1] - 2 * u} r={8} fill={DEEP_BLUE} />
-      <T x={o[0] + 3 * u} y={o[1] - 2 * u - 16} size={17} weight={800} color={DEEP_BLUE}>"hải sản" (3, 2)</T>
+      <circle cx={o[0] + 3 * u} cy={o[1] - 2 * u} r={8} fill="#475569" />
+      <T x={o[0] + 3 * u} y={o[1] - 2 * u - 16} size={17} weight={800}>"hải sản" (3, 2)</T>
       {([['biển', '3', 'blue'], ['món ăn', '2', 'blue'], ['mã HTML', '0', 'gray']] as const).map(([t, v, tone], i) => (
         <g key={t} opacity={i === 2 ? 0.6 : 1}>
           <T x={650} y={74 + i * 64} anchor="end" size={17}>{t}</T>
@@ -58,7 +58,7 @@ const DecodeFig = () => (
   <Fig h={168} label="3 nhân hướng 1, 0 cộng 2 nhân hướng 0, 1 cộng 0 nhân hướng −1, −1 bằng 3, 2">
     {([['3', ['1', '0'], 'biển', 45], ['2', ['0', '1'], 'món ăn', 275], ['0', ['−1', '−1'], 'mã HTML', 505]] as const).map(([a, v, t, x], i) => (
       <g key={t} opacity={i === 2 ? 0.45 : 1}>
-        <Box x={x} y={48} w={50} h={42} t={a} tone={i === 2 ? 'gray' : 'blue'} size={19} />
+        <Box x={x} y={48} w={50} h={42} t={a} tone="gray" size={19} />
         <T x={x + 64} y={75} size={18}>×</T>
         <Vec x={x + 78} y={48} v={v} pitch={52} />
         <T x={x + 134} y={34} color={MUTED}>{t}</T>
@@ -78,12 +78,12 @@ export const SaeFig = () => {
     <Fig h={272} label="768 số đi qua Encoder thành 24 576 số, phần lớn bằng 0, rồi Decoder dựng lại 768 số">
       <Box x={10} y={76} w={112} h={92} t="768" sub="số" tone="gray" size={19} />
       <Arrow pts={[[128, 122], [172, 122]]} />
-      <Box x={180} y={96} w={136} h={52} t="Encoder" tone="sky" size={18} />
+      <Box x={180} y={96} w={136} h={52} t="Encoder" tone="gray" size={18} />
       <Arrow pts={[[322, 122], [366, 122]]} />
       {Array.from({ length: 24 }, (_, i) => <rect key={i} x={378} y={10 + i * 9.4} width={144} height={6.6} rx={3} fill={on.includes(i) ? DEEP_BLUE : '#E2E8F0'} />)}
       <T x={450} y={262} size={16} weight={800} color={DEEP_BLUE}>24 576 số, phần lớn bằng 0</T>
       <Arrow pts={[[534, 122], [578, 122]]} />
-      <Box x={586} y={96} w={136} h={52} t="Decoder" tone="sky" size={18} />
+      <Box x={586} y={96} w={136} h={52} t="Decoder" tone="gray" size={18} />
       <Arrow pts={[[728, 122], [772, 122]]} />
       <Box x={780} y={76} w={112} h={92} t="768" sub="số dựng lại" tone="gray" size={19} />
       <Arrow pts={[[560, 50], [528, 50]]} color="#94A3B8" width={1.8} />
@@ -101,8 +101,8 @@ const ErrorFig = () => {
       <T x={o[0] + 84} y={o[1] + 6} anchor="start" size={16} color={MUTED}>biển</T>
       <T x={o[0] + 10} y={26} anchor="start" size={16} color={MUTED}>món ăn</T>
       <T x={o[0] - 90} y={o[1] + 84} anchor="end" size={16} color={MUTED}>mã HTML</T>
-      <circle cx={o[0]} cy={o[1] + u} r={9} fill={DEEP_BLUE} />
-      <T x={o[0] + 16} y={o[1] + u + 18} anchor="start" size={16} weight={800} color={DEEP_BLUE}>vector thật (0, −1)</T>
+      <circle cx={o[0]} cy={o[1] + u} r={9} fill="#475569" />
+      <T x={o[0] + 16} y={o[1] + u + 18} anchor="start" size={16} weight={800}>vector thật (0, −1)</T>
       <circle cx={o[0] - u / 2} cy={o[1] + u / 2} r={9} fill="#64748B" />
       <Arrow pts={[[o[0] - u / 2 + 8, o[1] + u / 2 + 8], [o[0] - 8, o[1] + u - 8]]} color={TONES.orange.stroke} width={4} />
       <T x={o[0] - 16} y={o[1] + u / 2 + 6} anchor="start" size={16} weight={800} color={TONES.orange.text}>error term (0.5, −0.5)</T>
@@ -125,7 +125,7 @@ const WindowFig = () => (
         <g key={t}>
           <T x={110} y={y + 28} anchor="end" size={17} weight={800}>{t}</T>
           <rect x={124} y={y} width={v * 9.6} height={42} rx={9} fill={DEEP_BLUE} opacity={0.75} />
-          <T x={134 + v * 9.6} y={y + 28} anchor="start" size={18} weight={800} color={DEEP_BLUE}>{v}</T>
+          <T x={134 + v * 9.6} y={y + 28} anchor="start" size={18} weight={800}>{v}</T>
           <T x={620} y={y + 18} anchor="start" size={17}>{a}</T>
           <T x={620} y={y + 40} anchor="start" size={15} weight={500} color={MUTED}>{b}</T>
         </g>
@@ -180,10 +180,10 @@ export const SAE_SLIDES = {
 
 const ErrorTermFig = () => (
   <Fig h={176} label="Vector thật dài 97.3 bằng bản dựng lại dài 81.9 cộng error term dài 32.1. Bản dựng lại gồm 59 latent đọc được, error term chưa đọc được">
-    {([['vector thật', 'dài 97.3', 10, 'gray', false], ['bản dựng lại', 'dài 81.9', 330, 'blue', false], ['error term', 'dài 32.1', 650, 'orange', true]] as const).map(([t, sub, x, tone, dash]) => <Box key={t} x={x} y={20} w={240} h={72} t={t} sub={sub} tone={tone} size={18} dash={dash} />)}
+    {([['vector thật', 'dài 97.3', 10, 'gray', false], ['bản dựng lại', 'dài 81.9', 330, 'gray', false], ['error term', 'dài 32.1', 650, 'orange', true]] as const).map(([t, sub, x, tone, dash]) => <Box key={t} x={x} y={20} w={240} h={72} t={t} sub={sub} tone={tone} size={18} dash={dash} />)}
     <T x={290} y={65} size={26}>=</T>
     <T x={610} y={65} size={26}>+</T>
-    <T x={450} y={118} size={16} color={DEEP_BLUE}>59 latent, đọc được</T>
+    <T x={450} y={118} size={16} color={MUTED}>59 latent, đọc được</T>
     <T x={770} y={118} size={16} color={TONES.orange.text}>chưa đọc được</T>
     <Note y={164}>Đo ở chữ "Window" đầu tiên. Độ dài của vector không cộng thẳng được như số</Note>
   </Fig>
@@ -200,10 +200,10 @@ const TradeFig = () => {
       {[10, 30, 100, 300].map((v) => <T key={v} x={px(v)} y={230} size={14} weight={600} color={MUTED}>{v}</T>)}
       <T x={142} y={22} anchor="start" size={14} weight={600} color={MUTED}>phần khả năng giữ lại</T>
       <T x={790} y={252} anchor="end" size={14} weight={600} color={MUTED}>số latent bật mỗi token</T>
-      <path d={pts.map(([a, b], i) => `${i ? 'L' : 'M'} ${px(a)} ${py(b)}`).join(' ')} fill="none" stroke={DEEP_BLUE} strokeWidth={3.4} />
+      <path d={pts.map(([a, b], i) => `${i ? 'L' : 'M'} ${px(a)} ${py(b)}`).join(' ')} fill="none" stroke="#94A3B8" strokeWidth={3.4} />
       {pts.map(([a, b]) => (
         <g key={a}>
-          <circle cx={px(a)} cy={py(b)} r={6} fill={DEEP_BLUE} />
+          <circle cx={px(a)} cy={py(b)} r={6} fill={b < 70 ? DEEP_BLUE : '#94A3B8'} />
           <T x={px(a) + 12} y={py(b) + (b < 70 ? 6 : 24)} anchor="start" size={16} weight={b < 70 ? 800 : 500} color={b < 70 ? DEEP_BLUE : MUTED}>{`${b.toFixed(1)}%`}</T>
         </g>
       ))}
@@ -257,7 +257,7 @@ const AbsorbFig = () => (
     <Grid x={330} y={34} rows={2} cols={2} cw={200} ch={52} gap={8} size={17} rowLabels={['latent "bắt đầu bằng S"', 'latent "short"']} colLabels={['nhiều từ bắt đầu bằng S', 'từ "short"']} cell={(i, j) => {
       const on = i === j;
       const bad = i === 0 && j === 1;
-      return { t: on ? 'bật' : 'không bật', fill: on ? TONES.blue.fill : bad ? TONES.orange.fill : '#F8FAFC', color: on ? DEEP_BLUE : bad ? TONES.orange.text : '#94A3B8', ring: bad ? TONES.orange.stroke : undefined };
+      return { t: on ? 'bật' : 'không bật', fill: on ? TONES.gray.fill : bad ? TONES.orange.fill : '#F8FAFC', color: on ? DARK_INK : bad ? TONES.orange.text : '#94A3B8', ring: bad ? TONES.orange.stroke : undefined };
     }} />
     <Note y={178}>Chanin và cộng sự, 2024, một SAE của Gemma. Họ gặp chuyện này ở mọi SAE đã thử</Note>
   </Fig>

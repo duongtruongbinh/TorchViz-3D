@@ -18,7 +18,7 @@ export function GptMap({ on }: { on?: readonly GptPart[] }) {
       <Box x={4} y={Y - 20} w={76} h={40} t="Oliver" tone="plain" />
       <Arrow pts={[[82, Y], [102, Y]]} width={2} />
       <Box x={104} y={Y - 24} w={104} h={48} t="Embedding" tone="pink" size={14.5} op={op('embedding')} strong={strong('embedding')} />
-      <Arrow pts={[[210, Y], [688, Y]]} color={DEEP_BLUE} width={strong('stream') ? 9 : 6} op={op('stream')} />
+      <Arrow pts={[[210, Y], [688, Y]]} color={strong('stream') ? DEEP_BLUE : '#94A3B8'} width={strong('stream') ? 9 : 6} op={op('stream')} />
       <Box x={690} y={Y - 24} w={118} h={48} t="Unembedding" tone="violet" size={14.5} op={op('unembedding')} strong={strong('unembedding')} />
       <Arrow pts={[[810, Y], [824, Y]]} width={2} />
       <Box x={825} y={Y - 20} w={73} h={40} t="Window" tone="plain" size={13.5} />

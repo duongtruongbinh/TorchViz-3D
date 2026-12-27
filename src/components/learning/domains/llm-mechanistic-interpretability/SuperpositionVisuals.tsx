@@ -39,9 +39,9 @@ const PolyFig = () => (
 const TopFig = () => (
   <Fig h={182} label="Trong 20 câu làm neuron này bật mạnh nhất, 16 câu là các từ tiếng Đức bắt đầu bằng Schönhe. Sáu cụm từ kia không lộ ra">
     <T x={450} y={18} color={MUTED}>20 câu làm neuron bật mạnh nhất</T>
-    {Array.from({ length: 20 }, (_, i) => <rect key={i} x={32 + i * 42} y={34} width={36} height={36} rx={8} fill={i < 16 ? TONES.blue.stroke : '#E2E8F0'} opacity={i < 16 ? 0.75 : 1} />)}
-    <path d="M 32 84 V 92 H 698 V 84" fill="none" stroke={DEEP_BLUE} strokeWidth={2} />
-    <T x={365} y={120} size={17} weight={800} color={DEEP_BLUE}>16 câu là từ tiếng Đức bắt đầu bằng "Schönhe"</T>
+    {Array.from({ length: 20 }, (_, i) => <rect key={i} x={32 + i * 42} y={34} width={36} height={36} rx={8} fill={i < 16 ? '#94A3B8' : '#E2E8F0'} opacity={i < 16 ? 0.75 : 1} />)}
+    <path d="M 32 84 V 92 H 698 V 84" fill="none" stroke="#94A3B8" strokeWidth={2} />
+    <T x={365} y={120} size={17} weight={800}>16 câu là từ tiếng Đức bắt đầu bằng "Schönhe"</T>
     <Note y={170}>Gurnee và cộng sự, 2023, khi chạy trên 10 tỉ token</Note>
   </Fig>
 );
@@ -84,7 +84,7 @@ const SlantFig = () => {
             <path d={`M ${x} ${y} V ${o[1]}`} stroke={TONES.orange.stroke} strokeWidth={2} strokeDasharray="5 5" />
             <circle cx={x} cy={o[1]} r={6} fill={TONES.orange.stroke} />
             <Arrow pts={[o, [x, y]]} color={DEEP_BLUE} width={4} />
-            <T x={lx} y={ly} anchor={deg > 90 ? 'end' : 'start'} size={17} weight={800} color={DEEP_BLUE}>{t}</T>
+            <T x={lx} y={ly} anchor={deg > 90 ? 'end' : 'start'} size={17} weight={800}>{t}</T>
           </g>
         );
       })}
@@ -134,7 +134,7 @@ export const NEURON_SLIDES = {
 const AxisFig = () => (
   <Fig h={226} label="Bốn từ man, woman, king, queen. Hàng giới tính là −1, 1, −1, 1. Hàng hoàng gia là 0, 0, 1, 1">
     <Grid x={250} y={34} rows={2} cols={4} cw={108} ch={48} gap={8} size={18} rowLabels={['trục giới tính', 'trục hoàng gia']} colLabels={['man', 'woman', 'king', 'queen']}
-      cell={(i, j) => { const v = i ? (j > 1 ? 1 : 0) : (j % 2 ? 1 : -1); return { t: minus(v, 0), fill: v ? TONES.blue.fill : '#F8FAFC', color: v ? DEEP_BLUE : '#94A3B8', ring: v ? DEEP_BLUE : undefined }; }} />
+      cell={(i, j) => { const v = i ? (j > 1 ? 1 : 0) : (j % 2 ? 1 : -1); return { t: minus(v, 0), fill: v ? TONES.gray.fill : '#F8FAFC', color: v ? DARK_INK : '#94A3B8', ring: v ? '#94A3B8' : undefined }; }} />
     <rect x={250} y={150} width={456} height={34} rx={9} fill="none" stroke="#CBD5E1" strokeWidth={1.8} strokeDasharray="6 5" />
     <T x={478} y={173} color={MUTED}>… tới trục 768</T>
     <Note y={216}>{ILLUSTRATIVE}</Note>
@@ -147,8 +147,8 @@ const ShadowFig = () => {
   const d = u * Math.SQRT1_2;
   return (
     <Fig h={286} label="Hai feature nằm trên hai trục vuông góc. Feature thứ ba nằm chéo 45 độ, in bóng 0.71 lên cả hai trục">
-      <Ray o={o} v={[1, 0]} u={u} tone="blue" label="feature 1" at={[1.06, -0.03]} anchor="start" />
-      <Ray o={o} v={[0, 1]} u={u} tone="blue" label="feature 2" at={[-0.06, 1]} anchor="end" />
+      <Ray o={o} v={[1, 0]} u={u} tone="gray" label="feature 1" at={[1.06, -0.03]} anchor="start" />
+      <Ray o={o} v={[0, 1]} u={u} tone="gray" label="feature 2" at={[-0.06, 1]} anchor="end" />
       <path d={`M ${o[0] + d} ${o[1] - d} V ${o[1]} M ${o[0] + d} ${o[1] - d} H ${o[0]}`} stroke={TONES.orange.stroke} strokeWidth={2} strokeDasharray="5 5" />
       <Ray o={o} v={[Math.SQRT1_2, Math.SQRT1_2]} u={u} tone="orange" label="feature 3" at={[0.76, 0.76]} anchor="start" />
       <circle cx={o[0] + d} cy={o[1]} r={6} fill={TONES.orange.stroke} />
@@ -178,7 +178,7 @@ const FiveFig = () => {
         const tone: ToneName = i ? 'orange' : 'blue';
         return (
           <g key={i}>
-            <T x={480} y={y + 22} size={17} weight={800} color={i ? DARK_INK : DEEP_BLUE}>{`f${i + 1}`}</T>
+            <T x={480} y={y + 22} size={17} weight={800}>{`f${i + 1}`}</T>
             <rect x={v > 0 ? 660 : 660 - w} y={y} width={w} height={32} rx={8} fill={TONES[tone].stroke} opacity={0.78} />
             <T x={v > 0 ? 670 + w : 670} y={y + 22} anchor="start" size={16} weight={800} color={TONES[tone].text}>{minus(v)}</T>
           </g>
@@ -193,7 +193,7 @@ type Row = readonly [string, readonly number[]];
 /** Three steps over the five features. `on` marks the features that are really active. */
 const FilterFig = ({ rows, on, wrong, label, children }: { rows: readonly Row[]; on: readonly number[]; wrong?: number; label: string; children?: React.ReactNode }) => (
   <Fig h={244} label={label}>
-    {on.map((j) => <T key={j} x={236 + j * 122 + 57} y={18} size={14} color={DEEP_BLUE}>đang bật</T>)}
+    {on.map((j) => <T key={j} x={236 + j * 122 + 57} y={18} size={14} color={MUTED}>đang bật</T>)}
     <Grid x={236} y={50} rows={3} cols={5} cw={114} ch={46} gap={8} size={17} rowLabels={rows.map(([t]) => t)} colLabels={FIVE.map((_, i) => `f${i + 1}`)} cell={(i, j) => {
       const v = rows[i][1][j];
       const last = i === 2 && v > 0;

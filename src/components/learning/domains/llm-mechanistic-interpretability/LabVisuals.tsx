@@ -144,7 +144,7 @@ const PlanesFig = () => (
             return (
               <g key={f}>
                 <Ray o={[x, 126]} v={[Math.cos(a) * len, Math.sin(a) * len]} u={78} tone="blue" />
-                <T x={x + Math.cos(a) * (len * 78 + 18)} y={132 - Math.sin(a) * (len * 78 + 18)} size={17} weight={800} color={DEEP_BLUE}>{f}</T>
+                <T x={x + Math.cos(a) * (len * 78 + 18)} y={132 - Math.sin(a) * (len * 78 + 18)} size={17} weight={800}>{f}</T>
               </g>
             );
           })}

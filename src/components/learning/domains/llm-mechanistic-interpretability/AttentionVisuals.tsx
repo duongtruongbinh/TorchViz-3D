@@ -18,7 +18,7 @@ const TwoNamesFig = () => (
     {([[225, 'Oliver', 'Window', 0.523, 'Lake', '0.1%'], [675, 'Emma', 'Lake', 0.5, 'Window', 'gần 0%']] as const).map(([x, name, word, p, other, q]) => (
       <g key={name}>
         <Arrow pts={[[450, 86], [450, 102], [x, 102], [x, 120]]} />
-        <Box x={x - 60} y={124} w={120} h={40} t={name} tone="blue" size={17} />
+        <Box x={x - 60} y={124} w={120} h={40} t={name} tone="gray" size={17} />
         <Down x={x} y1={168} y2={192} />
         <Bars x={x - 190} y={200} labelW={96} w={300} h={30} full={0.7} best={0} items={[[word, p]]} fmt={(v) => `${(v * 100).toFixed(1)}%`} />
         <T x={x - 104} y={262} anchor="end" weight={600} color={MUTED}>{other}</T>
@@ -36,7 +36,7 @@ const RepeatFig = () => (
     {([['lần đầu', 40, 'gray', '0.0%'], ['lặp lại', 100, 'blue', '99.5%']] as const).map(([t, y, tone, p]) => (
       <g key={t}>
         <T x={12} y={y + 26} anchor="start" size={16}>{t}</T>
-        <Tokens x={84} y={y} items={RANDOM} w={76} gap={6} h={40} tone={tone} />
+        <Tokens x={84} y={y} items={RANDOM} w={76} gap={6} h={40} tone="gray" />
         <T x={888} y={y + 28} anchor="end" size={22} weight={800} color={TONES[tone].text}>{p}</T>
       </g>
     ))}
@@ -57,8 +57,8 @@ const LossFig = () => {
       <T x={880} y={294} anchor="end" weight={600} color={MUTED}>token thứ mấy</T>
       <T x={82} y={26} anchor="start" weight={600} color={MUTED}>loss</T>
       <path d={`M ${px(51)} 24 V 250`} stroke="#94A3B8" strokeWidth={1.8} strokeDasharray="6 5" />
-      <T x={px(51) + 10} y={40} anchor="start" color={DEEP_BLUE}>chuỗi bắt đầu lặp lại</T>
-      <path d={LOSS.map((v, i) => `${i ? 'L' : 'M'} ${px(i + 1)} ${py(v)}`).join(' ')} fill="none" stroke={DEEP_BLUE} strokeWidth={3} strokeLinejoin="round" />
+      <T x={px(51) + 10} y={40} anchor="start" color={MUTED}>chuỗi bắt đầu lặp lại</T>
+      <path d={LOSS.map((v, i) => `${i ? 'L' : 'M'} ${px(i + 1)} ${py(v)}`).join(' ')} fill="none" stroke="#94A3B8" strokeWidth={3} strokeLinejoin="round" />
       {([[52, 2.9], [56, 0.4]] as const).map(([t, v]) => (
         <g key={t}>
           <circle cx={px(t)} cy={py(v)} r={6} fill={DEEP_BLUE} />
@@ -132,9 +132,9 @@ const IN_CONTEXT_SLIDES = {
 const MapFig = () => (
   <Fig h={344} label="Bản đồ attention của head 4.11, mỗi hàng chỉ đậm ở cột ngay trước nó. Hàng cuối, Oliver nhìn Today">
     <T x={330} y={14} size={14} weight={600} color={MUTED}>cột là token được nhìn</T>
-    {([[0, 'My'], [14, 'Today']] as const).map(([i, t]) => <T key={t} x={150 + i * 24 + 11} y={35} size={13} color={i ? DEEP_BLUE : DARK_INK}>{t}</T>)}
+    {([[0, 'My'], [14, 'Today']] as const).map(([i, t]) => <T key={t} x={150 + i * 24 + 11} y={35} size={13} color={DARK_INK}>{t}</T>)}
     <Grid x={150} y={42} rows={16} cols={16} cw={22} ch={16} gap={2} cell={(i, j) => ({ fill: heat(j === Math.max(0, i - 1) ? 1 : 0) })} />
-    {SENTENCE.map((t, i) => <T key={i} x={142} y={42 + i * 18 + 13} size={13} anchor="end" color={i === 15 ? DEEP_BLUE : DARK_INK}>{t}</T>)}
+    {SENTENCE.map((t, i) => <T key={i} x={142} y={42 + i * 18 + 13} size={13} anchor="end" color={DARK_INK}>{t}</T>)}
     <rect x={148} y={310} width={386} height={20} rx={5} fill="none" stroke={DEEP_BLUE} strokeWidth={2.2} />
     <Arrow pts={[[540, 320], [596, 320], [596, 216]]} color={DEEP_BLUE} width={2} />
     <Box x={568} y={150} w={312} h={62} t={'Hàng của chữ "Oliver" cuối'} sub={'nhìn "Today" với mức chú ý 1.00'} tone="blue" size={16} />
@@ -144,7 +144,7 @@ const MapFig = () => (
 const PreviousFig = () => (
   <Fig h={136} label="Head 4.11: Window nhìn Oliver đứng trước, home nhìn went, Oliver cuối nhìn Today, đều với mức 1.00">
     {[3, 6, 10, 12, 15].map((i) => <Look key={i} from={i} to={i - 1} y={76} h={52} w={3.4} label="1.00" tone="orange" />)}
-    <SentenceRow y={78} tones={Object.fromEntries([3, 6, 10, 12, 15].map((i) => [i, 'blue']))} fade />
+    <SentenceRow y={78} tones={Object.fromEntries([3, 6, 10, 12, 15].map((i) => [i, 'gray']))} fade />
   </Fig>
 );
 
@@ -152,7 +152,7 @@ const DuplicateFig = () => (
   <Fig h={200} label="Từ chữ Oliver cuối, head 3.0 dành 0.79 chú ý cho Oliver đầu tiên và 0.06 cho Oliver thứ hai">
     <Look from={15} to={2} y={150} h={166} w={6} label="0.79" tone="violet" />
     <Look from={15} to={9} y={150} h={76} w={2} label="0.06" tone="violet" />
-    <SentenceRow y={152} tones={{ 2: 'violet', 9: 'violet', 15: 'blue' }} fade />
+    <SentenceRow y={152} tones={{ 2: 'violet', 9: 'violet', 15: 'gray' }} fade />
   </Fig>
 );
 
@@ -160,17 +160,17 @@ const AfterFig = () => (
   <Fig h={200} label="Từ chữ Oliver cuối, head 7.10 dành 0.80 chú ý cho Window thứ hai và 0.16 cho Window thứ nhất">
     <Look from={15} to={3} y={152} h={168} w={2} label="0.16" />
     <Look from={15} to={10} y={152} h={78} w={6} label="0.80" />
-    <SentenceRow y={154} tones={{ 3: 'green', 10: 'green', 15: 'blue' }} fade />
+    <SentenceRow y={154} tones={{ 3: 'green', 10: 'green', 15: 'gray' }} fade />
   </Fig>
 );
 
 const SinkFig = () => (
   <Fig h={274} label="Từ chữ Oliver cuối, head 9.9 dành 0.76 chú ý cho chữ My ở đầu câu. 102 trên 144 head dành hơn nửa chú ý cho chữ này">
     <Look from={15} to={0} y={140} h={150} w={5.5} label="head 9.9, 0.76" tone="blue" />
-    <SentenceRow y={142} tones={{ 0: 'blue', 15: 'blue' }} fade />
-    <rect x={40} y={206} width={820 * 102 / 144} height={36} rx={8} fill={DEEP_BLUE} opacity={0.82} />
-    <rect x={40 + 820 * 102 / 144 + 3} y={206} width={820 * 42 / 144 - 3} height={36} rx={8} fill="#E2E8F0" />
-    <T x={330} y={230} size={16} color="#FFFFFF">102 head dành hơn nửa chú ý cho "My"</T>
+    <SentenceRow y={142} tones={{ 0: 'blue', 15: 'gray' }} fade />
+    <rect x={40} y={206} width={820 * 102 / 144} height={36} rx={8} fill="#CBD5E1" />
+    <rect x={40 + 820 * 102 / 144 + 3} y={206} width={820 * 42 / 144 - 3} height={36} rx={8} fill="#EEF2F6" />
+    <T x={330} y={230} size={16}>102 head dành hơn nửa chú ý cho "My"</T>
     <T x={741} y={230} size={16}>42 head còn lại</T>
     <Note y={266}>Trung bình trên mọi token đọc, trừ chính chữ "My"</Note>
   </Fig>
@@ -189,7 +189,7 @@ const SoftmaxFig = () => {
           <T x={130 + i * 96} y={y + 76} size={16} color={weights[i] > 0.6 ? '#FFFFFF' : DARK_INK}>{weights[i].toFixed(2)}</T>
         </g>
       ))}
-      <T x={600} y={y + 64} anchor="start" size={17} weight={800} color={DEEP_BLUE}>{text}</T>
+      <T x={600} y={y + 64} anchor="start" size={17} weight={800} color={weights[0] > 0.6 ? DEEP_BLUE : MUTED}>{text}</T>
     </g>
   );
   return (
@@ -210,7 +210,7 @@ const ValueFig = () => {
         <g key={t}>
           <T x={110} y={i * 60 + 34} anchor="end" size={16}>{t}</T>
           <rect x={126} y={i * 60 + 8} width={first * 76} height={18} rx={5} fill={DEEP_BLUE} />
-          <T x={134 + first * 76} y={i * 60 + 23} anchor="start" color={DEEP_BLUE}>{`${first.toFixed(1)}${i === 0 ? ' ở token đầu' : ''}`}</T>
+          <T x={134 + first * 76} y={i * 60 + 23} anchor="start" color={DARK_INK}>{`${first.toFixed(1)}${i === 0 ? ' ở token đầu' : ''}`}</T>
           <rect x={126} y={i * 60 + 30} width={other * 76} height={18} rx={5} fill="#CBD5E1" />
           <T x={134 + other * 76} y={i * 60 + 45} anchor="start" color={MUTED}>{`${other.toFixed(1)}${i === 0 ? ' ở token khác' : ''}`}</T>
         </g>
@@ -237,7 +237,7 @@ const FourWaysFig = () => {
       {arc(1, 176, 'violet', 'từ trùng')}
       {arc(2, 132, 'green', 'từ sau từ trùng', 22)}
       {arc(5, 50, 'orange', 'từ đứng trước')}
-      {items.map((t, i) => <Box key={i} x={x(i) - 36} y={178} w={72} h={36} t={t} tone={i === 6 ? 'blue' : 'plain'} size={16} />)}
+      {items.map((t, i) => <Box key={i} x={x(i) - 36} y={178} w={72} h={36} t={t} tone={i === 6 ? 'gray' : 'plain'} size={16} />)}
     </Fig>
   );
 };
@@ -274,10 +274,10 @@ const lx = (l: number) => 70 + l * 62;
 
 const WhenFig = () => (
   <Fig h={132} label="Residual stream đi qua 12 lớp. Chỉ sau lớp 11 ta mới thấy dự đoán Window 48.5%">
-    <Arrow pts={[[20, 92], [880, 92]]} color={DEEP_BLUE} width={6} />
+    <Arrow pts={[[20, 92], [880, 92]]} color="#94A3B8" width={6} />
     {seq(12).map((l) => (
       <g key={l}>
-        <path d={`M ${lx(l)} 82 V 102`} stroke={DEEP_BLUE} strokeWidth={3} />
+        <path d={`M ${lx(l)} 82 V 102`} stroke="#94A3B8" strokeWidth={3} />
         <T x={lx(l)} y={124} size={14} weight={600} color={MUTED}>{l === 0 ? 'lớp 0' : l}</T>
         {l < 11 && <Box x={lx(l) - 24} y={22} w={48} h={40} t="…" dash />}
       </g>
@@ -289,7 +289,7 @@ const WhenFig = () => (
 const DirectionsFig = () => {
   const row = (y: number, word: string, dir: readonly string[], sum: string, score: string, p: string, on: boolean) => (
     <g>
-      <Vec x={14} y={y} v={['1', '2', '1']} tone="blue" />
+      <Vec x={14} y={y} v={['1', '2', '1']} tone="gray" />
       <T x={210} y={y + 30} size={20}>·</T>
       <Vec x={230} y={y} v={dir} tone={on ? 'green' : 'gray'} />
       <T x={424} y={y + 30} anchor="start" size={16} color={on ? TONES.green.text : MUTED}>{word}</T>
@@ -311,14 +311,14 @@ const DirectionsFig = () => {
 
 const EarlyFig = () => (
   <Fig h={232} label="Sau lớp 3, lớp 7 và lớp 11, vector được đưa qua cùng Layer Norm và Unembedding để ra dự đoán. Đường ở lớp 11 là đường thật của mô hình">
-    <Arrow pts={[[14, 32], [886, 32]]} color={DEEP_BLUE} width={6} />
+    <Arrow pts={[[14, 32], [886, 32]]} color="#94A3B8" width={6} />
     {([['Lớp 3', 180], ['Lớp 7', 450], ['Lớp 11', 720]] as const).map(([t, x], i) => (
       <g key={t}>
         <Box x={x - 90} y={10} w={92} h={44} t={t} tone="gray" />
-        <Down x={x + 40} y1={40} y2={92} width={i === 2 ? 3 : 2.2} dash={i === 2 ? undefined : '6 5'} color={i === 2 ? DEEP_BLUE : undefined} />
+        <Down x={x + 40} y1={40} y2={92} width={i === 2 ? 3 : 2.2} dash={i === 2 ? undefined : '6 5'} />
         <Box x={x - 82} y={96} w={244} h={44} t="Layer Norm + Unembedding" tone="violet" dash={i < 2} strong={i === 2} />
-        <Down x={x + 40} y1={144} y2={168} width={i === 2 ? 3 : 2.2} dash={i === 2 ? undefined : '6 5'} color={i === 2 ? DEEP_BLUE : undefined} />
-        <Box x={x - 40} y={172} w={160} h={48} t={i === 2 ? 'dự đoán thật' : 'dự đoán sớm'} tone={i === 2 ? 'blue' : 'plain'} dash={i < 2} />
+        <Down x={x + 40} y1={144} y2={168} width={i === 2 ? 3 : 2.2} dash={i === 2 ? undefined : '6 5'} />
+        <Box x={x - 40} y={172} w={160} h={48} t={i === 2 ? 'dự đoán thật' : 'dự đoán sớm'} tone={i === 2 ? 'gray' : 'plain'} dash={i < 2} />
       </g>
     ))}
   </Fig>
@@ -333,7 +333,7 @@ const SmallLensFig = () => (
       return (
         <g key={t}>
           <T x={x + 88} y={18} size={16}>{t}</T>
-          <Vec x={x} y={30} v={v} tone="blue" focus={focus} />
+          <Vec x={x} y={30} v={v} tone="gray" focus={focus} />
           {i > 0 && <Arrow pts={[[x - 50, 53], [x - 6, 53]]} />}
           <T x={x + 88} y={118} size={19} color={TONES.green.text}>{score}</T>
           <T x={x + 88} y={158} size={19} color={MUTED}>2</T>
@@ -380,11 +380,11 @@ const RankFig = () => {
       {([[1, '1'], [100, '100'], [10000, '10 000']] as const).map(([r, t]) => <T key={t} x={80} y={py(r) + 5} anchor="end" weight={600} color={MUTED}>{t}</T>)}
       {seq(12).map((l) => <T key={l} x={px(l)} y={256} weight={600} color={l === 7 ? TONES.green.text : MUTED}>{l}</T>)}
       <T x={860} y={276} anchor="end" weight={600} color={MUTED}>sau lớp</T>
-      <path d={LENS_RANK.map((r, l) => `${l ? 'L' : 'M'} ${px(l)} ${py(r)}`).join(' ')} fill="none" stroke={DEEP_BLUE} strokeWidth={3} />
-      {LENS_RANK.map((r, l) => <circle key={l} cx={px(l)} cy={py(r)} r={l === 7 ? 8 : 5} fill={l === 7 ? TONES.green.stroke : DEEP_BLUE} />)}
-      <T x={px(6) - 12} y={py(6902) + 26} color={DEEP_BLUE}>6 902</T>
+      <path d={LENS_RANK.map((r, l) => `${l ? 'L' : 'M'} ${px(l)} ${py(r)}`).join(' ')} fill="none" stroke="#94A3B8" strokeWidth={3} />
+      {LENS_RANK.map((r, l) => <circle key={l} cx={px(l)} cy={py(r)} r={l === 7 ? 8 : 5} fill={l === 7 ? TONES.green.stroke : '#94A3B8'} />)}
+      <T x={px(6) - 12} y={py(6902) + 26} color={MUTED}>6 902</T>
       <T x={px(7) - 14} y={py(105) - 10} anchor="end" color={TONES.green.text}>105, lớp của head 7.10</T>
-      <T x={px(10)} y={py(1) - 12} color={DEEP_BLUE}>1</T>
+      <T x={px(10)} y={py(1) - 12} color={MUTED}>1</T>
     </Fig>
   );
 };
@@ -414,7 +414,7 @@ const TunedFig = () => {
       {([['Logit lens', 14], ['Tuned lens', y2]] as const).map(([t, y]) => (
         <g key={t}>
           <T x={12} y={y + 32} anchor="start" size={16} color={MUTED}>{t}</T>
-          <Box x={120} y={y} w={170} h={52} t="vector sau lớp 16" tone="blue" />
+          <Box x={120} y={y} w={170} h={52} t="vector sau lớp 16" tone="gray" />
         </g>
       ))}
       <Arrow pts={[[294, 40], [536, 40]]} />
@@ -438,15 +438,15 @@ const PartsFig = () => (
           <T x={x + 88} y={18} size={16}>{t}</T>
           <Vec x={x} y={28} v={part} tone={tone} />
           <T x={x + 88} y={104} size={22} weight={800} color={TONES.green.text}>{add}</T>
-          <Vec x={x} y={142} v={sum} tone="blue" />
-          <T x={x + 88} y={218} size={22} weight={800} color={DEEP_BLUE}>{score}</T>
+          <Vec x={x} y={142} v={sum} tone="gray" />
+          <T x={x + 88} y={218} size={22} weight={800} color={MUTED}>{score}</T>
         </g>
       );
     })}
     <T x={164} y={58} anchor="end">phần vừa ghi</T>
     <T x={164} y={102} anchor="end" color={TONES.green.text}>điểm của phần đó</T>
     <T x={164} y={172} anchor="end">tổng đến lúc này</T>
-    <T x={164} y={216} anchor="end" color={DEEP_BLUE}>logit lens</T>
+    <T x={164} y={216} anchor="end" color={MUTED}>logit lens</T>
     <Note y={254}>{ILLUSTRATIVE}. Điểm của "Window", 0 + 2 + 3 = 5</Note>
   </Fig>
 );
@@ -484,7 +484,7 @@ const OppositeFig = () => {
       {bar(6, 1.02, 'green', 'head 7.10 đẩy "Window" +1.02')}
       <Look from={15} to={3} y={176} h={130} w={2} label="0.16" />
       <Look from={15} to={10} y={176} h={64} w={6} label="0.80" />
-      <SentenceRow y={178} tones={{ 3: 'gray', 10: 'gray', 15: 'blue' }} fade />
+      <SentenceRow y={178} tones={{ 3: 'gray', 10: 'gray', 15: 'gray' }} fade />
       <Look from={15} to={3} y={214} h={130} w={4} label="0.39" tone="red" below />
       <Look from={15} to={10} y={214} h={64} w={2} label="0.15" tone="red" below />
       {bar(350, -1.32, 'red', 'head 11.10 đẩy "Window" −1.32')}
@@ -522,10 +522,10 @@ const PairScoreFig = () => {
     <Fig h={332} label="Query của Oliver cuối là 3, 0. Nhân với key của bốn token được 9, 0, trừ 3 và 9">
       {words.map((t, i) => (
         <g key={i}>
-          <Box x={xs[i] - 50} y={4} w={100} h={36} t={t} tone={i === 3 ? 'blue' : 'plain'} size={16} />
-          <Vec x={xs[i] - 70} y={50} v={vec[i]} tone="gray" pitch={44} />
+          <Box x={xs[i] - 50} y={4} w={100} h={36} t={t} tone={i === 3 ? 'gray' : 'plain'} size={16} />
+          <Vec x={xs[i] - 70} y={50} v={vec[i]} tone="plain" pitch={44} />
           <Down x={xs[i]} y1={100} y2={132} />
-          <Vec x={xs[i] - 48} y={136} v={key[i]} tone="sky" pitch={44} />
+          <Vec x={xs[i] - 48} y={136} v={key[i]} tone="gray" pitch={44} />
           <Down x={xs[i]} y1={186} y2={254} />
           <Box x={xs[i] - 36} y={258} w={72} h={42} t={score[i]} tone={score[i] === '9' ? 'blue' : 'gray'} size={20} />
         </g>
@@ -533,8 +533,8 @@ const PairScoreFig = () => {
       <T x={62} y={122} anchor="end" color={MUTED}><Mat k="K" /></T>
       <T x={62} y={166} anchor="end">key</T>
       <T x={62} y={286} anchor="end">điểm</T>
-      <rect x={90} y={204} width={730} height={34} rx={11} fill={TONES.blue.fill} stroke={DEEP_BLUE} strokeWidth={1.6} />
-      <T x={455} y={227} size={16} color={DEEP_BLUE}>nhân với query (3, 0) của "Oliver" cuối, tính bằng <Mat k="Q" /></T>
+      <rect x={90} y={204} width={730} height={34} rx={11} fill={TONES.gray.fill} stroke="#94A3B8" strokeWidth={1.6} />
+      <T x={455} y={227} size={16}>nhân với query (3, 0) của "Oliver" cuối, tính bằng <Mat k="Q" /></T>
       <Note y={324}>{ILLUSTRATIVE}. Ô đầu là 3×3 + 0×0 = 9</Note>
     </Fig>
   );
@@ -547,10 +547,10 @@ const minus = (v: number | string) => String(v).replace('-', '−');
 const ToyTableFig = () => (
   <Fig h={234} label="Bảng điểm 3 nhân 3. Đường chéo là 9, 9, 2, lớn nhất trong từng hàng">
     <T x={330} y={16} weight={600} color={MUTED}>chữ được nhìn</T>
-    <Grid x={190} y={48} rows={3} cols={3} cw={90} ch={46} rowLabels={TOY} colLabels={TOY} size={18} cell={(i, j) => ({ t: minus(TOY_QK[i][j]), fill: heat(Math.max(0, TOY_QK[i][j]) / 12), ring: i === j ? DEEP_BLUE : undefined })} />
+    <Grid x={190} y={48} rows={3} cols={3} cw={90} ch={46} rowLabels={TOY} colLabels={TOY} size={18} cell={(i, j) => ({ t: minus(TOY_QK[i][j]), fill: heat(Math.max(0, TOY_QK[i][j]) / 12) })} />
     <T x={50} y={124} weight={600} color={MUTED}>chữ đang đọc</T>
     <Arrow pts={[[486, 122], [540, 122]]} />
-    <Box x={546} y={88} w={330} h={68} t="Head này nhìn chữ giống" sub="với chữ đang đọc" tone="blue" size={17} />
+    <Box x={546} y={88} w={330} h={68} t="Head này nhìn chữ giống" sub="với chữ đang đọc" tone="gray" size={17} />
     <Note y={226}>{ILLUSTRATIVE}</Note>
   </Fig>
 );

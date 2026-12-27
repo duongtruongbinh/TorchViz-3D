@@ -40,8 +40,8 @@ const MiddleFig = () => (
     ))}
     <rect x={300} y={14} width={300} height={192} rx={14} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.8} />
     {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={328 + (i % 10) * 27} cy={36 + Math.floor(i / 10) * 30} r={7} fill="#CBD5E1" />)}
-    <Box x={24} y={80} w={190} h={60} t="feature A" sub="trước MLP" tone="blue" size={18} />
-    <Box x={686} y={80} w={190} h={60} t="feature B" sub="sau MLP" tone="blue" size={18} />
+    <Box x={24} y={80} w={190} h={60} t="feature A" sub="trước MLP" tone="gray" size={18} />
+    <Box x={686} y={80} w={190} h={60} t="feature B" sub="sau MLP" tone="gray" size={18} />
     <T x={450} y={232} size={16} color={MUTED}>3 072 neuron của một khối MLP trong GPT-2 small</T>
   </Fig>
 );
@@ -53,9 +53,9 @@ const ReplaceFig = () => {
       <T x={99} y={y + 2} size={15} color={MUTED}>{from}</T>
       <Arrow pts={[[184, y + 35], [262, y + 35]]} />
       <Box x={270} y={y + 6} w={250} h={58} t={name} tone={tone} size={19} />
-      {Array.from({ length: 24 }, (_, i) => <rect key={i} x={284 + i * 9.6} y={y + 72} width={4} height={20} rx={2} fill={[4, 11, 19].includes(i) ? DEEP_BLUE : '#E2E8F0'} />)}
+      {Array.from({ length: 24 }, (_, i) => <rect key={i} x={284 + i * 9.6} y={y + 72} width={4} height={20} rx={2} fill={[4, 11, 19].includes(i) ? '#64748B' : '#E2E8F0'} />)}
       <Arrow pts={[[528, y + 35], [606, y + 35]]} />
-      <Vec x={614} y={y + 14} v={tone === 'blue' ? ['0', '3', '…'] : ['2', '−1', '…']} pitch={50} tone={tone === 'blue' ? 'blue' : 'gray'} />
+      <Vec x={614} y={y + 14} v={tone === 'blue' ? ['0', '3', '…'] : ['2', '−1', '…']} pitch={50} tone="gray" />
       <T x={690} y={y + 82} size={16} weight={800} color={tone === 'blue' ? DEEP_BLUE : MUTED}>{goal}</T>
     </g>
   );
@@ -82,15 +82,15 @@ const ReadWriteFig = () => (
           <Arrow pts={[[116, 127], [204, y + 21]]} />
           <Vec x={212} y={y} v={r} pitch={50} tone={on ? 'blue' : 'gray'} />
           <Arrow pts={[[318, y + 21], [380, y + 21]]} />
-          <Box x={388} y={y} w={96} h={42} t={a} tone={on ? 'blue' : 'gray'} size={17} strong={on} />
+          <Box x={388} y={y} w={96} h={42} t={a} tone="gray" size={17} strong={on} />
           <T x={508} y={y + 27} size={18}>×</T>
           <Vec x={532} y={y} v={w} pitch={50} tone={on ? 'blue' : 'gray'} />
           <Arrow pts={[[638, y + 21], [724, 98]]} op={on ? 1 : 0.6} />
         </g>
       );
     })}
-    <Vec x={736} y={78} v={['0', '3']} pitch={60} tone="blue" />
-    <T x={796} y={66} color={DEEP_BLUE}>transcoder</T>
+    <Vec x={736} y={78} v={['0', '3']} pitch={60} tone="gray" />
+    <T x={796} y={66} color={MUTED}>transcoder</T>
     <Vec x={736} y={166} v={['0.2', '3.1']} pitch={60} />
     <T x={796} y={154} color={MUTED}>MLP thật</T>
     <Note y={276}>Số chỉ để minh họa. Feature thứ hai có ngưỡng 2 nên 1 − 2 = −1</Note>
@@ -99,11 +99,11 @@ const ReadWriteFig = () => (
 
 const FixedFig = () => (
   <Fig h={232} label="Hướng ghi 2, 1 nhân vô hướng với hướng đọc 1, 0.5 bằng 2.5. Câu 1 A bật 2 thì góp 5, câu 2 A bật 4 thì góp 10">
-    <Vec x={190} y={26} v={['2', '1']} tone="blue" pitch={60} />
-    <T x={250} y={16} color={DEEP_BLUE}>A ghi</T>
+    <Vec x={190} y={26} v={['2', '1']} tone="gray" pitch={60} />
+    <T x={250} y={16} color={MUTED}>A ghi</T>
     <T x={350} y={54} size={24}>·</T>
-    <Vec x={390} y={26} v={['1', '0.5']} tone="blue" pitch={60} />
-    <T x={450} y={16} color={DEEP_BLUE}>B đọc</T>
+    <Vec x={390} y={26} v={['1', '0.5']} tone="gray" pitch={60} />
+    <T x={450} y={16} color={MUTED}>B đọc</T>
     <T x={550} y={54} size={22}>=</T>
     <Box x={590} y={22} w={100} h={50} t="2.5" tone="blue" size={21} strong />
     {([['Câu 1, A bật 2', '2 ×', '5'], ['Câu 2, A bật 4', '4 ×', '10']] as const).map(([t, a, out], i) => (
@@ -124,8 +124,8 @@ const CitationFig = () => (
     {([[40, 90, '(', '('], [180, 210, 'họ người', 'kowski, chenko, Burnett'], [440, 210, 'năm', '1973, 1971, 1967'], [700, 90, ';', ';']] as const).map(([x, w, t, s]) => (
       <g key={t}>
         <T x={x + w / 2} y={18} size={14} weight={600} color={MUTED}>{s}</T>
-        <Box x={x} y={30} w={w} h={46} t={t} tone="blue" size={18} />
-        <Arrow pts={[[x + w / 2, 82], [440 + (x + w / 2 - 440) * 0.3, 156]]} color={DEEP_BLUE} width={2.8} />
+        <Box x={x} y={30} w={w} h={46} t={t} tone="gray" size={18} />
+        <Arrow pts={[[x + w / 2, 82], [440 + (x + w / 2 - 440) * 0.3, 156]]} color="#94A3B8" width={2.8} />
       </g>
     ))}
     <Box x={280} y={162} w={320} h={52} t="feature 355, transcoder lớp 8" tone="blue" size={18} strong />
@@ -197,8 +197,8 @@ const acronym = sentenceParts(['The', 'National', 'Digital', 'Analytics', 'Group
 
 const AcronymFig = () => (
   <Fig h={120} label="The National Digital Analytics Group (N, mô hình viết tiếp DAG">
-    <acronym.SentenceRow y={24} tones={{ 2: 'blue', 3: 'blue', 4: 'blue' }} />
-    <Arrow pts={[[acronym.tokenX(6) + 22, 41], [754, 41]]} color={DEEP_BLUE} width={3} />
+    <acronym.SentenceRow y={24} tones={{ 2: 'gray', 3: 'gray', 4: 'gray' }} />
+    <Arrow pts={[[acronym.tokenX(6) + 22, 41], [754, 41]]} width={3} />
     <Box x={762} y={16} w={100} h={50} t="DAG" tone="blue" size={21} strong />
     <Note y={104}>Tên bịa, nghĩa là Nhóm Phân tích Số Quốc gia</Note>
   </Fig>
@@ -206,7 +206,7 @@ const AcronymFig = () => (
 
 const ErrorNodeFig = () => (
   <Fig h={176} label="Transcoder cho 0, 3. Cộng error node 0.2, 0.1 thì được 0.2, 3.1 đúng bằng MLP thật">
-    {([[60, ['0', '3'], 'transcoder', 'đọc được', 'blue'], [360, ['0.2', '0.1'], 'error node', 'không đọc được', 'orange'], [660, ['0.2', '3.1'], 'MLP thật', '', 'gray']] as const).map(([x, v, t, s, tone]) => (
+    {([[60, ['0', '3'], 'transcoder', 'đọc được', 'gray'], [360, ['0.2', '0.1'], 'error node', 'không đọc được', 'orange'], [660, ['0.2', '3.1'], 'MLP thật', '', 'gray']] as const).map(([x, v, t, s, tone]) => (
       <g key={t}>
         <T x={x + 90} y={26} size={17} weight={800} color={TONES[tone].text}>{t}</T>
         <Vec x={x} y={42} v={v} pitch={90} tone={tone} size={18} />
@@ -231,8 +231,8 @@ const FrozenFig = () => (
             <g key={i}>
               <Box x={x} y={y} w={110} h={48} t={`nguồn ${i ? 4 : 2}`} size={17} />
               <Arrow pts={[[x + 116, y + 24], [x + 272, y + 24]]} color={TONES[tone].stroke} width={3} />
-              <T x={x + 192} y={y + 16} size={16} color={TONES[tone].text}>{`× ${v[i * 2]}`}</T>
-              <Box x={x + 280} y={y} w={110} h={48} t={v[i * 2 + 1]} tone={tone} size={19} />
+              <T x={x + 192} y={y + 16} size={16}>{`× ${v[i * 2]}`}</T>
+              <Box x={x + 280} y={y} w={110} h={48} t={v[i * 2 + 1]} tone="gray" size={19} />
             </g>
           );
         })}
@@ -250,29 +250,29 @@ const EdgeFig = () => (
       const ly = y + 27 + (79 + i * 18 - y) * 0.4; // height of the arrow at x = 400
       return (
         <g key={t}>
-          <Box x={20} y={y} w={220} h={54} t={t} sub={s || undefined} tone={tone === 'red' ? 'gray' : tone} dash={tone === 'orange'} size={16} />
+          <Box x={20} y={y} w={220} h={54} t={t} sub={s || undefined} tone={tone === 'orange' ? tone : 'gray'} dash={tone === 'orange'} size={16} />
           <Arrow pts={[[246, y + 27], [630, 106 + i * 18]]} color={TONES[tone].stroke} width={3} dash={tone === 'orange' ? '6 5' : undefined} />
           <rect x={400 - e.length * 4.6 - 8} y={ly - 14} width={e.length * 9.2 + 16} height={28} fill="#FFFFFF" />
           <T x={400} y={ly + 6} size={16} weight={800} color={TONES[tone].text}>{e}</T>
         </g>
       );
     })}
-    <Box x={638} y={90} w={242} h={86} t={'nói "D_"'} sub="1.5 + 2 − 1 + 0.5 = 3" tone="blue" size={20} strong />
+    <Box x={638} y={90} w={242} h={86} t={'nói "D_"'} sub="1.5 + 2 − 1 + 0.5 = 3" tone="gray" size={20} strong />
     <Note y={308}>Số chỉ để minh họa. D_ nghĩa là chữ cái đầu là D. Tổng phải vượt ngưỡng thì feature mới bật</Note>
   </Fig>
 );
 
 const DagFig = () => {
-  const n = (x: number, y: number, t: string, tone: ToneName = 'blue'): Node => ({ x, y, w: 140, t, tone });
+  const n = (x: number, y: number, t: string, tone: ToneName = 'gray'): Node => ({ x, y, w: 140, t, tone });
   return (
     <Fig h={392} label="Digital, Analytics, Group đẩy ba chữ cái D, A, G. D và A ghép thành DA_, rồi cùng _G thành DAG">
       <Graph
         nodes={{
-          D: n(130, 306, 'Digital', 'gray'), A: n(330, 306, 'Analytics', 'gray'), G: n(530, 306, 'Group', 'gray'),
+          D: n(130, 306, 'Digital', 'plain'), A: n(330, 306, 'Analytics', 'plain'), G: n(530, 306, 'Group', 'plain'),
           d: n(130, 228, 'nói "D_"'), a: n(330, 228, 'nói "_A"'), g: n(530, 228, 'nói "_G"'),
-          da: n(230, 150, 'nói "DA_"'), dag: n(380, 74, 'nói "DAG"'), out: { ...n(380, 2, 'DAG'), h: 40, strong: true },
+          da: n(230, 150, 'nói "DA_"'), dag: n(380, 74, 'nói "DAG"'), out: { ...n(380, 2, 'DAG', 'blue'), h: 40, strong: true },
         }}
-        links={[['D', 'd'], ['A', 'a'], ['G', 'g'], ['d', 'da'], ['a', 'da'], ['da', 'dag'], ['g', 'dag'], ['dag', 'out']].map(([from, to]) => ({ from, to, tone: 'blue' as const }))}
+        links={[['D', 'd'], ['A', 'a'], ['G', 'g'], ['d', 'da'], ['a', 'da'], ['da', 'dag'], ['g', 'dag'], ['dag', 'out']].map(([from, to]) => ({ from, to }))}
       />
       <T x={700} y={334} anchor="start" color={MUTED}>từ trong tên</T>
       <T x={700} y={256} anchor="start" color={MUTED}>từng chữ cái</T>
@@ -299,11 +299,11 @@ const SallyFig = () => {
   const [a, b] = [sally.tokenX(2), 830];
   return (
     <Fig h={300} label="Đồ thị cho thấy Sally đến từ Sally phía trước. Nó bỏ qua bước tìm chữ đứng sau Aunt lần trước">
-      <path d={`M ${a} 122 C ${a} 30 ${b} 30 ${b} 108`} fill="none" stroke={DEEP_BLUE} strokeWidth={4} />
-      <Arrow pts={[[b, 104], [b, 118]]} color={DEEP_BLUE} width={4} />
-      <T x={(a + b) / 2} y={36} size={17} weight={800} color={DEEP_BLUE}>đồ thị cho thấy</T>
-      <sally.SentenceRow y={126} tones={{ 1: 'orange', 2: 'blue', 10: 'orange' }} />
-      <Box x={778} y={122} w={104} h={42} t="Sally" tone="blue" size={18} strong />
+      <path d={`M ${a} 122 C ${a} 30 ${b} 30 ${b} 108`} fill="none" stroke="#94A3B8" strokeWidth={4} />
+      <Arrow pts={[[b, 104], [b, 118]]} color="#94A3B8" width={4} />
+      <T x={(a + b) / 2} y={36} size={17} weight={800} color={MUTED}>đồ thị cho thấy</T>
+      <sally.SentenceRow y={126} tones={{ 1: 'orange', 2: 'gray', 10: 'orange' }} />
+      <Box x={778} y={122} w={104} h={42} t="Sally" tone="gray" size={18} strong />
       <sally.Look from={10} to={1} y={160} h={84} w={3} tone="orange" below />
       <T x={(sally.tokenX(1) + sally.tokenX(10)) / 2} y={250} size={16} weight={800} color={TONES.orange.text}>đồ thị bỏ qua việc tìm chữ đứng sau "Aunt" lần trước</T>
       <Note y={290}>I always loved visiting Aunt Sally. Whenever I was feeling sad, Aunt</Note>
@@ -355,13 +355,13 @@ const RoutesFig = () => (
     <Note x={246} y={62}>Thủ phủ của bang có thành phố Dallas là</Note>
     {([['hai bước', 104], ['đường tắt', 188]] as const).map(([t, y], i) => (
       <g key={t}>
-        <T x={36} y={y + 30} anchor="start" size={17} weight={800} color={i ? MUTED : DEEP_BLUE}>{t}</T>
+        <T x={36} y={y + 30} anchor="start" size={17} weight={800} color={i ? MUTED : undefined}>{t}</T>
         <Box x={170} y={y} w={150} h={48} t="Dallas" size={18} />
         {i ? <Arrow pts={[[326, y + 24], [702, y + 24]]} width={3} dash="7 6" /> : (
           <>
-            <Arrow pts={[[326, y + 24], [432, y + 24]]} color={DEEP_BLUE} width={3.4} />
-            <Box x={440} y={y} w={150} h={48} t="Texas" tone="blue" size={18} />
-            <Arrow pts={[[596, y + 24], [702, y + 24]]} color={DEEP_BLUE} width={3.4} />
+            <Arrow pts={[[326, y + 24], [432, y + 24]]} width={3.4} />
+            <Box x={440} y={y} w={150} h={48} t="Texas" tone="gray" size={18} />
+            <Arrow pts={[[596, y + 24], [702, y + 24]]} width={3.4} />
           </>
         )}
         <Box x={710} y={y} w={150} h={48} t="Austin" size={18} />
@@ -374,11 +374,11 @@ const DallasFig = () => (
   <Fig h={344} label="Dallas bật Texas, capital bật nói tên thủ phủ, hai nhóm cùng đẩy nói Austin. Có thêm đường tắt từ Dallas">
     <Graph
       nodes={{
-        capital: { x: 130, y: 258, w: 140, t: 'capital' }, state: { x: 330, y: 258, w: 140, t: 'state' }, dallas: { x: 560, y: 258, w: 140, t: 'Dallas', tone: 'blue' },
-        say: { x: 210, y: 166, w: 200, t: 'nói tên thủ phủ', tone: 'sky' }, texas: { x: 560, y: 166, w: 140, t: 'Texas', tone: 'blue', strong: true },
-        austin: { x: 545, y: 78, w: 170, t: 'nói "Austin"', tone: 'blue' }, out: { x: 560, y: 4, w: 140, h: 40, t: 'Austin', tone: 'blue', strong: true },
+        capital: { x: 130, y: 258, w: 140, t: 'capital' }, state: { x: 330, y: 258, w: 140, t: 'state' }, dallas: { x: 560, y: 258, w: 140, t: 'Dallas' },
+        say: { x: 210, y: 166, w: 200, t: 'nói tên thủ phủ', tone: 'blue', strong: true }, texas: { x: 560, y: 166, w: 140, t: 'Texas', tone: 'blue', strong: true },
+        austin: { x: 545, y: 78, w: 170, t: 'nói "Austin"', tone: 'gray' }, out: { x: 560, y: 4, w: 140, h: 40, t: 'Austin', tone: 'gray' },
       }}
-      links={[{ from: 'capital', to: 'say', tone: 'sky' }, { from: 'state', to: 'say', tone: 'sky' }, { from: 'state', to: 'texas' }, { from: 'dallas', to: 'texas', tone: 'blue' }, { from: 'texas', to: 'austin', tone: 'blue' }, { from: 'say', to: 'austin', tone: 'sky', via: [[310, 100]] }, { from: 'austin', to: 'out', tone: 'blue' }, { from: 'dallas', to: 'austin', dash: '7 6', via: [[766, 280], [766, 100]] }]}
+      links={[{ from: 'capital', to: 'say' }, { from: 'state', to: 'say' }, { from: 'state', to: 'texas' }, { from: 'dallas', to: 'texas' }, { from: 'texas', to: 'austin', tone: 'blue' }, { from: 'say', to: 'austin', tone: 'blue', via: [[310, 100]] }, { from: 'austin', to: 'out' }, { from: 'dallas', to: 'austin', dash: '7 6', via: [[766, 280], [766, 100]] }]}
     />
     <T x={778} y={196} anchor="start" size={16} color={MUTED}>đường tắt</T>
     <Note y={332}>Đồ thị đã rút gọn nhiều, vẽ lại từ Lindsey và cộng sự, 2025</Note>
@@ -390,10 +390,10 @@ const InhibitFig = () => (
     <Graph
       nodes={{
         capital: { x: 10, y: 206, w: 130, h: 52, t: 'capital', sub: '100%' }, state: { x: 170, y: 206, w: 130, h: 52, t: 'state', sub: '99%' }, dallas: { x: 350, y: 206, w: 140, h: 52, t: 'Dallas', sub: 'đẩy xuống −2 lần', tone: 'red' },
-        say: { x: 70, y: 108, w: 180, h: 52, t: 'nói tên thủ phủ', sub: '88%', tone: 'sky' }, texas: { x: 350, y: 108, w: 140, h: 52, t: 'Texas', sub: '0%', dash: true, op: 0.55 },
+        say: { x: 70, y: 108, w: 180, h: 52, t: 'nói tên thủ phủ', sub: '88%', tone: 'gray' }, texas: { x: 350, y: 108, w: 140, h: 52, t: 'Texas', sub: '0%', dash: true, op: 0.55 },
         austin: { x: 335, y: 10, w: 170, h: 52, t: 'nói "Austin"', sub: '0%', dash: true, op: 0.55 },
       }}
-      links={[{ from: 'capital', to: 'say', tone: 'sky' }, { from: 'state', to: 'say', tone: 'sky' }, { from: 'dallas', to: 'texas', op: 0.4 }, { from: 'texas', to: 'austin', op: 0.4 }]}
+      links={[{ from: 'capital', to: 'say' }, { from: 'state', to: 'say' }, { from: 'dallas', to: 'texas', op: 0.4 }, { from: 'texas', to: 'austin', op: 0.4 }]}
     />
     <T x={720} y={64} size={16} color={MUTED}>từ tiếp theo</T>
     <Bars x={550} y={84} labelW={120} w={170} h={30} gap={12} full={0.4} best={[0, 1]} tone="gray" bestTone="blue" fmt={(v) => `${Math.round(v * 100)}%`} items={[['Albany', 0.34], ['Sacramento', 0.33], ['Springfield', 0.03]]} />
@@ -406,10 +406,10 @@ const SwapFig = () => (
     <Graph
       nodes={{
         capital: { x: 60, y: 208, w: 150, h: 52, t: 'capital' }, dallas: { x: 310, y: 208, w: 150, h: 52, t: 'Dallas' }, oakland: { x: 570, y: 208, w: 260, h: 52, t: 'lấy từ câu về Oakland', dash: true, tone: 'green' },
-        say: { x: 40, y: 108, w: 190, h: 52, t: 'nói tên thủ phủ', sub: '91%', tone: 'sky' }, texas: { x: 310, y: 108, w: 150, h: 52, t: 'Texas', sub: 'đẩy xuống −2 lần', tone: 'red', dash: true }, cal: { x: 610, y: 108, w: 180, h: 52, t: 'California', sub: 'đưa vào +2 lần', tone: 'green' },
+        say: { x: 40, y: 108, w: 190, h: 52, t: 'nói tên thủ phủ', sub: '91%', tone: 'gray' }, texas: { x: 310, y: 108, w: 150, h: 52, t: 'Texas', sub: 'đẩy xuống −2 lần', tone: 'red', dash: true }, cal: { x: 610, y: 108, w: 180, h: 52, t: 'California', sub: 'đưa vào +2 lần', tone: 'green' },
         out: { x: 295, y: 8, w: 180, h: 54, t: 'Sacramento', sub: '97%', tone: 'blue', strong: true },
       }}
-      links={[{ from: 'capital', to: 'say', tone: 'sky' }, { from: 'dallas', to: 'texas' }, { from: 'oakland', to: 'cal', tone: 'green' }, { from: 'say', to: 'out', tone: 'sky', via: [[135, 35]] }, { from: 'cal', to: 'out', tone: 'green', via: [[700, 35]] }]}
+      links={[{ from: 'capital', to: 'say' }, { from: 'dallas', to: 'texas' }, { from: 'oakland', to: 'cal', tone: 'green' }, { from: 'say', to: 'out', via: [[135, 35]] }, { from: 'cal', to: 'out', tone: 'green', via: [[700, 35]] }]}
     />
     <Note y={294}>Sacramento là thủ phủ bang California</Note>
   </Fig>
@@ -494,8 +494,8 @@ export const TWO_STEP_SLIDES = {
 
 const PoemFig = () => (
   <Fig h={250} label="He saw a carrot and had to grab it, His hunger was like a starving rabbit. Chọn vần ở cuối dòng, hay ngay từ đầu dòng">
-    <T x={450} y={28} size={20} weight={600}>He saw a carrot and had to <tspan fontWeight={800} fill={DEEP_BLUE}>grab it</tspan>,</T>
-    <T x={450} y={60} size={20} weight={600}>His hunger was like a starving <tspan fontWeight={800} fill={DEEP_BLUE}>rabbit</tspan></T>
+    <T x={450} y={28} size={20} weight={600}>He saw a carrot and had to <tspan fontWeight={800}>grab it</tspan>,</T>
+    <T x={450} y={60} size={20} weight={600}>His hunger was like a starving <tspan fontWeight={800}>rabbit</tspan></T>
     <Note y={90}>Cậu thấy củ cà rốt và phải chộp lấy. Cơn đói của cậu như một con thỏ đói lả</Note>
     {([['chọn ở cuối dòng', 730, 142], ['chọn trước khi viết dòng hai', 300, 196]] as const).map(([t, x, y]) => (
       <g key={t}>
@@ -516,14 +516,14 @@ const PlanFig = () => {
     <Fig h={344} label="Ở dấu xuống dòng, feature vần với it bật rabbit và habit. Rabbit đẩy feature nói rabbit ở token cuối">
       <Graph
         nodes={{
-          rhyme: { x: nl - 100, y: 196, w: 200, t: 'vần với "it"', tone: 'sky' },
+          rhyme: { x: nl - 100, y: 196, w: 200, t: 'vần với "it"', tone: 'gray' },
           rabbit: { x: nl - 142, y: 110, w: 130, t: 'rabbit', tone: 'blue', strong: true }, habit: { x: nl + 12, y: 110, w: 130, t: 'habit', tone: 'blue' },
-          say: { x: last - 80, y: 24, w: 160, t: 'nói "rabbit"', tone: 'blue' }, out: { x: 770, y: 24, w: 116, t: 'rabbit', tone: 'blue', strong: true },
+          say: { x: last - 80, y: 24, w: 160, t: 'nói "rabbit"', tone: 'gray' }, out: { x: 770, y: 24, w: 116, t: 'rabbit', tone: 'gray' },
         }}
-        links={[{ from: 'rhyme', to: 'rabbit', tone: 'blue' }, { from: 'rhyme', to: 'habit', tone: 'blue' }, { from: 'rabbit', to: 'say', tone: 'blue', via: [[nl - 77, 46]] }, { from: 'say', to: 'out', tone: 'blue', via: [[last + 90, 46]] }]}
+        links={[{ from: 'rhyme', to: 'rabbit' }, { from: 'rhyme', to: 'habit' }, { from: 'rabbit', to: 'say', via: [[nl - 77, 46]] }, { from: 'say', to: 'out', via: [[last + 90, 46]] }]}
       />
-      <plan.SentenceRow y={276} tones={{ 1: 'sky', 3: 'blue', 9: 'blue' }} />
-      <Arrow pts={[[plan.tokenX(1), 272], [plan.tokenX(1), 246]]} color={TONES.sky.stroke} width={3} />
+      <plan.SentenceRow y={276} tones={{ 1: 'gray', 3: 'blue', 9: 'gray' }} />
+      <Arrow pts={[[plan.tokenX(1), 272], [plan.tokenX(1), 246]]} color="#94A3B8" width={3} />
       <Arrow pts={[[last, 272], [last, 74]]} width={2.2} />
       <Note y={336}>↵ là dấu xuống dòng</Note>
     </Fig>
@@ -552,9 +552,9 @@ const RewriteFig = () => (
         <g key={t}>
           <T x={176} y={y + 30} anchor="end" size={16} weight={800} color={TONES[tone].text}>{t}</T>
           <Box x={194} y={y} w={160} h={48} t="His hunger was" size={16} tone="gray" />
-          <Box x={364} y={y} w={170} h={48} t={mid} size={16} tone="sky" />
-          <Box x={544} y={y} w={104} h={48} t={end} size={17} tone="blue" strong />
-          <T x={770} y={y + 31} size={19} weight={800} color={i ? TONES.red.text : DEEP_BLUE}>{c}</T>
+          <Box x={364} y={y} w={170} h={48} t={mid} size={16} tone="blue" />
+          <Box x={544} y={y} w={104} h={48} t={end} size={17} tone="gray" strong />
+          <T x={770} y={y + 31} size={19} weight={800} color={i ? TONES.red.text : MUTED}>{c}</T>
         </g>
       );
     })}
@@ -569,17 +569,17 @@ const SumFig = () => {
     <Fig h={352} label="Đường ước lượng cho tổng khoảng 92, đường chữ số cuối cho tận cùng 5. Trong vùng quanh 92 chỉ có 95 tận cùng 5">
       {([[4, 'sky', 'khoảng 36', 'khoảng 60', 'khoảng 36 + khoảng 60', 'tổng khoảng 92'], [124, 'blue', 'tận cùng 6', 'tận cùng 9', 'tận cùng 6 + tận cùng 9', 'tổng tận cùng 5']] as const).map(([y, tone, a, b, c, d]) => (
         <g key={d}>
-          <Box x={10} y={y} w={130} h={42} t={a} tone={tone} size={16} />
-          <Box x={10} y={y + 52} w={130} h={42} t={b} tone={tone} size={16} />
+          <Box x={10} y={y} w={130} h={42} t={a} tone="plain" size={16} />
+          <Box x={10} y={y + 52} w={130} h={42} t={b} tone="plain" size={16} />
           <Arrow pts={[[146, y + 21], [212, y + 42]]} color={TONES[tone].stroke} width={3} />
           <Arrow pts={[[146, y + 73], [212, y + 52]]} color={TONES[tone].stroke} width={3} />
-          <Box x={220} y={y + 24} w={230} h={46} t={c} tone={tone} size={16} />
+          <Box x={220} y={y + 24} w={230} h={46} t={c} tone="plain" size={16} />
           <Arrow pts={[[456, y + 47], [512, y + 47]]} color={TONES[tone].stroke} width={3} />
           <Box x={520} y={y + 24} w={170} h={46} t={d} tone={tone} size={17} />
           <Arrow pts={[[696, y + 47], [762, y < 50 ? 100 : 124]]} color={TONES[tone].stroke} width={3} />
         </g>
       ))}
-      <Box x={770} y={82} w={116} h={60} t="95" tone="blue" size={24} strong />
+      <Box x={770} y={82} w={116} h={60} t="95" tone="gray" size={24} strong />
       <rect x={px(87)} y={252} width={px(97) - px(87)} height={34} rx={8} fill={TONES.sky.fill} />
       <T x={px(97) + 10} y={262} anchor="start" size={14} weight={600} color={TONES.sky.text}>khoảng 92</T>
       <path d={`M ${px(80)} 286 H ${px(108)}`} stroke="#94A3B8" strokeWidth={2} />
