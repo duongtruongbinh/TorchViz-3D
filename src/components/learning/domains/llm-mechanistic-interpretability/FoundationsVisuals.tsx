@@ -141,6 +141,41 @@ const FeatureFig = () => (
   </Fig>
 );
 
+/** The vector of the last "Oliver" read at three points of layer 0. First two and last of its 768 numbers, measured on GPT-2 small. */
+const TAPS = [[270, 'sau Embedding', ['−0.05', '−0.07', '…', '−0.11']], [490, 'sau Attention', ['−0.10', '0.53', '…', '−0.21']], [710, 'sau MLP', ['−0.05', '1.55', '…', '−0.14']]] as const;
+
+const ActivationFig = () => (
+  <Fig h={366} label="Vector của chữ Oliver đi dọc residual stream. Lấy ra sau Embedding, sau Attention hay sau MLP của lớp 0 đều được 768 số">
+    <rect x={318} y={4} width={344} height={82} rx="16" fill="none" stroke="#CBD5E1" strokeWidth="1.8" strokeDasharray="6 5" />
+    <T x={490} y={42} size={15} weight={800} color={MUTED}>Lớp 0</T>
+    <Box x={4} y={98} w={76} h={40} t="Oliver" />
+    <Arrow pts={[[82, 118], [102, 118]]} width={2} />
+    <Box x={104} y={94} w={104} h={48} t="Embedding" tone="pink" size={14.5} />
+    <Arrow pts={[[210, 118], [790, 118]]} color="#94A3B8" width={6} />
+    <T x={800} y={123} anchor="start" size={15} weight={600} color={MUTED}>11 lớp nữa</T>
+    <T x={732} y={100} size={15} weight={600}>residual stream</T>
+    {([[330, 'Attention', 'green'], [550, 'MLP', 'orange']] as const).map(([x, t, tone]) => (
+      <g key={t}>
+        <Box x={x} y={14} w={100} h={46} t={t} tone={tone} size={14.5} />
+        <Arrow pts={[[x + 22, 113], [x + 22, 64]]} width={2} />
+        <Arrow pts={[[x + 78, 62], [x + 78, 105]]} color={TONES[tone].stroke} width={2.6} />
+        <Plus x={x + 78} y={118} />
+      </g>
+    ))}
+    {TAPS.map(([x, t, v]) => (
+      <g key={t}>
+        <circle cx={x} cy={118} r={6} fill="#475569" />
+        <Down x={x} y1={126} y2={154} width={2} dash="4 4" />
+        <Vec x={x - 38} y={158} v={v} dir="col" pitch={36} />
+        <T x={x} y={332} size={15.5}>{t}</T>
+      </g>
+    ))}
+    <path d="M 760 162 H 772 V 306 H 760" fill="none" stroke={DEEP_BLUE} strokeWidth={2} />
+    <T x={786} y={240} anchor="start" size={18} weight={800} color={DEEP_BLUE}>768 số</T>
+    <Note y={360}>Số đo trên GPT-2 small, ở chữ "Oliver" cuối câu của bài trước</Note>
+  </Fig>
+);
+
 // Illustrative 2D activations. The two features are oblique on purpose: a feature is a direction, not one of the coordinates
 const O = [450, 256] as const;
 const U = 74;
@@ -235,7 +270,8 @@ const CONCEPT_SLIDES = {
     ]} />
   )),
   'fc-feature': slide(<><B>Feature</B> là một tính chất của input mà mô hình ghi lại bên trong và con người hiểu được.</>, <FeatureFig />),
-  'fc-direction': slide(<>Khi đọc một từ, mô hình tạo ra một vector gọi là activation. Người ta cho rằng mỗi feature ứng với <B>một hướng</B> trong không gian của các vector này.</>, <DirectionFig />),
+  'fc-activation': slide(<>Activation là những số mô hình tính ra khi đọc câu. Lấy ở điểm nào trên residual stream, mỗi token cũng có một vector <B>768 số</B>.</>, <ActivationFig />),
+  'fc-direction': slide(<>Người ta cho rằng mỗi feature ứng với <B>một hướng</B> trong không gian của các vector activation.</>, <DirectionFig />),
   'fc-measure': slide(<>Muốn biết một từ mang feature nhiều hay ít, ta lấy <B>tích vô hướng</B> của activation với hướng đó.</>, <MeasureFig />),
   'fc-car': slide(<>Nhiều feature nối với nhau để làm một việc thì tạo thành <B>circuit</B>. Trong mô hình ảnh InceptionV1, feature cửa kính và bánh xe ghép thành ô tô.</>, <CarFig />),
   'fc-heads': slide(<>Trong mô hình ngôn ngữ, một nút của circuit thường là <B>cả một attention head</B>. Hai head dưới đây có thể nối với nhau thành một circuit.</>, <TwoHeadsFig />),

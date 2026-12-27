@@ -264,3 +264,6 @@ Commit theo phase trên nhánh `feat/llm-mechanistic-interpretability`. Chỉ pu
   - Rút gọn hai câu dẫn bị dài (4.5 và 4.6). Bỏ 6 `export` không ai dùng. Không có slide thừa, trùng hay thiếu, và tiêu đề trong mục lục khớp với từng bài.
   - Khóa đã đủ 42 bài nên Learning Home tự xếp vào nhóm hoàn thành. Danh sách mong đợi trong test đã cập nhật.
   - Các lab không đổi từ lần chạy lại ở phase 3 đến 5 nên không chạy lại. Nhánh chưa push.
+- 2026-12-28: Người dùng hỏi activation lấy từ đâu và yêu cầu thêm một trang giải thích, có hình residual stream và con số 768. Thêm trang "Activation lấy từ đâu" vào bài 1.2, ngay trước "Feature là một hướng". Khóa giờ có 395 trang.
+  - Các số trong hình đo trên GPT-2 small, ở chữ "Oliver" cuối câu ví dụ, tại ba điểm của lớp 0 (sau Embedding, sau Attention, sau MLP).
+  - Câu dẫn của trang "Feature là một hướng" bỏ phần định nghĩa activation vì trang mới đã nói.
