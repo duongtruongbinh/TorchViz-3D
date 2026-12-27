@@ -39,9 +39,9 @@ const SitesFig = () => {
 
 const MemoryFig = () => (
   <Fig h={262} label="MLP như một bảng tra. Câu Stay with you for a khớp với key nhận khoảng thời gian kết thúc bằng a, nên value while được cộng vào output">
-    <T x={400} y={18} size={16} weight={800} color={DEEP_BLUE}>key</T>
-    <T x={560} y={18} size={16} weight={800} color={DEEP_BLUE}>độ khớp</T>
-    <T x={692} y={18} size={16} weight={800} color={DEEP_BLUE}>value</T>
+    <T x={400} y={18} size={16} color={MUTED}>key</T>
+    <T x={560} y={18} size={16} color={MUTED}>độ khớp</T>
+    <T x={692} y={18} size={16} color={MUTED}>value</T>
     <Box x={6} y={96} w={190} h={54} t="Stay with you for a" size={16} />
     {([['khoảng thời gian', 'kết thúc bằng "a"', 84, '"while"', 1], ['mẫu khác', '', 8, 'từ khác', 0], ['mẫu khác', '', 5, 'từ khác', 0]] as const).map(([k, sub, w, v, on], i) => {
       const y = 34 + i * 70;
@@ -73,7 +73,7 @@ export const FACT_SLIDES = {
       <TableNote>Space Needle là một tòa tháp ở Seattle. Ví dụ của Meng và cộng sự, 2022</TableNote>
     </div>
   )),
-  'fr-tracing': slide(<>Ta cộng <B>nhiễu</B> vào embedding của tên tòa tháp để mô hình trả lời sai, rồi chép lại từng vector sạch xem vector nào đưa "Seattle" trở về. Cách này gọi là <B>causal tracing</B>.</>, <TraceFig />),
+  'fr-tracing': slide(<>Ta cộng nhiễu vào embedding của tên tòa tháp để mô hình trả lời sai, rồi chép lại từng vector sạch xem vector nào đưa "Seattle" trở về. Cách này gọi là <B>causal tracing</B>.</>, <TraceFig />),
   'fr-two-sites': slide(<>Trên 1000 sự kiện, có hai chỗ chép lại thì đáp án trở về nhiều. Đó là <B>token cuối của tên</B> ở các lớp giữa, và <B>token cuối của câu</B> ở các lớp cuối.</>, <SitesFig />),
   'fr-mlp': slide(<>Ở token cuối của tên, chép riêng output của MLP rồi của attention. <B>MLP</B> đưa đáp án về nhiều hơn hẳn.</>, (
     <Fig h={132} label="MLP đưa về 6.6%, attention 1.6%">
@@ -84,7 +84,7 @@ export const FACT_SLIDES = {
   'fr-memory': slide(<>Geva và cộng sự (2020) xem mỗi MLP là một <B>bảng tra</B>. Mỗi key kiểm input có đúng mẫu của nó không, đúng thì value đi kèm được cộng vào output.</>, <MemoryFig />),
   'fr-patterns': slide(<>Nhóm tác giả lấy ngẫu nhiên 160 key và xem những câu làm mỗi key bật mạnh nhất. <B>Key nào cũng có</B> ít nhất một mẫu mà người nhìn ra được.</>, (
     <div>
-      <Table size={16} head={['Lớp', 'Mẫu của key', 'Một câu làm nó bật']} rows={[
+      <Table size={16} hl={1} head={['Lớp', 'Mẫu của key', 'Một câu làm nó bật']} rows={[
         ['1', 'kết thúc bằng "substitutes"', 'In German service, they were used as substitutes'],
         ['6', 'quân sự, kết thúc bằng "base"', 'Aircraft from all four carriers attacked the Australian base'],
         ['13', 'kết thúc bằng một khoảng giờ', 'Weekend tolls are in effect from 7:00 pm Friday until'],
@@ -93,10 +93,10 @@ export const FACT_SLIDES = {
       <TableNote>Mô hình 16 lớp train trên WikiText-103</TableNote>
     </div>
   )),
-  'fr-rome': slide(<>Nếu MLP là bảng tra thì có thể ghi đè một dòng. <B>ROME</B> sửa một MLP để mô hình tin rằng tháp Eiffel ở Rome, và các câu hỏi viết khác đi cũng đổi theo.</>, (
+  'fr-rome': slide(<>Nếu MLP là bảng tra thì có thể ghi đè một dòng. ROME sửa một MLP để mô hình tin rằng tháp Eiffel ở Rome, và các câu hỏi viết khác đi <B>cũng đổi theo</B>.</>, (
     <div>
       <Table size={17} head={['Sau khi sửa GPT-2 XL', 'Tỉ lệ đạt']} rows={[
-        ['Câu vừa sửa cho đáp án mới', <Hot key="a">100%</Hot>],
+        ['Câu vừa sửa cho đáp án mới', '100%'],
         ['Câu viết khác đi cũng cho đáp án mới', <Hot key="b">96.4%</Hot>],
         ['Sự kiện gần giống vẫn đúng như cũ', '75.4%, trước khi sửa là 78.1%'],
       ]} />
@@ -112,7 +112,7 @@ export const FACT_SLIDES = {
       <TableNote>652 sự kiện, GPT-J, sửa bằng ROME. Tỉ lệ là phần khác biệt giữa các lần sửa được giải thích (R²)</TableNote>
     </div>
   )),
-  'fr-other-corruption': slide(<>Zhang và Nanda (2023) thay nhiễu bằng <B>một tên khác</B> rồi đo lại các MLP. Đỉnh ở các lớp giữa thấp đi nhiều.</>, (
+  'fr-other-corruption': slide(<>Zhang và Nanda (2023) thay nhiễu bằng một tên khác rồi đo lại các MLP. Đỉnh ở các lớp giữa <B>thấp đi nhiều</B>.</>, (
     <div>
       <Table size={17} head={['Cách tạo câu hỏng', 'Đỉnh của MLP ở token cuối của tên']} rows={[
         ['Cộng nhiễu vào tên', <Hot key="n" tone="orange">cao hơn 2 đến 5 lần</Hot>],

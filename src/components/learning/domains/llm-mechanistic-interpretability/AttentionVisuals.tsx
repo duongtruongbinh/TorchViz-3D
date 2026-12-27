@@ -2,7 +2,7 @@
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (scripts named in the course plan) or is cited.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Formula, Grid, heat, MUTED, slide, Sources, T, Table, Tokens, TONES, Vec, type ToneName } from '../deep-learning/transformer/kit';
 import { GptMap } from './GptMap';
-import { ILLUSTRATIVE, Look, Mat, Note, SENTENCE, SentenceRow } from './shared';
+import { Hot, ILLUSTRATIVE, Look, Mat, Note, SENTENCE, SentenceRow } from './shared';
 
 const Caption = ({ children }: { children: React.ReactNode }) => <p className="mt-4 text-center text-[#64748B]" style={{ fontSize: '14px' }}>{children}</p>;
 const seq = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -99,9 +99,9 @@ const HeadsFig = () => (
 const IN_CONTEXT_SLIDES = {
   'icl-two-names': slide(<>Câu này có <B>hai cái tên bịa</B>. Chỉ đổi chữ cuối, GPT-2 đã đổi câu trả lời sang đúng tên cần thiết.</>, <TwoNamesFig />),
   'icl-frozen': slide(<>GPT-2 đã train xong từ trước, và <B>không trọng số nào đổi</B> khi nó đọc câu này. Thứ thay đổi chỉ là phần chữ đứng trước.</>, (
-    <Table size={16} hl={2} head={['', 'Lúc train', 'Lúc đọc câu']} rows={[
+    <Table size={16} head={['', 'Lúc train', 'Lúc đọc câu']} rows={[
       ['Học từ đâu', 'Lượng văn bản rất lớn', 'Phần chữ đứng trước'],
-      ['Trọng số', 'Được sửa', 'Giữ nguyên'],
+      ['Trọng số', 'Được sửa', <Hot key="h">Giữ nguyên</Hot>],
       ['Câu sau còn nhớ', 'Có', 'Không'],
     ]} />
   )),
@@ -111,7 +111,7 @@ const IN_CONTEXT_SLIDES = {
         ['Italy:', '645', 'gần 0%'],
         ['France: Paris, Italy:', '1', '17.2%'],
         ['France: Paris, Japan: Tokyo, Italy:', '1', '22.3%'],
-        ['France: Paris, Japan: Tokyo, Egypt: Cairo, Italy:', '1', '28.0%'],
+        ['France: Paris, Japan: Tokyo, Egypt: Cairo, Italy:', '1', <Hot key="h">28.0%</Hot>],
       ]} />
       <Caption>Khi đưa vào mô hình, mỗi cặp nằm trên một dòng riêng</Caption>
     </div>
@@ -249,23 +249,23 @@ const HEAD_SLIDES = {
   'hd-after': slide(<>Head 7.10 không nhìn "Oliver" cũ mà nhìn <B>chữ đứng ngay sau nó</B>. Đó chính là chữ cần đoán.</>, <AfterFig />),
   'hd-sink': slide(<>Phần lớn head lại nhìn một chỗ khó hiểu là <B>chữ đầu câu</B>, dù chữ "My" không giúp gì cho việc đoán tên.</>, <SinkFig />),
   'hd-not-my': slide(<>Đổi chữ đầu câu thành chữ khác, các head vẫn nhìn vào đó. Chúng chọn <B>vị trí đầu</B>, không chọn chữ.</>, (
-    <Table size={16} head={['Chữ đầu câu', 'Head 9.9 nhìn chữ đầu', 'Số head dành hơn nửa chú ý cho chữ đầu']} rows={[
+    <Table size={16} hl={1} head={['Chữ đầu câu', 'Head 9.9 nhìn chữ đầu', 'Số head dành hơn nửa chú ý cho chữ đầu']} rows={[
       ['My', '0.76', '102'], ['His', '0.78', '104'], ['The', '0.77', '103'], ['Red', '0.77', '100'],
     ]} />
   )),
   'hd-softmax': slide(<>Softmax bắt mỗi head chia đủ 1.0, kể cả khi <B>không có gì đáng nhìn</B>. Dồn hết vào token đầu giúp nó không trộn các chữ khác vào.</>, <SoftmaxFig />),
-  'hd-values': slide(<>Vector value ở token đầu lại rất ngắn, nên head nhìn vào đó <B>gần như không ghi gì</B>. Token được nhìn kiểu này gọi là <B>attention sink</B>.</>, <ValueFig />),
-  'hd-one-sentence': slide(<>Trong câu Oliver, head 9.9 đỗ ở token đầu. Ở câu khác nó lại nhìn đúng cái tên, nên cần <B>một bài kiểm tra chung</B> cho mọi head.</>, (
+  'hd-values': slide(<>Vector value ở token đầu lại rất ngắn, nên head nhìn vào đó <B>gần như không ghi gì</B>. Token được nhìn kiểu này gọi là attention sink.</>, <ValueFig />),
+  'hd-one-sentence': slide(<>Trong câu Oliver, head 9.9 đỗ ở token đầu. Ở câu khác nó lại <B>nhìn đúng cái tên</B>, nên cần một bài kiểm tra chung cho mọi head.</>, (
     <Table size={16} head={['Câu', 'Head 9.9 nhìn vào', 'Chú ý']} rows={[
       ['… Then Oliver Window went home. Today Oliver', 'My, chữ đầu câu', '0.76'],
-      ['When John and Mary went to the shops, John gave the bag to', 'Mary, người nhận', '0.81'],
+      ['When John and Mary went to the shops, John gave the bag to', <Hot key="h">Mary, người nhận</Hot>, '0.81'],
     ]} />
   )),
   'hd-sources': slide(<>Các số được đo trên GPT-2 small. Tên gọi attention sink lấy từ nguồn thứ nhất.</>, <Sources items={[
     ['Xiao và cộng sự, 2023', 'Efficient Streaming Language Models with Attention Sinks'],
     ['Olsson và cộng sự, 2022', 'In-context Learning and Induction Heads'],
   ]} />),
-  'hd-four-ways': slide(<>Từ một token, có bốn chỗ đáng để kiểm tra.</>, <FourWaysFig />),
+  'hd-four-ways': slide(<>Từ một token, có <B>bốn chỗ</B> đáng để kiểm tra.</>, <FourWaysFig />),
 };
 
 // ── 2.4 Logit lens ──

@@ -169,13 +169,13 @@ export const IOI_SLIDES = {
   'io-ask': slide(<>Ở câu này GPT-2 đoán <B>"Mary"</B>, và đoán đúng. Cả hai tên đều có trong câu, nên chép bừa một tên thì chưa đủ.</>, <AskFig />),
   'io-steps': slide(<>Ta có thể tự làm bài này bằng <B>ba bước</B>. Wang và cộng sự (2022) gọi bài toán là IOI (Indirect Object Identification), và tìm ra trong GPT-2 small các head làm việc theo ba bước đó.</>, <StepsFig />),
   'io-movers': slide(<>Ta đi ngược từ câu trả lời về. Ba head đẩy tên đúng lên nhiều nhất đều nhìn vào "Mary" rồi chép nó ra, gọi là <B>Name Mover Head</B>.</>, <MoversFig />),
-  'io-steer': slide(<>Để biết ai bảo chúng tránh "John", ta lấy output của bốn head ở lớp 7 và 8 từ câu mà <B>Mary là người đưa</B>, chép sang câu này. Head 9.9 lập tức quay sang nhìn "John".</>, <SteerFig />),
-  'io-inhibit': slide(<>Bốn head này đọc chữ "John" thứ hai và ghi vào token cuối tín hiệu <B>tránh tên này ra</B>. Chúng được gọi là <B>S-Inhibition Head</B>, S là người đưa (subject).</>, <InhibitFig />),
+  'io-steer': slide(<>Để biết ai bảo chúng tránh "John", ta lấy output của bốn head ở lớp 7 và 8 từ câu mà Mary là người đưa, chép sang câu này. Head 9.9 lập tức <B>quay sang nhìn "John"</B>.</>, <SteerFig />),
+  'io-inhibit': slide(<>Bốn head này đọc chữ "John" thứ hai và ghi vào token cuối tín hiệu <B>tránh tên này ra</B>. Chúng được gọi là S-Inhibition Head, S là người đưa (subject).</>, <InhibitFig />),
   'io-duplicate': slide(<>Ở chữ "John" thứ hai, head 3.0 nhìn thẳng về "John" thứ nhất. Induction head 5.5 nhìn chữ <B>đứng sau nó</B>, và nhờ vậy cũng báo được rằng tên đã lặp.</>, <DuplicateFig />),
   'io-move': slide(<>Ghép lại thì tín hiệu phải nằm ở "John" thứ hai trước, rồi sang token cuối <B>quanh lớp 7 và 8</B>. Đo từng lớp thì đúng như vậy.</>, <MoveFig />),
   'io-whole': slide(<>Đây là đường đi chính, từ chữ "John" thứ hai tới câu trả lời. Danh sách đầy đủ có <B>26 head</B>, chưa tới một phần năm của 144 head.</>, <WholeFig />),
-  'io-faithful': slide(<>Giữ 26 head và thay output của mọi head còn lại bằng trung bình thì hiệu logit còn <B>87%</B>. Thước đo này gọi là <B>faithfulness</B>.</>, <FaithFig />),
-  'io-predict': slide(<>Circuit loại tên bị lặp. Vậy nếu nhắc <B>cả hai tên hai lần</B> thì nó phải dễ nhầm. Đúng là GPT-2 nhầm nhiều hơn hẳn.</>, (
+  'io-faithful': slide(<>Giữ 26 head và thay output của mọi head còn lại bằng trung bình thì hiệu logit còn <B>87%</B>. Thước đo này gọi là faithfulness.</>, <FaithFig />),
+  'io-predict': slide(<>Circuit loại tên bị lặp. Vậy nếu nhắc cả hai tên hai lần thì nó phải dễ nhầm. Đúng là GPT-2 <B>nhầm nhiều hơn hẳn</B>.</>, (
     <div>
       <Table size={17} head={['Thêm một câu ở giữa', 'Chọn nhầm người đưa']} rows={[['Không thêm', '0.7%'], ['Nhắc lại John, người đưa', '0.4%'], ['Nhắc lại Mary, người nhận', <Hot key="m" tone="orange">23.4%</Hot>]]} />
       <TableNote>Wang và cộng sự, 2022. Ví dụ khi nhắc lại Mary: "John and Mary went to the store. Mary had a good day. John gave a bottle of milk to"</TableNote>
@@ -195,7 +195,7 @@ const PathFig = () => (
   <Fig h={272} label="Activation patching đổi vector mà mọi khối phía sau nhận từ head 8.6. Path patching chỉ đổi vector mà head 9.9 nhận, các khối khác giữ như cũ">
     {([[0, 'Activation patching', false], [470, 'Path patching', true]] as const).map(([x, t, one]) => (
       <g key={t}>
-        <T x={x + 215} y={20} size={18} weight={800} color={DEEP_BLUE}>{t}</T>
+        <T x={x + 215} y={20} size={18} weight={one ? 800 : 500} color={one ? DEEP_BLUE : MUTED}>{t}</T>
         <Box x={x + 10} y={112} w={130} h={56} t="Head 8.6" tone="orange" size={17} />
         {['Head 9.9', 'Head 10.7', 'MLP 9'].map((n, i) => {
           const on = !one || i === 0;
@@ -221,7 +221,7 @@ const AcdcFig = () => (
   <Fig h={262} label="Đồ thị nhỏ có bảy đường nối. Thử cắt đường từ B tới output, output gần như không đổi nên bỏ. Sau khi thử hết còn ba đường, vào tới A, A tới C, C tới output">
     {([['Ban đầu', 'mọi đường nối', 0], ['Thử cắt B → ra', 'output gần như không đổi, bỏ', 310], ['Khi thử hết', 'còn ba đường nối', 620]] as const).map(([t, sub, x], k) => (
       <g key={t}>
-        <T x={x + 134} y={18} size={17} weight={800} color={DEEP_BLUE}>{t}</T>
+        <T x={x + 134} y={18} size={17} weight={k === 1 ? 800 : 500} color={k === 1 ? DEEP_BLUE : MUTED}>{t}</T>
         {EDGES.map(([a, b]) => {
           const [[x1, y1], [x2, y2]] = [NODES[a], NODES[b]];
           const d = Math.hypot(x2 - x1, y2 - y1);
@@ -314,25 +314,25 @@ const FailFig = () => (
 );
 
 export const DISCOVERY_SLIDES = {
-  'dc-slow': slide(<>Muốn thử từng head thì chạy GPT-2 small 144 lần. Muốn thử từng <B>đường nối</B> giữa hai khối thì phải chạy khoảng 32 000 lần.</>, (
+  'dc-slow': slide(<>Muốn thử từng head thì chạy GPT-2 small 144 lần. Muốn thử từng đường nối giữa hai khối thì phải chạy <B>khoảng 32 000 lần</B>.</>, (
     <div>
       <Table size={17} head={['Thử từng', 'Số lần chạy']} rows={[['Head', '144'], ['Đường nối giữa hai khối', <Hot key="e" tone="orange">khoảng 32 000</Hot>]]} />
       <TableNote>Số đường nối theo Conmy và cộng sự, 2023</TableNote>
     </div>
   )),
-  'dc-path': slide(<>Chép output của một head thì <B>mọi</B> khối phía sau đều đổi theo. <B>Path patching</B> chỉ cho một khối nhận vector mới, nên biết được hai khối có nối thẳng với nhau không.</>, <PathFig />),
+  'dc-path': slide(<>Chép output của một head thì mọi khối phía sau đều đổi theo. <B>Path patching</B> chỉ cho một khối nhận vector mới, nên biết được hai khối có nối thẳng với nhau không.</>, <PathFig />),
   'dc-acdc': slide(<>ACDC đi ngược từ output và <B>thử cắt từng đường nối</B>. Nếu cắt mà output gần như không đổi thì bỏ hẳn, còn đổi nhiều thì giữ lại.</>, <AcdcFig />),
-  'dc-found': slide(<>Đã có một circuit tìm bằng tay, giúp GPT-2 đoán năm kết thúc phải <B>lớn hơn</B> năm bắt đầu. ACDC tìm lại được cả năm loại thành phần của nó.</>, (
+  'dc-found': slide(<>Đã có một circuit tìm bằng tay, giúp GPT-2 đoán năm kết thúc phải lớn hơn năm bắt đầu. ACDC <B>tìm lại được</B> cả năm loại thành phần của nó.</>, (
     <div>
       <Table size={17} head={['Mục', 'Kết quả']} rows={[
         ['Câu thử', '"The war lasted from 1517 to 15", đáp án đúng là từ 18 trở lên'],
-        ['Giữ lại', <><Hot key="k">68</Hot> trong khoảng 32 000 đường nối, tất cả đều đã có trong kết quả tìm tay</>],
+        ['Giữ lại', <>68 trong khoảng 32 000 đường nối, <Hot>tất cả đều đã có trong kết quả tìm tay</Hot></>],
         ['Dễ bỏ sót', 'Các head trừ điểm, giống head 10.7'],
       ]} />
       <TableNote>Conmy và cộng sự, 2023</TableNote>
     </div>
   )),
-  'dc-gradient': slide(<>ACDC vẫn phải chạy lại mô hình cho mỗi lần cắt. <B>Attribution patching</B> dùng <B>gradient</B> tại câu hỏng để đoán hiệu logit sẽ đổi bao nhiêu, không cần chạy lại.</>, <TangentFig />),
+  'dc-gradient': slide(<>ACDC vẫn phải chạy lại mô hình cho mỗi lần cắt. <B>Attribution patching</B> dùng gradient tại câu hỏng để đoán hiệu logit sẽ đổi bao nhiêu, không cần chạy lại.</>, <TangentFig />),
   'dc-estimate': slide(<>Gradient cho biết mỗi số trong vector nhích lên thì hiệu logit đổi bao nhiêu. Nhân nó với <B>phần chênh giữa hai câu</B> rồi cộng lại là ra ước lượng.</>, (
     <div className="space-y-5">
       <Formula tex="\text{ước lượng} = (\text{vector sạch} - \text{vector hỏng}) \cdot \text{gradient}" />
@@ -340,13 +340,13 @@ export const DISCOVERY_SLIDES = {
     </div>
   )),
   'dc-agree': slide(<>Ta chép output từng head trong bài IOI, đo thật rồi so với ước lượng. Hai cách gần như <B>trùng nhau</B>, mà ước lượng nhanh hơn nhiều.</>, <AgreeFig />),
-  'dc-fail': slide(<>Giờ ta chép <B>cả vector</B> ở chữ "John" thứ hai. Đo thật thì câu trả lời trở về hẳn, còn ước lượng nói gần như không có gì. Thay đổi quá lớn thì đường thẳng không theo kịp đường cong.</>, <FailFig />),
-  'dc-choose': slide(<>Syed và cộng sự (2023) chấm hai cách theo circuit tìm bằng tay. Ước lượng nhỉnh hơn ở hai bài, gần bằng ở bài thứ ba, nên hợp để <B>quét nhanh trước</B> khi đo thật.</>, (
+  'dc-fail': slide(<>Giờ ta chép cả vector ở chữ "John" thứ hai. Đo thật thì câu trả lời trở về hẳn, còn ước lượng nói <B>gần như không có gì</B>. Thay đổi quá lớn thì đường thẳng không theo kịp đường cong.</>, <FailFig />),
+  'dc-choose': slide(<>Syed và cộng sự (2023) chấm hai cách theo circuit tìm bằng tay. Ước lượng <B>nhỉnh hơn ở hai bài</B>, gần bằng ở bài thứ ba, nên hợp để quét nhanh trước khi đo thật.</>, (
     <div>
       <Table size={16} head={['Bài toán', 'Ước lượng bằng gradient', 'ACDC']} rows={[
         ['IOI', <Hot key="i">0.904</Hot>, '0.868'],
         ['Năm lớn hơn', <Hot key="g">0.896</Hot>, '0.849'],
-        ['Docstring, viết chú thích hàm Python', '0.976', <Hot key="d">0.982</Hot>],
+        ['Docstring, viết chú thích hàm Python', '0.976', '0.982'],
       ]} />
       <TableNote>Điểm AUC. 1 là xếp đúng mọi đường nối lên trước, 0.5 là xếp bừa. ACDC dùng thước đo KL</TableNote>
     </div>

@@ -1,7 +1,7 @@
 // Chapter 3: how heads compose, the induction circuit, the evidence for it.
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small or on the models trained in lab 3.5, or is cited.
 import { Arrow, B, Bars, Box, Compare, DARK_INK, DEEP_BLUE, Down, Fig, Formula, Grid, heat, MUTED, slide, Sources, T, Table, TONES, Vec, type ToneName } from '../deep-learning/transformer/kit';
-import { ILLUSTRATIVE, Look, Mat, Note, SentenceRow, tokenX } from './shared';
+import { Hot, ILLUSTRATIVE, Look, Mat, Note, SentenceRow, tokenX } from './shared';
 
 // ── 3.1 Các head ghép với nhau ──
 
@@ -97,8 +97,8 @@ const COMPOSITION_SLIDES = {
   )),
   'hc-limits': slide(<>Con số này chưa cho biết hai head <B>nói với nhau điều gì</B>. Head 4.7 đạt gần bằng 4.11, dù nó không phải head nhìn từ đứng trước.</>, (
     <Table size={16} head={['Head', 'Độ ghép với cửa K của 7.10', 'Chú ý cho từ đứng trước', 'Ghi chú khớp đúng từ đứng trước']} rows={[
-      ['4.11', '0.090', '0.99', '96% số token'],
-      ['4.7', '0.086', '0.16', '13% số token'],
+      ['4.11', '0.090', '0.99', <Hot key="a">96% số token</Hot>],
+      ['4.7', '0.086', '0.16', <Hot key="b" tone="orange">13% số token</Hot>],
     ]} />
   )),
   'hc-sources': slide(<>Ba kiểu ghép và cách đo lấy từ nguồn thứ nhất.</>, <Sources items={[
@@ -269,14 +269,14 @@ export const HeadsNetFig = () => (
 
 const CIRCUIT_SLIDES = {
   'ic-two-places': slide(<>Head 7.10 ở "Oliver" cuối cần chép "Window". Nhưng ở vị trí của "Window" lúc đầu <B>chỉ có chữ "Window"</B>, không có gì nhắc tới "Oliver".</>, <TwoPlacesFig />),
-  'ic-slots': slide(<>Ta tưởng tượng mỗi vector có hai ngăn, <B>"từ này"</B> và <B>"từ trước"</B>. Lúc đầu ngăn thứ hai còn trống ở mọi vị trí.</>, <SlotsFig />),
+  'ic-slots': slide(<>Ta tưởng tượng mỗi vector có hai ngăn, "từ này" và "từ trước". Lúc đầu ngăn thứ hai <B>còn trống</B> ở mọi vị trí.</>, <SlotsFig />),
   'ic-step1': slide(<>Bước 1. Ở mỗi token, head 4.11 nhìn từ đứng trước rồi <B>ghi chữ đó vào ngăn "từ trước"</B>. Giờ "Window" mang ghi chú "từ trước là Oliver".</>, <Step1Fig />),
-  'ic-step2': slide(<>Bước 2. Ở "Oliver" cuối, head 7.10 lấy query từ ngăn "từ này" và so với ngăn <B>"từ trước"</B> của các token. Chỉ hàng "Window" khớp.</>, <Step2Fig />),
+  'ic-step2': slide(<>Bước 2. Ở "Oliver" cuối, head 7.10 lấy query từ ngăn "từ này" và so với ngăn "từ trước" của các token. Chỉ <B>hàng "Window"</B> khớp.</>, <Step2Fig />),
   'ic-step3': slide(<>Bước 3. Head 7.10 lấy ngăn <B>"từ này"</B> của các hàng theo mức chú ý đó. Kết quả gần như chỉ còn "Window".</>, <Step3Fig />),
-  'ic-name': slide(<>Các bước này gộp lại là <B>induction circuit</B>, còn head tìm và chép như 7.10 gọi là <B>induction head</B>. Nó đúng với mọi cặp chữ, kể cả tên bịa.</>, <PatternFig />),
+  'ic-name': slide(<>Các bước này gộp lại là induction circuit, còn head tìm và chép như 7.10 gọi là <B>induction head</B>. Nó đúng với mọi cặp chữ, kể cả tên bịa.</>, <PatternFig />),
   'ic-note': slide(<>GPT-2 không có ngăn riêng, ghi chú chỉ là một hướng trong 768 số. Ta hỏi head 7.10 <B>token nào khớp nhất</B> với ghi chú đó, trong cả 50 257 token.</>, (
     <div>
-    <Table size={16} head={['Head 4.11 ghi khi từ đứng trước là', 'Ba token khớp nhất với ghi chú']} rows={[
+    <Table size={16} hl={1} head={['Head 4.11 ghi khi từ đứng trước là', 'Ba token khớp nhất với ghi chú']} rows={[
       ['Oliver', 'Oliver, Orion, enchanted'],
       ['seven', 'seven, seven, Seven'],
       ['Emma', 'Helen, Emil, Ezekiel'],
@@ -324,9 +324,9 @@ const MeasureFig = () => (
 const TogetherFig = () => (
   <Fig h={232} label="Trước 2.5 tỉ token khoảng chênh dưới 0.15 nat. Từ 2.5 đến 5 tỉ token induction head hình thành. Sau đó khoảng chênh giữ ở khoảng 0.4 nat">
     <rect x={250} y={14} width={190} height={160} fill={TONES.green.fill} />
-    <T x={345} y={86} size={16} color={TONES.green.text}>induction head</T>
-    <T x={345} y={107} size={16} color={TONES.green.text}>hình thành</T>
-    {([[135, 'dưới 0.15'], [660, 'khoảng 0.4']] as const).map(([x, t]) => <g key={t}><T x={x} y={90} size={26} weight={800} color={DEEP_BLUE}>{t}</T><T x={x} y={116} weight={600} color={MUTED}>{x < 200 ? 'nat' : 'nat, giữ nguyên tới cuối'}</T></g>)}
+    <T x={345} y={86} size={18} weight={800} color={TONES.green.text}>induction head</T>
+    <T x={345} y={107} size={18} weight={800} color={TONES.green.text}>hình thành</T>
+    {([[135, 'dưới 0.15'], [660, 'khoảng 0.4']] as const).map(([x, t]) => <g key={t}><T x={x} y={90} size={24} weight={600}>{t}</T><T x={x} y={116} weight={600} color={MUTED}>{x < 200 ? 'nat' : 'nat, giữ nguyên tới cuối'}</T></g>)}
     <Arrow pts={[[24, 176], [884, 176]]} color="#64748B" />
     {([[250, '2.5 tỉ'], [440, '5 tỉ']] as const).map(([x, t]) => <T key={t} x={x} y={200} size={16}>{t}</T>)}
     <T x={884} y={200} anchor="end" weight={600} color={MUTED}>số token đã train</T>
@@ -351,7 +351,6 @@ const SmearedFig = () => {
   );
 };
 
-const Strong = ({ children }: { children: React.ReactNode }) => <span style={{ color: DEEP_BLUE, fontWeight: 700 }}>{children}</span>;
 
 const EVIDENCE_SLIDES = {
   'ie-claim': slide(<>Lặp lại một cái tên là việc nhỏ. Olsson và cộng sự (2022) đưa ra giả thuyết lớn hơn, rằng induction head làm <B>phần lớn in-context learning</B>.</>, <ClaimFig />),
@@ -359,16 +358,16 @@ const EVIDENCE_SLIDES = {
   'ie-together': slide(<>Trong lúc train, khoảng chênh này tăng vọt trong một đoạn ngắn. Induction head cũng <B>hình thành đúng trong đoạn đó</B>.</>, <TogetherFig />),
   'ie-one-layer': slide(<>Mô hình một lớp <B>không có đoạn tăng vọt này</B>. Induction head cần đọc ghi chú của một head ở lớp trước, mà mô hình này không có lớp trước.</>, (
     <Compare cols={[
-      { t: 'Mô hình 1 lớp', tone: 'gray', rows: [['Induction head', 'Không hình thành'], ['In-context learning', 'Gần như không tăng']] },
-      { t: 'Mô hình từ 2 lớp', tone: 'blue', rows: [['Induction head', 'Hình thành trong một đoạn ngắn'], ['In-context learning', 'Tăng vọt trong đúng đoạn đó']] },
+      { t: 'Mô hình 1 lớp', tone: 'blue', rows: [['Induction head', 'Không hình thành'], ['In-context learning', 'Gần như không tăng']] },
+      { t: 'Mô hình từ 2 lớp', tone: 'gray', rows: [['Induction head', 'Hình thành trong một đoạn ngắn'], ['In-context learning', 'Tăng vọt trong đúng đoạn đó']] },
     ]} />
   )),
   'ie-smeared': slide(<>Xuất hiện cùng lúc chưa chắc là nguyên nhân. Nên họ <B>trộn sẵn key của token trước</B> vào mỗi token, và mô hình một lớp cũng học được in-context learning.</>, <SmearedFig />),
   'ie-strength': slide(<>Ở mô hình nhỏ, họ còn tắt được induction head để kiểm. Với mô hình lớn thì <B>chưa làm được</B>, nên bằng chứng yếu hơn.</>, (
     <div>
       <Table size={16} head={['Induction head tạo ra', 'Mô hình nhỏ chỉ có attention', 'Mô hình nhỏ có MLP', 'Mô hình lớn']} rows={[
-        ['Một phần in-context learning', <Strong key="a">Mạnh, có can thiệp</Strong>, <Strong key="b">Mạnh, có can thiệp</Strong>, 'Trung bình, chỉ quan sát'],
-        ['Phần lớn in-context learning', <Strong key="c">Mạnh, có can thiệp</Strong>, 'Trung bình, có can thiệp', 'Trung bình, chỉ quan sát'],
+        ['Một phần in-context learning', 'Mạnh, có can thiệp', 'Mạnh, có can thiệp', <Hot key="a" tone="orange">Trung bình, chỉ quan sát</Hot>],
+        ['Phần lớn in-context learning', 'Mạnh, có can thiệp', 'Trung bình, có can thiệp', <Hot key="b" tone="orange">Trung bình, chỉ quan sát</Hot>],
       ]} />
       <p className="mt-4 text-center text-[#64748B]" style={{ fontSize: '14px' }}>Mức độ chắc chắn do chính các tác giả tự đánh giá</p>
     </div>
@@ -376,8 +375,8 @@ const EVIDENCE_SLIDES = {
   'ie-abstract': slide(<>Một số induction head của mô hình lớn làm được <B>việc trừu tượng hơn</B>. Chúng tìm thứ giống A rồi trả lời bằng thứ giống B.</>, (
     <Table size={16} head={['Head', 'Điểm chép', 'Điểm nhìn đúng chỗ', 'Làm được']} rows={[
       ['Chép nguyên văn', '0.89', '0.75', 'Lặp lại đoạn văn đã có'],
-      ['Dịch', '0.20', '0.85', 'Nhìn đúng từ tương ứng ở bản tiếng Anh, Pháp hoặc Đức'],
-      ['Khớp mẫu', '0.69', '0.94', 'Gán đúng nhãn theo quy tắc trong prompt'],
+      [<Hot key="a">Dịch</Hot>, '0.20', '0.85', 'Nhìn đúng từ tương ứng ở bản tiếng Anh, Pháp hoặc Đức'],
+      [<Hot key="b">Khớp mẫu</Hot>, '0.69', '0.94', 'Gán đúng nhãn theo quy tắc trong prompt'],
     ]} />
   )),
   'ie-sources': slide(<>Bằng chứng mạnh với mô hình nhỏ, còn gián tiếp với mô hình lớn. Lab 3.5 làm lại phần mô hình một lớp và hai lớp.</>, <Sources items={[

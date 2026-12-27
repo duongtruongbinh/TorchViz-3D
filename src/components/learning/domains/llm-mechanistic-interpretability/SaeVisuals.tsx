@@ -153,14 +153,14 @@ export const SAE_SLIDES = {
   )),
   'sa-name': slide(<>Encoder rồi Decoder ghép lại thành <B>Sparse Autoencoder</B>, viết tắt SAE. Bộ dùng trong khóa này có 24 576 hướng, và mỗi lần chỉ vài chục hướng bật.</>, <SaeFig />),
   'sa-error': slide(<>Một trang web tả bãi biển là "biển" cộng "mã HTML", tức (0, −1). SAE dựng lại thành (−0.5, −0.5), phần lệch gọi là <B>error term</B>.</>, <ErrorFig />),
-  'sa-train': slide(<>SAE tự tìm các hướng bằng cách giảm hai thứ cùng lúc, là phần lệch và <B>tổng độ mạnh</B> của các latent. Hệ số λ quyết định bên nào quan trọng hơn.</>, (
+  'sa-train': slide(<>SAE tự tìm các hướng bằng cách giảm hai thứ cùng lúc, là phần lệch và tổng độ mạnh của các latent. <B>Hệ số λ</B> quyết định bên nào quan trọng hơn.</>, (
     <div className="space-y-6">
       <Formula tex="L = \lVert x - \hat{x} \rVert^2 + \lambda \sum_i a_i" />
       <Table size={17} head={['λ', 'Điều xảy ra']} rows={[['bằng 0', 'dựng lại tốt, nhưng rất nhiều latent bật và khó đọc'], ['quá lớn', 'rất ít latent bật, dựng lại kém']]} />
     </div>
   )),
   'sa-window': slide(<>Đưa chữ "Window" đầu tiên qua SAE thì chỉ <B>59</B> trong 24 576 latent bật. Hai latent mạnh nhất cho thấy cả nghĩa cửa sổ lẫn nghĩa họ tên.</>, <WindowFig />),
-  'sa-readable': slide(<>Bricken và cộng sự (2023) chấm mức dễ hiểu của feature SAE và của neuron, trên một mô hình một lớp. Neuron ở giữa bảng được <B>0 điểm</B>, feature được 12.</>, (
+  'sa-readable': slide(<>Bricken và cộng sự (2023) chấm mức dễ hiểu của feature SAE và của neuron, trên một mô hình một lớp. Neuron ở giữa bảng được 0 điểm, <B>feature được 12</B>.</>, (
     <Fig h={156} label="Điểm giữa bảng của neuron là 0, của feature SAE là 12, tối đa 14">
       <Bars x={110} y={8} labelW={170} w={470} h={34} gap={12} full={14} best={1} tone="gray" bestTone="blue" fmt={(v) => String(v)} items={[['Neuron', 0], ['Feature của SAE', 12]]} />
       <Note y={120}>Trung vị, tối đa 14 điểm, 162 feature và neuron. Người chấm là một tác giả,</Note>
@@ -204,7 +204,7 @@ const TradeFig = () => {
       {pts.map(([a, b]) => (
         <g key={a}>
           <circle cx={px(a)} cy={py(b)} r={6} fill={DEEP_BLUE} />
-          <T x={px(a) + 12} y={py(b) + (b < 70 ? 6 : 24)} anchor="start" size={16} weight={800} color={DEEP_BLUE}>{`${b.toFixed(1)}%`}</T>
+          <T x={px(a) + 12} y={py(b) + (b < 70 ? 6 : 24)} anchor="start" size={16} weight={b < 70 ? 800 : 500} color={b < 70 ? DEEP_BLUE : MUTED}>{`${b.toFixed(1)}%`}</T>
         </g>
       ))}
       <Note y={282}>SAE thường (ReLU và phạt) cho Gemma-7B, số của Rajamanoharan và cộng sự, 2024a. 0% là xóa hẳn chỗ đó</Note>
@@ -268,9 +268,9 @@ export const SAE_CHECK_SLIDES = {
     <div>
       <Table size={16} head={['Tên', 'GPT-2', 'Qua SAE', 'Lệch ngẫu nhiên, 5 lần']} rows={[
         ['Oliver Window', '48.5%', <Hot key="a" tone="orange">0.4%</Hot>, '6% đến 56%'],
-        ['Emma Lake', '41.9%', <Hot key="b" tone="orange">9.1%</Hot>, '9% đến 31%'],
-        ['David Bridge', '67.4%', <Hot key="c" tone="orange">26.2%</Hot>, '24% đến 70%'],
-        ['Sarah Cloud', '66.8%', <Hot key="d" tone="orange">8.3%</Hot>, '31% đến 59%'],
+        ['Emma Lake', '41.9%', '9.1%', '9% đến 31%'],
+        ['David Bridge', '67.4%', '26.2%', '24% đến 70%'],
+        ['Sarah Cloud', '66.8%', '8.3%', '31% đến 59%'],
       ]} />
       <TableNote>Cột cuối là đối chứng, cộng một độ lệch dài đúng bằng của SAE nhưng theo hướng ngẫu nhiên</TableNote>
     </div>
@@ -282,10 +282,10 @@ export const SAE_CHECK_SLIDES = {
   'se-rescale': slide(<>Sửa độ mạnh cho đúng là chưa đủ. Trên câu thử này, chỉnh lại độ mạnh <B>không đưa</B> xác suất của "priority" về như cũ.</>, (
     <div>
       <Table size={17} head={['Vector dùng ở lớp 7', 'Xác suất "priority"']} rows={[
-        ['GPT-2 gốc', <Hot key="g">53.0%</Hot>],
+        ['GPT-2 gốc', '53.0%'],
         ['Bản SAE dựng lại', '39.8%'],
-        ['Dựng lại, kéo dài cho bằng vector gốc', '44.3%'],
-        ['Dựng lại, chỉnh từng latent cho khớp nhất', '35.0%'],
+        ['Dựng lại, kéo dài cho bằng vector gốc', <Hot key="a" tone="orange">44.3%</Hot>],
+        ['Dựng lại, chỉnh từng latent cho khớp nhất', <Hot key="b" tone="orange">35.0%</Hot>],
       ]} />
       <TableNote>Chỉ một câu, "Mitigating the risk of extinction from AI should be a global". Rajamanoharan và cộng sự (2024a) thử trên một mô hình một lớp và cũng thấy phần lớn lợi ích có vẻ đến từ hướng tốt hơn</TableNote>
     </div>
@@ -296,8 +296,8 @@ export const SAE_CHECK_SLIDES = {
         ['The global economy is slowing down', 'kinh tế toàn cầu', <Hot key="a">53.9</Hot>],
         ['declare it as a global variable', 'biến toàn cục', <Hot key="b">50.3</Hot>],
         ['the global minimum of the function', 'cực tiểu toàn cục', <Hot key="c">52.5</Hot>],
-        ['Climate change is getting worse', 'biến đổi khí hậu', <Hot key="d" tone="orange">0</Hot>],
-        ['people all over the world', 'khắp thế giới', <Hot key="e" tone="orange">0</Hot>],
+        ['Climate change is getting worse', 'biến đổi khí hậu', '0'],
+        ['people all over the world', 'khắp thế giới', '0'],
       ]} />
       <TableNote>Tên lấy từ Neuronpedia, do gpt-3.5-turbo viết</TableNote>
     </div>
@@ -309,7 +309,7 @@ export const SAE_CHECK_SLIDES = {
       <Note y={126}>Templeton và cộng sự, 2024. Gao và cộng sự, 2024</Note>
     </Fig>
   )),
-  'se-bench': slide(<>SAEBench chấm hơn 200 SAE bằng tám thước đo. Loại Matryoshka <B>kém hơn một chút</B> ở thước đo quen dùng, nhưng tách các khái niệm khỏi nhau tốt hơn hẳn.</>, (
+  'se-bench': slide(<>SAEBench chấm hơn 200 SAE bằng tám thước đo. Loại Matryoshka kém hơn một chút ở thước đo quen dùng, nhưng tách các khái niệm khỏi nhau <B>tốt hơn hẳn</B>.</>, (
     <div>
       <Table size={17} head={['Thước đo', 'SAE Matryoshka']} rows={[['Độ thưa và phần khả năng giữ lại', 'kém hơn một chút'], ['Tách hai khái niệm khỏi nhau', <Hot key="m">tốt hơn rõ</Hot>]]} />
       <TableNote>Matryoshka train nhiều SAE lồng nhau, từ nhỏ tới lớn. Karvonen và cộng sự, 2025</TableNote>

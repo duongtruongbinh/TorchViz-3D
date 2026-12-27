@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { SlideFn } from '../deep-learning/transformer/kit';
 import { AnchorContext } from '../deep-learning/transformer/shared';
+import { cx } from '../../theme';
 import { BASELINE_SLIDES, HIDDEN_SLIDES, OPEN_SLIDES } from './ApplicationVisuals';
 import { ATTENTION_SLIDES } from './AttentionVisuals';
 import { ABLATION_SLIDES, PATCHING_SLIDES } from './CausalVisuals';
@@ -29,7 +30,7 @@ export function MechInterpVisual({ slide, anchor = false }: { slide: MechInterpS
   const figure = (SLIDES[slide] as SlideFn | undefined)?.(uid);
   return (
     <AnchorContext.Provider value={anchor}>
-      <div className={anchor ? 'mx-auto w-full max-w-2xl' : undefined}>{figure}</div>
+      <div className={cx('[--fig-label:500]', anchor && 'mx-auto w-full max-w-2xl')}>{figure}</div>
     </AnchorContext.Provider>
   );
 }

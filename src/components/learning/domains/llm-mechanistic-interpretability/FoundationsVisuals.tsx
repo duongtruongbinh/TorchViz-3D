@@ -2,7 +2,7 @@
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (see the course plan) or is cited.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Formula, Grid, heat, MUTED, Plus, slide, Sources, T, Table, TONES, Vec } from '../deep-learning/transformer/kit';
 import { GptMap } from './GptMap';
-import { ILLUSTRATIVE, Look, Note, SENTENCE_VI, SentenceRow, tokenX } from './shared';
+import { Hot, ILLUSTRATIVE, Look, Note, SENTENCE_VI, SentenceRow, tokenX } from './shared';
 
 // ── 1.1 Vì sao cần mở mô hình ──
 
@@ -28,7 +28,7 @@ const BlackBox = () => (
   </Fig>
 );
 
-const Wrong = ({ children }: { children: React.ReactNode }) => <span style={{ color: TONES.orange.text, fontWeight: 700 }}>{children}</span>;
+const Wrong = ({ children }: { children: React.ReactNode }) => <span style={{ color: TONES.orange.text }}>{children}</span>;
 
 // Rows 0 to 4, columns 0 to 8 of the output matrix of head 7.10 (c_proj), rounded to 2 decimals
 const WEIGHTS = [
@@ -75,32 +75,32 @@ const AnswerFig = () => (
 );
 
 const WHY_SLIDES = {
-  'why-guess': slide(<>"Oliver Window" là một <B>cái tên bịa</B>. Nhưng khi gặp lại chữ "Oliver", GPT-2 đoán ngay từ tiếp theo là <B>"Window"</B>.</>, <GuessFig />),
+  'why-guess': slide(<>"Oliver Window" là một cái tên bịa. Nhưng khi gặp lại chữ "Oliver", GPT-2 đoán ngay từ tiếp theo là <B>"Window"</B>.</>, <GuessFig />),
   'why-learned': slide(<>GPT-2 không nhớ sẵn cái tên này. Nó <B>học ngay trong câu</B>, và nhắc càng nhiều thì đoán càng chắc.</>, (
     <Table size={16} head={['Câu đưa vào', 'Thứ hạng của "Window"', 'Xác suất']} rows={[
       ['Today Oliver', '24 297', 'gần 0%'],
       ['My friend Oliver Window went to school. Today Oliver', '23', '0.4%'],
-      ['My friend Oliver Window went to school. Then Oliver Window went home. Today Oliver', '1', '48.5%'],
+      ['My friend Oliver Window went to school. Then Oliver Window went home. Today Oliver', '1', <Hot key="h">48.5%</Hot>],
     ]} />
   )),
   'why-box': slide(<>Ta thấy câu đi vào và từ đi ra. Phần nào ở giữa đã <B>tìm ra cái tên</B> thì nhìn từ ngoài không biết được.</>, <BlackBox />),
   'why-two-ways': slide(<>Ba cách làm dưới đây đều đoán ra "Window". Đổi tên thì loại được cách đầu, còn hai cách sau vẫn <B>trả lời giống nhau</B>.</>, (
     <Table size={16} head={['Cách làm', 'Câu có "Oliver Window"', 'Câu có "Oliver Bridge"']} rows={[
       ['Luôn đoán "Window" sau "Oliver"', 'Window', <Wrong key="w">Window</Wrong>],
-      ['Tìm "Oliver" lần trước, chép từ đứng ngay sau', 'Window', 'Bridge'],
-      ['Tìm chữ "went", chép từ đứng ngay trước', 'Window', 'Bridge'],
+      ['Tìm "Oliver" lần trước, chép từ đứng ngay sau', 'Window', <Hot key="a">Bridge</Hot>],
+      ['Tìm chữ "went", chép từ đứng ngay trước', 'Window', <Hot key="b">Bridge</Hot>],
       ['GPT-2 thật', 'Window, 48.5%', 'Bridge, 54.7%'],
     ]} />
   )),
   'why-numbers': slide(<>Mở GPT-2 ra, ta chỉ gặp <B>124 triệu con số</B>. Đọc từng số một không cho biết mô hình làm gì.</>, <WeightsFig />),
   'why-reverse': slide(<><B>Mechanistic Interpretability</B> là việc dịch ngược các con số đó thành những bước mà con người đọc hiểu được.</>, <ReverseFig />),
   'why-answer': slide(<>Từ chữ "Oliver" cuối, <B>head 7.10</B> (lớp 7, head 10, đếm từ 0) dành 96% chú ý cho hai chữ "Window". Nó có quyết định câu trả lời không thì chương 4 mới kiểm.</>, <AnswerFig />),
-  'why-four': slide(<>Bereska và Gavves (2024) chia các cách giải thích mô hình thành <B>bốn hướng</B>. Khóa này học hướng cuối, và gặp lại hướng Concept-based ở chương 6.</>, (
+  'why-four': slide(<>Bereska và Gavves (2024) chia các cách giải thích mô hình thành bốn hướng. Khóa này học <B>hướng cuối</B>, và gặp lại hướng Concept-based ở chương 6.</>, (
     <Table size={16} head={['Hướng', 'Cách làm', 'Với câu "Oliver Window"']} rows={[
       ['Behavioral', 'Đổi input rồi xem output, không mở mô hình', 'Đổi "Window" thành "Bridge" thì mô hình có đoán "Bridge" không'],
       ['Attributional', 'Đo mức ảnh hưởng của từng từ trong input', 'Từ nào khiến mô hình đoán "Window"'],
       ['Concept-based', 'Tìm một khái niệm trong các vector bên trong', 'Có vector nào cho biết "Oliver" là tên người không'],
-      [<B key="m">Mechanistic</B>, 'Tìm các phần bên trong và cách chúng nối với nhau', 'Head nào tìm ra "Window", head nào giúp nó'],
+      [<Hot key="m">Mechanistic</Hot>, 'Tìm các phần bên trong và cách chúng nối với nhau', 'Head nào tìm ra "Window", head nào giúp nó'],
     ]} />
   )),
   'why-roadmap': slide(<>Khóa học đi qua <B>tám câu hỏi</B>. Ba chương đầu dùng lại chính câu "Oliver Window".</>, (
@@ -228,12 +228,12 @@ const TwoHeadsFig = () => (
 const CONCEPT_SLIDES = {
   'fc-levels': slide(<>Không ai đọc hiểu nổi 124 triệu con số. Người ta mô tả mô hình bằng hai đơn vị lớn hơn là <B>feature</B> và <B>circuit</B>.</>, (
     <Table size={16} head={['Câu hỏi', 'Đơn vị', 'Ví dụ trả lời']} rows={[
-      ['Mô hình biết gì về chữ "Oliver"', 'Feature', 'Đây là tên người'],
-      ['Mô hình làm thế nào để ra "Window"', 'Circuit', 'Một head ghi lại từ đứng trước, một head khác đọc ghi chú đó'],
+      ['Mô hình biết gì về chữ "Oliver"', <Hot key="f">Feature</Hot>, 'Đây là tên người'],
+      ['Mô hình làm thế nào để ra "Window"', <Hot key="c">Circuit</Hot>, 'Một head ghi lại từ đứng trước, một head khác đọc ghi chú đó'],
     ]} />
   )),
   'fc-feature': slide(<><B>Feature</B> là một tính chất của input mà mô hình ghi lại bên trong và con người hiểu được.</>, <FeatureFig />),
-  'fc-direction': slide(<>Khi đọc một từ, mô hình tạo ra một vector gọi là <B>activation</B>. Người ta cho rằng mỗi feature ứng với <B>một hướng</B> trong không gian của các vector này.</>, <DirectionFig />),
+  'fc-direction': slide(<>Khi đọc một từ, mô hình tạo ra một vector gọi là activation. Người ta cho rằng mỗi feature ứng với <B>một hướng</B> trong không gian của các vector này.</>, <DirectionFig />),
   'fc-measure': slide(<>Muốn biết một từ mang feature nhiều hay ít, ta lấy <B>tích vô hướng</B> của activation với hướng đó.</>, <MeasureFig />),
   'fc-car': slide(<>Nhiều feature nối với nhau để làm một việc thì tạo thành <B>circuit</B>. Trong mô hình ảnh InceptionV1, feature cửa kính và bánh xe ghép thành ô tô.</>, <CarFig />),
   'fc-heads': slide(<>Trong mô hình ngôn ngữ, một nút của circuit thường là <B>cả một attention head</B>. Hai head dưới đây có thể nối với nhau thành một circuit.</>, <TwoHeadsFig />),
@@ -241,14 +241,14 @@ const CONCEPT_SLIDES = {
     <div>
       <Table size={16} head={['Đo trên', 'GPT-2 small, 2019', 'Qwen2.5-0.5B-Instruct, 2024']} rows={[
         ['Tổng số head', '144', '336'],
-        ['Head nhìn từ đứng trước', '3', '8'],
-        ['Head tìm và chép', '5', '12'],
+        ['Head nhìn từ đứng trước', '3', <Hot key="a">8</Hot>],
+        ['Head tìm và chép', '5', <Hot key="b">12</Hot>],
       ]} />
       <p className="mt-4 text-center text-[#64748B]" style={{ fontSize: '14px' }}>Chỉ đếm những head dành trên một nửa chú ý cho đúng token cần nhìn, trên chuỗi token ngẫu nhiên lặp lại hai lần</p>
     </div>
   )),
   'fc-hypotheses': slide(<>Ba ý vừa học đều là <B>giả thuyết</B>. Chúng đúng trong nhiều trường hợp nhưng chưa phải luôn luôn.</>, (
-    <Table size={16} head={['Giả thuyết', 'Điều chưa chắc', 'Nguồn']} rows={[
+    <Table size={16} hl={1} head={['Giả thuyết', 'Điều chưa chắc', 'Nguồn']} rows={[
       ['Mỗi feature là một hướng', 'Có feature cần nhiều chiều, như các ngày trong tuần xếp thành vòng tròn', 'Engels, 2024'],
       ['Feature nối lại thành circuit', 'Cách lần circuit của Anthropic mới giải thích thỏa đáng khoảng một phần tư số câu họ thử', 'Lindsey, 2025'],
       ['Các mô hình có circuit giống nhau', 'Nhiều mô hình có cùng loại head, nhưng cũng có mô hình train lại thì ra circuit khác', 'Rai, 2024'],
@@ -418,9 +418,9 @@ const NormFig = () => (
 const RESIDUAL_SLIDES = {
   'rc-other-token': slide(<>Lúc đầu, vector của chữ "Oliver" cuối chỉ cho biết <B>đây là chữ "Oliver"</B>. Muốn đoán "Window", nó phải nhận được thông tin từ một token khác.</>, <OtherTokenFig />),
   'rc-map': slide(<>Đây là <B>GPT-2 small</B>, mô hình ta mổ xẻ suốt khóa. Nó có 12 lớp, mỗi lớp gồm 12 attention head và một khối MLP.</>, <GptMap />),
-  'rc-stream': slide(<>Mỗi token có một vector <B>768 số</B> chạy thẳng từ đầu đến cuối mô hình, gọi là <B>residual stream</B>.</>, <GptMap on={['stream']} />),
-  'rc-read-write': slide(<>Mỗi khối <B>đọc</B> vector hiện tại, tính ra một vector mới rồi <B>cộng</B> vào. Vector cũ không bị thay, nó chỉ được cộng thêm.</>, <ReadWriteFig />),
-  'rc-lanes': slide(<>Mỗi token có một residual stream <B>riêng</B>. MLP chỉ làm việc trong kênh của một token, còn <B>attention</B> lấy thông tin từ kênh này ghi sang kênh khác.</>, <LanesFig />),
+  'rc-stream': slide(<>Mỗi token có một vector 768 số chạy thẳng từ đầu đến cuối mô hình, gọi là <B>residual stream</B>.</>, <GptMap on={['stream']} />),
+  'rc-read-write': slide(<>Mỗi khối đọc vector hiện tại, tính ra một vector mới rồi <B>cộng</B> vào. Vector cũ không bị thay, nó chỉ được cộng thêm.</>, <ReadWriteFig />),
+  'rc-lanes': slide(<>Mỗi token có một residual stream riêng. MLP chỉ làm việc trong kênh của một token, còn <B>attention</B> lấy thông tin từ kênh này ghi sang kênh khác.</>, <LanesFig />),
   'rc-far': slide(<>Thông tin đã ghi nằm lại trong kênh cho tới khi có khối khác xóa. Vì vậy thứ head 4.11 ghi ở lớp 4 vẫn còn đó để head 7.10 ở lớp 7 <B>có thể đọc</B>.</>, <FarFig />),
   'rc-sum': slide(<>Vì mọi khối chỉ cộng thêm, vector cuối cùng là <B>tổng của 25 phần</B>. Ta biết chính xác phần nào do khối nào ghi.</>, (
     <div className="space-y-6">
@@ -450,8 +450,8 @@ const LAB_SLIDES = {
       ]} />
     </div>
   )),
-  'lab-activations-end': slide(<>Lab này mới chỉ <B>quan sát</B> GPT-2. Muốn biết phần nào thật sự cần thì phải tắt nó đi, chương 4 sẽ làm việc đó.</>, (
-    <Table size={16} head={['Đã thấy', 'Chưa biết']} rows={[
+  'lab-activations-end': slide(<>Lab này mới chỉ quan sát GPT-2. Muốn biết <B>phần nào thật sự cần</B> thì phải tắt nó đi, chương 4 sẽ làm việc đó.</>, (
+    <Table size={16} hl={1} head={['Đã thấy', 'Chưa biết']} rows={[
       ['Head 7.10 nhìn vào hai chữ "Window"', 'Tắt nó đi thì GPT-2 còn đoán đúng không'],
       ['Các lớp 0 đến 5 gần như không đẩy trực tiếp "Window"', 'Chúng có ghi thông tin cho các lớp sau không'],
     ]} />

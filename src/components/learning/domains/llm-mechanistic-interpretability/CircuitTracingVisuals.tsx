@@ -61,7 +61,7 @@ const ReplaceFig = () => {
   );
   return (
     <Fig h={262} label="SAE dựng lại vector đi vào. Transcoder nhận vector vào MLP và dựng ra output của MLP. Cả hai đều thưa">
-      {row(8, 'một vector', 'SAE', 'sky', 'phải giống vector đi vào')}
+      {row(8, 'một vector', 'SAE', 'gray', 'phải giống vector đi vào')}
       {row(132, 'vào MLP', 'Transcoder', 'blue', 'phải giống output của MLP')}
       <Note y={256}>{ILLUSTRATIVE}</Note>
     </Fig>
@@ -318,7 +318,7 @@ export const GRAPH_SLIDES = {
   'ag-edge': slide(<>Bây giờ độ mạnh của một feature tách được thành các <B>cạnh</B> đi vào nó. Mỗi cạnh bằng độ mạnh của nguồn nhân một trọng số.</>, <EdgeFig />),
   'ag-prune': slide(<>Đồ thị đầy đủ có thể có tới hàng triệu cạnh. Người ta bỏ các nút ít ảnh hưởng tới câu trả lời, và chấp nhận <B>giải thích được ít hơn</B>.</>, (
     <div>
-      <Table size={17} head={['Mức cắt', 'Số nút còn lại', 'Phần giải thích được']} rows={[['Nhẹ, 0.95', '236', '0.87'], ['0.9', '137', '0.83'], ['Mặc định, 0.8', <Hot key="n">55</Hot>, <Hot key="s">0.70</Hot>], ['Mạnh, 0.7', '27', '0.58']]} />
+      <Table size={17} head={['Mức cắt', 'Số nút còn lại', 'Phần giải thích được']} rows={[['Nhẹ, 0.95', '236', '0.87'], ['0.9', '137', '0.83'], ['Mặc định, 0.8', '55', <Hot key="s">0.70</Hot>], ['Mạnh, 0.7', '27', '0.58']]} />
       <TableNote>Đo ở một câu khác. Phần thiếu là của error node và các nút đã bỏ. Ameisen và cộng sự, 2025</TableNote>
     </div>
   )),
@@ -449,9 +449,9 @@ export const TWO_STEP_SLIDES = {
     <div>
       <Table size={16} head={['Ức chế nhóm', 'Texas còn', 'Nói tên thủ phủ còn', 'Từ đứng đầu']} rows={[
         ['Dallas', '0%', '88%', 'Albany 34%'],
-        ['Texas', 'bị ức chế', '100%', <Hot key="b" tone="orange">một ô trống 11%, Austin còn 6%</Hot>],
+        ['Texas', 'bị ức chế', '100%', 'một ô trống 11%, Austin còn 6%'],
         ['nói tên thủ phủ', '91%', 'bị ức chế', <Hot key="s">Texas 76%</Hot>],
-        ['capital', '67%', '5%', <Hot key="c">Texas 66%</Hot>],
+        ['capital', '67%', '5%', 'Texas 66%'],
         ['state', '64%', '76%', 'Austin 91%'],
       ]} />
       <TableNote>Chưa can thiệp thì Austin 98%. Mỗi nhóm bị đẩy xuống âm 2 lần. Ô trống là token không hiện chữ</TableNote>
@@ -460,12 +460,12 @@ export const TWO_STEP_SLIDES = {
   'ts-swap': slide(<>Ở câu tương tự về Oakland, mô hình bật nhóm California. Ức chế Texas trong câu Dallas rồi <B>đưa California vào</B>, mô hình trả lời "Sacramento".</>, <SwapFig />),
   'ts-places': slide(<>Cả năm nơi được thử đều cho <B>đúng thủ phủ hoặc thủ đô</B> của nó. Nơi không phải bang của Mỹ thì phải đẩy mạnh hơn.</>, (
     <div>
-      <Table size={16} head={['Thay Texas bằng', 'Mức đưa vào', 'Trả lời']} rows={[
+      <Table size={16} hl={2} head={['Thay Texas bằng', 'Mức đưa vào', 'Trả lời']} rows={[
         ['California', '+2 lần', 'Sacramento 97%'],
         ['Georgia', '+2 lần', 'Atlanta 78%'],
-        ['British Columbia, Canada', <Hot key="1" tone="orange">+8 lần</Hot>, 'Victoria 92%'],
-        ['Trung Quốc', <Hot key="2" tone="orange">+8 lần</Hot>, 'Bắc Kinh 66%'],
-        ['Đế quốc Byzantine', <Hot key="3" tone="orange">+8 lần</Hot>, 'Constantinople 93%'],
+        ['British Columbia, Canada', '+8 lần', 'Victoria 92%'],
+        ['Trung Quốc', '+8 lần', 'Bắc Kinh 66%'],
+        ['Đế quốc Byzantine', '+8 lần', 'Constantinople 93%'],
       ]} />
       <TableNote>Nhóm tác giả đoán rằng feature không phải bang khớp kém tự nhiên hơn với phần còn lại của circuit</TableNote>
     </div>
@@ -475,8 +475,8 @@ export const TWO_STEP_SLIDES = {
     <div>
       <Table size={16} head={['Điều', 'Bằng chứng']} rows={[
         ['Câu Dallas có bước Texas ở giữa', <Hot key="y">có, ức chế và thay thế đều khớp</Hot>],
-        ['Có cả đường tắt', 'có cạnh trong đồ thị'],
-        ['Mọi câu hai bước đều như vậy', <Hot key="n" tone="orange">chưa biết, nhóm tác giả không khẳng định</Hot>],
+        ['Có cả đường tắt', <Hot key="e">có cạnh trong đồ thị</Hot>],
+        ['Mọi câu hai bước đều như vậy', 'chưa biết, nhóm tác giả không khẳng định'],
       ]} />
       <TableNote>Yang và cộng sự (2024) thử nhiều loại câu trên các mô hình khác. Có loại thấy dấu vết hai bước ở hơn 80% số câu, nhưng tính trung bình thì bằng chứng cho bước thứ hai chỉ vừa phải</TableNote>
     </div>
@@ -619,22 +619,22 @@ export const PLAN_SLIDES = {
         ['Không can thiệp', 'rabbit 81%, habit 19%'],
         ['Ức chế "rabbit"', <Hot key="h">habit 95%, rabbit 2%</Hot>],
         ['Ức chế "rabbit" và "habit"', '"crab, it" 7%, rat 6%, savage 3%, bandit 3%'],
-        ['Ức chế cả nhóm vần "it"', <Hot key="j" tone="orange">jaguar 35%, cobra 21%</Hot>],
+        ['Ức chế cả nhóm vần "it"', 'jaguar 35%, cobra 21%'],
       ]} />
       <TableNote>Hai từ ở hàng cuối không còn vần với "grab it"</TableNote>
     </div>
   )),
-  'pa-where': slide(<>Thử ức chế "rabbit", "habit" và đưa "green" vào ở <B>từng token</B> của câu. Chỉ khi làm ở dấu xuống dòng thì từ cuối mới thành "green".</>, <WhereFig />),
+  'pa-where': slide(<>Thử ức chế "rabbit", "habit" và đưa "green" vào ở từng token của câu. Chỉ khi làm ở <B>dấu xuống dòng</B> thì từ cuối mới thành "green".</>, <WhereFig />),
   'pa-rewrite': slide(<>Để mô hình tự viết tiếp từ "His hunger was". Khi "rabbit" bị ức chế, nó đổi cả <B>đoạn giữa câu</B> để kết thúc bằng "habit".</>, <RewriteFig />),
   'pa-half': slide(<>Nhóm tác giả chỉ thấy feature của từ định viết ở <B>khoảng một nửa</B> số bài thơ. Khi họ tự đưa một từ vào, mô hình viết theo ở 70% số lần.</>, (
     <div>
-      <Table size={17} head={['Câu hỏi', 'Kết quả']} rows={[['Có feature của từ định viết', 'khoảng một nửa số bài đã xem'], ['Đưa "rabbit" hoặc "green" vào 25 bài', <Hot key="h">70% dòng kết thúc bằng từ đó</Hot>]]} />
+      <Table size={17} head={['Câu hỏi', 'Kết quả']} rows={[['Có feature của từ định viết', <Hot key="h">khoảng một nửa số bài đã xem</Hot>], ['Đưa "rabbit" hoặc "green" vào 25 bài', '70% dòng kết thúc bằng từ đó']]} />
       <TableNote>Nửa còn lại có thể do mô hình không lên kế hoạch, hoặc do bộ transcoder thiếu feature của từ đó</TableNote>
     </div>
   )),
   'pa-sum': slide(<>Ở "calc: 36+59=", mô hình chạy <B>hai đường song song</B>. Một đường ước lượng tổng, đường kia nhớ sẵn rằng 6 cộng 9 thì tận cùng là 5.</>, <SumFig />),
   'pa-digit': slide(<>Ức chế một trong hai feature về chữ số cuối thì câu trả lời vẫn ở gần 95, chỉ <B>chữ số cuối bị sai</B>.</>, <DigitFig />),
-  'pa-story': slide(<>Hỏi cách tính, Claude kể đúng <B>cách học ở trường</B>. Nhưng ở câu hỏi đó, bên trong vẫn là các feature của hai đường vừa thấy.</>, (
+  'pa-story': slide(<>Hỏi cách tính, Claude kể đúng cách học ở trường. Nhưng ở câu hỏi đó, bên trong vẫn là các feature của <B>hai đường vừa thấy</B>.</>, (
     <div>
       <Compare cols={[
         { t: 'Claude kể', tone: 'gray', rows: [['Hàng đơn vị', '6 + 9 = 15, nhớ 1'], ['Hàng chục', '3 + 5 + 1 = 9'], ['Kết quả', '95']] },

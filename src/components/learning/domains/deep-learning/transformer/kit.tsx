@@ -34,11 +34,14 @@ export function Fig({ w = 900, h, label, max = 'max-w-5xl', children }: { w?: nu
   );
 }
 
-export function T({ x, y, children, size = 15, weight = 700, color = DARK_INK, anchor = 'middle', op, italic }: {
-  x: number; y: number; children: React.ReactNode; size?: number; weight?: number; color?: string; anchor?: 'start' | 'middle' | 'end'; op?: number; italic?: boolean;
+/** Weight of a label that is not the point of the figure. A course can make these lighter by setting `--fig-label`. */
+const quiet = (fallback: number): string => `var(--fig-label, ${fallback})`;
+
+export function T({ x, y, children, size = 15, weight = quiet(700), color = DARK_INK, anchor = 'middle', op, italic }: {
+  x: number; y: number; children: React.ReactNode; size?: number; weight?: number | string; color?: string; anchor?: 'start' | 'middle' | 'end'; op?: number; italic?: boolean;
 }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight={weight} fill={color} opacity={op} fontStyle={italic ? 'italic' : undefined} style={{ fontVariantNumeric: 'tabular-nums' }}>
+    <text x={x} y={y} textAnchor={anchor} fontSize={size} fill={color} opacity={op} fontStyle={italic ? 'italic' : undefined} style={{ fontWeight: weight, fontVariantNumeric: 'tabular-nums' }}>
       {children}
     </text>
   );
@@ -76,7 +79,7 @@ export function Box({ x, y, w, h = 44, t, sub, tone = 'plain', size = 15, dash, 
   return (
     <g opacity={op}>
       <rect x={x} y={y} width={w} height={h} rx={rx} fill={c.fill} stroke={c.stroke} strokeWidth={strong ? 2.8 : 1.8} strokeDasharray={dash ? '6 5' : undefined} />
-      {t !== undefined && <T x={x + w / 2} y={y + h / 2 + (sub ? -3 : size * 0.36)} size={size} weight={800} color={c.text}>{t}</T>}
+      {t !== undefined && <T x={x + w / 2} y={y + h / 2 + (sub ? -3 : size * 0.36)} size={size} weight={tone === 'plain' || tone === 'gray' ? quiet(800) : 800} color={c.text}>{t}</T>}
       {sub && <T x={x + w / 2} y={y + h / 2 + size} size={size - 1.5} weight={500} color={tone === 'plain' ? MUTED : c.text}>{sub}</T>}
     </g>
   );
@@ -154,7 +157,7 @@ export function Grid({ x, y, rows, cols, cw = 62, ch = 40, gap = 5, cell, rowLab
         return (
           <g key={`${i}-${j}`} opacity={c.op}>
             <rect x={x + j * (cw + gap)} y={y + i * (ch + gap)} width={cw} height={ch} rx="9" fill={c.fill ?? '#F1F5F9'} stroke={c.ring} strokeWidth={c.ring ? 2.4 : 0} />
-            {c.t !== undefined && <T x={x + j * (cw + gap) + cw / 2} y={y + i * (ch + gap) + ch / 2 + size * 0.36} size={size} color={c.color ?? DARK_INK}>{c.t}</T>}
+            {c.t !== undefined && <T x={x + j * (cw + gap) + cw / 2} y={y + i * (ch + gap) + ch / 2 + size * 0.36} size={size} weight={c.ring ? 700 : undefined} color={c.color ?? DARK_INK}>{c.t}</T>}
           </g>
         );
       }))}
@@ -237,7 +240,7 @@ export function Sources({ items }: { items: ReadonlyArray<readonly [string, stri
     <div className="mx-auto grid max-w-4xl gap-x-8 gap-y-3 md:grid-cols-2">
       {items.map(([who, what]) => (
         <div key={who + what} className="border-b border-[#E2E8F0] pb-2">
-          <div className="font-extrabold text-[#205089]" style={{ fontSize: '15.5px' }}>{who}</div>
+          <div className="font-semibold text-[#172A43]" style={{ fontSize: '15.5px' }}>{who}</div>
           <div className="text-[#475569]" style={{ fontSize: '14.5px' }}>{what}</div>
         </div>
       ))}
@@ -247,20 +250,20 @@ export function Sources({ items }: { items: ReadonlyArray<readonly [string, stri
 
 export { B, DARK_INK, DEEP_BLUE, MUTED };
 
-/** Small table for real model sizes and for "which paper did what". `hl` lights one column. */
+/** Small table for real model sizes and for "which paper did what". Head and first column stay quiet, so the lit cell stands out. `hl` lights one column. */
 export function Table({ head, rows, hl, size = 15 }: { head: ReadonlyArray<React.ReactNode>; rows: ReadonlyArray<ReadonlyArray<React.ReactNode>>; hl?: number; size?: number }) {
   return (
     <div className="mx-auto max-w-4xl overflow-x-auto">
-      <table className="w-full border-collapse" style={{ fontSize: `${size}px` }}>
+      <table data-component="slide-table" className="w-full border-collapse" style={{ fontSize: `${size}px` }}>
         <thead>
           <tr>
-            {head.map((t, j) => <th key={j} className="border-b-2 border-[#205089] px-3 py-2 text-left font-extrabold text-[#205089]">{t}</th>)}
+            {head.map((t, j) => <th key={j} className={`border-b border-[#94A3B8] px-3 py-2.5 text-left font-medium text-[#64748B] ${typeof t === 'string' && t.length < 12 ? 'whitespace-nowrap' : ''}`}>{t}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={i}>
-              {r.map((t, j) => <td key={j} className={`border-b border-[#E2E8F0] px-3 py-2 ${j === 0 ? 'font-bold' : ''}`} style={{ color: DARK_INK, background: hl === j ? TONES.blue.fill : undefined }}>{t}</td>)}
+              {r.map((t, j) => <td key={j} className="border-b border-[#E2E8F0] px-3 py-2.5" style={{ color: DARK_INK, background: hl === j ? TONES.blue.fill : undefined }}>{t}</td>)}
             </tr>
           ))}
         </tbody>

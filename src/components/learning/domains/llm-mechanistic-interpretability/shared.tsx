@@ -121,7 +121,7 @@ export function Dots({ data, px, py, named }: { data: readonly Dot[]; px: (v: nu
 }
 
 export const Hot = ({ tone = 'blue', children }: { tone?: ToneName; children: React.ReactNode }) => (
-  <span className="rounded-lg px-2 py-1 font-extrabold" style={{ background: TONES[tone].fill, color: TONES[tone].text }}>{children}</span>
+  <span className="inline-block rounded-lg px-2 py-0.5 font-extrabold" style={{ background: TONES[tone].fill, color: TONES[tone].text }}>{children}</span>
 );
 
 /** Small grey line under an HTML table. */

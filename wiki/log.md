@@ -3,6 +3,11 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-27 — One focus per slide.** The blue bold phrase of a slide no longer competes
+  with the title and the table head. `lessonTitleText` is now dark ink in every course;
+  `Table` and `Sources` in `kit.tsx` are quieter (Transformer lessons included); figure
+  labels of the Mechanistic Interpretability course are lighter through `--fig-label`.
+  Its leads and tables were reviewed page by page so each lights one idea.
 - **2026-12-27 — Mechanistic Interpretability chapters 7 and 8.** Seven theory lessons:
   transcoders, attribution graphs, two-step reasoning, planning and arithmetic in Claude
   3.5 Haiku, then auditing a hidden objective, SAEs against simple baselines and open

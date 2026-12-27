@@ -98,9 +98,9 @@ export const NEURON_SLIDES = {
   'nm-french': slide(<>Mỗi con số ở giữa khối MLP gọi là một <B>neuron</B>. Có neuron rất dễ đọc, như neuron này hầu như chỉ lên cao khi gặp chữ tiếng Pháp.</>, <FrenchFig />),
   'nm-six': slide(<>Neuron này thì khác. Nó bật ở sáu cụm từ <B>không liên quan</B> gì tới nhau.</>, (
     <div>
-      <Table size={16} head={['Token', 'Đứng sau', 'Giá trị của neuron', 'Khi đứng sau từ khác']} rows={([
+      <Table size={16} hl={2} head={['Token', 'Đứng sau', 'Giá trị của neuron', 'Khi đứng sau từ khác']} rows={([
         ['gate', 'research', 3.2, -0.1], ['factors', 'prime', 2.9, 0.6], ['ograms', 'nan', 2.7, -0.2], ['District', 'United States', 2.5, -0.1], ['vard', 'Har', 2.3, 0.3], ['vision', 'Euro', 2.3, -0.2],
-      ] as const).map(([a, b, v, u]) => [a, b, <Hot key="v">{v}</Hot>, <span key="u" className="text-[#64748B]">{minus(u, 1)}</span>])} />
+      ] as const).map(([a, b, v, u]) => [a, b, v, <span key="u" className="text-[#64748B]">{minus(u, 1)}</span>])} />
       <TableNote>Giá trị đọc gần đúng từ hình 1b của Gurnee và cộng sự, 2023, lấy trước hàm kích hoạt</TableNote>
     </div>
   )),
@@ -113,8 +113,8 @@ export const NEURON_SLIDES = {
   'nm-direction': slide(<>Nếu mỗi neuron là một trục thì feature là một <B>hướng nằm chéo</B> qua nhiều trục. Đọc riêng một trục nào cũng thấy lẫn các feature khác.</>, <SlantFig />),
   'nm-reasons': slide(<>Neuron trông nhiều nghĩa cũng có thể do <B>ta nhìn chưa kỹ</B>. Cammarata (2026) kể ra năm lý do, và chỉ lý do cuối là chuyện của bài sau.</>, (
     <Table size={16} head={['Lý do', 'Chuyện gì xảy ra']} rows={[
-      ['Công cụ kém', 'cách đo hoặc cách xem chưa đủ rõ'],
-      ['Lời giải thích kém', 'chưa ai nghĩ ra điểm chung của các câu làm nó bật'],
+      [<Hot key="a">Công cụ kém</Hot>, 'cách đo hoặc cách xem chưa đủ rõ'],
+      [<Hot key="b">Lời giải thích kém</Hot>, 'chưa ai nghĩ ra điểm chung của các câu làm nó bật'],
       ['Mô hình học kém', 'kiến trúc hoặc dữ liệu train có vấn đề'],
       ['Một nghĩa tỏa thành nhiều nhánh', 'các nghĩa có liên quan, neuron mở rộng dần khi học'],
       ['Superposition', 'nhiều thứ không liên quan bị xếp chung vì hiếm khi đụng nhau'],
@@ -223,9 +223,9 @@ export const SUPERPOSITION_SLIDES = {
       <Note y={180}>Một trang web hiếm khi vừa tả bãi biển vừa có mã HTML</Note>
     </Fig>
   )),
-  'sp-many': slide(<>Càng nhiều chiều, các hướng càng dễ gần vuông góc. Chọn ngẫu nhiên <B>24 576 hướng</B> trong 768 chiều, bóng của hướng này lên hướng kia trung bình chỉ 0.03.</>, (
+  'sp-many': slide(<>Càng nhiều chiều, các hướng càng dễ gần vuông góc. Chọn ngẫu nhiên 24 576 hướng trong 768 chiều, bóng của hướng này lên hướng kia trung bình <B>chỉ 0.03</B>.</>, (
     <div>
-      <Table size={17} head={['Số chiều', 'Số hướng', 'Bóng trung bình', 'Bóng lớn nhất']} rows={[['2', '1 000', '0.64', '1.00'], ['30', '1 000', '0.15', '0.73'], ['100', '1 000', '0.08', '0.45'], ['768', '24 576', <Hot key="m">0.03</Hot>, <Hot key="x">0.21</Hot>]]} />
+      <Table size={17} head={['Số chiều', 'Số hướng', 'Bóng trung bình', 'Bóng lớn nhất']} rows={[['2', '1 000', '0.64', '1.00'], ['30', '1 000', '0.15', '0.73'], ['100', '1 000', '0.08', '0.45'], ['768', '24 576', <Hot key="m">0.03</Hot>, '0.21']]} />
       <TableNote>Các hướng dài 1, chọn ngẫu nhiên. Bóng tính theo độ lớn, bỏ dấu</TableNote>
     </div>
   )),
@@ -235,11 +235,11 @@ export const SUPERPOSITION_SLIDES = {
       <TableNote>Đọc bằng tích vô hướng với hướng ngẫu nhiên, trên 0.5 thì coi là bật. Trung bình 20 lần thử</TableNote>
     </div>
   )),
-  'sp-name': slide(<>Cách xếp nhiều feature hơn số chiều như vậy gọi là <B>superposition</B>. Mô hình nhỏ có làm thật, còn với mô hình lớn thì vẫn là giả thuyết.</>, (
+  'sp-name': slide(<>Cách xếp nhiều feature hơn số chiều như vậy gọi là superposition. Mô hình nhỏ có làm thật, còn với mô hình lớn thì <B>vẫn là giả thuyết</B>.</>, (
     <div>
       <Table size={16} head={['Điều', 'Mức chắc chắn']} rows={[
-        ['Mô hình nhỏ tự xếp như vậy khi dữ liệu thưa', <Hot key="s">đã thấy, lab sau làm lại</Hot>],
-        ['Có neuron nhiều nghĩa trong mô hình ngôn ngữ', <Hot key="n">đã thấy, bài 5.1</Hot>],
+        ['Mô hình nhỏ tự xếp như vậy khi dữ liệu thưa', 'đã thấy, lab sau làm lại'],
+        ['Có neuron nhiều nghĩa trong mô hình ngôn ngữ', 'đã thấy, bài 5.1'],
         ['Mô hình lớn xếp feature theo cách này', <Hot key="l" tone="orange">giả thuyết</Hot>],
       ]} />
       <TableNote>Elhage và cộng sự (2022) cũng viết rằng chưa rõ kết quả trên mô hình nhỏ mở rộng được tới đâu</TableNote>

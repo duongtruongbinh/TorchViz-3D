@@ -729,6 +729,13 @@ remains independent. Render KaTeX through the shared `renderMathToString`,
 `MathInline`, or `MathDisplay` (`src/components/learning/math/`) rather than
 calling `katex.renderToString` directly.
 
+Slides built on the Transformer `kit.tsx` keep one focus per page. The lead has one
+bold blue phrase (`B`), or two when the page compares exactly two things, and the
+figure or table lights only the place that shows it. Page titles are dark ink, the
+head and first column of `Table` are quiet, and one cell is lit with `Hot` or one
+column with `hl`. Orange means wrong or worse. A course lightens the other figure
+labels by setting `--fig-label` on its wrapper, as `MechInterpVisual` does.
+
 `LearningLabView` keeps a shallow left sidebar: Home followed by top-level
 domains. Track and lesson structure belongs in the main course/lesson surface.
 Desktop keeps persistent navigation; compact layouts use dismissible drawers

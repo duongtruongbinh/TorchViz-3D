@@ -107,7 +107,7 @@ const BackupFig = () => (
     <Fig h={104} label="Ba Name Mover góp 3.16 vào hiệu logit, nhưng tắt chúng thì hiệu logit chỉ giảm 0.48">
       <Bars x={90} y={4} labelW={260} w={400} h={34} gap={14} full={3.16} best={[0, 1]} tone="green" bestTone="blue" items={[['Ba Name Mover góp', 3.16], ['Hiệu logit giảm khi tắt chúng', 0.48]]} />
     </Fig>
-    <Table size={16} head={['Head', 'Đẩy trước khi tắt', 'Đẩy sau khi tắt']} rows={[['10.7, head trừ điểm', '−1.12', '0.06'], ['10.10, head dự phòng', '0.31', '0.69'], ['11.2, head dự phòng', '−0.15', '0.22']]} />
+    <Table size={16} head={['Head', 'Đẩy trước khi tắt', 'Đẩy sau khi tắt']} rows={[['10.7, head trừ điểm', '−1.12', '0.06'], ['10.10, head dự phòng', '0.31', <Hot key="a">0.69</Hot>], ['11.2, head dự phòng', '−0.15', <Hot key="b">0.22</Hot>]]} />
   </div>
 );
 
@@ -183,13 +183,13 @@ export const LAB_SLIDES = {
   'lab-patching-end': slide(<>Head 7.10 có góp vào câu trả lời, nhưng nó là <B>một trong nhiều head</B>.</>, (
     <Table size={16} head={['Câu hỏi', 'Đo được']} rows={[
       ['Cái tên nằm ở đâu', 'hai chữ "Window" tới lớp 6, rồi chuyển dần sang token cuối'],
-      ['Head 7.10 có góp không', 'có, 0.06'],
+      ['Head 7.10 có góp không', <>có, <Hot>0.06</Hot></>],
       ['Cả năm induction head', '0.20, trong khi năm head ngẫu nhiên khoảng 0'],
       ['Phần còn lại', 'nhiều head ở lớp 9 đến 11, mỗi head một ít. Chép cả 36 head đó được 0.69'],
     ]} />
   )),
   'lab-ioi': slide(<>Ta tự kiểm lại circuit của bài trước trên <B>32 câu</B>. Lab cũng cho thấy một chuyện lạ khi tắt ba head quan trọng nhất.</>, <WholeFig />),
-  'lab-ioi-end': slide(<>Tắt một head mà câu trả lời vẫn còn <B>không có nghĩa</B> là head đó không làm gì. McGrath và cộng sự (2023) gọi việc lớp sau bù lại một phần là <B>Hydra effect</B>, và thấy nó ở một mô hình 7 tỉ tham số.</>, <BackupFig />),
+  'lab-ioi-end': slide(<>Tắt một head mà câu trả lời vẫn còn <B>không có nghĩa</B> là head đó không làm gì. McGrath và cộng sự (2023) gọi việc lớp sau bù lại một phần là Hydra effect, và thấy nó ở một mô hình 7 tỉ tham số.</>, <BackupFig />),
   'lab-toy': slide(<>Ta bắt một mô hình ghi <B>5 feature vào 2 số</B> rồi đọc lại đủ 5. Sau đó đổi độ thưa của dữ liệu và xem nó giữ được mấy feature.</>, (
     <Intro rows={['Các vector 5 số được tạo ngẫu nhiên, dày hoặc thưa', 'Hướng của từng feature trong mặt phẳng, và sai số', 'Dữ liệu càng thưa thì mô hình giữ được càng nhiều feature']}><ToyFig /></Intro>
   )),
@@ -201,7 +201,7 @@ export const LAB_SLIDES = {
     <Intro rows={['Câu "My friend Oliver Window …" và một số câu ngắn', 'Độ mạnh của các latent, và xác suất của câu trả lời khi sửa chúng', 'Tên gọi hay sai, và latent mạnh nhất chưa chắc giúp câu trả lời']}><SaeFig /></Intro>
   )),
   'lab-sae-end': slide(<>SAE cho ta những phần đọc được. Nhưng tên gọi, độ mạnh và vai trò của mỗi phần đều phải <B>kiểm riêng</B>.</>, (
-    <Table size={16} head={['Dễ tưởng là', 'Lab này thấy']} rows={[
+    <Table size={16} hl={1} head={['Dễ tưởng là', 'Lab này thấy']} rows={[
       ['Tên của latent nói đúng nghĩa', 'latent "các vấn đề toàn cầu" chủ yếu nhận ra chữ "global"'],
       ['Latent mạnh nhất giúp nhiều nhất', 'tắt nó thì đáp án tăng từ 53.0% lên 75.9%'],
       ['Bản dựng lại dùng thay được', '"Window" từ 48.5% còn 0.4%'],
@@ -218,7 +218,7 @@ export const LAB_SLIDES = {
   'lab-steer': slide(<>Ta tìm hướng cảm xúc của Qwen2.5 từ sáu cặp câu, đẩy mô hình về phía chê và xem khi nào câu <B>bắt đầu hỏng</B>.</>, (
     <Intro rows={['Sáu cặp câu khen và chê, và sáu chủ đề khác để viết thử', 'Câu mô hình viết, mức tích cực và độ lạ của câu', 'Đẩy vừa thì đổi giọng, đẩy mạnh thì câu hỏng']}><AddFig /></Intro>
   )),
-  'lab-steer-end': slide(<>Hệ số −2 đổi được giọng văn, còn hướng ngẫu nhiên <B>thì không</B>. Đẩy về phía khen hầu như không thấy gì, vì mô hình vốn đã viết toàn câu khen.</>, (
-    <Table size={17} head={['Đẩy', 'Mức tích cực', 'Độ lạ']} rows={[['Không đẩy', '0.97', '0.77'], ['Hướng cảm xúc, hệ số −2', <Hot key="h">0.05</Hot>, '2.11'], ['Hướng ngẫu nhiên cùng độ dài', '0.88 đến 0.99', '0.95 đến 1.46'], ['Hướng cảm xúc, hệ số −4', '0.21', <Hot key="w" tone="orange">4.87</Hot>]]} />
+  'lab-steer-end': slide(<>Hệ số −2 <B>đổi được giọng văn</B>, còn hướng ngẫu nhiên thì không. Đẩy về phía khen hầu như không thấy gì, vì mô hình vốn đã viết toàn câu khen.</>, (
+    <Table size={17} head={['Đẩy', 'Mức tích cực', 'Độ lạ']} rows={[['Không đẩy', '0.97', '0.77'], ['Hướng cảm xúc, hệ số −2', <Hot key="h">0.05</Hot>, '2.11'], ['Hướng ngẫu nhiên cùng độ dài', '0.88 đến 0.99', '0.95 đến 1.46'], ['Hướng cảm xúc, hệ số −4', '0.21', '4.87']]} />
   )),
 };

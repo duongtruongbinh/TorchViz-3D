@@ -105,7 +105,7 @@ const ScatterFig = () => {
 export const ABLATION_SLIDES = {
   'ab-looks-right': slide(<>Ở chữ "Oliver" cuối, head 7.10 dành <B>96% chú ý</B> cho hai chữ "Window", rồi GPT-2 đoán "Window". Ta dễ kết luận rằng head này tạo ra câu trả lời.</>, <LooksRight />),
   'ab-two-stories': slide(<>Attention chỉ cho biết head <B>đọc ở đâu</B>. Thứ nó ghi ra có thể quyết định câu trả lời, cũng có thể không được dùng tới.</>, <TwoStories />),
-  'ab-ablation': slide(<>Muốn biết, ta <B>tắt</B> head đó rồi chạy lại đúng câu ấy. Cách này gọi là <B>ablation</B>. Ở đây tắt xong thì GPT-2 còn đoán "Window" chắc hơn một chút.</>, <AblateFig />),
+  'ab-ablation': slide(<>Muốn biết, ta tắt head đó rồi chạy lại đúng câu ấy. Cách này gọi là <B>ablation</B>. Ở đây tắt xong thì GPT-2 còn đoán "Window" chắc hơn một chút.</>, <AblateFig />),
   'ab-five': slide(<>Có thể bốn induction head còn lại đã làm thay 7.10, nên ta <B>tắt cả năm</B>. Kết quả lạ hơn nữa, "Window" lên gần 100%.</>, (
     <Fig h={150} label="Xác suất Window. Không tắt 48.5%, tắt 7.10 53.6%, tắt cả năm induction head 97.5%">
       <Bars x={60} y={6} labelW={230} w={480} h={30} gap={10} best={2} tone="gray" bestTone="orange" fmt={pct} items={[['Không tắt', 0.485], ['Tắt 7.10', 0.536], ['Tắt cả 5 induction head', 0.975]]} />
@@ -129,7 +129,7 @@ export const ABLATION_SLIDES = {
       <Table size={16} head={['Điền vào', 'Thứ bị xóa', 'Tắt 5 head ngẫu nhiên']} rows={[
         ['Số 0', 'Mọi thứ, cả phần head luôn ghi', '21% đến 70%'],
         ['Trung bình trên văn bản thường', 'Mọi thứ riêng của câu này', '22% đến 63%'],
-        ['Output của head đó ở câu "Oliver Bridge"', 'Chỉ chữ "Window"', <Hot key="b">43% đến 54%</Hot>],
+        ['Output của head đó ở câu "Oliver Bridge"', <Hot key="b">Chỉ chữ "Window"</Hot>, '43% đến 54%'],
       ]} />
       <TableNote>Xác suất "Window" qua 30 lần chọn. Khi không tắt là 48.5%, khoảng càng hẹp thì đối chứng càng ổn định</TableNote>
     </div>
@@ -252,12 +252,12 @@ const BothWays = () => (
 
 export const PATCHING_SLIDES = {
   'ap-pair': slide(<>Đổi "Window" thành "Bridge" thì GPT-2 đoán "Bridge". Hai câu giống nhau ở mọi chỗ khác, nên khác biệt trong câu trả lời <B>chỉ có thể đến từ chữ đó</B>.</>, <PairFig />),
-  'ap-copy': slide(<>Chạy câu sạch và lưu lại các vector, sau đó chạy câu hỏng và <B>chép đúng một vector</B> sang. Cách này gọi là <B>activation patching</B>.</>, <PatchFig />),
+  'ap-copy': slide(<>Chạy câu sạch và lưu lại các vector, sau đó chạy câu hỏng và chép đúng một vector sang. Cách này gọi là <B>activation patching</B>.</>, <PatchFig />),
   'ap-logit': slide(<>Ta đo bằng <B>hiệu logit</B>, tức là điểm (logit) của "Window" trừ điểm của "Bridge". Số dương là nghiêng về "Window", số âm là nghiêng về "Bridge".</>, <DiffAxis />),
   'ap-prob': slide(<>Chép riêng output của head 7.10 sang câu hỏng. Nhìn xác suất thì như không có gì, nhìn hiệu logit thì thấy nó <B>đã nhích lên</B>.</>, (
     <Table size={17} head={['Câu hỏng', 'Trước khi chép', 'Sau khi chép 7.10']} rows={[['Xác suất "Window"', '0.00007%', '0.0003%'], ['Hiệu logit', '−13.51', <Hot key="d">−12.20</Hot>]]} />
   )),
-  'ap-score': slide(<>Đặt câu hỏng là <B>0</B> và câu sạch là <B>1</B>. Chép 7.10 được 0.06, tức là đi được 6% quãng đường về "Window". Ta gọi số này là <B>mức khôi phục</B>.</>, (
+  'ap-score': slide(<>Đặt câu hỏng là 0 và câu sạch là 1. Chép 7.10 được 0.06, tức là đi được 6% quãng đường về "Window". Ta gọi số này là <B>mức khôi phục</B>.</>, (
     <div className="space-y-5">
       <Formula tex="\text{mức khôi phục} = \frac{\text{sau khi chép} - \text{câu hỏng}}{\text{câu sạch} - \text{câu hỏng}} = \frac{-12.20 - (-13.51)}{7.18 - (-13.51)} = 0.06" />
       <DiffAxis scale />
@@ -275,7 +275,7 @@ export const PATCHING_SLIDES = {
     </div>
   )),
   'ap-pair-limits': slide(<>Patching chỉ thấy phần mang <B>thứ khác nhau</B> giữa hai câu. Phần nào làm việc giống hệt ở cả hai câu thì không hiện ra.</>, (
-    <Table size={16} head={['Đổi trong câu', 'Tìm được', 'Không thấy']} rows={[
+    <Table size={16} hl={1} head={['Đổi trong câu', 'Tìm được', 'Không thấy']} rows={[
       ['"Window" thành "Bridge"', 'phần mang cái tên', 'phần biết đây là tên người'],
       ['Tên ở câu đầu, để tên không còn lặp', 'phần nhận ra tên đã gặp', 'phần biết đây là câu tiếng Anh'],
     ]} />
