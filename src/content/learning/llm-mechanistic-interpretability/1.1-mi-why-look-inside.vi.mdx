@@ -6,34 +6,40 @@ export const lessonMetadata = {
   headings: [
     'GPT-2 đoán một cái tên bịa',
     'Cái tên được lấy từ câu đưa vào',
+    'Trọng số và activation',
+    'Lúc đọc câu, cái tên nằm ở đâu',
     'Nhìn từ ngoài chỉ thấy input và output',
     'Cùng câu trả lời, khác cách làm',
-    'Bên trong chỉ toàn số',
+    'Bên trong chỉ có số',
     'Mechanistic Interpretability',
-    'Một head nhìn đúng chỗ',
-    'Bốn hướng giải thích một mô hình',
+    'Xem trước một kết quả',
+    'Nhìn để đoán, can thiệp để kiểm',
+    'Bốn hướng giải thích mô hình',
     'Tám câu hỏi của khóa học',
     'Nguồn',
   ],
   keywords: [
     'Mechanistic Interpretability',
     'GPT-2',
-    'In-context Learning',
-    'Reverse Engineering',
+    'Activation',
+    'Trọng số',
   ],
   conceptIds: [
     'mi-why-guess',
     'mi-why-learned',
+    'mi-why-kinds',
+    'mi-why-where',
     'mi-why-box',
     'mi-why-two-ways',
     'mi-why-numbers',
     'mi-why-reverse',
     'mi-why-answer',
+    'mi-why-check',
     'mi-why-four',
     'mi-why-roadmap',
     'mi-why-sources',
   ],
-  pageCount: 10,
+  pageCount: 13,
 };
 
 <MdxPage page={0}>
@@ -54,13 +60,29 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
+## Trọng số và activation
+
+<MechInterpVisual slide="why-kinds" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Lúc đọc câu, cái tên nằm ở đâu
+
+<MechInterpVisual slide="why-where" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
 ## Nhìn từ ngoài chỉ thấy input và output
 
 <MechInterpVisual slide="why-box" />
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={5}>
 
 ## Cùng câu trả lời, khác cách làm
 
@@ -68,15 +90,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={6}>
 
-## Bên trong chỉ toàn số
+## Bên trong chỉ có số
 
 <MechInterpVisual slide="why-numbers" />
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={7}>
 
 ## Mechanistic Interpretability
 
@@ -84,23 +106,31 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={8}>
 
-## Một head nhìn đúng chỗ
+## Xem trước một kết quả
 
 <MechInterpVisual slide="why-answer" />
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={9}>
 
-## Bốn hướng giải thích một mô hình
+## Nhìn để đoán, can thiệp để kiểm
+
+<MechInterpVisual slide="why-check" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Bốn hướng giải thích mô hình
 
 <MechInterpVisual slide="why-four" />
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={11}>
 
 ## Tám câu hỏi của khóa học
 
@@ -108,7 +138,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={12}>
 
 ## Nguồn
 

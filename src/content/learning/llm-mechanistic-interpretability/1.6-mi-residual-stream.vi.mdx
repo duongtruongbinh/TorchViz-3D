@@ -1,0 +1,147 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-residual-stream',
+  locale: 'vi',
+  title: 'Residual stream là kênh chung',
+  headings: [
+    'Hai lớp xa nhau cần trao đổi',
+    'Đọc rồi cộng vào',
+    'Residual stream',
+    'Vì sao khối nào cũng ghi 768 số',
+    'Activation lấy từ đâu',
+    'Mỗi token một kênh',
+    'Ghi theo một hướng',
+    'Khối khác ghi thêm vào',
+    'Khi hai phần ghi bị lẫn',
+    'Xóa cũng là cộng',
+    'Lớp 4 ghi, lớp 7 đọc',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Residual Stream',
+    'Residual Connection',
+    'Activation',
+    'GPT-2',
+  ],
+  conceptIds: [
+    'mi-rs-question',
+    'mi-rc-read-write',
+    'mi-rc-stream',
+    'mi-rs-768',
+    'mi-fc-activation',
+    'mi-rc-lanes',
+    'mi-rs-write',
+    'mi-rs-other',
+    'mi-rs-mixed',
+    'mi-rs-erase',
+    'mi-rc-far',
+    'mi-rs-known',
+    'mi-rc-sources',
+  ],
+  pageCount: 13,
+};
+
+<MdxPage page={0}>
+
+## Hai lớp xa nhau cần trao đổi
+
+<MechInterpVisual slide="rs-question" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Đọc rồi cộng vào
+
+<MechInterpVisual slide="rc-read-write" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Residual stream
+
+<MechInterpVisual slide="rc-stream" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Vì sao khối nào cũng ghi 768 số
+
+<MechInterpVisual slide="rs-768" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Activation lấy từ đâu
+
+<MechInterpVisual slide="fc-activation" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Mỗi token một kênh
+
+<MechInterpVisual slide="rc-lanes" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Ghi theo một hướng
+
+<MechInterpVisual slide="rs-write" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Khối khác ghi thêm vào
+
+<MechInterpVisual slide="rs-other" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Khi hai phần ghi bị lẫn
+
+<MechInterpVisual slide="rs-mixed" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Xóa cũng là cộng
+
+<MechInterpVisual slide="rs-erase" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Lớp 4 ghi, lớp 7 đọc
+
+<MechInterpVisual slide="rc-far" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="rs-known" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Nguồn
+
+<MechInterpVisual slide="rc-sources" />
+
+</MdxPage>

@@ -1,0 +1,258 @@
+---
+title: "Làm lại khóa LLM Mechanistic Interpretability cho người chỉ nhớ mang máng Transformer"
+status: executing
+created: 2026-12-28T02:00:00+07:00
+updated: 2026-12-28T12:00:00+07:00
+author: Claude Code
+task: "Làm lại cả khóa để người đã học Transformer cơ bản đọc tuần tự mà không gặp từ mơ hồ hay bước nhảy. Được thêm trang, thêm bài, thêm hình và dùng subagent."
+supersedes: [docs/plans/2026-12-26-llm-mechanistic-interpretability-course.md]
+---
+
+# Goal
+
+Người đọc từng học Transformer, nhưng không nhớ hết và chưa hiểu sâu, đọc từ bài đầu tới bài cuối mà:
+
+- không gặp từ nào chưa được giải thích,
+- không phải tự đoán bước ở giữa,
+- cuối mỗi bài tự trả lời được bài nói gì, vì sao cần, và nối với bài trước ra sao.
+
+Khóa tăng từ 42 lên 60 bài. Số trang không giới hạn.
+
+# Lineage
+
+- Thay phần nội dung của [plan khóa Mechanistic Interpretability](2026-12-26-llm-mechanistic-interpretability-course.md). Các quyết định về mô hình, nguồn, lab và phạm vi an toàn của plan đó vẫn giữ.
+- Giữ quy tắc màu và in đậm của [plan mỗi trang một điểm nhấn](2026-12-27-learning-slide-focus.md).
+
+# Vì sao khó hiểu
+
+Bốn subagent đóng vai người chỉ nhớ mang máng Transformer, đọc cả 42 bài theo thứ tự và ghi lại từng chỗ vướng. Các nguyên nhân lặp lại:
+
+1. **Dùng kiến thức Transformer mà không nhắc lại.** Không trang nào tính trọn một attention head. Bên trong MLP chưa từng được vẽ, dù 4.7, chương 5 và chương 7 đều dựa vào nó.
+2. **Dùng trước, dạy sau.** Bài 1.2 dùng residual stream, head và circuit trước khi bài 1.3 giới thiệu mô hình.
+3. **"Hướng" chỉ được nói tên.** Chưa có hình và phép tính cho hướng, bóng, độ dài, vuông góc. Vì vậy không ai trả lời được câu "mọi thứ cộng chung vào 768 số thì đọc riêng một phần ra bằng cách nào".
+4. **Hình không ghi vị trí.** Không rõ vector thuộc token nào, ở lớp nào, trước hay sau khối nào.
+5. **Có kết quả, thiếu "vì sao".** Có trang đưa số lạ rồi dừng. Bài 4.1 mở đầu bằng một ví dụ ra kết quả ngược.
+6. **Một từ nhiều nghĩa.** "Điểm" có bốn nghĩa, "trọng số" có hai, "đẩy" có hai. "Latent" và "feature" lẫn nhau.
+7. **Khóa không có mạch chung.** Câu Oliver Window biến mất ở chương 6 đến 8. Tám câu hỏi nêu ở bài 1.1 không được trả lời ở cuối khóa.
+
+# Decisions
+
+## Cách viết một trang
+
+1. Mỗi trang một ý. Cần thêm ý thì thêm trang, không thêm câu.
+2. Từ mới chỉ xuất hiện sau khi người đọc đã thấy thứ nó gọi tên. Trang đó có một câu nói nghĩa bằng lời thường.
+3. Phép tính nào cũng có một ví dụ số nhỏ làm được bằng tay, đặt trước công thức và trước số đo trên mô hình thật.
+4. Hình có vector thì ghi rõ token nào, lớp nào, trước hay sau khối nào, mấy số.
+5. Số đo luôn có mốc để biết là lớn hay nhỏ.
+6. Kết quả lạ thì trang kế tiếp giải thích, hoặc nói thẳng là chưa ai giải thích được. Ví dụ đầu tiên của một phương pháp phải là trường hợp nó chạy đúng như mong đợi.
+7. Dùng lại kiến thức cũ thì nhắc bằng một câu hoặc một hình nhỏ, không chỉ ghi "như bài 2.6".
+8. Trang mở bài nói câu hỏi còn treo từ bài trước. Trang áp chót là bảng "Đã biết / Chưa biết".
+9. Mỗi dòng tính toán trong code của lab đã có trên một slide trước đó.
+10. Không có câu khẩu hiệu, không có trang cổ vũ.
+
+Một ví dụ về cách tách trang, lấy từ chỗ vướng nặng nhất là bài residual stream. Hiện một trang nói "thông tin nằm lại trong kênh". Bản mới tách thành năm trang, dùng cùng một bộ số:
+
+| Trang | Hình |
+|---|---|
+| Một khối ghi | Vector của "Window" là (0, 0, 0), head cộng thêm (2, 0, 0), nghĩa là "trước tôi là Oliver" |
+| Khối khác cũng ghi | Cộng tiếp (0, 3, 1), vector thành (2, 3, 1) |
+| Đọc riêng phần đầu | Tích vô hướng của (2, 3, 1) với (1, 0, 0) vẫn ra 2 |
+| Khi nào bị lẫn | Phần ghi sau là (1, 3, 1) thì đọc ra 3, vì hai hướng không vuông góc |
+| Xóa cũng là cộng | Cộng thêm (−2, 0, 0) thì đọc ra 0 |
+
+## Từ dùng thống nhất
+
+| Từ | Chỉ dùng với nghĩa |
+|---|---|
+| trọng số | số cố định sau khi train |
+| activation | số tính lại cho mỗi câu, đọc xong thì bỏ |
+| mức chú ý | số từ 0 đến 1 sau softmax. Không gọi là "trọng số attention" |
+| điểm chú ý | số trước softmax |
+| logit | điểm của một token trong từ điển, trước softmax cuối |
+| latent | số do Sparse Autoencoder hoặc transcoder tính ra |
+| feature | khái niệm mà ta tin là mô hình có dùng |
+| đẩy | làm tăng logit của một token |
+| cộng một hướng | thêm vector vào residual stream, tức là steering |
+| tắt | thay output của một phần bằng 0 hoặc bằng trung bình, luôn nói rõ cách nào |
+| token | đơn vị mô hình đọc. "Từ" chỉ dùng khi nói về ngôn ngữ |
+
+Lớp luôn đếm từ 0, cả với Qwen. Trang nào không dùng GPT-2 small thì ghi tên mô hình ở cùng một góc hình.
+
+## Ba thứ chạy suốt khóa
+
+- **Câu Oliver Window.** Chương nào cũng quay lại câu này ít nhất một lần. Phép đo mới phải chạy thật.
+- **Bản đồ GPT-2.** Mở mỗi chương, sáng phần đang xét. Bản đồ mới vẽ ba token, vì bản hiện tại chỉ có một token nên dễ hiểu nhầm.
+- **Bảng dụng cụ.** Mỗi phương pháp thêm một hàng gồm kết luận được gì và chưa kết luận được gì. Bảng đủ nằm ở bài cuối.
+
+## Đổi thứ tự chương 5 và 6
+
+Probing và Steering lên trước, Superposition và Sparse Autoencoder xuống sau.
+
+- Tìm một hướng khi đã có nhãn dễ hơn, nên học trước.
+- Sparse Autoencoder khi đó đứng liền transcoder ở chương 7.
+- Phần steering bằng latent chuyển sang cuối chương 6.
+
+# Khung mới
+
+**Mới** là bài chưa có. **Tách** là bài sinh ra từ một bài cũ. Bài còn lại được viết lại theo quy tắc trên.
+
+## Chương 1. Mở hộp đen
+
+| Bài | Nội dung | |
+|---|---|---|
+| 1.1 Vì sao cần mở mô hình | GPT-2 lấy cái tên từ câu, nhìn ngoài không biết bằng cách nào. Trọng số cố định, activation tính lại | |
+| 1.2 GPT-2 đọc một câu như thế nào | 16 token, embedding và vị trí, 12 lớp, 50 257 logit, softmax, ghi kích thước từng chặng | Mới |
+| 1.3 Bên trong một attention head | Một ví dụ số từ query, key, điểm, mask, softmax, value tới lúc cộng 12 head | Mới |
+| 1.4 Bên trong khối MLP | 768 lên 3 072 rồi về 768, một neuron đọc gì và ghi gì | Mới |
+| 1.5 Hướng và tích vô hướng | Vector là một điểm, bóng, độ dài, vuông góc, cộng hai phần rồi đọc riêng từng phần | Mới |
+| 1.6 Residual stream | Ghi, đọc lại, lẫn, xóa. Trang "Activation lấy từ đâu" chuyển vào đây | |
+| 1.7 Từ vector ra câu trả lời | Unembedding, logit, Layer Norm, chia công cho 25 phần | Tách |
+| 1.8 Feature và circuit | Hai đơn vị mô tả mô hình, sau khi đã có đủ nền | |
+| 1.9 Lab lấy activation từ GPT-2 | Hook một khối trước, rồi mọi khối | |
+
+## Chương 2. Đọc attention head
+
+| Bài | Nội dung | |
+|---|---|---|
+| 2.1 In-context learning | Thông tin nằm ở activation của token trước. Hiểu yêu cầu khác với chép lại | |
+| 2.2 Mỗi head tìm một thứ | Đọc bảng chú ý, bốn kiểu nhìn, nhìn nhiều mà lấy về ít | |
+| 2.3 Lab đo 144 head của GPT-2 | | |
+| 2.4 Logit lens | | |
+| 2.5 Lab logit lens | | |
+| 2.6 QK circuit, head nhìn vào đâu | Đọc từ trọng số, nói rõ giả định | |
+| 2.7 OV circuit, head mang gì về | | Tách |
+| 2.8 Lab đọc head từ trọng số | | |
+
+## Chương 3. Induction head
+
+| Bài | Nội dung | |
+|---|---|---|
+| 3.1 Các head ghép với nhau | Query, key, value lấy ở token nào, ba kiểu ghép | |
+| 3.2 Induction circuit | Theo bốn token bằng số từ đầu tới cuối | |
+| 3.3 Bằng chứng về induction head | | |
+| 3.4 Lab tìm induction circuit | Chỉ đọc trọng số | |
+| 3.5 Lab induction head hình thành | | |
+
+## Chương 4. Can thiệp nhân quả
+
+| Bài | Nội dung | |
+|---|---|---|
+| 4.1 Quan sát chưa đủ | Mở bằng ví dụ tắt đúng như mong đợi, rồi mới tới bẫy khi điền số 0 | |
+| 4.2 Lab tắt head | Chạy lại các số của 4.1 | Mới |
+| 4.3 Activation Patching | Lưới lớp × token làm hình gốc | |
+| 4.4 Lab Activation Patching | | |
+| 4.5 Lab sửa ghi chú của head | Phần can thiệp của lab 3.4 cũ | Tách |
+| 4.6 Circuit IOI, tìm ba nhóm head | Đi ngược từ câu trả lời, điền dần bản đồ | |
+| 4.7 Circuit IOI, kiểm lại | Head dự phòng, head trừ điểm, 26 head giữ được bao nhiêu | Tách |
+| 4.8 Lab circuit IOI | | |
+| 4.9 Tìm circuit tự động | Đường nối và ACDC | |
+| 4.10 Ước lượng bằng gradient | Attribution patching | Tách |
+| 4.11 Lab attribution patching | Chấm 144 head bằng một lần tính gradient | Mới |
+| 4.12 Sự kiện được lưu ở đâu | Cầu nối từ head sang MLP, có trang chốt nên tin gì | |
+
+## Chương 5. Probing và Steering
+
+| Bài | Nội dung | |
+|---|---|---|
+| 5.1 Probing | Từ nhiều token ra một vector, điểm và đường thẳng bằng số | |
+| 5.2 Khái niệm là một hướng | Hiệu hai trung bình, cosine, xóa một hướng | |
+| 5.3 Lab probe cảm xúc | | |
+| 5.4 Steering | So với tắt và chép, độ mạnh so với độ dài residual stream | |
+| 5.5 Lab steering cảm xúc | | |
+| 5.6 Hướng từ chối | Chỉ lý thuyết, không có cách làm, lớp, vị trí hay code | |
+
+## Chương 6. Superposition và Sparse Autoencoder
+
+| Bài | Nội dung | |
+|---|---|---|
+| 6.1 Một neuron mang nhiều nghĩa | | |
+| 6.2 Superposition | | |
+| 6.3 Lab mô hình đồ chơi | | |
+| 6.4 Sparse Autoencoder | Hai cách tách cùng một vector, vì sao chọn cách ít phần | |
+| 6.5 Lab Sparse Autoencoder tí hon | Train trên mô hình đồ chơi của 6.3, nơi đã biết đáp án | Mới |
+| 6.6 Lab đọc latent của GPT-2 | | |
+| 6.7 Sparse Autoencoder làm mất gì | | |
+| 6.8 Latent có đúng với tên không | Bật vì gì và đẩy gì là hai chuyện khác nhau | Tách |
+| 6.9 Lab can thiệp vào latent | | Tách |
+
+## Chương 7. Circuit tracing
+
+| Bài | Nội dung | |
+|---|---|---|
+| 7.1 Transcoder | Mở bằng câu còn nợ, chương 2 đến 4 đọc attention, còn MLP thì sao | |
+| 7.2 Dựng attribution graph | Nút, cạnh, số trên cạnh | |
+| 7.3 Đọc và kiểm attribution graph | | Tách |
+| 7.4 Hai bước suy luận | | |
+| 7.5 Lên kế hoạch khi làm thơ | | |
+| 7.6 Cộng 36 với 59 | | Tách |
+
+## Chương 8. Ứng dụng và giới hạn
+
+| Bài | Nội dung | |
+|---|---|---|
+| 8.1 Kiểm tra mục tiêu ẩn | | |
+| 8.2 Khi cách đơn giản thắng | | |
+| 8.3 Những câu hỏi còn mở | | |
+| 8.4 Tự nghiên cứu một circuit | Quy trình từng bước, tách khỏi 8.3 | Tách |
+| 8.5 Nhìn lại câu Oliver Window | Trả lời tám câu hỏi của bài 1.1, mỗi câu kèm mức chắc chắn | Mới |
+
+# Lỗi nghi có, sẽ kiểm trước khi sửa
+
+Do subagent nêu, tôi chưa kiểm. Danh sách đủ nằm trong ghi chú của từng chương.
+
+- 2.6: "câu chỉ quyết định những token nào có mặt" sai từ lớp 1 trở đi.
+- 1.3: "Window" lúc đầu chưa biết nó đứng sau "Oliver".
+- 4.4: chữ và hình nói hai chiều chép khác nhau.
+- 4.5: hình là phép chép, code là phép tắt. Phần bù lớn nhất đến từ head 10.7 thôi trừ điểm.
+- 5.3: chữ nói không vuông góc, hình là bốn hướng cách nhau 90 độ.
+- 5.5: phần phạt được vẽ như phép trừ lúc chạy.
+- 6.1 và 6.3: mốc của mô hình ngẫu nhiên lấy số thấp nhất.
+- 6.6: "không giảm thêm" trong khi số tăng từ 0.05 lên 0.22.
+- 8.2: "60 bài" không khớp các tỉ lệ phần trăm đi kèm.
+
+# Cách làm một chương
+
+1. **Thiết kế.** Subagent viết mạch từng trang gồm câu dẫn, hình, số và nguồn. Tôi duyệt, đối chiếu với bảng từ và các chương khác.
+2. **Đo.** Mọi số mới chạy thật trên máy này. Số từ paper đối chiếu lại với paper.
+3. **Viết.** Slide, hình và lab. Chụp và xem từng trang.
+4. **Đọc thử.** Một subagent mới, chưa thấy bản thiết kế, đọc tuần tự với vai người học. Sửa rồi đọc lại tới khi không còn chỗ nào khiến người đọc không hiểu hoặc phải dừng lại đoán.
+5. **Đối chiếu.** Một subagent khác kiểm số liệu và nguồn.
+6. **Kiểm tra và commit.** `tsc`, `biome`, toàn bộ test, `check:catalog-stats`, bản build.
+
+Kết quả đọc thử, gồm số chỗ vướng trước và sau, được ghi vào Execution log.
+
+# Phases
+
+1. **Chương 1, rồi dừng để người dùng xem.** Đây là chương đặt nền và là mẫu cho phần còn lại. Dựng luôn bản đồ GPT-2 mới.
+2. **Chương 2 và 3.**
+3. **Chương 4.**
+4. **Chương 5 và 6**, gồm cả việc đổi thứ tự.
+5. **Chương 7 và 8.**
+6. **Rà soát cả khóa.** Đọc thử liền mạch 60 bài, đồng bộ mục lục, số bài trong test, wiki, và bỏ code không còn dùng.
+
+Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng được sau mỗi phase. Commit theo phase trên nhánh `feat/llm-mechanistic-interpretability`. Chỉ push khi người dùng yêu cầu.
+
+# Kỹ thuật
+
+- Giữ `id` của bài cũ để link tới bài (`?lesson=<id>`) không hỏng. Bài mới có `id` mới. File `.vi.mdx` đổi số thứ tự theo khung mới.
+- Dùng lại `kit.tsx` và `shared.tsx`. Hình mới cần lặp lại nhiều lần, như lưới lớp × token, thì đưa vào `shared.tsx` của khóa.
+- Mỗi file hình giữ một chương, tách file khi quá dài.
+
+# Out of scope
+
+- Các bài của chương Transformer (1.5) ở khóa Deep Learning.
+- Bản tiếng Anh của khóa.
+- Code hoặc hướng dẫn gỡ khả năng từ chối.
+- Lab cho chương 7, vì bộ transcoder quá lớn so với máy này.
+
+# Execution log
+
+- 2026-12-28: Đọc thử 42 bài bằng bốn subagent, viết plan. Chờ duyệt.
+- 2026-12-28: Đã được duyệt. Bắt đầu phase 1.
+- 2026-12-28: Phase 1 viết xong. Chương 1 từ 4 bài thành 9 bài, 122 trang (13, 13, 19, 12, 13, 13, 14, 13, 12). Hai bài dài hơn khung: 1.3 thêm trang đổi kết quả về 3 số bằng W_O, 1.5 thêm trang "Khi hướng không dài đúng 1".
+  - Đọc thử: bản cũ có khoảng 10 chỗ chặn và 26 chỗ chậm. Người đọc thứ nhất của bản mới gặp 0 chặn, 12 chậm, 25 nhỏ. Sau khi sửa, một người đọc khác gặp 0 chặn, 9 chậm, 21 nhỏ, và 9 chỗ đó đã được sửa.
+  - Kiểm số: đo lại độc lập trên GPT-2 small. Hai số làm tròn sai (2.76, 0.09), hàng đầu của bản đồ GPT-2 phải đoán "was", ví dụ ngược cho "circuit" thật ra là ví dụ ngược cho giả thuyết các mô hình học ra cùng một circuit. Tất cả đã sửa.
+  - Quy ước mới dùng cho các chương sau: head tô xanh lá của attention, kể cả 4.11, phần thông tin được nhắc tới tô xanh dương. Chương 2 và 3 còn tô 4.11 màu cam, đổi ở phase 2.
+  - Để ý ở phase 3: tắt riêng head 7.10 thì xác suất "Window" lại tăng lên 53.6%, tắt 4.11 thì 49.8% (đo khi kiểm số, đặt phần ghi ra về 0).
+  - Chưa kiểm được: video "Neural Breakdown with AVB" ở trang nguồn 1.1 chỉ dựa vào link người dùng đưa.
+  - Lần kiểm lại sau cùng: cả 9 chỗ chậm đã hết, không có chỗ chặn hay chậm mới, 5 chỗ nhỏ cuối đã sửa.

@@ -1,0 +1,157 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-logits-and-credit',
+  locale: 'vi',
+  title: 'Từ vector ra câu trả lời',
+  headings: [
+    'Hai câu hỏi về câu trả lời',
+    'Mỗi token trong từ điển có một hướng',
+    'Logit là tích vô hướng',
+    'Từ logit ra xác suất',
+    'Vector cuối là tổng của 25 phần',
+    'Chia logit cho từng phần',
+    'Layer Norm',
+    'Layer Norm không cản việc chia',
+    'So với trung bình',
+    'Bốn nhóm đóng góp',
+    'Đóng góp của từng khối',
+    'Đóng góp gián tiếp',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Unembedding',
+    'Logit',
+    'Layer Norm',
+    'Direct Logit Attribution',
+  ],
+  conceptIds: [
+    'mi-lo-question',
+    'mi-lo-table',
+    'mi-lo-dot',
+    'mi-lo-soft',
+    'mi-rc-sum',
+    'mi-lo-split',
+    'mi-lo-norm',
+    'mi-lo-divide',
+    'mi-lo-relative',
+    'mi-rc-score',
+    'mi-rc-credit',
+    'mi-lo-indirect',
+    'mi-lo-known',
+    'mi-lo-sources',
+  ],
+  pageCount: 14,
+};
+
+<MdxPage page={0}>
+
+## Hai câu hỏi về câu trả lời
+
+<MechInterpVisual slide="lo-question" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Mỗi token trong từ điển có một hướng
+
+<MechInterpVisual slide="lo-table" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Logit là tích vô hướng
+
+<MechInterpVisual slide="lo-dot" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Từ logit ra xác suất
+
+<MechInterpVisual slide="lo-soft" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Vector cuối là tổng của 25 phần
+
+<MechInterpVisual slide="rc-sum" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Chia logit cho từng phần
+
+<MechInterpVisual slide="lo-split" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Layer Norm
+
+<MechInterpVisual slide="lo-norm" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Layer Norm không cản việc chia
+
+<MechInterpVisual slide="lo-divide" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## So với trung bình
+
+<MechInterpVisual slide="lo-relative" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Bốn nhóm đóng góp
+
+<MechInterpVisual slide="rc-score" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Đóng góp của từng khối
+
+<MechInterpVisual slide="rc-credit" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Đóng góp gián tiếp
+
+<MechInterpVisual slide="lo-indirect" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="lo-known" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Nguồn
+
+<MechInterpVisual slide="lo-sources" />
+
+</MdxPage>

@@ -1,6 +1,6 @@
 // Pieces used by the figures of every chapter: the running sentence, attention arcs above or below it, small notes.
 // The sentence every lesson of the course comes back to. "Oliver Window" is a made-up name.
-import { Arrow, Box, DEEP_BLUE, MUTED, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, Box, DEEP_BLUE, MUTED, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 
 export const SENTENCE = ['My', 'friend', 'Oliver', 'Window', 'went', 'to', 'school', '.', 'Then', 'Oliver', 'Window', 'went', 'home', '.', 'Today', 'Oliver'] as const;
 export const SENTENCE_VI = 'Bạn tôi Oliver Window đi học. Rồi Oliver Window về nhà. Hôm nay Oliver';
@@ -9,7 +9,7 @@ const GAP = 4;
 const width = (t: string) => t.length * 7.7 + (t.match(/[Wmw]/g)?.length ?? 0) * 3.4 + 14;
 
 type RowProps = { y: number; tones?: Readonly<Record<number, ToneName>>; fade?: boolean; swap?: Readonly<Record<number, string>> };
-type LookProps = { from: number; to: number; y: number; h: number; w: number; label?: string; tone?: ToneName; below?: boolean };
+type LookProps = { from: number; to: number; y: number; h: number; w: number; label?: string; tone?: ToneName; below?: boolean; plain?: boolean };
 
 /** Token positions, token row and attention arcs of one sentence, centred on a 900-wide figure. */
 export function sentenceParts(words: readonly string[]) {
@@ -26,15 +26,15 @@ export function sentenceParts(words: readonly string[]) {
     </g>
   );
 
-  /** Arc from the reading token to the token it looks at. `y` is the edge of the sentence row; `below` bends the arc downwards. */
-  const Look = ({ from, to, y, h, w, label, tone = 'green', below }: LookProps) => {
+  /** Arc from the reading token to the token it looks at. `plain` leaves out the arrowhead, for a reader who knows no direction of reading yet. `y` is the edge of the sentence row; `below` bends the arc downwards. */
+  const Look = ({ from, to, y, h, w, label, tone = 'green', below, plain }: LookProps) => {
     const { stroke, text } = TONES[tone];
     const [a, b] = [tokenX(from), tokenX(to)];
     const s = below ? -1 : 1;
     return (
       <g>
-        <path d={`M ${a} ${y} C ${a} ${y - s * h} ${b} ${y - s * h} ${b} ${y - s * 10}`} fill="none" stroke={stroke} strokeWidth={w} />
-        <Arrow pts={[[b, y - s * 14], [b, y - s]]} color={stroke} width={3} />
+        <path d={`M ${a} ${y} C ${a} ${y - s * h} ${b} ${y - s * h} ${b} ${y - s * (plain ? 0 : 10)}`} fill="none" stroke={stroke} strokeWidth={w} />
+        {!plain && <Arrow pts={[[b, y - s * 14], [b, y - s]]} color={stroke} width={3} />}
         {label && <T x={(a + b) / 2} y={y - s * h * 0.75 + (below ? 24 : -9)} size={17} weight={800} color={text}>{label}</T>}
       </g>
     );
@@ -96,6 +96,35 @@ export function LayerLines({ lines, lo = 0, band }: { lo?: number; lines: Readon
           <T x={px(c.at[0])} y={py(c.at[1])} size={16} weight={800} color={TONES[c.tone].text}>{c.t}</T>
         </g>
       ))}
+    </g>
+  );
+}
+
+/** Text of a number with a real minus sign. */
+export const num = (v: number, digits = 0): string => v.toFixed(digits).replace('-', '−');
+
+/** A vector whose numbers each carry a name, so a reader can follow what a calculation did to it. */
+export function NamedVec({ x, y, v, names, tone, pitch = 84, focus }: { x: number; y: number; v: readonly string[]; names?: readonly string[]; tone?: ToneName; pitch?: number; focus?: readonly number[] }) {
+  return (
+    <g>
+      <Vec x={x} y={y} v={v} tone={tone} pitch={pitch} focus={focus} />
+      {names?.map((t, i) => <T key={t} x={x + 4 + pitch * (i + 0.5)} y={y - 9} size={14} weight={500} color={MUTED}>{t}</T>)}
+    </g>
+  );
+}
+
+/** What the lesson settled and what it left open. The second column is where the next lessons start. */
+export const Known = ({ rows }: { rows: ReadonlyArray<readonly [React.ReactNode, React.ReactNode]> }) => <Table size={16} head={['Đã biết', 'Chưa biết']} rows={rows} />;
+
+/** Flat plane with axes. `u` pixels per unit, `o` the origin. */
+export function Plane({ o, u, xs, ys, ticks = true }: { o: readonly [number, number]; u: number; xs: readonly [number, number]; ys: readonly [number, number]; ticks?: boolean }) {
+  const ints = ([a, b]: readonly [number, number]) => Array.from({ length: Math.floor(b) - Math.ceil(a) + 1 }, (_, i) => Math.ceil(a) + i).filter((v) => v !== 0);
+  return (
+    <g>
+      <Arrow pts={[[o[0] + xs[0] * u, o[1]], [o[0] + xs[1] * u + 18, o[1]]]} width={1.6} />
+      <Arrow pts={[[o[0], o[1] - ys[0] * u], [o[0], o[1] - ys[1] * u - 18]]} width={1.6} />
+      {ticks && ints(xs).map((v) => <g key={`x${v}`}><path d={`M ${o[0] + v * u} ${o[1] - 4} v 8`} stroke="#94A3B8" strokeWidth={1.4} /><T x={o[0] + v * u} y={o[1] + 21} size={13.5} weight={500} color={MUTED}>{num(v)}</T></g>)}
+      {ticks && ints(ys).map((v) => <g key={`y${v}`}><path d={`M ${o[0] - 4} ${o[1] - v * u} h 8`} stroke="#94A3B8" strokeWidth={1.4} /><T x={o[0] - 10} y={o[1] - v * u + 5} size={13.5} weight={500} anchor="end" color={MUTED}>{num(v)}</T></g>)}
     </g>
   );
 }

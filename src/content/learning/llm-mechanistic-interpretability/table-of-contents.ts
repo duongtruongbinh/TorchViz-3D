@@ -3,8 +3,13 @@ import type { LearningTableOfContents, LearningTocLessonSeed, LearningTocTrackSe
 // Lessons written so far. A lesson moves here when its MDX file lands.
 const PUBLISHED = new Set<string>([
   'mi-why-look-inside',
-  'mi-features-and-circuits',
+  'mi-reading-a-sentence',
+  'mi-attention-head',
+  'mi-mlp-block',
+  'mi-directions',
   'mi-residual-stream',
+  'mi-logits-and-credit',
+  'mi-features-and-circuits',
   'mi-activations-code-lab',
   'mi-in-context-learning',
   'mi-what-heads-look-for',
@@ -59,14 +64,19 @@ const chapters: LearningTocTrackSeed[] = [
     text: {
       title: { en: '1. Opening the Black Box', vi: '1. Mở hộp đen' },
       description: {
-        en: 'Why we look inside a model, the units used to describe it, and the residual stream every block shares.',
-        vi: 'Vì sao cần nhìn vào bên trong mô hình, các đơn vị dùng để mô tả, và residual stream mà mọi khối dùng chung.',
+        en: 'Why we look inside a model, how each part of GPT-2 computes, and how the parts share one stream.',
+        vi: 'Vì sao cần nhìn vào bên trong mô hình, từng phần của GPT-2 tính ra sao, và chúng trao đổi qua một kênh chung thế nào.',
       },
     },
     lessonIds: [
       lesson('mi-why-look-inside', 'Why Look Inside a Model', 'Vì sao cần mở mô hình'),
-      lesson('mi-features-and-circuits', 'Features and Circuits', 'Feature và circuit'),
+      lesson('mi-reading-a-sentence', 'How GPT-2 Reads a Sentence', 'GPT-2 đọc một câu như thế nào'),
+      lesson('mi-attention-head', 'Inside One Attention Head', 'Bên trong một attention head'),
+      lesson('mi-mlp-block', 'Inside the MLP Block', 'Bên trong khối MLP'),
+      lesson('mi-directions', 'Directions and Dot Products', 'Hướng và tích vô hướng'),
       lesson('mi-residual-stream', 'The Residual Stream Is a Shared Channel', 'Residual stream là kênh chung'),
+      lesson('mi-logits-and-credit', 'From a Vector to an Answer', 'Từ vector ra câu trả lời'),
+      lesson('mi-features-and-circuits', 'Features and Circuits', 'Feature và circuit'),
       lesson('mi-activations-code-lab', 'Lab: Reading GPT-2 Activations', 'Lab lấy activation từ GPT-2'),
     ],
   },

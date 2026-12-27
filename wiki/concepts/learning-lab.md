@@ -1,7 +1,7 @@
 ---
 title: Learning Lab
 type: Active Subsystem
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 # Learning Lab
@@ -24,24 +24,30 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 128 tracks, and 1081 lesson nodes. Six hundred
-twenty-nine Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
+The catalog contains 19 domains, 128 tracks, and 1086 lesson nodes. Six hundred
+thirty-four Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
 chapters), fifty-three in `research-papers`, fifteen in `evolutionary-algorithms`,
 eight in `ai-projects`, eighty-nine in `fundamentals`, sixty-six in
-`llm-unlearning`, forty-two in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
+`llm-unlearning`, forty-seven in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
-The `llm-mechanistic-interpretability` domain has eight chapters and 42 lessons.
+The `llm-mechanistic-interpretability` domain has eight chapters and 47 lessons.
 All eight chapters are written. Its MDX uses one component, `MechInterpVisual slide="…"`.
-Slide tables follow the chapters, chapter 4 is split over `CausalVisuals.tsx`,
+The course is being rewritten chapter by chapter for readers who only half remember the
+Transformer; chapter 1 is done. The writing rules and the fixed Vietnamese terms are in
+[docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
+Slide tables follow the chapters. Chapter 1 is split over `FoundationsVisuals.tsx` (1.1, 1.8, 1.9),
+`ReadingVisuals.tsx` (1.2, 1.7), `BlockVisuals.tsx` (1.3, 1.4; toy numbers computed from the small
+matrices at the top of each section) and `VectorVisuals.tsx` (1.5, 1.6). Chapter 4 is split over `CausalVisuals.tsx`,
 `CircuitVisuals.tsx` and `FactVisuals.tsx`, chapter 5 over `SuperpositionVisuals.tsx`
 and `SaeVisuals.tsx`, chapter 6 is `DirectionVisuals.tsx`, chapter 7 is `CircuitTracingVisuals.tsx`,
 chapter 8 is `ApplicationVisuals.tsx`, and lab pages are in `LabVisuals.tsx`.
-`GptMap` is the anchor figure. `shared.tsx` holds the token row and attention arcs of
+`GptMap` is the anchor figure, one row per token. `shared.tsx` holds the "Đã biết / Chưa biết" table (`Known`),
+named vectors (`NamedVec`), the plane with axes (`Plane`), the token row and attention arcs of
 any sentence (`sentenceParts`), the two-run patching figure and the per-layer and
 per-head plots; `causalData.ts` holds the measurements over all 144 heads. The drawing kit is imported from the Transformer
 chapter, not copied.

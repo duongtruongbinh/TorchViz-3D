@@ -3,6 +3,14 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-28 — Mechanistic Interpretability chapter 1 rewritten.** The course is being
+  redone for readers who only half remember the Transformer. Chapter 1 went from four
+  lessons to nine: how GPT-2 reads a sentence, one attention head and one MLP worked out by
+  hand, directions and dot products, the residual stream, logits and credit, features and
+  circuits, and a lab that repeats every calculation. `GptMap.tsx` now has one row per token.
+  Figures are in `FoundationsVisuals.tsx`, `ReadingVisuals.tsx`, `BlockVisuals.tsx` and
+  `VectorVisuals.tsx`. Record:
+  [docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
 - **2026-12-27 — One focus per slide.** The blue bold phrase of a slide no longer competes
   with the title and the table head. `lessonTitleText` is now dark ink in every course;
   `Table` and `Sources` in `kit.tsx` are quieter (Transformer lessons included); figure

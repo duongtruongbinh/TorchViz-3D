@@ -1,0 +1,148 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-reading-a-sentence',
+  locale: 'vi',
+  title: 'GPT-2 đọc một câu như thế nào',
+  headings: [
+    'Một câu đi qua GPT-2',
+    'Câu được cắt thành token',
+    'Từ số thứ tự ra vector',
+    'Vì sao là 768 số',
+    'Thêm thông tin vị trí',
+    '12 lớp, mỗi lớp hai khối',
+    'Attention và MLP làm gì',
+    'Kích thước không đổi qua các lớp',
+    'Từ vector ra logit',
+    'Từ logit ra xác suất',
+    'Token nào cũng có dự đoán',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Token',
+    'Embedding',
+    'Logit',
+    'Softmax',
+    'GPT-2',
+  ],
+  conceptIds: [
+    'mi-rd-map',
+    'mi-rd-tokens',
+    'mi-rd-embed',
+    'mi-rd-768',
+    'mi-rd-position',
+    'mi-rd-layers',
+    'mi-rd-two-blocks',
+    'mi-rd-shape',
+    'mi-rd-logit',
+    'mi-rd-softmax',
+    'mi-rd-every',
+    'mi-rd-known',
+    'mi-rd-sources',
+  ],
+  pageCount: 13,
+};
+
+<MdxPage page={0}>
+
+## Một câu đi qua GPT-2
+
+<MechInterpVisual slide="rd-map" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Câu được cắt thành token
+
+<MechInterpVisual slide="rd-tokens" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Từ số thứ tự ra vector
+
+<MechInterpVisual slide="rd-embed" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Vì sao là 768 số
+
+<MechInterpVisual slide="rd-768" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Thêm thông tin vị trí
+
+<MechInterpVisual slide="rd-position" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## 12 lớp, mỗi lớp hai khối
+
+<MechInterpVisual slide="rd-layers" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Attention và MLP làm gì
+
+<MechInterpVisual slide="rd-two-blocks" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Kích thước không đổi qua các lớp
+
+<MechInterpVisual slide="rd-shape" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Từ vector ra logit
+
+<MechInterpVisual slide="rd-logit" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Từ logit ra xác suất
+
+<MechInterpVisual slide="rd-softmax" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Token nào cũng có dự đoán
+
+<MechInterpVisual slide="rd-every" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="rd-known" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Nguồn
+
+<MechInterpVisual slide="rd-sources" />
+
+</MdxPage>

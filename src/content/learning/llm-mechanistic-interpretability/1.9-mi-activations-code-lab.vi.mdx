@@ -1,0 +1,390 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-activations-code-lab',
+  locale: 'vi',
+  title: 'Lab lấy activation từ GPT-2',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Tải GPT-2',
+    'Câu ví dụ',
+    'Đặt hook ở một khối',
+    'Đặt hook ở mọi khối',
+    'Cộng 25 phần lại',
+    'Head nhìn vào đâu',
+    'Tính lại logit bằng tay',
+    'Một khối đẩy bao nhiêu',
+    'Khối nào đẩy "Window"',
+    'Thử với tên khác',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Hook',
+    'Residual Stream',
+  ],
+  conceptIds: [
+    'mi-lab-activations',
+    'mi-lab-act-load',
+    'mi-lab-act-sentence',
+    'mi-lab-act-hook-one',
+    'mi-lab-act-hook',
+    'mi-lab-act-sum',
+    'mi-lab-act-look',
+    'mi-lab-act-logit',
+    'mi-lab-act-push-one',
+    'mi-lab-act-push',
+    'mi-lab-act-names',
+    'mi-lab-activations-end',
+  ],
+  pageCount: 12,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-activations" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tải GPT-2
+
+Thư viện `transformers` tải sẵn GPT-2 small. Lab chỉ đọc mô hình, không train, nên ta **tắt gradient**.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2", attn_implementation="eager").eval()
+torch.set_grad_enabled(False)          # chỉ đọc, không train
+
+config = gpt2.config
+print("số lớp         ", config.n_layer)
+print("số head mỗi lớp", config.n_head)
+print("số chiều       ", config.n_embd)
+print("số trọng số    ", sum(p.numel() for p in gpt2.parameters()))
+```
+
+```text
+số lớp          12
+số head mỗi lớp 12
+số chiều        768
+số trọng số     124439808
+```
+
+`attn_implementation="eager"` là cách tính attention có **trả ra mức chú ý**. Cách mặc định chạy nhanh hơn nhưng không trả ra số này.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Câu ví dụ
+
+Ta đưa câu quen thuộc vào và xem GPT-2 đoán gì sau **token cuối**.
+
+```python
+sentence = ("My friend Oliver Window went to school. "
+            "Then Oliver Window went home. Today Oliver")
+ids = tokenizer(sentence, return_tensors="pt").input_ids
+tokens = [tokenizer.decode(i) for i in ids[0]]
+print(tokens)
+
+logits = gpt2(ids).logits                            # (1 câu, 16 token, 50 257 logit)
+print(tuple(logits.shape))
+probs = logits[0, -1].softmax(dim=-1)                # -1 là token cuối
+for p, i in zip(*probs.topk(4)):
+    print(f"{tokenizer.decode(i):10}{p:.3f}")
+```
+
+```text
+['My', ' friend', ' Oliver', ' Window', ' went', ' to', ' school', '.', ' Then', ' Oliver', ' Window', ' went', ' home', '.', ' Today', ' Oliver']
+(1, 16, 50257)
+ Window   0.485
+ is       0.080
+ was      0.067
+'s        0.031
+```
+
+Token nào cũng có 50 257 logit của riêng nó. Ta lấy hàng của token cuối vì đó là chỗ **câu sẽ được viết tiếp**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Đặt hook ở một khối
+
+**Hook** là một hàm ta gắn vào một khối. Mỗi lần khối đó tính xong, PyTorch gọi hàm này và đưa cho nó kết quả của khối.
+
+```python
+saved = {}
+
+def keep_mlp_0(module, inputs, output):
+    saved["mlp 0"] = output
+
+handle = gpt2.transformer.h[0].mlp.register_forward_hook(keep_mlp_0)
+gpt2(ids)                              # chạy mô hình, hook tự được gọi
+handle.remove()                        # gỡ hook ra
+
+print(tuple(saved["mlp 0"].shape))
+print(saved["mlp 0"][0, -1, :3])       # ba số đầu ở token cuối
+```
+
+```text
+(1, 16, 768)
+tensor([0.0449, 1.0195, 1.5643])
+```
+
+Kích thước là 1 câu, 16 token, **768 số cho mỗi token**. Đây là phần mà MLP lớp 0 cộng vào residual stream.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Đặt hook ở mọi khối
+
+Giờ làm y như vậy với Embedding, 12 khối Attention và 12 khối MLP. Hàm `save` tạo ra **một hook cho mỗi khối**, chỉ khác tên để cất.
+
+<MechInterpVisual slide="rc-read-write" anchor />
+
+```python
+saved = {}
+
+def save(name):
+    def hook(module, inputs, output):
+        # attention trả về một tuple, phần đầu là vector cộng vào residual stream
+        saved[name] = output[0] if isinstance(output, tuple) else output
+    return hook
+
+def save_input(module, inputs):         # pre hook chạy trước khi khối tính, nên chỉ thấy đầu vào
+    saved["final"] = inputs[0]
+
+# drop chạy ngay sau phép cộng token + vị trí, và không đổi gì khi không train
+handles = [gpt2.transformer.drop.register_forward_hook(save("embedding"))]
+for i, layer in enumerate(gpt2.transformer.h):
+    handles.append(layer.attn.register_forward_hook(save(f"attention {i}")))
+    handles.append(layer.mlp.register_forward_hook(save(f"mlp {i}")))
+handles.append(gpt2.transformer.ln_f.register_forward_pre_hook(save_input))   # trước Layer Norm cuối
+
+output = gpt2(ids, output_attentions=True)      # giữ luôn mức chú ý, trang "Head nhìn vào đâu" sẽ dùng
+for handle in handles:
+    handle.remove()
+print(len(saved), "vector cho mỗi token")
+print(tuple(saved["attention 7"].shape))
+```
+
+```text
+26 vector cho mỗi token
+(1, 16, 768)
+```
+
+Ta có 25 phần, cộng thêm `final` là **vector cuối** trước khi thành logit.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Cộng 25 phần lại
+
+Nếu mỗi khối chỉ cộng thêm vào residual stream, thì cộng hết 25 phần phải ra **đúng vector cuối**.
+
+<MechInterpVisual slide="rc-sum" anchor />
+
+```python
+parts = [value for name, value in saved.items() if name != "final"]
+total = sum(parts)
+print("số phần          ", len(parts))
+print("sai lệch lớn nhất", (total - saved["final"]).abs().max().item())
+```
+
+```text
+số phần           25
+sai lệch lớn nhất 0.0
+```
+
+Sai lệch bằng 0, nên không phần nào bị bỏ sót. Mọi thứ có trong vector cuối đều **nằm trong 25 phần** này.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Head nhìn vào đâu
+
+Hook cho biết một khối ghi ra gì. Muốn biết một head **nhìn vào token nào**, ta xem mức chú ý của nó.
+
+<MechInterpVisual slide="why-answer" anchor />
+
+```python
+def looks_at(layer, head, position):
+    attention = output.attentions[layer][0, head, position]      # 16 mức chú ý
+    print(f"head {layer}.{head} ở {tokens[position]!r} (token {position}) nhìn")
+    for a, i in zip(*attention.topk(3)):
+        print(f"  {a:.2f}  {tokens[i]!r} (token {i})")
+
+looks_at(4, 11, 10)
+looks_at(7, 10, 15)
+```
+
+```text
+head 4.11 ở ' Window' (token 10) nhìn
+  1.00  ' Oliver' (token 9)
+  0.00  ' Window' (token 10)
+  0.00  ' Oliver' (token 2)
+head 7.10 ở ' Oliver' (token 15) nhìn
+  0.80  ' Window' (token 10)
+  0.16  ' Window' (token 3)
+  0.03  'My' (token 0)
+```
+
+Ở "Window", head 4.11 nhìn đúng **từ đứng ngay trước**. Ở "Oliver" cuối, head 7.10 nhìn hai chữ "Window", cộng lại được 0.96.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Tính lại logit bằng tay
+
+Trước khi chia logit, ta thử tự tính nó từ vector cuối. Có **ba bước**, đúng như bài 1.7.
+
+<MechInterpVisual slide="lo-norm" anchor />
+
+```python
+window = tokenizer(" Window").input_ids[0]
+direction = gpt2.lm_head.weight[window]              # hàng của "Window" trong bảng unembedding
+norm = gpt2.transformer.ln_f                         # Layer Norm cuối
+
+x = saved["final"][0, -1]                            # vector cuối ở token cuối
+divisor = x.std(unbiased=False)                      # chia cho 768, không phải 767
+x = (x - x.mean()) / divisor                         # 1. trừ trung bình, chia độ lệch chuẩn
+x = x * norm.weight + norm.bias                      # 2. nhân và cộng số đã học
+print(f"số chia        {divisor:.2f}")
+print(f"logit tự tính  {(x @ direction).item():.2f}")   # 3. tích vô hướng với hướng
+print(f"logit của GPT-2 {output.logits[0, -1, window].item():.2f}")
+```
+
+```text
+số chia        16.79
+logit tự tính  -29.67
+logit của GPT-2 -29.67
+```
+
+Hai số **khớp nhau**, nên ta đã nắm đủ đường đi từ vector cuối tới logit.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Một khối đẩy bao nhiêu
+
+Giờ làm đúng các bước đó cho **một phần duy nhất**. Ta đo so với một token trung bình, nên lấy hàng của "Window" trừ đi trung bình của mọi hàng. Trừ hàng trước rồi nhân, hay nhân rồi trừ điểm trung bình như bài 1.7, đều ra cùng số. Hình dưới đây chưa có phép trừ này.
+
+<MechInterpVisual slide="lo-split" anchor />
+
+```python
+average = gpt2.lm_head.weight.mean(dim=0)            # hàng trung bình của cả từ điển
+versus_average = direction - average
+
+def push(name):
+    x = saved[name][0, -1]
+    x = (x - x.mean()) / divisor * norm.weight       # cùng số chia cho mọi phần
+    return (x @ versus_average).item()
+
+print(f"attention 10  {push('attention 10'):.2f}")
+print(f"mlp 10        {push('mlp 10'):.2f}")
+print(f"attention 3   {push('attention 3'):.2f}")
+```
+
+```text
+attention 10  4.80
+mlp 10        1.10
+attention 3   0.10
+```
+
+Riêng khối Attention ở lớp 10 làm "Window" **hơn trung bình 4.80**. Hằng số `norm.bias` không thuộc khối nào nên trang sau cộng riêng.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Khối nào đẩy "Window"
+
+Lặp lại cho cả 25 phần rồi cộng hết, ta kiểm được là **không sót phần nào**.
+
+```python
+print("lớp  attention    mlp")
+for i in range(12):
+    print(f"{i:3}{push(f'attention {i}'):11.2f}{push(f'mlp {i}'):7.2f}")
+
+constant = (norm.bias @ versus_average).item()
+print(f"embedding {push('embedding'):.2f}, hằng số {constant:.2f}")
+total = sum(push(name) for name in saved if name != "final") + constant
+logits = output.logits[0, -1]
+print(f"cộng 25 phần và hằng số       {total:.2f}")
+print(f"logit của Window - trung bình {(logits[window] - logits.mean()).item():.2f}")
+```
+
+```text
+lớp  attention    mlp
+  0       0.20  -0.23
+  1       0.06  -0.13
+  2       0.05   0.00
+  3       0.10   0.13
+  4       0.04  -0.03
+  5       0.32  -0.14
+  6       0.85  -0.10
+  7       2.06   0.34
+  8       0.22   0.25
+  9       2.30   0.68
+ 10       4.80   1.10
+ 11       2.85  -0.10
+embedding -0.10, hằng số 0.44
+cộng 25 phần và hằng số       15.98
+logit của Window - trung bình 15.98
+```
+
+Attention ở **lớp 7, 9, 10 và 11** đẩy nhiều nhất. Đây chính là các cột cao trong biểu đồ của bài 1.7.
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Thử với tên khác
+
+Head 7.10 có thuộc lòng chữ "Window" không? Nếu không, nó phải nhìn đúng chỗ với **những cái họ khác**. "Lake" là hồ, "Bridge" là cây cầu, "Cloud" là đám mây.
+
+```python
+names = ["Oliver Window", "Emma Lake", "David Bridge", "Sarah Cloud"]
+for full in names:
+    first, last = full.split()
+    text = sentence.replace("Oliver", first).replace("Window", last)
+    new_ids = tokenizer(text, return_tensors="pt").input_ids
+    new = gpt2(new_ids, output_attentions=True)
+    probs = new.logits[0, -1].softmax(dim=-1)
+    is_last_name = new_ids[0] == tokenizer(" " + last).input_ids[0]
+    seen = new.attentions[7][0, 10, -1][is_last_name].sum()   # chú ý dành cho hai chữ họ
+    guess = tokenizer.decode(probs.argmax())
+    print(f"{full}: đoán{guess} {probs.max():.2f}, head 7.10 nhìn họ {seen:.2f}")
+```
+
+```text
+Oliver Window: đoán Window 0.49, head 7.10 nhìn họ 0.96
+Emma Lake: đoán Lake 0.42, head 7.10 nhìn họ 0.96
+David Bridge: đoán Bridge 0.67, head 7.10 nhìn họ 0.81
+Sarah Cloud: đoán Cloud 0.67, head 7.10 nhìn họ 0.74
+```
+
+GPT-2 đoán đúng cả bốn lần, và lần nào head 7.10 cũng dành **phần lớn chú ý** cho cái họ. Vậy nó không thuộc lòng một chữ cố định. Bài 1.8 đã nêu một giả thuyết về cách nó tìm ra đúng chỗ, chương 3 sẽ kiểm.
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-activations-end" />
+
+</MdxPage>
