@@ -1,0 +1,347 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-ioi-code-lab',
+  locale: 'vi',
+  title: 'Lab circuit IOI',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Tạo 32 câu',
+    'Head nào đẩy đáp án',
+    'Chúng nhìn vào đâu',
+    'Tắt từng nhóm',
+    'Nối hai nhóm',
+    'Tắt mà câu trả lời vẫn còn',
+    'Chỉ giữ 26 head',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'IOI',
+    'Mean ablation',
+  ],
+  conceptIds: [
+    'mi-lab-ioi',
+    'mi-lab-io-data',
+    'mi-lab-io-push',
+    'mi-lab-io-looks',
+    'mi-lab-io-groups',
+    'mi-lab-io-link',
+    'mi-lab-io-backup',
+    'mi-lab-io-keep',
+    'mi-lab-ioi-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-ioi" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tạo 32 câu
+
+Bốn khung câu ghép với tên ngẫu nhiên, và mỗi cặp tên được dùng **theo cả hai thứ tự**.
+
+<MechInterpVisual slide="io-ask" anchor />
+
+```python
+import random
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2", attn_implementation="eager").eval()
+torch.set_grad_enabled(False)
+
+frames = ["When {} and {} went to the store, {} gave a drink to",
+          "When {} and {} went to the park, {} gave a ball to",
+          "When {} and {} went to the office, {} gave a book to",
+          "When {} and {} went to the school, {} gave a letter to"]
+people = ("Mary John Tom James Dan Martin Amy Kate Paul Anna Mark Laura "
+          "Peter Sarah David Emma Jack Alice Simon Lucy Henry Helen Robert Susan").split()
+
+random.seed(0)
+texts, three_names, receiver, giver = [], [], [], []
+for i in range(16):
+    a, b, c, d, e = random.sample(people, 5)
+    for first, second in [(a, b), (b, a)]:           # đổi thứ tự hai tên
+        texts.append(frames[i % 4].format(first, second, b))
+        three_names.append(frames[i % 4].format(c, d, e))
+        receiver.append(tokenizer(" " + a).input_ids[0])
+        giver.append(tokenizer(" " + b).input_ids[0])
+
+ids = torch.tensor(tokenizer(texts).input_ids)
+other_ids = torch.tensor(tokenizer(three_names).input_ids)
+rows = torch.arange(len(ids))
+
+def logit_diff(output):
+    logits = output.logits[:, -1]
+    return logits[rows, receiver] - logits[rows, giver]
+
+diff = logit_diff(gpt2(ids))
+print(texts[0], "->", tokenizer.decode(receiver[0]))
+print(three_names[0])
+print(f"{len(ids)} câu, hiệu logit {diff.mean():.2f}, đúng {(diff > 0).float().mean():.0%}")
+```
+
+```text
+When Peter and Sarah went to the store, Sarah gave a drink to ->  Peter
+When John and Paul went to the store, Jack gave a drink to
+32 câu, hiệu logit 2.66, đúng 100%
+```
+
+GPT-2 chọn đúng người nhận ở mọi câu. Câu thứ hai có ba tên khác nhau, sẽ dùng để tắt head.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Head nào đẩy đáp án
+
+Lấy output của từng head **nhân vô hướng** với hướng "người nhận trừ người đưa", như lab ở chương 1.
+
+<MechInterpVisual slide="io-movers" anchor />
+
+```python
+def run(ids, off=(), fill=None):
+    """Chạy mô hình, thay output của các head trong `off` bằng `fill`."""
+    heads, hooks = {}, []
+    for i, layer in enumerate(gpt2.transformer.h):
+        def hook(module, inputs, i=i):
+            z = inputs[0].clone()
+            parts = z.view(*z.shape[:2], 12, 64)
+            for l, h in off:
+                if l == i:
+                    parts[:, :, h] = fill[i][:, h]
+            heads[i] = parts
+            return (z,)
+        hooks.append(layer.attn.c_proj.register_forward_pre_hook(hook))
+    hooks.append(gpt2.transformer.ln_f.register_forward_pre_hook(
+        lambda module, inputs: heads.update(final=inputs[0][:, -1])))
+    output = gpt2(ids, output_attentions=True)
+    for h in hooks:
+        h.remove()
+    return output, heads
+
+def push(heads):
+    """Mỗi head tự nó đẩy hiệu logit lên bao nhiêu, đo ở token cuối."""
+    scale = heads["final"].std(dim=-1, unbiased=False, keepdim=True)
+    words = gpt2.lm_head.weight
+    direction = (words[receiver] - words[giver]) * gpt2.transformer.ln_f.weight / scale
+    result = {}
+    for l in range(12):
+        weight = gpt2.transformer.h[l].attn.c_proj.weight
+        for h in range(12):
+            x = heads[l][:, -1, h] @ weight[64 * h:64 * (h + 1)]
+            x = x - x.mean(dim=-1, keepdim=True)
+            result[l, h] = (x * direction).sum(-1).mean().item()
+    return result
+
+output, heads = run(ids)
+before = push(heads)
+for (l, h), v in sorted(before.items(), key=lambda item: -abs(item[1]))[:7]:
+    print(f"head {l}.{h:<3}{v:+.2f}")
+```
+
+```text
+head 9.9  +1.67
+head 10.7  -1.12
+head 9.6  +0.87
+head 10.0  +0.62
+head 11.10 -0.34
+head 10.10 +0.31
+head 7.9  +0.19
+```
+
+Ba Name Mover đẩy lên, 10.7 và 11.10 kéo xuống.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Chúng nhìn vào đâu
+
+Đo chú ý trung bình vào **ba chỗ có tên**.
+
+```python
+place = {"người nhận": (ids == torch.tensor(receiver)[:, None]).int().argmax(dim=1),
+         "người đưa, lần 1": (ids == torch.tensor(giver)[:, None]).int().argmax(dim=1),
+         "người đưa, lần 2": torch.full((len(ids),), 9)}
+
+def looks(output, layer, head, start):
+    a = output.attentions[layer][rows, head, start]
+    return "   ".join(f"{name}: {a[rows, p].mean():.2f}" for name, p in place.items())
+
+for l, h in [(9, 9), (10, 7), (8, 6)]:
+    print(f"head {l}.{h}, từ token cuối      ", looks(output, l, h, -1))
+print("head 3.0, từ người đưa, lần 2 ", looks(output, 3, 0, 9))
+```
+
+```text
+head 9.9, từ token cuối       người nhận: 0.66   người đưa, lần 1: 0.11   người đưa, lần 2: 0.05
+head 10.7, từ token cuối       người nhận: 0.66   người đưa, lần 1: 0.11   người đưa, lần 2: 0.09
+head 8.6, từ token cuối       người nhận: 0.06   người đưa, lần 1: 0.06   người đưa, lần 2: 0.71
+head 3.0, từ người đưa, lần 2  người nhận: 0.01   người đưa, lần 1: 0.67   người đưa, lần 2: 0.07
+```
+
+Mỗi head nhìn đúng nơi bài trước đã nói. Head 10.7 nhìn cùng chỗ với 9.9.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Tắt từng nhóm
+
+Nhìn đúng chỗ chưa đủ, nên ta **tắt** từng nhóm và so với bảy head ngẫu nhiên. Tắt ở đây là thay bằng output trung bình trên câu có ba tên khác nhau, như Wang và cộng sự (2022).
+
+```python
+_, other = run(other_ids)
+# trung bình trên câu có ba tên khác nhau
+average = {l: other[l].mean(dim=0) for l in range(12)}
+
+groups = {"3 Name Mover": [(9, 9), (9, 6), (10, 0)],
+          "4 S-Inhibition": [(7, 3), (7, 9), (8, 6), (8, 10)],
+          "7 head tìm tên lặp": [(0, 1), (0, 10), (3, 0), (5, 5), (5, 8), (5, 9), (6, 9)],
+          "2 Negative Name Mover": [(10, 7), (11, 10)]}
+backup = [(9, 0), (9, 7), (10, 1), (10, 2), (10, 6), (10, 10), (11, 2), (11, 9)]
+circuit = sum(groups.values(), []) + backup + [(2, 2), (4, 11)]
+outside = [(l, h) for l in range(12) for h in range(12) if (l, h) not in circuit]
+
+def report(name, off):
+    d = logit_diff(run(ids, off, average)[0])
+    print(f"tắt {name:22} hiệu logit {d.mean():5.2f}, đúng {(d > 0).float().mean():4.0%}")
+
+report("0 head", [])
+for name, group in groups.items():
+    report(name, group)
+report("head 7.10", [(7, 10)])
+for _ in range(3):
+    report("7 head ngoài circuit", random.sample(outside, 7))
+```
+
+```text
+tắt 0 head                 hiệu logit  2.66, đúng 100%
+tắt 3 Name Mover           hiệu logit  2.18, đúng  94%
+tắt 4 S-Inhibition         hiệu logit  0.03, đúng  53%
+tắt 7 head tìm tên lặp     hiệu logit -0.06, đúng  50%
+tắt 2 Negative Name Mover  hiệu logit  4.28, đúng 100%
+tắt head 7.10              hiệu logit  2.64, đúng 100%
+tắt 7 head ngoài circuit   hiệu logit  2.58, đúng 100%
+tắt 7 head ngoài circuit   hiệu logit  2.65, đúng 100%
+tắt 7 head ngoài circuit   hiệu logit  2.57, đúng 100%
+```
+
+Tắt S-Inhibition hoặc nhóm tìm tên lặp thì mô hình chỉ còn đúng khoảng **một nửa**, như đoán bừa. Tắt head 7.10, vốn góp phần ở câu Oliver Window, thì ở đây hầu như không đổi gì.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Nối hai nhóm
+
+Nếu S-Inhibition điều khiển Name Mover, thì tắt nó phải làm Name Mover **nhìn sai chỗ**.
+
+<MechInterpVisual slide="io-steer" anchor />
+
+```python
+no_block, _ = run(ids, groups["4 S-Inhibition"], average)
+for l, h in [(9, 9), (9, 6)]:
+    print(f"head {l}.{h} bình thường       ", looks(output, l, h, -1))
+    print(f"head {l}.{h} khi tắt 4 head    ", looks(no_block, l, h, -1))
+```
+
+```text
+head 9.9 bình thường        người nhận: 0.66   người đưa, lần 1: 0.11   người đưa, lần 2: 0.05
+head 9.9 khi tắt 4 head     người nhận: 0.24   người đưa, lần 1: 0.31   người đưa, lần 2: 0.10
+head 9.6 bình thường        người nhận: 0.58   người đưa, lần 1: 0.15   người đưa, lần 2: 0.04
+head 9.6 khi tắt 4 head     người nhận: 0.29   người đưa, lần 1: 0.27   người đưa, lần 2: 0.08
+```
+
+Head 9.9 không còn phân biệt được hai tên. Vậy S-Inhibition **thật sự điều khiển** chỗ nhìn của nó.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Tắt mà câu trả lời vẫn còn
+
+Ba Name Mover góp nhiều nhất, nhưng tắt chúng thì hiệu logit **giảm rất ít**. Ta đo lại từng head sau khi tắt.
+
+```python
+no_copy, heads = run(ids, groups["3 Name Mover"], average)
+after = push(heads)
+print("head    trước    sau")
+for l, h in sorted(before, key=lambda k: -abs(after[k] - before[k]))[:8]:
+    print(f"{l}.{h:<3}{before[l, h]:8.2f}{after[l, h]:8.2f}")
+lost = sum(before[k] for k in groups["3 Name Mover"])
+drop = diff.mean() - logit_diff(no_copy).mean()
+print(f"ba head góp {lost:.2f}, hiệu logit chỉ giảm {drop:.2f}")
+report("thêm 8 head dự phòng", groups["3 Name Mover"] + backup)
+```
+
+```text
+head    trước    sau
+9.9      1.67   -0.01
+10.7     -1.12    0.06
+9.6      0.87    0.04
+10.0      0.62    0.00
+10.10     0.31    0.69
+11.2     -0.15    0.22
+10.2      0.02    0.31
+10.1      0.11    0.21
+ba head góp 3.16, hiệu logit chỉ giảm 0.48
+tắt thêm 8 head dự phòng   hiệu logit  1.09, đúng  81%
+```
+
+Các head dự phòng như 10.10 và 11.2 đẩy mạnh hơn, còn 10.7 **thôi trừ điểm** vì không còn gì để trừ. Tắt thêm 8 head dự phòng thì hiệu logit mới xuống 1.09.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Chỉ giữ 26 head
+
+Phép thử cuối làm ngược lại, **tắt mọi head ngoài circuit**.
+
+<MechInterpVisual slide="io-faithful" anchor />
+
+```python
+everything = [(l, h) for l in range(12) for h in range(12)]
+
+def keep(name, kept):
+    off = [k for k in everything if k not in kept]
+    d = logit_diff(run(ids, off, average)[0]).mean()
+    print(f"giữ {name:22} hiệu logit {d:5.2f}, bằng {d / diff.mean():4.0%}")
+
+keep("đủ 144 head", everything)
+keep("26 head của circuit", circuit)
+for _ in range(3):
+    keep("26 head ngoài circuit", random.sample(outside, 26))
+```
+
+```text
+giữ đủ 144 head            hiệu logit  2.66, bằng 100%
+giữ 26 head của circuit    hiệu logit  2.08, bằng  78%
+giữ 26 head ngoài circuit  hiệu logit  0.05, bằng   2%
+giữ 26 head ngoài circuit  hiệu logit  0.12, bằng   5%
+giữ 26 head ngoài circuit  hiệu logit -0.02, bằng  -1%
+```
+
+26 head giữ được **78%** hiệu logit, còn 26 head ngẫu nhiên gần như không giữ được gì. Nhóm tác giả báo 87%, với cách tắt chi tiết tới từng token, nên hai số không so trực tiếp được.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-ioi-end" />
+
+</MdxPage>

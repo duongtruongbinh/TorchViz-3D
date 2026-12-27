@@ -1,0 +1,117 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-activation-patching',
+  locale: 'vi',
+  title: 'Activation Patching',
+  headings: [
+    'Hai câu chỉ khác một chữ',
+    'Chép một vector sang',
+    'Đo bằng hiệu logit',
+    'Xác suất che mất thay đổi nhỏ',
+    'Đổi về thang 0 đến 1',
+    'Chép ở lớp nào',
+    'Hai chiều chép',
+    'Hai chiều có thể trả lời khác nhau',
+    'Kết quả chỉ nói về cặp câu này',
+    'Nguồn',
+  ],
+  keywords: [
+    'Activation patching',
+    'Hiệu logit',
+    'Denoising',
+    'Noising',
+  ],
+  conceptIds: [
+    'mi-ap-pair',
+    'mi-ap-copy',
+    'mi-ap-logit',
+    'mi-ap-prob',
+    'mi-ap-score',
+    'mi-ap-where',
+    'mi-ap-both-ways',
+    'mi-ap-and-or',
+    'mi-ap-pair-limits',
+    'mi-ap-sources',
+  ],
+  pageCount: 10,
+};
+
+<MdxPage page={0}>
+
+## Hai câu chỉ khác một chữ
+
+<MechInterpVisual slide="ap-pair" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Chép một vector sang
+
+<MechInterpVisual slide="ap-copy" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Đo bằng hiệu logit
+
+<MechInterpVisual slide="ap-logit" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Xác suất che mất thay đổi nhỏ
+
+<MechInterpVisual slide="ap-prob" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Đổi về thang 0 đến 1
+
+<MechInterpVisual slide="ap-score" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Chép ở lớp nào
+
+<MechInterpVisual slide="ap-where" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Hai chiều chép
+
+<MechInterpVisual slide="ap-both-ways" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Hai chiều có thể trả lời khác nhau
+
+<MechInterpVisual slide="ap-and-or" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Kết quả chỉ nói về cặp câu này
+
+<MechInterpVisual slide="ap-pair-limits" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nguồn
+
+<MechInterpVisual slide="ap-sources" />
+
+</MdxPage>

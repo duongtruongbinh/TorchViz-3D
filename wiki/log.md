@@ -3,6 +3,11 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-27 — Mechanistic Interpretability chapter 4.** Seven lessons on causal
+  intervention: ablation, activation patching, the IOI circuit, automated circuit
+  discovery and where facts are stored, with two labs. Figures are in
+  `CausalVisuals.tsx`, `CircuitVisuals.tsx` and `FactVisuals.tsx`; per-head measurements
+  are in `causalData.ts`. `shared.tsx` now builds the token row for any sentence.
 - **2026-12-26 — Mechanistic Interpretability chapters 2 and 3.** Twelve lessons: in-context
   learning, what heads look at, logit lens, QK and OV circuits, head composition, the
   induction circuit and its evidence, with five labs. Figures are in

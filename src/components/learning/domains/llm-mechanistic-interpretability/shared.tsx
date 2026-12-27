@@ -1,42 +1,128 @@
 // Pieces used by the figures of every chapter: the running sentence, attention arcs above or below it, small notes.
 // The sentence every lesson of the course comes back to. "Oliver Window" is a made-up name.
-import { Arrow, Box, MUTED, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, Box, DEEP_BLUE, MUTED, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 
 export const SENTENCE = ['My', 'friend', 'Oliver', 'Window', 'went', 'to', 'school', '.', 'Then', 'Oliver', 'Window', 'went', 'home', '.', 'Today', 'Oliver'] as const;
 export const SENTENCE_VI = 'Bạn tôi Oliver Window đi học. Rồi Oliver Window về nhà. Hôm nay Oliver';
 
 const GAP = 4;
 const width = (t: string) => t.length * 7.7 + (t.match(/[Wmw]/g)?.length ?? 0) * 3.4 + 14;
-const LEFTS = SENTENCE.map((_, i) => SENTENCE.slice(0, i).reduce((x, t) => x + width(t) + GAP, 0));
-const START = (900 - LEFTS[LEFTS.length - 1] - width(SENTENCE[SENTENCE.length - 1])) / 2;
 
-/** Centre of token `i` on a 900-wide figure. */
-export const tokenX = (i: number): number => START + LEFTS[i] + width(SENTENCE[i]) / 2;
+type RowProps = { y: number; tones?: Readonly<Record<number, ToneName>>; fade?: boolean; swap?: Readonly<Record<number, string>> };
+type LookProps = { from: number; to: number; y: number; h: number; w: number; label?: string; tone?: ToneName; below?: boolean };
 
-export function SentenceRow({ y, tones = {}, fade }: { y: number; tones?: Readonly<Record<number, ToneName>>; fade?: boolean }) {
-  return (
+/** Token positions, token row and attention arcs of one sentence, centred on a 900-wide figure. */
+export function sentenceParts(words: readonly string[]) {
+  const lefts = words.map((_, i) => words.slice(0, i).reduce((x, t) => x + width(t) + GAP, 0));
+  const start = (900 - lefts[lefts.length - 1] - width(words[words.length - 1])) / 2;
+
+  /** Centre of token `i`. */
+  const tokenX = (i: number): number => start + lefts[i] + width(words[i]) / 2;
+
+  /** `swap` shows other words at some positions (a corrupted copy of the sentence) without moving anything. */
+  const SentenceRow = ({ y, tones = {}, fade, swap = {} }: RowProps) => (
     <g>
-      {SENTENCE.map((t, i) => <Box key={i} x={START + LEFTS[i]} y={y} w={width(t)} h={34} rx={10} t={t} size={14} tone={tones[i] ?? 'plain'} op={fade && !tones[i] ? 0.4 : 1} />)}
+      {words.map((t, i) => <Box key={i} x={start + lefts[i]} y={y} w={width(t)} h={34} rx={10} t={swap[i] ?? t} size={14} tone={tones[i] ?? 'plain'} op={fade && !tones[i] ? 0.4 : 1} />)}
     </g>
   );
+
+  /** Arc from the reading token to the token it looks at. `y` is the edge of the sentence row; `below` bends the arc downwards. */
+  const Look = ({ from, to, y, h, w, label, tone = 'green', below }: LookProps) => {
+    const { stroke, text } = TONES[tone];
+    const [a, b] = [tokenX(from), tokenX(to)];
+    const s = below ? -1 : 1;
+    return (
+      <g>
+        <path d={`M ${a} ${y} C ${a} ${y - s * h} ${b} ${y - s * h} ${b} ${y - s * 10}`} fill="none" stroke={stroke} strokeWidth={w} />
+        <Arrow pts={[[b, y - s * 14], [b, y - s]]} color={stroke} width={3} />
+        {label && <T x={(a + b) / 2} y={y - s * h * 0.75 + (below ? 24 : -9)} size={17} weight={800} color={text}>{label}</T>}
+      </g>
+    );
+  };
+  return { tokenX, SentenceRow, Look };
 }
 
-/** Arc from the reading token to the token it looks at. `y` is the edge of the sentence row; `below` bends the arc downwards. */
-export function Look({ from, to, y, h, w, label, tone = 'green', below }: { from: number; to: number; y: number; h: number; w: number; label?: string; tone?: ToneName; below?: boolean }) {
-  const { stroke, text } = TONES[tone];
-  const [a, b] = [tokenX(from), tokenX(to)];
-  const s = below ? -1 : 1;
-  return (
-    <g>
-      <path d={`M ${a} ${y} C ${a} ${y - s * h} ${b} ${y - s * h} ${b} ${y - s * 10}`} fill="none" stroke={stroke} strokeWidth={w} />
-      <Arrow pts={[[b, y - s * 14], [b, y - s]]} color={stroke} width={3} />
-      {label && <T x={(a + b) / 2} y={y - s * h * 0.75 + (below ? 24 : -9)} size={17} weight={800} color={text}>{label}</T>}
-    </g>
-  );
-}
+export const { tokenX, SentenceRow, Look } = sentenceParts(SENTENCE);
 
 /** W with its subscript, inside an SVG text. */
 export const Mat = ({ k }: { k: 'Q' | 'K' | 'V' | 'O' }) => <>W<tspan dy="0.28em" fontSize="0.72em">{k}</tspan><tspan dy="-0.2em">{'\u200B'}</tspan></>;
 
 export const ILLUSTRATIVE = 'Số chỉ để minh họa';
 export const Note = ({ x = 450, y, children }: { x?: number; y: number; children: React.ReactNode }) => <T x={x} y={y} size={14} weight={500} color={MUTED}>{children}</T>;
+
+export type RunRow = { text: string; tone?: ToneName; v?: readonly string[]; vTone?: ToneName; note?: string; out: string; outTone?: ToneName; open?: boolean };
+
+/** Two runs of the same model on one scale. Only the vector on the stream differs; `copy` is the arrow between the two vectors. */
+export function TwoRuns({ rows, copy }: { rows: readonly [RunRow, RunRow]; copy?: { tone: ToneName; label: string } }) {
+  return (
+    <g>
+      {rows.map((r, i) => {
+        const y = 34 + i * 158;
+        const after = TONES[copy && i === 1 ? copy.tone : 'gray'].stroke;
+        return (
+          <g key={i}>
+            <Box x={8} y={y} w={232} h={56} t={r.text} tone={r.tone ?? 'plain'} size={15} />
+            <Arrow pts={[[246, y + 28], [366, y + 28]]} width={4} head={false} />
+            <Arrow pts={[[534, y + 28], [672, y + 28]]} width={4} color={after} />
+            <Vec x={362} y={y + 4} v={r.v ?? ['2', '−1', '0', '3']} pitch={42} tone={r.vTone} />
+            {r.note && <T x={450} y={i ? y + 76 : y - 14} color={TONES[r.vTone ?? 'gray'].text}>{r.note}</T>}
+            <Box x={680} y={y} w={212} h={56} t={r.out} tone={r.outTone ?? 'plain'} size={17} dash={r.open} />
+          </g>
+        );
+      })}
+      {copy && <Arrow pts={[[450, 90], [450, 192]]} color={TONES[copy.tone].stroke} width={4.4} />}
+      {copy && <T x={470} y={146} anchor="start" size={16} color={TONES[copy.tone].text}>{copy.label}</T>}
+    </g>
+  );
+}
+
+/** Lines over layers 0 to 11 on a 0 to 1 scale, each named at its end or start. */
+export function LayerLines({ lines, lo = 0, band }: { lo?: number; lines: ReadonlyArray<{ t: string; at: readonly [number, number]; tone: ToneName; dash?: string; v: readonly number[] }>; band?: { from: number; to: number; t: string } }) {
+  const px = (l: number) => 110 + l * 62;
+  const py = (v: number) => 224 - ((v - lo) / (1 - lo)) * 190;
+  return (
+    <g>
+      {band && <rect x={px(band.from)} y={26} width={px(band.to) - px(band.from)} height={198} fill={TONES.gray.fill} />}
+      {band && <T x={px((band.from + band.to) / 2)} y={16} size={14} weight={600} color={MUTED}>{band.t}</T>}
+      <path d={`M 110 26 V 224 H ${px(11) + 20}`} fill="none" stroke="#94A3B8" strokeWidth={1.8} />
+      {lo < 0 && <path d={`M 110 ${py(0)} H ${px(11) + 20}`} stroke="#CBD5E1" strokeWidth={1.4} />}
+      {[0, 0.5, 1].map((v) => <T key={v} x={98} y={py(v) + 5} anchor="end" weight={600} color={MUTED}>{v}</T>)}
+      {Array.from({ length: 12 }, (_, l) => <T key={l} x={px(l)} y={246} weight={600} color={MUTED}>{l}</T>)}
+      <T x={px(11) + 20} y={268} anchor="end" size={14} weight={600} color={MUTED}>chép trước lớp</T>
+      {lines.map((c) => (
+        <g key={c.t}>
+          <path d={c.v.map((v, l) => `${l ? 'L' : 'M'} ${px(l)} ${py(v)}`).join(' ')} fill="none" stroke={TONES[c.tone].stroke} strokeWidth={3.4} strokeDasharray={c.dash} strokeLinejoin="round" />
+          {c.v.map((v, l) => <circle key={l} cx={px(l)} cy={py(v)} r={4} fill={TONES[c.tone].stroke} />)}
+          <T x={px(c.at[0])} y={py(c.at[1])} size={16} weight={800} color={TONES[c.tone].text}>{c.t}</T>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export type Dot = readonly [head: string, x: number, y: number];
+
+/** One dot per head. Heads listed in `named` get their name and a colour. */
+export function Dots({ data, px, py, named }: { data: readonly Dot[]; px: (v: number) => number; py: (v: number) => number; named: Readonly<Record<string, readonly [ToneName, number, number]>> }) {
+  return (
+    <g>
+      {data.filter(([h]) => !named[h]).map(([h, a, b]) => <circle key={h} cx={px(a)} cy={py(b)} r={5} fill="#94A3B8" opacity={0.5} />)}
+      {data.filter(([h]) => named[h]).map(([h, a, b]) => {
+        const [tone, dx, dy] = named[h];
+        return (
+          <g key={h}>
+            <circle cx={px(a)} cy={py(b)} r={7} fill={tone === 'blue' ? DEEP_BLUE : TONES[tone].stroke} />
+            <T x={px(a) + dx} y={py(b) + dy} size={15} weight={800} anchor={dx < 0 ? 'end' : 'start'} color={TONES[tone].text}>{h}</T>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+export const Hot = ({ tone = 'blue', children }: { tone?: ToneName; children: React.ReactNode }) => (
+  <span className="rounded-lg px-2 py-1 font-extrabold" style={{ background: TONES[tone].fill, color: TONES[tone].text }}>{children}</span>
+);
+
+/** Small grey line under an HTML table. */
+export const TableNote = ({ children }: { children: React.ReactNode }) => <div className="mt-4 text-center text-[#64748B]" style={{ fontSize: '15px' }}>{children}</div>;

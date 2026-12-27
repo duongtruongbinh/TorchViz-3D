@@ -18,6 +18,13 @@ const PUBLISHED = new Set<string>([
   'mi-qk-ov-code-lab',
   'mi-induction-circuit-code-lab',
   'mi-induction-training-code-lab',
+  'mi-ablation',
+  'mi-activation-patching',
+  'mi-activation-patching-code-lab',
+  'mi-ioi-circuit',
+  'mi-ioi-code-lab',
+  'mi-automated-circuit-discovery',
+  'mi-factual-recall',
 ]);
 
 const lesson = (id: string, en: string, vi: string): LearningTocLessonSeed => ({

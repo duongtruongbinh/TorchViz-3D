@@ -2,7 +2,7 @@
 title: "Khóa mới: LLM Mechanistic Interpretability"
 status: executing
 created: 2026-12-26T14:00:00+07:00
-updated: 2026-12-26T16:15:00+07:00
+updated: 2026-12-27T20:30:00+07:00
 author: Claude Code
 task: "Tạo một khóa riêng về LLM Mechanistic Interpretability, phủ cả lĩnh vực, lấy video Circuit Tracing của Neural Breakdown with AVB làm khung."
 supersedes: []
@@ -237,4 +237,11 @@ Commit theo phase trên nhánh `feat/llm-mechanistic-interpretability`. Chỉ pu
   - Lab 3.5 có thêm hai thí nghiệm so với plan là cắt từng đường query, key, value, và mô hình 1 lớp có sẵn key của token trước.
   - Bài 3.3 chỉ dùng số của Olsson và cộng sự (2022), đã đối chiếu với bài gốc. Trang mức độ chắc chắn giữ nguyên tự đánh giá của tác giả, bằng chứng cho mô hình lớn chỉ là quan sát.
   - Cả 5 lab đã chạy lại từ file trong repo, output khớp từng dòng.
-- 2026-12-26: Người dùng gửi bài "Neural Networks Are Already Clean" của Cammarata (Goodfire, 15/10/2026) để đưa vào thảo luận. Bài cho rằng phần lớn neuron trông nhiều nghĩa là do công cụ, lời giải thích hoặc cách train, không phải do superposition theo nghĩa nhồi các thứ không liên quan vào một neuron. Bài này liên quan tới chương 5 và 8, vị trí đưa vào chờ người dùng chọn. Ví dụ ô tô ở bài 1.2 không bị ảnh hưởng.
+- 2026-12-26: Người dùng gửi bài "Neural Networks Are Already Clean" của Cammarata (Goodfire, 15/10/2026) để đưa vào thảo luận. Bài cho rằng phần lớn neuron trông nhiều nghĩa là do công cụ, lời giải thích hoặc cách train, không phải do superposition theo nghĩa nhồi các thứ không liên quan vào một neuron. Người dùng đồng ý đưa vào như một ý kiến ngược lại, không thêm bài mới: 5.1 nêu các lý do khiến một neuron trông nhiều nghĩa, 5.2 có trang "Một ý kiến ngược lại" tách hai nghĩa của superposition, 5.5 nêu kết quả Sparse Autoencoder chủ yếu chép lại neuron có sẵn, chương 8 nêu lại như câu hỏi còn mở. Khi viết phải ghi rõ đây là giả thuyết làm việc, tác giả chắc khoảng 85%, và con số 90% neuron của Qwen3-32B là ước lượng sơ bộ phụ thuộc ngưỡng. Ví dụ ô tô ở bài 1.2 không bị ảnh hưởng.
+- 2026-12-27: Xong phase 4 với 7 bài, 69 trang, trong đó có 2 lab.
+  - Không thêm bài riêng về path patching, ý này là một trang trong bài 4.6. Bài 4.1 chuyển trọng tâm sang việc cách tắt quyết định kết luận.
+  - Tắt cả 5 induction head bằng số 0 thì "Window" lên 97.5%, bằng output trung bình thì còn 2.5%. Chưa tìm ra vì sao số 0 lại đẩy lên, trang nguồn của bài 4.1 nói rõ điều này.
+  - Lấy 30 lần chọn head ngẫu nhiên thay cho 6 lần, khoảng rộng ra thành 22 đến 63%. Kết luận về 5 induction head không đổi.
+  - Lab 4.5 giữ 26 head được 78% hiệu logit, Wang và cộng sự (2022) báo 87%. Hai cách tắt khác nhau nên bài ghi là không so trực tiếp được. Lab chỉ có 4 khung câu và một seed.
+  - Mọi số lấy từ paper đã được một subagent đối chiếu độc lập với bản arXiv. Hình hai vùng của bài 4.7 phác theo ảnh trong paper, ranh giới lớp đọc bằng mắt và có ghi trên trang.
+  - Cả 2 lab đã chạy lại từ file trong repo, output khớp từng dòng.

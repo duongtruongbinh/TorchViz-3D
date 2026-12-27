@@ -1,5 +1,6 @@
-// First and last page of the five labs of chapters 2 and 3. Numbers are the printed outputs of those labs.
+// First and last page of the labs of chapters 2 to 4. Numbers are the printed outputs of those labs.
 import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, slide, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { WholeFig } from './CircuitVisuals';
 import { GptMap } from './GptMap';
 import { HeadsNetFig } from './InductionVisuals';
 import { Note } from './shared';
@@ -99,6 +100,15 @@ const TrainEndFig = () => (
   </Fig>
 );
 
+const BackupFig = () => (
+  <div className="space-y-5">
+    <Fig h={104} label="Ba Name Mover góp 3.16 vào hiệu logit, nhưng tắt chúng thì hiệu logit chỉ giảm 0.48">
+      <Bars x={90} y={4} labelW={260} w={400} h={34} gap={14} full={3.16} best={[0, 1]} tone="green" bestTone="blue" items={[['Ba Name Mover góp', 3.16], ['Hiệu logit giảm khi tắt chúng', 0.48]]} />
+    </Fig>
+    <Table size={16} head={['Head', 'Đẩy trước khi tắt', 'Đẩy sau khi tắt']} rows={[['10.7, head trừ điểm', '−1.12', '0.06'], ['10.10, head dự phòng', '0.31', '0.69'], ['11.2, head dự phòng', '−0.15', '0.22']]} />
+  </div>
+);
+
 export const LAB_SLIDES = {
   'lab-scores': slide(<>Ta cho cả 144 head làm <B>cùng một bài kiểm tra</B>, rồi chấm điểm xem head nào nhìn theo kiểu nào.</>, (
     <Intro rows={['16 chuỗi, mỗi chuỗi có 50 token ngẫu nhiên lặp lại hai lần', 'Bốn bảng điểm, mỗi bảng 12 lớp x 12 head', 'Mỗi kiểu nhìn chỉ có vài head, còn 46 head chủ yếu nhìn token đầu']}><GptMap on={['attention']} /></Intro>
@@ -121,4 +131,17 @@ export const LAB_SLIDES = {
   )),
   'lab-train-curve': slide(<>Mô hình 2 lớp <B>nhảy vọt</B> trong khoảng từ bước 200 đến bước 250.</>, <TrainFig />),
   'lab-train-end': slide(<>Induction head xuất hiện <B>đột ngột</B> và cần thông tin về token đứng trước. Hai mô hình này chỉ học chuỗi ngẫu nhiên, nên chưa nói gì về văn bản thật.</>, <TrainEndFig />),
+  'lab-patching': slide(<>Ta có hai câu chỉ khác cái tên. Lab này tìm xem cái tên nằm ở <B>token nào, lớp nào</B>, rồi đo phần của head 7.10.</>, (
+    <Intro rows={['Câu "Oliver Window" và câu "Oliver Bridge", mỗi câu 16 token', 'Mức khôi phục từ 0 đến 1 của từng vector và của 144 head', 'Cái tên nằm ở hai chữ "Window" tới giữa mô hình, rồi mới sang token cuối']} />
+  )),
+  'lab-patching-end': slide(<>Head 7.10 có góp vào câu trả lời, nhưng nó là <B>một trong nhiều head</B>.</>, (
+    <Table size={16} head={['Câu hỏi', 'Đo được']} rows={[
+      ['Cái tên nằm ở đâu', 'hai chữ "Window" tới lớp 6, rồi chuyển dần sang token cuối'],
+      ['Head 7.10 có góp không', 'có, 0.06'],
+      ['Cả năm induction head', '0.20, trong khi năm head ngẫu nhiên khoảng 0'],
+      ['Phần còn lại', 'nhiều head ở lớp 9 đến 11, mỗi head một ít. Chép cả 36 head đó được 0.69'],
+    ]} />
+  )),
+  'lab-ioi': slide(<>Ta tự kiểm lại circuit của bài trước trên <B>32 câu</B>. Lab cũng cho thấy một chuyện lạ khi tắt ba head quan trọng nhất.</>, <WholeFig />),
+  'lab-ioi-end': slide(<>Tắt một head mà câu trả lời vẫn còn <B>không có nghĩa</B> là head đó không làm gì. McGrath và cộng sự (2023) gọi việc lớp sau bù lại một phần này là <B>Hydra effect</B>, và thấy nó cả ở một mô hình 7 tỉ tham số.</>, <BackupFig />),
 };
