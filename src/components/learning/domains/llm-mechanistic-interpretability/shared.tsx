@@ -3,7 +3,6 @@
 import { Arrow, Box, DEEP_BLUE, MUTED, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 
 export const SENTENCE = ['My', 'friend', 'Oliver', 'Window', 'went', 'to', 'school', '.', 'Then', 'Oliver', 'Window', 'went', 'home', '.', 'Today', 'Oliver'] as const;
-export const SENTENCE_VI = 'Bạn tôi Oliver Window đi học. Rồi Oliver Window về nhà. Hôm nay Oliver';
 
 const GAP = 4;
 const width = (t: string) => t.length * 7.7 + (t.match(/[Wmw]/g)?.length ?? 0) * 3.4 + 14;
@@ -49,32 +48,6 @@ export const Mat = ({ k }: { k: 'Q' | 'K' | 'V' | 'O' }) => <>W<tspan dy="0.28em
 
 export const ILLUSTRATIVE = 'Số chỉ để minh họa';
 export const Note = ({ x = 450, y, children }: { x?: number; y: number; children: React.ReactNode }) => <T x={x} y={y} size={14} weight={500} color={MUTED}>{children}</T>;
-
-type RunRow = { text: string; tone?: ToneName; v?: readonly string[]; vTone?: ToneName; note?: string; out: string; outTone?: ToneName; open?: boolean };
-
-/** Two runs of the same model on one scale. Only the vector on the stream differs; `copy` is the arrow between the two vectors. */
-export function TwoRuns({ rows, copy }: { rows: readonly [RunRow, RunRow]; copy?: { tone: ToneName; label: string } }) {
-  return (
-    <g>
-      {rows.map((r, i) => {
-        const y = 34 + i * 158;
-        const after = TONES[copy && i === 1 ? copy.tone : 'gray'].stroke;
-        return (
-          <g key={i}>
-            <Box x={8} y={y} w={232} h={56} t={r.text} tone={r.tone ?? 'plain'} size={15} />
-            <Arrow pts={[[246, y + 28], [366, y + 28]]} width={4} head={false} />
-            <Arrow pts={[[534, y + 28], [672, y + 28]]} width={4} color={after} />
-            <Vec x={362} y={y + 4} v={r.v ?? ['2', '−1', '0', '3']} pitch={42} tone={r.vTone} />
-            {r.note && <T x={450} y={i ? y + 76 : y - 14} color={TONES[r.vTone ?? 'gray'].text}>{r.note}</T>}
-            <Box x={680} y={y} w={212} h={56} t={r.out} tone={r.outTone ?? 'plain'} size={17} dash={r.open} />
-          </g>
-        );
-      })}
-      {copy && <Arrow pts={[[450, 90], [450, 192]]} color={TONES[copy.tone].stroke} width={4.4} />}
-      {copy && <T x={470} y={146} anchor="start" size={16} color={TONES[copy.tone].text}>{copy.label}</T>}
-    </g>
-  );
-}
 
 /** Lines over layers 0 to 11 on a 0 to 1 scale, each named at its end or start. */
 export function LayerLines({ lines, lo = 0, band }: { lo?: number; lines: ReadonlyArray<{ t: string; at: readonly [number, number]; tone: ToneName; dash?: string; v: readonly number[] }>; band?: { from: number; to: number; t: string } }) {

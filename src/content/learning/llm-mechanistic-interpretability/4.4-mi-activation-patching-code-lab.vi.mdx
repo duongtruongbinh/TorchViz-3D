@@ -1,0 +1,395 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-activation-patching-code-lab',
+  locale: 'vi',
+  title: 'Lab Activation Patching',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Hai câu',
+    'Thước đo',
+    'Lưu lưới của câu sạch',
+    'Chép một ô',
+    'Chép lần lượt 192 ô',
+    'Vẽ lưới',
+    'Chép phần một head ghi',
+    'Quét 144 head',
+    'Cả nhóm so với head ngẫu nhiên',
+    'Chép theo chiều ngược lại',
+    'Thử với họ khác',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Activation Patching',
+  ],
+  conceptIds: [
+    'mi-lab-patching',
+    'mi-lab-ap-load',
+    'mi-lab-ap-measure',
+    'mi-lab-ap-save',
+    'mi-lab-ap-one',
+    'mi-lab-ap-sweep',
+    'mi-lab-ap-heat',
+    'mi-lab-ap-heads',
+    'mi-lab-ap-all',
+    'mi-lab-ap-control',
+    'mi-lab-ap-noise',
+    'mi-lab-ap-names',
+    'mi-lab-patching-end',
+  ],
+  pageCount: 13,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-patching" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Hai câu
+
+Ta sẽ chép vector ở đúng cùng một vị trí, nên hai câu phải **dài bằng nhau** và chỉ khác ở cái họ.
+
+<MechInterpVisual slide="ap-pair" anchor />
+
+```python
+import random
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2").eval()
+torch.set_grad_enabled(False)          # chỉ đọc, không train
+layers = gpt2.transformer.h
+
+def read(surname):
+    text = (f"My friend Oliver {surname} went to school. "
+            f"Then Oliver {surname} went home. Today Oliver")
+    return tokenizer(text, return_tensors="pt").input_ids
+
+clean, corrupted = read("Window"), read("Bridge")
+tokens = [tokenizer.decode(i) for i in clean[0]]
+print("số token:", clean.shape[1], "và", corrupted.shape[1])
+print("khác nhau ở token", (clean != corrupted)[0].nonzero()[:, 0].tolist())
+```
+
+```text
+số token: 16 và 16
+khác nhau ở token [3, 10]
+```
+
+Hai câu cùng có 16 token và chỉ khác ở **token 3 và 10**, là hai chữ "Window".
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Thước đo
+
+Hàm `logit_diff` lấy logit của "Window" trừ logit của "Bridge". Hàm `score` đổi hiệu này về **mức khôi phục**, 0 là như câu hỏng và 1 là như câu sạch.
+
+<MechInterpVisual slide="ap-score" anchor />
+
+```python
+right, wrong = tokenizer(" Window").input_ids[0], tokenizer(" Bridge").input_ids[0]
+
+def logit_diff(output):
+    logits = output.logits[0, -1]
+    return (logits[right] - logits[wrong]).item()
+
+high = logit_diff(gpt2(clean))
+low = logit_diff(gpt2(corrupted))
+
+def score(output):
+    return (logit_diff(output) - low) / (high - low)
+
+print(f"câu sạch {high:.2f}, câu hỏng {low:.2f}, quãng đường {high - low:.2f}")
+```
+
+```text
+câu sạch 7.18, câu hỏng -13.51, quãng đường 20.69
+```
+
+Số dương nghĩa là nghiêng về "Window", số âm là nghiêng về "Bridge". Quãng đường **20.69** là mẫu số của mọi mức khôi phục trong lab.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Lưu lưới của câu sạch
+
+Ta chạy câu sạch một lần và lưu residual stream trước mỗi lớp. Đó chính là **lưới 12 lớp và 16 token** của bài trước.
+
+<MechInterpVisual slide="ap-grid" anchor />
+
+```python
+saved = []
+hooks = [layer.register_forward_pre_hook(lambda module, inputs: saved.append(inputs[0]))
+         for layer in layers]
+gpt2(clean)
+for hook in hooks: hook.remove()
+
+grid = torch.stack(saved)[:, 0]
+print("lớp, token, số trong mỗi ô:", tuple(grid.shape))
+```
+
+```text
+lớp, token, số trong mỗi ô: (12, 16, 768)
+```
+
+`grid[7, 10]` là 768 số của "Window" thứ hai, **ngay trước lớp 7**.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Chép một ô
+
+Hàm `patch` chạy câu hỏng, tới đúng một ô thì **thay vector ở đó** bằng vector trong lưới của câu sạch.
+
+<MechInterpVisual slide="ap-copy" anchor />
+
+```python
+def patch(layer, token):
+    def hook(module, inputs):
+        hidden = inputs[0].clone()
+        hidden[0, token] = grid[layer, token]      # chép đúng một ô
+        return (hidden,) + inputs[1:]
+    handle = layers[layer].register_forward_pre_hook(hook)
+    output = gpt2(corrupted)
+    handle.remove()
+    return output
+
+print(f"'Window' thứ hai, trước lớp 0:  {score(patch(0, 10)):.2f}")
+print(f"'Window' thứ hai, trước lớp 8:  {score(patch(8, 10)):.2f}")
+print(f"'Window' thứ hai, trước lớp 11: {score(patch(11, 10)):.2f}")
+
+edited = corrupted.clone()
+edited[0, 10] = right                  # sửa thẳng chữ thứ hai trong câu
+print(f"sửa chữ thứ hai thành Window:   {score(gpt2(edited)):.2f}")
+```
+
+```text
+'Window' thứ hai, trước lớp 0:  0.69
+'Window' thứ hai, trước lớp 8:  0.18
+'Window' thứ hai, trước lớp 11: 0.03
+sửa chữ thứ hai thành Window:   0.69
+```
+
+Dòng đầu và dòng cuối **bằng nhau**. Chép ô trước lớp 0 cũng chính là sửa chữ đó trong câu.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Chép lần lượt 192 ô
+
+Giờ làm vậy cho mọi lớp và mọi token. Ta in ba cột có tác dụng, và **số lớn nhất** trong 13 cột còn lại.
+
+```python
+table = torch.tensor([[score(patch(l, t)) for t in range(16)] for l in range(12)])
+rest = [t for t in range(16) if t not in (3, 10, 15)]
+
+print("trước lớp   Window 1   Window 2   Oliver cuối   cột khác")
+for l in range(12):
+    row = table[l]
+    print(f"{l:9}{row[3]:11.2f}{row[10]:11.2f}{row[15].abs():14.2f}{row[rest].abs().max():11.2f}")
+```
+
+```text
+trước lớp   Window 1   Window 2   Oliver cuối   cột khác
+        0       0.37       0.69          0.00       0.00
+        1       0.43       0.58          0.00       0.00
+        2       0.46       0.57          0.00       0.00
+        3       0.48       0.56          0.00       0.00
+        4       0.52       0.53          0.00       0.00
+        5       0.58       0.52          0.01       0.01
+        6       0.58       0.45          0.00       0.01
+        7       0.54       0.33          0.05       0.00
+        8       0.44       0.18          0.18       0.00
+        9       0.43       0.18          0.20       0.00
+       10       0.35       0.13          0.36       0.00
+       11       0.09       0.03          0.78       0.01
+```
+
+Chỉ ba token có tác dụng. Từ khoảng lớp 7, hai cột "Window" giảm dần còn cột "Oliver" cuối tăng lên. Cái họ **được chuyển sang token cuối**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Vẽ lưới
+
+Đây là 192 số vừa tính, vẽ thành hình.
+
+<MechInterpVisual slide="ap-heat" anchor />
+
+"Window" thứ nhất có tác dụng **lâu hơn** "Window" thứ hai. Trước lớp 10, chép ô của nó vẫn đưa về được 0.35.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Chép phần một head ghi
+
+Một ô gộp mọi thứ đã được ghi vào, nên chưa biết head nào làm. Hàm `run_heads` chỉ thay **64 số của những head được chọn**, ở mọi token.
+
+<MechInterpVisual slide="ap-part" anchor />
+
+```python
+def run_heads(ids, heads=(), source=None):
+    kept, hooks = {}, []
+    for l, layer in enumerate(layers):
+        def hook(module, inputs, l=l):
+            parts = inputs[0].unflatten(-1, (12, 64)).clone()    # câu, token, head, 64 số
+            kept[l] = parts.clone()
+            for a, b in heads:
+                if a == l: parts[:, :, b] = source[l][:, :, b]
+            return (parts.flatten(2),)
+        hooks.append(layer.attn.c_proj.register_forward_pre_hook(hook))
+    output = gpt2(ids)
+    for hook in hooks: hook.remove()
+    return output, kept
+
+clean_heads = run_heads(clean)[1]
+corrupted_heads = run_heads(corrupted)[1]
+
+def restore(heads):                    # chép head sạch vào câu hỏng
+    return score(run_heads(corrupted, heads, clean_heads)[0])
+
+print(f"head 7.10: {restore([(7, 10)]):.2f}")
+```
+
+```text
+head 7.10: 0.06
+```
+
+Riêng 7.10 đưa câu trả lời về được **0.06**, tức là 6% quãng đường.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Quét 144 head
+
+Với từng head trong 144 head, ta chép riêng phần nó ghi rồi tính mức khôi phục. Đoạn cuối in ra tám head có tác dụng **lớn nhất**.
+
+```python
+effect = {(l, h): restore([(l, h)]) for l in range(12) for h in range(12)}
+for (l, h), s in sorted(effect.items(), key=lambda item: -abs(item[1]))[:8]:
+    print(f"head {l}.{h:<3} {s:+.2f}")
+```
+
+```text
+head 10.0   +0.13
+head 10.7   -0.11
+head 10.11  +0.06
+head 7.10  +0.06
+head 10.1   +0.06
+head 11.2   +0.06
+head 10.6   +0.06
+head 6.9   +0.04
+```
+
+Head góp nhiều nhất cũng chỉ được 0.13. Head 10.7 cho **số âm**, vì nó là head kéo từ được nhìn xuống, như 11.10 ở bài 2.7.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Cả nhóm so với head ngẫu nhiên
+
+Ta chép cùng lúc năm induction head, rồi so với năm head khác ở **cùng các lớp 5 đến 7**. Sau đó ta chép cả 36 head của ba lớp cuối, và cuối cùng là cả 144 head.
+
+<MechInterpVisual slide="ap-heads" anchor />
+
+```python
+induction = [(5, 1), (5, 5), (6, 9), (7, 2), (7, 10)]
+others = [(l, h) for l in (5, 6, 7) for h in range(12) if (l, h) not in induction]
+random.seed(0)
+control = sorted(restore(random.sample(others, 5)) for _ in range(20))
+late = [(l, h) for l in (9, 10, 11) for h in range(12)]
+every = [(l, h) for l in range(12) for h in range(12)]
+
+print(f"5 induction head          {restore(induction):.2f}")
+print(f"5 head khác, 20 lần       {control[0]:.2f} đến {control[-1]:.2f}")
+print(f"36 head ở lớp 9 đến 11    {restore(late):.2f}")
+print(f"cả 144 head               {restore(every):.2f}")
+```
+
+```text
+5 induction head          0.20
+5 head khác, 20 lần       -0.02 đến 0.01
+36 head ở lớp 9 đến 11    0.69
+cả 144 head               1.00
+```
+
+Chép cả 144 head thì câu trả lời về **đúng 1.00**, dù mọi MLP vẫn tự tính trên câu hỏng. Lý do là chỉ attention chuyển được thông tin từ "Window" sang token cuối.
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Chép theo chiều ngược lại
+
+Lần này ta chạy câu sạch và chép phần **của câu hỏng** vào, để xem thiếu các head đó thì sao.
+
+<MechInterpVisual slide="ap-ways" anchor />
+
+```python
+def damage(heads):                     # chép head hỏng vào câu sạch
+    return score(run_heads(clean, heads, corrupted_heads)[0])
+
+for name, heads in [("head 7.10", [(7, 10)]), ("5 induction head", induction)]:
+    print(f"{name:18} chép vào câu hỏng {restore(heads):.2f}   lấy khỏi câu sạch {damage(heads):.2f}")
+```
+
+```text
+head 7.10          chép vào câu hỏng 0.06   lấy khỏi câu sạch 0.91
+5 induction head   chép vào câu hỏng 0.20   lấy khỏi câu sạch 0.76
+```
+
+Thiếu 7.10 thì còn 0.91, thiếu cả năm thì còn 0.76. Câu trả lời yếu đi nhưng **chưa mất**, vì còn head khác mang cái họ tới.
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Thử với họ khác
+
+Kết quả trên một câu có thể là may rủi, nên ta làm lại với **ba cặp họ nữa**.
+
+```python
+pairs = [("Window", "Bridge"), ("Lake", "Cloud"), ("Stone", "River"), ("Garden", "Castle")]
+for name, other in pairs:
+    clean, corrupted = read(name), read(other)
+    right, wrong = tokenizer(" " + name).input_ids[0], tokenizer(" " + other).input_ids[0]
+    high, low = logit_diff(gpt2(clean)), logit_diff(gpt2(corrupted))
+    clean_heads = run_heads(clean)[1]
+    print(f"{name:7} thay cho {other:7} 7.10: {restore([(7, 10)]):.2f}   5 induction head: {restore(induction):.2f}")
+```
+
+```text
+Window  thay cho Bridge  7.10: 0.06   5 induction head: 0.20
+Lake    thay cho Cloud   7.10: 0.12   5 induction head: 0.29
+Stone   thay cho River   7.10: 0.12   5 induction head: 0.26
+Garden  thay cho Castle  7.10: 0.05   5 induction head: 0.17
+```
+
+Ở cả bốn cặp, năm induction head đưa về được từ **0.17 đến 0.29**, và 7.10 chỉ là một phần của số đó.
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-patching-end" />
+
+</MdxPage>

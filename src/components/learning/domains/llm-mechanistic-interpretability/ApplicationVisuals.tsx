@@ -244,7 +244,7 @@ const ZeroOrMeanFig = () => (
   </Fig>
 );
 
-/** Share of the logit difference kept by the 26-head circuit on each of the 32 prompts of lab 4.5, measured with the lab's code. */
+/** Share of the logit difference kept by the 26-head circuit on each of the 32 prompts of lab 4.8, measured with the lab's code. */
 const PER_SENTENCE = [-129, 22, 23, 27, 42, 43, 45, 46, 51, 54, 64, 66, 69, 71, 72, 72, 75, 76, 85, 92, 92, 95, 99, 107, 118, 121, 122, 148, 165, 170, 182, 293];
 const keptX = (v: number) => 90 + (v + 150) * 1.6;
 /** Row of each dot, so that close values pile up. */
@@ -264,7 +264,7 @@ const SpreadFig = () => (
     <T x={keptX(-129)} y={156} size={17} weight={800} color={DEEP_BLUE}>−129%</T>
     <T x={keptX(293)} y={156} size={17} weight={800} color={DEEP_BLUE}>293%</T>
     <T x={keptX(-129)} y={134} size={14} color={MUTED}>chọn nhầm tên</T>
-    <Note y={238}>Mỗi chấm là một câu, đo trên GPT-2 small với code của lab 4.5.</Note>
+    <Note y={238}>Mỗi chấm là một câu, đo trên GPT-2 small với code của lab 4.8.</Note>
     <Note y={258}>Hai câu xa nhất có hiệu logit gốc nhỏ, 0.83 và 0.86, nên phần trăm dễ bị phóng to</Note>
   </Fig>
 );
@@ -294,7 +294,7 @@ const PairFig = () => (
     <pair.SentenceRow y={92} tones={{ 3: 'orange', 7: 'orange' }} swap={{ 3: 'Bridge', 7: 'Bridge' }} />
     <T x={835} y={116} size={21} weight={800} color={TONES.orange.text}>−13.51</T>
     <T x={450} y={160} size={17}>Head nào đưa chữ "Window" ra câu trả lời</T>
-    <Note y={188}>Số dương nghiêng về "Window", số âm nghiêng về "Bridge". Số của lab 4.3</Note>
+    <Note y={188}>Số dương nghiêng về "Window", số âm nghiêng về "Bridge". Số của lab 4.4</Note>
   </Fig>
 );
 

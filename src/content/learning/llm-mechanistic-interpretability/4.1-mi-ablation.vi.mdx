@@ -4,47 +4,73 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Quan sát chưa đủ',
   headings: [
-    'Nhìn đúng chỗ',
+    'Từ đọc sang sửa',
+    'Head 7.10 nhìn đúng "Window"',
     'Hai khả năng',
-    'Ablation',
-    'Tắt cả năm head',
-    'Đổi cách tắt',
-    'Vì sao số 0 gây nhiễu',
-    'So với head ngẫu nhiên',
-    'Nhìn và tác động',
-    'Nên điền gì vào chỗ trống',
+    'Khả năng thứ nhất',
+    'Khả năng thứ hai',
+    'Tắt một head',
+    'Thay bằng output trung bình',
+    'Tắt riêng head 7.10',
+    'Tắt cả năm induction head',
+    'So với năm head ngẫu nhiên',
+    'Thử với 16 họ khác nhau',
+    'Nhìn nhiều chưa chắc tác động nhiều',
+    'Điền số 0 thì kết quả ngược lại',
+    'Số 0 xóa cả phần luôn có',
+    'Phần head 5.5 lúc nào cũng ghi',
+    'Ba điều cần nói rõ',
+    'Trung bình vẫn xóa quá nhiều',
+    'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
     'Ablation',
-    'Attention head',
-    'Induction head',
-    'Mean ablation',
+    'Mean Ablation',
+    'Induction Head',
+    'GPT-2',
   ],
   conceptIds: [
+    'mi-ab-so-far',
     'mi-ab-looks-right',
     'mi-ab-two-stories',
-    'mi-ab-ablation',
-    'mi-ab-five',
+    'mi-ab-story-own',
+    'mi-ab-story-others',
+    'mi-ab-switch',
     'mi-ab-mean',
-    'mi-ab-why-zero',
+    'mi-ab-one',
+    'mi-ab-five',
     'mi-ab-random',
+    'mi-ab-names',
     'mi-ab-scatter',
-    'mi-ab-fill',
+    'mi-ab-zero',
+    'mi-ab-why-zero',
+    'mi-ab-norms',
+    'mi-ab-report',
+    'mi-ab-too-much',
+    'mi-ab-known',
     'mi-ab-sources',
   ],
-  pageCount: 10,
+  pageCount: 19,
 };
 
 <MdxPage page={0}>
 
-## Nhìn đúng chỗ
+## Từ đọc sang sửa
+
+<MechInterpVisual slide="ab-so-far" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Head 7.10 nhìn đúng "Window"
 
 <MechInterpVisual slide="ab-looks-right" />
 
 </MdxPage>
 
-<MdxPage page={1}>
+<MdxPage page={2}>
 
 ## Hai khả năng
 
@@ -52,63 +78,127 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={2}>
-
-## Ablation
-
-<MechInterpVisual slide="ab-ablation" />
-
-</MdxPage>
-
 <MdxPage page={3}>
 
-## Tắt cả năm head
+## Khả năng thứ nhất
 
-<MechInterpVisual slide="ab-five" />
+<MechInterpVisual slide="ab-story-own" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Đổi cách tắt
+## Khả năng thứ hai
 
-<MechInterpVisual slide="ab-mean" />
+<MechInterpVisual slide="ab-story-others" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Vì sao số 0 gây nhiễu
+## Tắt một head
 
-<MechInterpVisual slide="ab-why-zero" />
+<MechInterpVisual slide="ab-switch" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## So với head ngẫu nhiên
+## Thay bằng output trung bình
 
-<MechInterpVisual slide="ab-random" />
+<MechInterpVisual slide="ab-mean" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Nhìn và tác động
+## Tắt riêng head 7.10
 
-<MechInterpVisual slide="ab-scatter" />
+<MechInterpVisual slide="ab-one" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Nên điền gì vào chỗ trống
+## Tắt cả năm induction head
 
-<MechInterpVisual slide="ab-fill" />
+<MechInterpVisual slide="ab-five" />
 
 </MdxPage>
 
 <MdxPage page={9}>
+
+## So với năm head ngẫu nhiên
+
+<MechInterpVisual slide="ab-random" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Thử với 16 họ khác nhau
+
+<MechInterpVisual slide="ab-names" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Nhìn nhiều chưa chắc tác động nhiều
+
+<MechInterpVisual slide="ab-scatter" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Điền số 0 thì kết quả ngược lại
+
+<MechInterpVisual slide="ab-zero" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Số 0 xóa cả phần luôn có
+
+<MechInterpVisual slide="ab-why-zero" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Phần head 5.5 lúc nào cũng ghi
+
+<MechInterpVisual slide="ab-norms" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Ba điều cần nói rõ
+
+<MechInterpVisual slide="ab-report" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Trung bình vẫn xóa quá nhiều
+
+<MechInterpVisual slide="ab-too-much" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="ab-known" />
+
+</MdxPage>
+
+<MdxPage page={18}>
 
 ## Nguồn
 

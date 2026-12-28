@@ -3,6 +3,15 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-28 — Mechanistic Interpretability chapter 4 rewritten.** Eight lessons became
+  twelve. Ablation has its own lab (4.2), the IOI circuit is split into finding the heads
+  (4.6) and trying to break the result (4.7), and gradient estimates have a lesson (4.10)
+  and a lab (4.11). The lab that edits head notes moved from 4.8 to 4.5. Lesson 4.12 now
+  starts from facts measured on GPT-2 small before it turns to GPT-2 XL and ROME. Figures
+  are in `AblationVisuals.tsx`, `PatchingVisuals.tsx`, `IoiVisuals.tsx`,
+  `DiscoveryVisuals.tsx` and `FactVisuals.tsx`; `CausalVisuals.tsx` and
+  `CircuitVisuals.tsx` are gone. Record:
+  [docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
 - **2026-12-28 — Mechanistic Interpretability lesson 1.1, chapters 2 and 3 rewritten.** Each
   lesson now sets the task, shows what happens, points at what is odd, checks it, then
   concludes. A figure with two possible answers is followed by one slide per answer. OV has

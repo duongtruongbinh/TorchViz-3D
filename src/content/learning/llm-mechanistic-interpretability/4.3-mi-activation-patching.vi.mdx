@@ -1,0 +1,267 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-activation-patching',
+  locale: 'vi',
+  title: 'Activation Patching',
+  headings: [
+    'Hai câu chỉ khác cái họ',
+    'Mỗi lần chạy là một lưới',
+    'Hai lưới khác nhau ở đâu',
+    'Chép một ô',
+    'Activation patching',
+    'Ô dễ hiểu nhất',
+    'Đo bằng hiệu logit',
+    'Xác suất che mất bước tiến nhỏ',
+    'Mức khôi phục',
+    '"Window" thứ hai qua từng lớp',
+    'Cái họ chuyển sang token cuối',
+    'Cả lưới trong một hình',
+    '"Window" thứ nhất có tác dụng lâu hơn',
+    'Chép riêng phần của một head',
+    'Mỗi nhóm head góp bao nhiêu',
+    'Hai chiều chép',
+    'Denoising, hỏi có đủ không',
+    'Noising, hỏi thiếu thì sao',
+    'Hai thước đo, hai con số',
+    'Cửa có hai người giữ chìa',
+    'Két cần đủ hai chìa',
+    'Năm head góp một phần',
+    'Patching chỉ thấy phần khác nhau',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Activation Patching',
+    'Logit Difference',
+    'Denoising',
+    'Noising',
+  ],
+  conceptIds: [
+    'mi-ap-pair',
+    'mi-ap-grid',
+    'mi-ap-diff',
+    'mi-ap-copy',
+    'mi-ap-name',
+    'mi-ap-easiest',
+    'mi-ap-logit',
+    'mi-ap-prob',
+    'mi-ap-score',
+    'mi-ap-sweep',
+    'mi-ap-sweep-last',
+    'mi-ap-heat',
+    'mi-ap-first',
+    'mi-ap-part',
+    'mi-ap-heads',
+    'mi-ap-ways',
+    'mi-ap-denoise',
+    'mi-ap-noise',
+    'mi-ap-rulers',
+    'mi-ap-or',
+    'mi-ap-and',
+    'mi-ap-keys-heads',
+    'mi-ap-limits',
+    'mi-ap-known',
+    'mi-ap-sources',
+  ],
+  pageCount: 25,
+};
+
+<MdxPage page={0}>
+
+## Hai câu chỉ khác cái họ
+
+<MechInterpVisual slide="ap-pair" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Mỗi lần chạy là một lưới
+
+<MechInterpVisual slide="ap-grid" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Hai lưới khác nhau ở đâu
+
+<MechInterpVisual slide="ap-diff" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Chép một ô
+
+<MechInterpVisual slide="ap-copy" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Activation patching
+
+<MechInterpVisual slide="ap-name" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Ô dễ hiểu nhất
+
+<MechInterpVisual slide="ap-easiest" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Đo bằng hiệu logit
+
+<MechInterpVisual slide="ap-logit" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Xác suất che mất bước tiến nhỏ
+
+<MechInterpVisual slide="ap-prob" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Mức khôi phục
+
+<MechInterpVisual slide="ap-score" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## "Window" thứ hai qua từng lớp
+
+<MechInterpVisual slide="ap-sweep" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Cái họ chuyển sang token cuối
+
+<MechInterpVisual slide="ap-sweep-last" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Cả lưới trong một hình
+
+<MechInterpVisual slide="ap-heat" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## "Window" thứ nhất có tác dụng lâu hơn
+
+<MechInterpVisual slide="ap-first" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Chép riêng phần của một head
+
+<MechInterpVisual slide="ap-part" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Mỗi nhóm head góp bao nhiêu
+
+<MechInterpVisual slide="ap-heads" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Hai chiều chép
+
+<MechInterpVisual slide="ap-ways" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Denoising, hỏi có đủ không
+
+<MechInterpVisual slide="ap-denoise" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Noising, hỏi thiếu thì sao
+
+<MechInterpVisual slide="ap-noise" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Hai thước đo, hai con số
+
+<MechInterpVisual slide="ap-rulers" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Cửa có hai người giữ chìa
+
+<MechInterpVisual slide="ap-or" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Két cần đủ hai chìa
+
+<MechInterpVisual slide="ap-and" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Năm head góp một phần
+
+<MechInterpVisual slide="ap-keys-heads" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Patching chỉ thấy phần khác nhau
+
+<MechInterpVisual slide="ap-limits" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="ap-known" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Nguồn
+
+<MechInterpVisual slide="ap-sources" />
+
+</MdxPage>

@@ -1,12 +1,12 @@
 // First and last page of the labs of chapters 2 to 6. Numbers are the printed outputs of those labs.
 import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, slide, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { WholeFig } from './CircuitVisuals';
+import { WholeFig } from './IoiVisuals';
 import { KIND_TONE } from './ContextVisuals';
 import { AddFig, ProbeFig } from './DirectionVisuals';
 import { GptMap } from './GptMap';
 import { HeadsNetFig } from './InductionVisuals';
 import { SaeFig } from './SaeVisuals';
-import { Hot, ILLUSTRATIVE, Note, Ray } from './shared';
+import { Hot, ILLUSTRATIVE, Note, Ray, TableNote } from './shared';
 
 const Intro = ({ rows, children }: { rows: readonly [string, string, string]; children?: React.ReactNode }) => (
   <div className="space-y-5">
@@ -54,9 +54,10 @@ const LensEndFig = () => (
 const NotesEndFig = () => (
   <div className="space-y-6">
     <HeadsNetFig proven />
-    <Fig h={146} label="Tỉ lệ đoán đúng token kế tiếp. Không sửa gì 0.99, đổi ghi chú của 4.11 0.95, đổi cả năm head ghi 0.34">
+    <Fig h={168} label="Tỉ lệ đoán đúng token kế tiếp. Không sửa gì 0.99, đổi ghi chú của 4.11 0.95, đổi cả năm head ghi 0.34">
       <Bars x={90} y={4} labelW={250} w={420} h={28} gap={10} best={2} tone="blue" bestTone="red" items={[['không sửa gì', 0.99], ['đổi ghi chú của 4.11', 0.95], ['đổi ghi chú của cả năm head', 0.34]]} />
       <Note y={138}>Thanh là tỉ lệ đoán đúng token kế tiếp trên chuỗi lặp lại</Note>
+      <Note y={160}>Ở câu Oliver, đổi chỗ ghi chú của cả năm head làm "Window" từ 48.5% còn 0.2%</Note>
     </Fig>
   </div>
 );
@@ -175,9 +176,10 @@ const TrainEndFig = () => (
 const BackupFig = () => (
   <div className="space-y-5">
     <Fig h={104} label="Ba Name Mover góp 3.16 vào hiệu logit, nhưng tắt chúng thì hiệu logit chỉ giảm 0.48">
-      <Bars x={90} y={4} labelW={260} w={400} h={34} gap={14} full={3.16} best={[0, 1]} tone="green" bestTone="blue" items={[['Ba Name Mover góp', 3.16], ['Hiệu logit giảm khi tắt chúng', 0.48]]} />
+      <Bars x={90} y={4} labelW={260} w={400} h={34} gap={14} full={3.16} best={1} tone="gray" bestTone="blue" items={[['Ba Name Mover đẩy', 3.16], ['Hiệu logit giảm khi tắt chúng', 0.48]]} />
     </Fig>
-    <Table size={16} head={['Head', 'Đẩy trước khi tắt', 'Đẩy sau khi tắt']} rows={[['10.7, head trừ điểm', '−1.12', '0.06'], ['10.10, head dự phòng', '0.31', <Hot key="a">0.69</Hot>], ['11.2, head dự phòng', '−0.15', <Hot key="b">0.22</Hot>]]} />
+    <Table size={16} head={['Head', 'Đẩy trước khi tắt', 'Đẩy sau khi tắt']} rows={[['10.7, head kéo xuống', '−1.12', '0.06'], ['10.10, head dự phòng', '0.31', <Hot key="a">0.69</Hot>], ['11.2, head dự phòng', '−0.15', <Hot key="b">0.22</Hot>]]} />
+    <TableNote>McGrath và cộng sự (2023) thấy chuyện tương tự ở một mô hình 7 tỉ tham số, và gọi nó là Hydra effect</TableNote>
   </div>
 );
 
@@ -249,11 +251,11 @@ export const LAB_SLIDES = {
     <Intro rows={['Trọng số của GPT-2, và một chuỗi ngẫu nhiên ở bước cuối', 'Ghi chú của 4.11 nói về từ nào, và điểm của 60 head ở lớp 0 đến 4', 'Năm head ghi được loại ghi chú này, chỉ 4.11 nhìn gần hết vào từ đứng trước']}><GptMap on={['attention']} /></Intro>
   )),
   'lab-circuit-end': slide(<>Trên giấy, hai nhóm head <B>khớp với nhau</B>. Nhưng ta chưa biết khi chạy, GPT-2 có thật sự dùng ghi chú này không. Chương 4 sẽ thử sửa nó.</>, <HeadsNetFig />),
-  'lab-notes': slide(<>Lab 3.4 cho biết head nào ghi được "từ trước là gì". Giờ ta <B>sửa ghi chú đó lúc mô hình đang chạy</B>, rồi xem câu trả lời có đổi theo không.</>, (
+  'lab-notes': slide(<>Lab 3.4 cho biết head nào ghi được "từ trước là gì". Giờ ta dùng activation patching để <B>sửa ghi chú đó</B>, rồi xem câu trả lời có đổi theo không.</>, (
     <Intro rows={['Chuỗi ngẫu nhiên lặp lại, và câu Oliver', 'Mức chú ý và tỉ lệ đoán đúng sau mỗi lần sửa', 'Sửa một head hầu như không sao, sửa cả nhóm thì hỏng hẳn']}><GptMap on={['attention']} /></Intro>
   )),
   'lab-notes-late': slide(<>Ghi chú đúng ra nằm ở token đứng sau. Nếu dời nó <B>trễ thêm một token</B>, induction head sẽ nhìn trễ một token và chép sai chữ.</>, <LateFig />),
-  'lab-notes-end': slide(<>Circuit này có thật, nhưng do <B>nhiều head cùng làm</B>. Vì vậy sửa một head rồi thấy không sao chưa có nghĩa là head đó vô ích.</>, <NotesEndFig />),
+  'lab-notes-end': slide(<>Đổi ghi chú của cả nhóm thì GPT-2 chép sai, nên nó <B>thật sự dùng</B> các ghi chú này. Còn đổi riêng 4.11 thì gần như không sao, vì bốn head kia vẫn ghi.</>, <NotesEndFig />),
   'lab-train': slide(<>Ta train hai mô hình rất nhỏ <B>từ đầu</B>, một mô hình 1 lớp và một mô hình 2 lớp, rồi theo dõi lúc induction head xuất hiện.</>, (
     <Intro rows={['Chuỗi 64 token, trong đó một đoạn ngẫu nhiên lặp đi lặp lại', 'Tỉ lệ đoán đúng và điểm induction theo từng bước train', 'Sau 200 bước, mô hình 2 lớp nhảy vọt trong 50 bước, mô hình 1 lớp thì không']} />
   )),
@@ -262,19 +264,43 @@ export const LAB_SLIDES = {
   'lab-train-cuts': slide(<>Lớp 1 có ba đường để đọc thứ lớp 0 ghi. Ta <B>cắt từng đường</B> và xem mô hình còn làm được bài không.</>, <CutsFig />),
   'lab-train-curve': slide(<>Trong 200 bước đầu, hai mô hình học chậm như nhau. Sau đó tỉ lệ đoán đúng của mô hình 2 lớp <B>nhảy vọt</B> chỉ trong 50 bước, còn mô hình 1 lớp thì không.</>, <TrainFig />),
   'lab-train-end': slide(<>Induction head xuất hiện <B>đột ngột</B> và cần thông tin về token đứng trước. Hai mô hình này chỉ học chuỗi ngẫu nhiên, nên chưa nói gì về văn bản thật.</>, <TrainEndFig />),
-  'lab-patching': slide(<>Ta có hai câu chỉ khác cái tên. Lab này tìm xem cái tên nằm ở <B>token nào, lớp nào</B>, rồi đo phần của head 7.10.</>, (
-    <Intro rows={['Câu "Oliver Window" và câu "Oliver Bridge", mỗi câu 16 token', 'Mức khôi phục từ 0 đến 1 của từng vector và của 144 head', 'Cái tên nằm ở hai chữ "Window" tới giữa mô hình, rồi mới sang token cuối']} />
+  'lab-ablation': slide(<>Ta tắt head 7.10, rồi tắt cả năm induction head, và xem xác suất của "Window" <B>đổi bao nhiêu</B>. Sau đó làm lại với từng head trong 144 head.</>, (
+    <Intro rows={['Câu "My friend Oliver Window …", và 4 câu bình thường để lấy trung bình', 'Xác suất "Window" sau mỗi lần tắt', 'Tắt một head không sao, tắt cả nhóm thì hỏng, và điền số 0 cho kết quả ngược']}><GptMap on={['attention']} /></Intro>
+  )),
+  'lab-ablation-end': slide(<>Kết quả của việc tắt head phụ thuộc vào <B>điền gì vào</B> và <B>so với gì</B>. Thiếu một trong hai, ta dễ rút ra kết luận sai.</>, (
+    <Fig h={250} label="Xác suất Window. Không tắt 48.5%. Điền trung bình, tắt 7.10 còn 46.0%, tắt năm induction head còn 2.5%. Điền số 0, tắt năm head lên 97.5%. Năm head ngẫu nhiên ở giữa 41%">
+      <Bars x={40} y={6} labelW={320} w={440} h={32} gap={12} best={2} tone="gray" bestTone="blue" fmt={(v) => `${(v * 100).toFixed(1)}%`} items={[['Không tắt', 0.485], ['Tắt 7.10', 0.46], ['Tắt 5 induction head', 0.025], ['Tắt 5 head ngẫu nhiên (ở giữa)', 0.411], ['Tắt 5 induction head, điền số 0', 0.975]]} />
+      <Note y={244}>Ba dòng ở giữa điền output trung bình của 4 câu bình thường</Note>
+    </Fig>
+  )),
+  'lab-patching': slide(<>Ta có hai câu chỉ khác cái họ. Lab này tìm xem cái họ nằm ở <B>token nào, lớp nào</B>, rồi đo xem head 7.10 và các induction head góp bao nhiêu.</>, (
+    <Intro rows={['Câu "Oliver Window" và câu "Oliver Bridge", mỗi câu 16 token', 'Mức khôi phục từ 0 đến 1 của từng vector và của 144 head', 'Cái họ nằm ở hai chữ "Window" trong nửa đầu mô hình, rồi dần sang token cuối']} />
   )),
   'lab-patching-end': slide(<>Head 7.10 có góp vào câu trả lời, nhưng nó là <B>một trong nhiều head</B>.</>, (
     <Table size={16} head={['Câu hỏi', 'Đo được']} rows={[
-      ['Cái tên nằm ở đâu', 'hai chữ "Window" tới lớp 6, rồi chuyển dần sang token cuối'],
+      ['Cái họ nằm ở đâu', 'hai chữ "Window", từ khoảng lớp 7 chuyển dần sang token cuối'],
       ['Head 7.10 có góp không', <>có, <Hot>0.06</Hot></>],
       ['Cả năm induction head', '0.20, trong khi năm head ngẫu nhiên khoảng 0'],
       ['Phần còn lại', 'nhiều head ở lớp 9 đến 11, mỗi head một ít. Chép cả 36 head đó được 0.69'],
     ]} />
   )),
-  'lab-ioi': slide(<>Ta tự kiểm lại circuit của bài trước trên <B>32 câu</B>. Lab cũng cho thấy một chuyện lạ khi tắt ba head quan trọng nhất.</>, <WholeFig />),
-  'lab-ioi-end': slide(<>Tắt một head mà câu trả lời vẫn còn <B>không có nghĩa</B> là head đó không làm gì. McGrath và cộng sự (2023) gọi việc lớp sau bù lại một phần là Hydra effect, và thấy nó ở một mô hình 7 tỉ tham số.</>, <BackupFig />),
+  'lab-ioi': slide(<>Ta tự dựng lại circuit của hai bài trước trên <B>32 câu</B>, từ tìm Name Mover và S-Inhibition cho tới tắt thử từng nhóm.</>, (
+    <Intro rows={['32 câu IOI, mỗi câu có một bản đảo vai', 'Hiệu logit người nhận trừ người đưa sau mỗi lần sửa', 'Tắt ba head đẩy mạnh nhất gần như không sao, vì có phần khác bù vào']}><WholeFig /></Intro>
+  )),
+  'lab-ioi-end': slide(<>Tắt ba head đẩy mạnh nhất mà câu trả lời vẫn còn, vì phần khác của mô hình đã <B>bù lại</B>. Tắt mà không sao chưa có nghĩa là head đó vô ích.</>, <BackupFig />),
+  'lab-attribution': slide(<>Ta ước lượng tác dụng của 144 head bằng <B>một lần chạy ngược</B>, rồi chép thật từng head để xem ước lượng đúng tới đâu.</>, (
+    <Intro rows={['8 câu IOI, mỗi câu có một bản đảo vai', 'Mức khôi phục ước lượng và mức khôi phục chép thật', 'Với từng head thì hai cách gần trùng nhau, với cả ô thì ước lượng sai hẳn']}><GptMap on={['attention']} /></Intro>
+  )),
+  'lab-attribution-end': slide(<>Ước lượng bằng gradient rất nhanh, và <B>đúng khi thay đổi nhỏ</B>. Vì vậy nên dùng nó để chọn chỗ đáng thử, rồi vẫn chép thật để kiểm.</>, (
+    <div>
+      <Table size={16.5} head={['Chép gì', 'Chép thật', 'Ước lượng', 'Tin được không']} rows={[
+        ['Head 8.10', '0.24', '0.24', 'có'],
+        ['Head 10.7', '−0.30', '−0.25', 'có'],
+        ['Cả ô ở "John" thứ hai, trước lớp 0', '1.00', <Hot key="w" tone="orange">0.04</Hot>, 'không'],
+      ]} />
+      <TableNote>Mức khôi phục trên 8 câu của lab này</TableNote>
+    </div>
+  )),
   'lab-toy': slide(<>Ta bắt một mô hình ghi <B>5 feature vào 2 số</B> rồi đọc lại đủ 5. Sau đó đổi độ thưa của dữ liệu và xem nó giữ được mấy feature.</>, (
     <Intro rows={['Các vector 5 số được tạo ngẫu nhiên, dày hoặc thưa', 'Hướng của từng feature trong mặt phẳng, và sai số', 'Dữ liệu càng thưa thì mô hình giữ được càng nhiều feature']}><ToyFig /></Intro>
   )),

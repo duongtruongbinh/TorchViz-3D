@@ -2,7 +2,7 @@
 title: "Làm lại khóa LLM Mechanistic Interpretability cho người chỉ nhớ mang máng Transformer"
 status: executing
 created: 2026-12-28T02:00:00+07:00
-updated: 2026-12-28T12:00:00+07:00
+updated: 2026-12-28
 author: Claude Code
 task: "Làm lại cả khóa để người đã học Transformer cơ bản đọc tuần tự mà không gặp từ mơ hồ hay bước nhảy. Được thêm trang, thêm bài, thêm hình và dùng subagent."
 supersedes: [docs/plans/2026-12-26-llm-mechanistic-interpretability-course.md]
@@ -272,3 +272,12 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
   - Đo lại bác bỏ một câu cũ: không phải cả năm head ghi chú đều nhìn từ đứng trước. Mức chú ý là 0.20, 0.48, 0.30, 0.53 và 0.99, chỉ 4.11 gần như chỉ nhìn chỗ đó.
   - Chưa giải thích được: vì sao với prompt tên Emma GPT-2 đoán "Bridge" dù 7.10 vẫn nhìn "Window" 0.90, và vì sao đổi riêng ghi chú của 4.11 lại làm "Window" tăng lên 56.3%.
   - Chưa kiểm được: các đồ thị riêng từng mô hình của Olsson 2022, và ai dùng cụm "induction circuit" đầu tiên.
+- 2026-12-28: Phase 3 được duyệt ("Đồng ý, viết lại chương 4"). Viết lại chương 4 thành 12 bài, commit trên nhánh này, không push.
+- 2026-12-28: Phase 3 viết xong. Chương 4 từ 8 bài thành 12 bài. Số trang lần lượt là 19, 10, 25, 13, 10, 23, 14, 12, 16, 15, 9, 27.
+  - Bài mới: lab tắt head (4.2), kiểm lại circuit IOI (4.7), ước lượng bằng gradient (4.10) và lab của nó (4.11). Lab sửa ghi chú chuyển từ 4.8 thành 4.5. Bài 4.12 bắt đầu từ sự kiện đo trên GPT-2 small rồi mới tới GPT-2 XL và ROME.
+  - Mọi output trong năm lab là output thật. `CausalVisuals.tsx` và `CircuitVisuals.tsx` đã xóa, thay bằng các file hình riêng cho từng cặp bài.
+  - Đọc thử lần một: ba người đọc, khoảng 45 chỗ vướng. Ba chỗ sai ý và đã sửa: ví dụ cửa nhiều chìa không khớp số đo của induction head (đưa lại 0.20, lấy đi mất 0.24), tín hiệu ở IOI phải nói tên nào bị lặp chứ không chỉ là có tên lặp, và nhóm tìm tên lặp không tác động qua query.
+  - Đọc thử lần hai: hai người đọc mới. 4.1, 4.7, 4.10 rõ, 4.3, 4.5, 4.6, 4.12 gần rõ. Đã sửa các chỗ còn lại, trừ hai chỗ nhỏ (chữ "Gates" sát mép ô ở 4.12, bản đồ GPT-2 ở 4.12 vẫn dùng câu Oliver). Chưa đọc lại lần ba sau các chỗ sửa này. Bốn lab 4.2, 4.4, 4.8, 4.11 và bài 4.9 không có trong lần đọc thứ hai.
+  - Đo thêm: chép 3.0, 5.5, 6.9 vào riêng value của 8.6 làm hiệu logit từ 2.66 còn 1.40, vào query hay key thì gần như không đổi. Tắt năm induction head cho xác suất 2.5% nhưng mức khôi phục vẫn 0.83, vì xác suất chuyển sang "is" và "was" chứ không sang "Bridge". Khi chưa có gì để chép, head 5.5 ghi gần như cùng một vector (cosine từ 0.91).
+  - Đối chiếu lại bài báo: Hase 2023 (chín lớp được thử, chỉ lớp 28 dưới 96%), Syed 2023 (AUC 0.904, 0.896, 0.976 so với ACDC 0.868, 0.849, 0.982), Meng 2022 (bảng 4). Câu "ACDC bỏ sót head kéo xuống" bị bỏ vì chưa hiện ở trang nào.
+  - Chưa giải thích được: vì sao điền số 0 đẩy "Window" lên 97.5%, vì sao tắt riêng 0.9 lại hỏng nặng, vì sao "Window" thứ nhất có tác dụng lâu hơn chữ thứ hai, vì sao riêng MLP lớp 0 đã được 0.63.
