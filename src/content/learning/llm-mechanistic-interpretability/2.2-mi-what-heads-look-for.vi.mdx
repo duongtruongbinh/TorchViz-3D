@@ -4,24 +4,29 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Mỗi head tìm một thứ',
   headings: [
-    'Một head là một bản đồ',
-    'Head nhìn từ đứng trước',
-    'Head tìm từ trùng',
-    'Head nhìn từ đứng sau từ trùng',
-    'Nhiều head nhìn token đầu câu',
-    'Không phải vì chữ My',
-    'Tổng chú ý luôn bằng 1',
-    'Nhìn nhiều nhưng lấy về rất ít',
-    'Một câu chưa đủ để kết luận',
+    'Bảng mức chú ý',
+    'Bảng của head 4.11',
+    'Nhìn token đứng trước',
+    'Nhìn từ trùng',
+    'Nhìn từ sau từ trùng',
+    'Nhìn token đầu câu',
+    'Vị trí đầu, không phải chữ đầu',
+    'Mức chú ý luôn cộng lại bằng 1',
+    'Nhìn nhiều mà mang về ít',
+    'Value ở token đầu rất ngắn',
+    'Một câu chưa đủ',
+    'Bài kiểm tra chung cho 144 head',
+    'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
-    'Attention head',
-    'Previous token head',
-    'Duplicate token head',
-    'Softmax',
+    'Attention Head',
+    'Attention Pattern',
+    'Attention Sink',
+    'GPT-2',
   ],
   conceptIds: [
+    'mi-hd-toy-map',
     'mi-hd-map',
     'mi-hd-previous',
     'mi-hd-duplicate',
@@ -29,86 +34,121 @@ export const lessonMetadata = {
     'mi-hd-sink',
     'mi-hd-not-my',
     'mi-hd-softmax',
+    'mi-hd-value-sum',
     'mi-hd-values',
     'mi-hd-one-sentence',
+    'mi-hd-four-ways',
+    'mi-hd-known',
     'mi-hd-sources',
   ],
-  pageCount: 10,
+  pageCount: 14,
 };
 
 <MdxPage page={0}>
 
-## Một head là một bản đồ
+## Bảng mức chú ý
 
-<MechInterpVisual slide="hd-map" />
+<MechInterpVisual slide="hd-toy-map" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Head nhìn từ đứng trước
+## Bảng của head 4.11
 
-<MechInterpVisual slide="hd-previous" />
+<MechInterpVisual slide="hd-map" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Head tìm từ trùng
+## Nhìn token đứng trước
 
-<MechInterpVisual slide="hd-duplicate" />
+<MechInterpVisual slide="hd-previous" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Head nhìn từ đứng sau từ trùng
+## Nhìn từ trùng
 
-<MechInterpVisual slide="hd-after" />
+<MechInterpVisual slide="hd-duplicate" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Nhiều head nhìn token đầu câu
+## Nhìn từ sau từ trùng
 
-<MechInterpVisual slide="hd-sink" />
+<MechInterpVisual slide="hd-after" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Không phải vì chữ My
+## Nhìn token đầu câu
 
-<MechInterpVisual slide="hd-not-my" />
+<MechInterpVisual slide="hd-sink" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Tổng chú ý luôn bằng 1
+## Vị trí đầu, không phải chữ đầu
 
-<MechInterpVisual slide="hd-softmax" />
+<MechInterpVisual slide="hd-not-my" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Nhìn nhiều nhưng lấy về rất ít
+## Mức chú ý luôn cộng lại bằng 1
 
-<MechInterpVisual slide="hd-values" />
+<MechInterpVisual slide="hd-softmax" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Một câu chưa đủ để kết luận
+## Nhìn nhiều mà mang về ít
+
+<MechInterpVisual slide="hd-value-sum" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Value ở token đầu rất ngắn
+
+<MechInterpVisual slide="hd-values" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Một câu chưa đủ
 
 <MechInterpVisual slide="hd-one-sentence" />
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={11}>
+
+## Bài kiểm tra chung cho 144 head
+
+<MechInterpVisual slide="hd-four-ways" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="hd-known" />
+
+</MdxPage>
+
+<MdxPage page={13}>
 
 ## Nguồn
 

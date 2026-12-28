@@ -4,9 +4,9 @@ import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, MUTED, Plot, Plus,
 import { GptMap } from './GptMap';
 import { Hot, ILLUSTRATIVE, Known, Mat, NamedVec, Note, num, SentenceRow, TableNote, tokenX } from './shared';
 
-const TOY = ['Oliver', 'Window', 'went', 'Oliver'] as const;
+export const TOY = ['Oliver', 'Window', 'went', 'Oliver'] as const;
 /** Each number says how much of one word the vector holds. */
-const NAMES = ['Oliver', 'Window', 'went'] as const;
+export const NAMES = ['Oliver', 'Window', 'went'] as const;
 const X = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0]] as const;
 const WQ = [[2, 0], [0, 0], [0, 0]] as const;
 const WK = [[0, 1], [2, 0], [0, 2]] as const;
@@ -23,6 +23,15 @@ const TOTAL = EXP.reduce((a, b) => a + b, 0);
 const LOOK = EXP.map((e) => e / TOTAL);
 const MIX = [0, 1].map((j) => LOOK.reduce((s, a, i) => s + a * V[i][j], 0));
 const OUT = times(MIX, WO);
+/** Score of every pair of words of the toy head: row reads, column is looked at. Chapter 2 calls this the QK table. */
+export const TOY_SCORES = NAMES.map((_, i) => NAMES.map((__, j) => times(X[i], WQ).reduce((sum, a, k) => sum + a * K[j][k], 0)));
+/** Attention levels of the toy head when it reads token `i` of the four-token sentence. */
+export const toyLook = (i: number): readonly number[] => {
+  const e = TOY.slice(0, i + 1).map((_, j) => Math.exp(TOY_SCORES[i % 3][j % 3] / Math.SQRT2));
+  return e.map((v) => v / e.reduce((x, y) => x + y, 0));
+};
+/** What the toy head writes when it looks only at word `j`. */
+export const TOY_WRITES = NAMES.map((_, j) => times(V[j], WO));
 const s0 = (v: readonly number[]) => v.map((a) => num(a));
 const s2 = (v: readonly number[]) => v.map((a) => num(a, 2));
 
@@ -52,7 +61,7 @@ const ToyFig = () => (
       </g>
     ))}
     <T x={690} y={209} anchor="start" size={15} color={DEEP_BLUE}>token đang đọc</T>
-    <Note y={266}>Trong GPT-2, từng số của vector không có nghĩa rõ như thế này. Ta đặt tên để dễ theo dõi</Note>
+    <Note y={266}>{`${ILLUSTRATIVE}. Tên từng ô do ta đặt cho dễ theo dõi`}</Note>
   </Fig>
 );
 
@@ -119,7 +128,7 @@ const MaskFig = () => (
     <Grid x={310} y={40} rows={4} cols={4} cw={86} ch={42} gap={6} rowLabels={[...TOY]} colLabels={[...TOY]} cell={(i, j) => (j > i ? { t: 'che', fill: '#FFFFFF', color: '#94A3B8', ring: '#E2E8F0' } : { t: 'được nhìn', fill: i === 3 ? TONES.blue.fill : TONES.gray.fill, color: i === 3 ? DEEP_BLUE : DARK_INK })} size={14} />
     <T x={208} y={138} size={15} anchor="end" color={MUTED}>token đang đọc</T>
     <T x={696} y={34} size={15} anchor="start" color={MUTED}>token được nhìn</T>
-    <Note y={264}>Mức chú ý của ô bị che bằng 0, softmax chỉ tính trên các ô được nhìn. Ví dụ của ta là hàng cuối</Note>
+    <Note y={264}>Ô bị che có mức chú ý bằng 0</Note>
   </Fig>
 );
 
@@ -174,7 +183,7 @@ const TwelveFig = () => (
     <Arrow pts={[[840, 170], [888, 170]]} width={5} />
     <T x={300} y={24} size={15.5} color={TONES.green.text}>12 phần cộng lại</T>
     <T x={300} y={196} size={15.5}>vector của token</T>
-    <Note y={232}>Sách thường viết là nối 12 kết quả rồi nhân một ma trận lớn. Mỗi head tự nhân phần của mình rồi cộng lại</Note>
+    <Note y={232}>Kết quả giống cách viết nối 12 phần rồi nhân một ma trận lớn</Note>
     <Note y={254}>thì ra cùng một vector, và nhìn được riêng từng head</Note>
   </Fig>
 );
@@ -196,7 +205,7 @@ const HeadNameFig = () => (
 );
 
 const HEAD_SLIDES = {
-  'ah-question': slide(<>Lúc đầu, vector của "Oliver" cuối chỉ cho biết đây là chữ "Oliver" và nó đứng thứ mấy. Muốn đoán "Window", nó phải <B>nhận thông tin</B> từ một token khác. Attention head làm việc chuyển này.</>, <OtherTokenFig />),
+  'ah-question': slide(<>Lúc đầu, vector của "Oliver" cuối chỉ nói về chính chữ "Oliver". Muốn đoán "Window", nó phải <B>nhận thông tin</B> từ một token khác. Attention head làm việc chuyển này.</>, <OtherTokenFig />),
   'ah-toy': slide(<>Ta tính một head bằng tay trên câu bốn token, mỗi vector chỉ có <B>ba số</B>. Số đầu cho biết vector mang bao nhiêu "Oliver", số hai là "Window", số ba là "went".</>, <ToyFig />),
   'ah-job': slide(<>Head này có một việc. Khi đọc "Oliver" cuối, nó <B>tìm họ của người đó</B> trong câu. Nó phải trả lời hai câu hỏi.</>, (
     <div>
@@ -216,7 +225,7 @@ const HEAD_SLIDES = {
   'ah-softmax': slide(<>Softmax đổi các điểm thành <B>mức chú ý</B>, là những số từ 0 đến 1 cộng lại bằng 1. "Window" được 0.85.</>, (
     <div>
       <Table size={16} hl={4} head={['Token', 'Điểm chú ý', 'Chia cho √2', 'Lấy e mũ', `Chia cho tổng ${TOTAL.toFixed(1)}`]} rows={TOY.map((t, i) => [t, num(SCORES[i]), num(SCORES[i] / Math.SQRT2, SCORES[i] ? 2 : 0), EXP[i].toFixed(1), LOOK[i].toFixed(2)])} />
-      <TableNote>2 là số chiều của key. Key càng nhiều số thì điểm càng dễ lớn, nên head chia cho căn bậc hai của số chiều để mức chú ý không dồn hết vào một token</TableNote>
+      <TableNote>2 là số chiều của key, chia để mức chú ý không dồn vào một token</TableNote>
     </div>
   )),
   'ah-value': slide(<>Biết nhìn vào đâu rồi, giờ tới câu hỏi mang gì về. Mỗi token tạo ra một vector gọi là <B>value</B>, chứa thông tin nó gửi đi khi được nhìn.</>, <FourTimesFig m={WV} name="V" out={V} tone="teal" outName="value" meaning={'"chữ của tôi là Window"'} note="went không gửi gì đi, vì head này chỉ lo chuyện tên người" />),
@@ -232,7 +241,7 @@ const HEAD_SLIDES = {
     <TimesFig v={s2(MIX)} m={WO} name="O" out={s2(OUT)} tone="green" who="kết quả vừa tính" outName="phần head ghi" write="Số thứ hai = 0.10×0 + 1.70×1 = 1.70" note={ILLUSTRATIVE} />
   )),
   'ah-write': slide(<>Cuối cùng, head <B>cộng</B> phần này vào vector của "Oliver" cuối. Ô "Window" tăng từ 0 lên 1.70, nên vector giờ mang cả thông tin về "Window".</>, <WriteBackFig />),
-  'ah-recap': slide(<>Cả phép tính của một head gồm <B>sáu bước</B>. Quên bước nào thì lật lại trang đó.</>, (
+  'ah-recap': slide(<>Cả phép tính của một head gồm <B>sáu bước</B>. Nếu quên bước nào, bạn lật lại trang đó.</>, (
     <Table size={16} head={['Bước', 'Tính từ', 'Trong ví dụ']} rows={[
       ['Query', 'token đang đọc', '(2, 0)'],
       ['Key', 'mọi token được nhìn', '(0, 1), (2, 0), (0, 2), (0, 1)'],
@@ -252,11 +261,11 @@ const HEAD_SLIDES = {
         ['Sau khi nhân ma trận', 'giữ nguyên', 'cộng thêm một vector cố định'],
         ['Trước khi vào head', 'giữ nguyên', 'vector qua Layer Norm (bài 1.7)'],
       ]} />
-      <TableNote>Head tính tay được cho sẵn là "Window" là một cái họ. GPT-2 không được cho biết, chương 3 cho thấy nó tự tìm ra bằng cách nào</TableNote>
+      <TableNote>Trong ví dụ, ta cho sẵn "Window" là họ. GPT-2 phải tự tìm ra</TableNote>
     </div>
   )),
   'ah-twelve': slide(<>Khối Attention ở mỗi lớp có <B>12 head</B> chạy cùng lúc. Mỗi head có ma trận riêng nên tìm một thứ riêng, và phần ghi ra của cả 12 được cộng lại.</>, <TwelveFig />),
-  'ah-name': slide(<>Ta gọi head bằng số lớp rồi tới số head, đều đếm từ 0. <B>Head 7.10</B> là head số 10 ở lớp 7, chính là bộ phận nhìn vào hai chữ "Window" ở bài 1.1.</>, <HeadNameFig />),
+  'ah-name': slide(<>Ta gọi tên head bằng số lớp rồi tới số head, đều đếm từ 0. <B>Head 7.10</B> là head số 10 ở lớp 7, chính là head nhìn vào "Window" ở bài 1.1.</>, <HeadNameFig />),
   'ah-known': slide(<>Ta đã biết một head <B>tính thế nào</B>, nhưng chưa biết head thật của GPT-2 đang tìm gì.</>, (
     <Known rows={[
       ['Query và key quyết định nhìn vào đâu', 'Mỗi head trong 144 head tìm thứ gì (chương 2)'],
@@ -303,7 +312,7 @@ const MlpShapeFig = () => (
     <T x={430} y={84} size={14.5} color={TONES.orange.text}>hàm kích hoạt</T>
     <Arrow pts={[[662, 96], [744, 96]]} width={2.6} />
     <T x={703} y={84} size={14.5} color={TONES.orange.text}>ghi</T>
-    <Note y={256}>3 072 = 4 × 768, do người thiết kế chọn. Mỗi lớp có 3 072 neuron riêng</Note>
+    <Note y={256}>3 072 = 4 × 768, mỗi lớp có neuron riêng</Note>
   </Fig>
 );
 
@@ -319,7 +328,7 @@ const ReadFig = () => (
         <Box x={690} y={104 + i * 46} w={84} h={40} t={num(PRE[i])} tone={i === 0 ? 'blue' : 'gray'} size={18} />
       </g>
     ))}
-    <Note y={304}>{'"Window" ở giữa câu lúc đầu là (0, 1, 0), một head cộng thêm (1, 0, 0) cho "Oliver" đứng trước'}</Note>
+    <Note y={304}>{'Một head đã cộng (1, 0, 0) vào "Window" ở giữa câu'}</Note>
     <Note y={328}>{`Neuron 2, 3, 4 có hằng số 0. ${ILLUSTRATIVE}`}</Note>
   </Fig>
 );
@@ -380,7 +389,7 @@ const MlpAddFig = () => (
     <T x={590} y={78} size={24}>=</T>
     <NamedVec x={616} y={50} v={s0(M.map((a, i) => a + MLP_OUT[i]))} names={NAMES} tone="blue" pitch={84} />
     <T x={746} y={120} size={15}>vector mới</T>
-    <Note y={162}>Neuron 1 nâng ô "went" vì thấy đủ "Oliver Window". Neuron 4 hạ ô "Window" vì chữ này vừa đọc xong</Note>
+    <Note y={162}>Neuron 1 nâng "went", neuron 4 hạ "Window"</Note>
     <Note y={186}>Số trong hình chỉ để minh họa</Note>
     <Note y={210}>GPT-2 thật, khi đọc tới "Window", cũng đoán "went" nhiều nhất, 27.1%</Note>
   </Fig>
@@ -392,8 +401,7 @@ const ActiveFig = () => (
     <rect x={90} y={36} width={720 * (318 / 3072)} height={44} rx={10} fill={TONES.orange.stroke} />
     <T x={90 + 360 * (318 / 3072)} y={24} size={16} weight={800} color={TONES.orange.text}>318 bật</T>
     <T x={490} y={64} size={16}>2 754 nhận số âm</T>
-    <Note y={122}>Đo ở lớp 7, tại token "Oliver" cuối của câu "Oliver Window", ngay trước hàm kích hoạt</Note>
-    <Note y={146}>GELU không đưa số âm về đúng 0 như ReLU, nên nhóm này vẫn ghi ra những số âm nhỏ</Note>
+    <Note y={122}>Đo ở lớp 7, tại token "Oliver" cuối</Note>
   </Fig>
 );
 
@@ -408,7 +416,7 @@ const ShareFig = () => (
         <T x={278 + v * 7} y={36 + i * 50} size={16} anchor="start" weight={i ? 500 : 800} color={i ? DARK_INK : TONES.orange.text}>{`${v} triệu, ${((v / 124.44) * 100).toFixed(0)}%`}</T>
       </g>
     ))}
-    <Note y={184}>Đếm trên GPT-2 small, tổng 124.4 triệu. Phần trăm đã làm tròn, Layer Norm quá nhỏ nên không vẽ</Note>
+    <Note y={184}>Trên 124.4 triệu trọng số của GPT-2 small, đã làm tròn</Note>
   </Fig>
 );
 
@@ -428,7 +436,7 @@ const MLP_SLIDES = {
   )),
   'ml-act': slide(<>Hàm kích hoạt <B>đưa số âm về 0</B> và giữ số dương. Neuron ra 0 thì coi như tắt, ra số dương thì coi như bật.</>, <ActFig />),
   'ml-write': slide(<>Mỗi neuron còn có một vector để <B>ghi</B>. Neuron bật bao nhiêu thì ghi bấy nhiêu lần vector đó, neuron tắt thì không ghi gì.</>, <WriteFig />),
-  'ml-add': slide(<>Cộng phần này vào vector của token thì <B>ô "went" lớn nhất</B>. Trong ví dụ này mỗi ô là một từ, nên ô lớn nhất là từ được đoán. GPT-2 thật cần thêm một bước (bài 1.7).</>, <MlpAddFig />),
+  'ml-add': slide(<>Cộng phần này vào vector của token thì <B>ô "went" lớn nhất</B>. Trong ví dụ này mỗi ô ứng với một từ, nên "went" là từ được đoán.</>, <MlpAddFig />),
   'ml-compare': slide(<>Đặt cạnh nhau, attention head và neuron đều đọc rồi ghi. Chúng khác nhau ở <B>chỗ lấy thông tin</B>.</>, (
     <Table size={16} head={['', 'Một attention head', 'Một neuron trong MLP']} rows={[
       ['Đọc từ', <Hot key="a">nhiều token</Hot>, <Hot key="m">một token</Hot>],

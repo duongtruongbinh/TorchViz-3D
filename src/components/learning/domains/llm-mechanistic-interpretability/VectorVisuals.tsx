@@ -203,14 +203,14 @@ const ReadOut = ({ v, rows, note }: { v: string; note: string; rows: ReadonlyArr
 );
 
 const VECTOR_SLIDES = {
-  'dr-question': slide(<>Vector của một token mang nhiều thông tin cùng lúc. Muốn đọc riêng một thông tin, ta cần biết <B>đo cái gì</B> trong 768 số này. Bài này dựng công cụ đó bằng vector hai số, vẽ được trên giấy.</>, <QuestionFig />),
+  'dr-question': slide(<>Vector của một token mang nhiều thông tin cùng lúc. Muốn đọc riêng một thông tin, ta cần biết phải <B>đo cái gì</B> trong 768 số này.</>, <QuestionFig />),
   'dr-point': slide(<>Vector có hai số là <B>một điểm trên mặt phẳng</B>. Ta vẽ nó bằng mũi tên từ gốc tới điểm đó.</>, <PointFig />),
   'dr-length': slide(<><B>Độ dài</B> của vector là độ dài mũi tên. Theo định lý Pythagoras, lấy tổng các bình phương rồi lấy căn.</>, <LengthFig />),
   'dr-direction': slide(<>Một <B>hướng</B> chỉ cho biết đi về phía nào, không cho biết đi bao xa. Vì vậy ta luôn vẽ hướng bằng mũi tên dài đúng 1.</>, <DirectionFig />),
   'dr-dot': slide(<>Tích vô hướng nhân từng cặp số rồi cộng lại. Khi một bên là hướng dài 1, kết quả cho biết vector kia <B>đi được bao xa theo hướng đó</B>.</>, (uid) => <DotFig uid={uid} />),
   'dr-sign': slide(<>Kết quả dương nghĩa là vector đi cùng phía với hướng, âm là đi ngược phía. Bằng 0 nghĩa là <B>không đi chút nào</B> theo hướng đó.</>, (uid) => <SignFig uid={uid} />),
-  'dr-ortho': slide(<>Hai hướng có tích vô hướng bằng 0 gọi là <B>vuông góc</B>. Từ điểm đã đi 2 bước theo hướng thứ nhất, đi tiếp theo hướng thứ hai bao xa thì số đo vẫn là 2.</>, (uid) => <OrthoFig uid={uid} />),
-  'dr-add': slide(<>Giờ cất hai con số vào chung một vector, 2 theo hướng thứ nhất và 3 theo hướng thứ hai. Nhìn vào <B>(3.6, −0.2)</B> thì không thấy số 2 và số 3 đâu nữa.</>, <AddFig />),
+  'dr-ortho': slide(<>Hai hướng có tích vô hướng bằng 0 gọi là <B>vuông góc</B>. Đi thêm theo hướng thứ hai bao xa thì số đo theo hướng thứ nhất vẫn là 2.</>, (uid) => <OrthoFig uid={uid} />),
+  'dr-add': slide(<>Cất hai con số vào chung một vector, 2 theo hướng thứ nhất và 3 theo hướng thứ hai. Nhìn vào <B>(3.6, −0.2)</B> thì không còn thấy 2 và 3.</>, <AddFig />),
   'dr-read': slide(<>Nhưng lấy tích vô hướng với từng hướng thì <B>đọc lại được đúng 2 và 3</B>. Hai số không lẫn vào nhau vì hai hướng vuông góc.</>, (
     <ReadOut v="(3.6, −0.2)" note="Residual stream ở bài 1.6 dùng đúng cách này để nhiều khối ghi chung một vector" rows={[
       { t: 'hướng thứ nhất', tone: 'green', d: '(0.6, 0.8)', sum: '3.6×0.6 + (−0.2)×0.8 = 2.16 − 0.16', out: '2', put: 'đã cất 2' },
@@ -229,7 +229,7 @@ const VECTOR_SLIDES = {
         ['(0.6, 0.8)', '1', '3×0.6 + 1×0.8', '2.6'],
         ['(1.2, 1.6), cùng hướng đó', '2', '3×1.2 + 1×1.6', '5.2, gấp 2 lần'],
       ]} />
-      <TableNote>Dương, âm và bằng 0 vẫn đọc như cũ. Nhờ vậy điểm chú ý cao nghĩa là key đi xa theo hướng của query</TableNote>
+      <TableNote>Dương, âm và bằng 0 vẫn đọc như cũ</TableNote>
     </div>
   )),
   'dr-768': slide(<>Vector của GPT-2 có 768 số nên không vẽ được. <B>Phép tính thì y hệt</B>, chỉ là nhân 768 cặp số thay vì hai cặp.</>, (
@@ -355,7 +355,7 @@ const LanesFig = () => (
         <Arrow pts={[[726, y - 24], [742, y - 24], [742, y - 8]]} color={TONES.orange.stroke} width={2.4} />
       </g>
     ))}
-    <Note y={230}>Thông tin chỉ đi từ token đứng trước sang token đứng sau, vì mỗi token chỉ nhìn được các token trước nó</Note>
+    <Note y={230}>Mỗi token chỉ nhìn được các token đứng trước</Note>
   </Fig>
 );
 
@@ -382,7 +382,7 @@ const Ledger = ({ entries, wrong }: { entries: readonly Entry[]; wrong?: boolean
       <T x={236} y={h + 34} size={16} anchor="end">Đo theo hướng (1, 0, 0)</T>
       <T x={526} y={h + 34} size={16} anchor="middle">{`${last.map((v, i) => `${v < 0 ? `(${num(v)})` : v}×${i ? 0 : 1}`).join(' + ')} =`}</T>
       <Box x={740} y={h + 8} w={80} h={42} t={num(last[0])} tone={wrong ? 'red' : 'blue'} size={19} />
-      <Note y={h + 78}>Số thứ nhất là "trước tôi là Oliver", số thứ hai là "đây là chữ Window", số thứ ba là chuyện khác. Ví dụ này khác bài 1.3 và 1.4</Note>
+      <Note y={h + 78}>Ba số là "trước tôi là Oliver", "đây là Window", chuyện khác</Note>
       <Note y={h + 102}>{ILLUSTRATIVE}</Note>
     </Fig>
   );
@@ -416,16 +416,16 @@ const STREAM_SLIDES = {
   'rc-read-write': slide(<>Mỗi khối đọc vector hiện tại, tính ra một phần mới rồi <B>cộng</B> vào vector đó. Đây chính là residual connection trong Transformer. Vector cũ không bị thay, nó chỉ được cộng thêm.</>, <ReadWriteFig />),
   'rc-stream': slide(<>Nối các phép cộng của 12 lớp lại, mỗi token có một vector được cập nhật dần từ đầu tới cuối mô hình. Đường đi của vector này gọi là <B>residual stream</B>.</>, <GptMap on={['stream']} />),
   'rs-768': slide(<>Hai vector chỉ cộng được khi <B>dài bằng nhau</B>. Vì vậy mọi khối của GPT-2 small đều phải ghi ra đúng 768 số.</>, <SameLengthFig />),
-  'fc-activation': slide(<>Những số mô hình tính ra khi đọc câu gọi chung là activation. Lấy vector ở điểm nào trên residual stream ta cũng được <B>768 số</B>, nhưng là một phiên bản khác của nó.</>, <ActivationFig />),
+  'fc-activation': slide(<>Lấy activation ở điểm nào trên residual stream ta cũng được một vector <B>768 số</B>, nhưng mỗi điểm là một phiên bản khác của vector đó.</>, <ActivationFig />),
   'rc-lanes': slide(<>Mỗi token có một residual stream riêng. MLP đọc và ghi trong kênh của một token. Chỉ <B>Attention</B> mang thông tin từ kênh này sang kênh khác.</>, <LanesFig />),
-  'rs-write': slide(<>Ta theo dõi vector của "Window" bằng ba số. Một head ở lớp 4 thấy trước nó là "Oliver", nên cộng (2, 0, 0) vào. Ai đo theo hướng (1, 0, 0) sẽ <B>đọc được 2</B>, tức là "trước tôi là Oliver".</>, <Ledger entries={[START, HEAD_NOTE]} />),
-  'rs-other': slide(<>Khối ở lớp 5 ghi thêm chuyện khác vào cùng vector đó. Phần này vuông góc với hướng (1, 0, 0), nên đo lại <B>vẫn ra 2</B>. Đây là phép tính của bài 1.5.</>, <Ledger entries={[START, HEAD_NOTE, OTHER]} />),
+  'rs-write': slide(<>Ta theo dõi vector của "Window" bằng ba số. Một head ở lớp 4 cộng (2, 0, 0) vào, nghĩa là "trước tôi là Oliver". Ai đo theo hướng (1, 0, 0) sẽ <B>đọc được 2</B>.</>, <Ledger entries={[START, HEAD_NOTE]} />),
+  'rs-other': slide(<>Khối ở lớp 5 ghi thêm chuyện khác vào cùng vector đó. Phần này vuông góc với hướng (1, 0, 0), nên đo lại <B>vẫn ra 2</B>.</>, <Ledger entries={[START, HEAD_NOTE, OTHER]} />),
   'rs-mixed': slide(<>Nếu phần ghi thêm không vuông góc thì số đo <B>bị lệch</B>, từ 2 thành 3. Mô hình phải học cách ghi sao cho ít làm lệch thông tin của nhau.</>, <Ledger entries={[START, HEAD_NOTE, MIXED]} wrong />),
-  'rs-erase': slide(<>Chỉ có phép cộng, nhưng vẫn xóa được. Khối ở lớp 6 <B>cộng (−2, 0, 0)</B> thì số đo về 0. Nếu không khối nào ghi theo hướng này nữa, số đo giữ nguyên tới các lớp sau.</>, <Ledger entries={[START, HEAD_NOTE, OTHER, ERASE]} />),
-  'rc-far': slide(<>Giờ trả lời được câu hỏi đầu bài. Head 4.11 ghi vào kênh của "Window" ở lớp 4, thông tin <B>nằm lại trong kênh</B>. Tới lớp 7, head 7.10 có thể đọc nó để chọn "Window".</>, (
+  'rs-erase': slide(<>Chỉ có phép cộng nhưng vẫn xóa được thông tin. Khối ở lớp 6 <B>cộng (−2, 0, 0)</B> thì số đo về 0.</>, <Ledger entries={[START, HEAD_NOTE, OTHER, ERASE]} />),
+  'rc-far': slide(<>Head 4.11 ghi vào kênh của "Window" ở lớp 4, và thông tin <B>nằm lại trong kênh</B>. Tới lớp 7, head 7.10 có thể đọc nó để chọn "Window".</>, (
     <div>
       <FarFig />
-      <TableNote>Lab 1.9 cho thấy head 4.11 nhìn từ đứng ngay trước. Head 7.10 có đọc phần này không thì chương 3 và 4 mới kiểm</TableNote>
+      <TableNote>Head 7.10 có đọc phần này không, chương 3 và 4 mới kiểm</TableNote>
     </div>
   )),
   'rs-known': slide(<>Residual stream là <B>kênh chung</B> của mọi khối. Mọi thứ khối này gửi cho khối kia đều đi qua đó.</>, (

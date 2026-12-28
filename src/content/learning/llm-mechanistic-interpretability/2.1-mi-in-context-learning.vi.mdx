@@ -4,51 +4,85 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'In-context learning',
   headings: [
-    'Một câu, hai cái tên',
-    'Trọng số không hề đổi',
+    'Từ khối Attention tới từng head',
+    'Đổi tên, đổi câu trả lời',
+    'Trọng số không đổi khi đọc câu',
+    'Cái họ nằm ở hai token "Window"',
+    'Làm theo ví dụ trong prompt',
     'In-context learning',
-    'Loại bỏ khả năng nhớ sẵn',
-    'Càng đọc càng đoán đúng',
-    'Phần nào làm được việc này',
-    '144 head cần xét',
+    'Chuỗi ngẫu nhiên lặp lại',
+    'Loss ở một token',
+    'Loss rơi xuống khi chuỗi lặp',
+    'Trọng số giữ cách chép',
+    'Việc chép phải có head tham gia',
+    'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
-    'In-context learning',
-    'Attention head',
+    'In-Context Learning',
+    'Attention Head',
     'Loss',
-    'Token',
+    'GPT-2',
   ],
   conceptIds: [
+    'mi-icl-question',
     'mi-icl-two-names',
     'mi-icl-frozen',
+    'mi-icl-where',
+    'mi-icl-shots',
     'mi-icl-name',
     'mi-icl-repeat',
+    'mi-icl-loss-one',
     'mi-icl-loss',
-    'mi-icl-who',
+    'mi-icl-recipe',
     'mi-icl-heads',
+    'mi-icl-known',
     'mi-icl-sources',
   ],
-  pageCount: 8,
+  pageCount: 13,
 };
 
 <MdxPage page={0}>
 
-## Một câu, hai cái tên
+## Từ khối Attention tới từng head
 
-<MechInterpVisual slide="icl-two-names" />
+<MechInterpVisual slide="icl-question" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Trọng số không hề đổi
+## Đổi tên, đổi câu trả lời
+
+<MechInterpVisual slide="icl-two-names" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Trọng số không đổi khi đọc câu
 
 <MechInterpVisual slide="icl-frozen" />
 
 </MdxPage>
 
-<MdxPage page={2}>
+<MdxPage page={3}>
+
+## Cái họ nằm ở hai token "Window"
+
+<MechInterpVisual slide="icl-where" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Làm theo ví dụ trong prompt
+
+<MechInterpVisual slide="icl-shots" />
+
+</MdxPage>
+
+<MdxPage page={5}>
 
 ## In-context learning
 
@@ -56,39 +90,55 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={6}>
 
-## Loại bỏ khả năng nhớ sẵn
+## Chuỗi ngẫu nhiên lặp lại
 
 <MechInterpVisual slide="icl-repeat" />
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={7}>
 
-## Càng đọc càng đoán đúng
+## Loss ở một token
+
+<MechInterpVisual slide="icl-loss-one" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Loss rơi xuống khi chuỗi lặp
 
 <MechInterpVisual slide="icl-loss" />
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={9}>
 
-## Phần nào làm được việc này
+## Trọng số giữ cách chép
 
-<MechInterpVisual slide="icl-who" />
+<MechInterpVisual slide="icl-recipe" />
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={10}>
 
-## 144 head cần xét
+## Việc chép phải có head tham gia
 
 <MechInterpVisual slide="icl-heads" />
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={11}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="icl-known" />
+
+</MdxPage>
+
+<MdxPage page={12}>
 
 ## Nguồn
 

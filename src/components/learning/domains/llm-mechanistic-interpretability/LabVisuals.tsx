@@ -1,11 +1,12 @@
 // First and last page of the labs of chapters 2 to 6. Numbers are the printed outputs of those labs.
 import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, slide, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 import { WholeFig } from './CircuitVisuals';
+import { KIND_TONE } from './ContextVisuals';
 import { AddFig, ProbeFig } from './DirectionVisuals';
 import { GptMap } from './GptMap';
 import { HeadsNetFig } from './InductionVisuals';
 import { SaeFig } from './SaeVisuals';
-import { Hot, Note, Ray } from './shared';
+import { Hot, ILLUSTRATIVE, Note, Ray } from './shared';
 
 const Intro = ({ rows, children }: { rows: readonly [string, string, string]; children?: React.ReactNode }) => (
   <div className="space-y-5">
@@ -15,12 +16,12 @@ const Intro = ({ rows, children }: { rows: readonly [string, string, string]; ch
 );
 
 /** What each head looks at on repeated random tokens: P previous, D duplicate, I induction, S first token, "." none above 0.5. */
-const HEAD_TYPES = ['.....D......', '...S........', '....S......S', 'D......P.S..', 'SSS.SS....SP', '.I..SI.SS..S', '.S......PI..', '..ISSS..SSIS', 'S.SSS...SSSS', '.S.SSS.SS.SS', '..S..S..SSS.', '..SSS......S'];
-const TYPE_FILL: Readonly<Record<string, string>> = { P: TONES.orange.stroke, D: TONES.violet.stroke, I: TONES.green.stroke, S: '#AAB8CA', '.': '#EEF2F7' };
-const TYPE_KEY = [['P', 'nhìn từ đứng trước', 3], ['D', 'nhìn từ trùng', 2], ['I', 'nhìn từ sau từ trùng', 5], ['S', 'nhìn token đầu', 46], ['.', 'không kiểu nào', 88]] as const;
+const HEAD_TYPES = ['.....D......', '...S........', '....S......S', 'D........S..', 'SSS.SS....SP', '.I..SI.SS..S', '.S......PI..', '..ISSS..SSIS', 'S.SSS...SSSS', '.S.SSS.SS.SS', '..S..S..SSS.', '..SSS......S'];
+const TYPE_FILL: Readonly<Record<string, string>> = { P: TONES[KIND_TONE.previous].stroke, D: TONES[KIND_TONE.duplicate].stroke, I: TONES[KIND_TONE.after].stroke, S: '#AAB8CA', '.': '#EEF2F7' };
+const TYPE_KEY = [['P', 'nhìn từ đứng trước', 2], ['D', 'nhìn từ trùng', 2], ['I', 'nhìn từ sau từ trùng', 5], ['S', 'nhìn token đầu', 46], ['.', 'không kiểu nào', 89]] as const;
 
 const TypesFig = () => (
-  <Fig h={300} label="Lưới 144 head tô theo kiểu nhìn. 3 head nhìn từ đứng trước, 2 head nhìn từ trùng, 5 head nhìn từ sau từ trùng, 46 head nhìn token đầu, 88 head không thuộc kiểu nào">
+  <Fig h={300} label="Lưới 144 head tô theo kiểu nhìn. 2 head nhìn từ đứng trước, 2 head nhìn từ trùng, 5 head nhìn từ sau từ trùng, 46 head nhìn token đầu, 89 head không thuộc kiểu nào">
     <Grid x={90} y={26} rows={12} cols={12} cw={34} ch={18} gap={4} rowLabels={HEAD_TYPES.map((_, l) => `lớp ${l}`)} colLabels={HEAD_TYPES.map((_, h) => String(h))} cell={(l, h) => ({ fill: TYPE_FILL[HEAD_TYPES[l][h]] })} />
     {TYPE_KEY.map(([k, t, n], i) => (
       <g key={k}>
@@ -33,39 +34,29 @@ const TypesFig = () => (
 );
 
 const LensEndFig = () => (
-  <Fig h={196} label="Head 7.10 và 11.10 cùng nhìn Window, nhưng một head đẩy lên 1.02 còn một head đẩy xuống 1.32">
-    <Box x={30} y={70} w={170} h={52} t={'chữ "Window"'} tone="gray" size={17} />
-    {([['Head 7.10', 20, 1.02, 'green', '+1.02'], ['Head 11.10', 122, 1.32, 'red', '−1.32']] as const).map(([t, y, v, tone, label]) => (
+  <Fig h={214} label="Head 7.10 và 11.10 cùng nhìn Window. Head 7.10 đẩy Window lên 1.02, head 11.10 kéo xuống 1.32">
+    <T x={120} y={20} size={15} weight={500} color={MUTED}>head</T>
+    <T x={290} y={20} size={15} weight={500} color={MUTED}>nhìn "Window"</T>
+    <T x={650} y={20} size={15} weight={500} color={MUTED}>mức đẩy "Window"</T>
+    <path d="M 650 34 V 170" stroke="#94A3B8" strokeWidth={1.8} />
+    {([['7.10', '0.96', 42, 1.02, 'green', '+1.02'], ['11.10', '0.54', 110, -1.32, 'red', '−1.32']] as const).map(([t, look, y, v, tone, label]) => (
       <g key={t}>
-        <Arrow pts={[[296, y + 26], [250, y + 26], [250, 96], [206, 96]]} color={TONES[tone].stroke} />
-        <Box x={300} y={y} w={170} h={52} t={t} tone={tone} size={17} />
-        <Arrow pts={[[474, y + 26], [530, y + 26]]} color={TONES[tone].stroke} />
-        <rect x={538} y={y + 9} width={v * 150} height={34} rx={8} fill={TONES[tone].stroke} opacity={0.8} />
-        <T x={550 + v * 150} y={y + 32} anchor="start" size={18} weight={800} color={TONES[tone].text}>{label}</T>
+        <Box x={60} y={y} w={120} h={48} t={t} tone="plain" size={18} />
+        <T x={290} y={y + 31} size={18}>{look}</T>
+        <rect x={v > 0 ? 650 : 650 + v * 120} y={y + 8} width={Math.abs(v) * 120} height={32} rx={6} fill={TONES[tone].stroke} opacity={0.85} />
+        <T x={650 + v * 120 + (v > 0 ? 12 : -12)} y={y + 31} anchor={v > 0 ? 'start' : 'end'} size={18} weight={800} color={TONES[tone].text}>{label}</T>
       </g>
     ))}
-    <T x={226} y={84} size={14} weight={600} color={MUTED}>nhìn</T>
+    <Note y={204}>Cột "nhìn" cộng mức chú ý của hai token "Window"</Note>
   </Fig>
 );
 
-const SuppressFig = () => (
-  <Fig h={190} label="Với câu All's fair in love and, các lớp trước định đoán love. Head 10.7 nhìn lại chữ love trong câu rồi giảm điểm của nó, để war có chỗ">
-    <T x={450} y={22} size={17}>All's fair in <tspan fill={TONES.red.text}>love</tspan> and …</T>
-    {([['Các lớp trước', 'định đoán "love"', 20, 'gray'], ['Head 10.7', 'nhìn lại "love" rồi giảm nó', 320, 'red'], ['Dự đoán', '"war"', 640, 'green']] as const).map(([t, sub, x, tone], i) => (
-      <g key={t}>
-        <Box x={x} y={56} w={i === 1 ? 270 : 240} h={72} t={t} sub={sub} tone={tone} size={17} />
-        {i > 0 && <Arrow pts={[[x - (i === 1 ? 56 : 46), 92], [x - 6, 92]]} />}
-      </g>
-    ))}
-    <Note y={160}>Ví dụ của McDougall và cộng sự, 2023</Note>
-  </Fig>
-);
-
-const CircuitEndFig = () => (
+const NotesEndFig = () => (
   <div className="space-y-6">
-    <HeadsNetFig />
-    <Fig h={120} label="Tỉ lệ đoán đúng token kế tiếp. Không sửa gì 0.99, đổi ghi chú của 4.11 0.95, đổi cả năm head ghi 0.34">
+    <HeadsNetFig proven />
+    <Fig h={146} label="Tỉ lệ đoán đúng token kế tiếp. Không sửa gì 0.99, đổi ghi chú của 4.11 0.95, đổi cả năm head ghi 0.34">
       <Bars x={90} y={4} labelW={250} w={420} h={28} gap={10} best={2} tone="blue" bestTone="red" items={[['không sửa gì', 0.99], ['đổi ghi chú của 4.11', 0.95], ['đổi ghi chú của cả năm head', 0.34]]} />
+      <Note y={138}>Thanh là tỉ lệ đoán đúng token kế tiếp trên chuỗi lặp lại</Note>
     </Fig>
   </div>
 );
@@ -80,12 +71,14 @@ const TrainFig = () => {
   const px = (step: number) => 110 + step * 0.64;
   const py = (v: number) => 226 - v * 200;
   return (
-    <Fig h={272} label="Tỉ lệ đoán đúng khi train. Mô hình 2 lớp nhảy từ 0.10 lên 0.73 giữa bước 200 và 250. Mô hình 1 lớp dừng ở 0.15">
+    <Fig h={300} label="Tỉ lệ đoán đúng khi train. Mô hình 2 lớp nhảy từ 0.10 lên 0.73 giữa bước 200 và 250. Mô hình 1 lớp dừng ở 0.15">
       <rect x={px(200)} y={18} width={px(250) - px(200)} height={208} fill={TONES.green.fill} />
       <path d={`M 110 18 V 226 H ${px(1000)}`} fill="none" stroke="#94A3B8" strokeWidth={1.8} />
       {[0, 0.5, 1].map((v) => <T key={v} x={100} y={py(v) + 5} anchor="end" weight={600} color={MUTED}>{v}</T>)}
       {[0, 200, 250, 500, 1000].map((s) => <T key={s} x={px(s) + (s === 200 ? -6 : s === 250 ? 6 : 0)} y={248} weight={600} color={MUTED}>{s === 1000 ? '1 000' : s}</T>)}
+      <T x={96} y={12} size={14.5} anchor="start" weight={600} color={MUTED}>tỉ lệ đoán đúng</T>
       <T x={px(1000)} y={268} anchor="end" weight={600} color={MUTED}>bước train</T>
+      <Note y={294}>Trong vùng tô xanh, điểm induction của mô hình 2 lớp cũng tăng từ 0.12 lên 0.78</Note>
       {TRAIN.map(([t, tone, ys]) => (
         <g key={t}>
           <path d={ys.map((v, i) => `${i ? 'L' : 'M'} ${px(i * 50)} ${py(v)}`).join(' ')} fill="none" stroke={TONES[tone].stroke} strokeWidth={3.4} strokeLinejoin="round" />
@@ -96,8 +89,85 @@ const TrainFig = () => {
   );
 };
 
+const SequenceFig = () => {
+  const block = [44, 47, 53, 0, 3, 59];
+  return (
+    <Fig h={150} label="Đoạn sáu token 44 47 53 0 3 59 lặp lại. Ở lần hai, đọc 53 thì token kế tiếp chắc chắn là 0">
+      {[...block, ...block].map((v, i) => <Box key={i} x={34 + i * 70} y={34} w={62} h={46} t={String(v)} tone={i === 9 ? 'blue' : i === 8 ? 'gray' : 'plain'} size={18} dash={i === 9} />)}
+      {([[0, 'lần đầu, không đoán được'], [6, 'lần lặp lại, đoán được']] as const).map(([i, t]) => (
+        <g key={t}>
+          <path d={`M ${36 + i * 70} 90 v 8 h ${6 * 70 - 14} v -8`} fill="none" stroke="#94A3B8" strokeWidth={1.8} />
+          <T x={29 + (i + 3) * 70} y={120} size={16} color={i ? DEEP_BLUE : MUTED}>{t}</T>
+        </g>
+      ))}
+      <Note y={146}>Trong lab, đoạn dài từ 10 đến 30 token</Note>
+    </Fig>
+  );
+};
+
+/** Six tokens, one attention row, and the two places that count for the induction score. */
+const InductionScoreFig = () => {
+  const ids = [7, 2, 5, 7, 2, 5, 7];
+  const look = [0.05, 0.4, 0.02, 0.05, 0.45, 0.02, 0.01];
+  return (
+    <Fig h={214} label="Chuỗi 7 2 5 7 2 5 7. Token đang đọc là 7 cuối. Hai lần trước của 7 có token đứng sau là 2. Mức chú ý ở hai chỗ đó là 0.40 và 0.45, cộng lại được 0.85">
+      <T x={104} y={51} anchor="end" size={15}>token</T>
+      <T x={104} y={123} anchor="end" size={15}>mức chú ý</T>
+      {ids.map((v, i) => (
+        <g key={i}>
+          <Box x={122 + i * 96} y={22} w={80} h={46} t={String(v)} tone={i === 1 || i === 4 ? 'blue' : i === 6 ? 'gray' : 'plain'} size={18} />
+          <Box x={122 + i * 96} y={96} w={80} h={42} t={look[i].toFixed(2)} tone={i === 1 || i === 4 ? 'blue' : 'plain'} size={16} />
+        </g>
+      ))}
+      <T x={738} y={16} size={14.5}>đang đọc</T>
+      {[1, 4].map((i) => <T key={i} x={162 + i * 96} y={88} size={14} weight={500} color={DEEP_BLUE}>sau số 7</T>)}
+      <T x={450} y={172} size={17}>điểm induction = 0.40 + 0.45 = 0.85</T>
+      <Note y={204}>{ILLUSTRATIVE}</Note>
+    </Fig>
+  );
+};
+
+const CutsFig = () => (
+  <Fig h={226} label="Vector gồm phần có sẵn và phần lớp 0 ghi. Query, key và value của lớp 1 đều đọc vector này. Mỗi lần cắt, một trong ba đường chỉ đọc phần có sẵn">
+    <Box x={20} y={34} w={250} h={52} t="embedding và vị trí" tone="gray" size={16} />
+    <Box x={20} y={120} w={250} h={52} t="phần lớp 0 ghi" tone="blue" size={16} />
+    {([['query', 22, 'amber'], ['key', 82, 'pink'], ['value', 142, 'teal']] as const).map(([t, y, tone]) => (
+      <g key={t}>
+        <Arrow pts={[[274, 60], [560, y + 20]]} width={1.8} />
+        <Arrow pts={[[274, 146], [560, y + 28]]} color={TONES.blue.stroke} width={2.6} />
+        <Box x={566} y={y} w={130} h={46} t={t} tone={tone} size={17} />
+      </g>
+    ))}
+    <T x={716} y={110} anchor="start" size={16}>head ở lớp 1</T>
+    <Note y={206}>Mỗi lần thử, ta xóa một mũi tên xanh</Note>
+  </Fig>
+);
+
+/** Notes at the right place and one token late, and where the induction head looks each time. */
+const LateFig = () => {
+  const words = ['Oliver', 'Window', 'went', '…', 'Oliver'];
+  const xs = [220, 370, 520, 660, 800];
+  const row = (y: number, title: string, at: number, note: string, late: boolean) => (
+    <g>
+      <T x={8} y={y + 26} anchor="start" size={15}>{title}</T>
+      <path d={`M ${xs[4]} ${y} C ${xs[4]} ${y - 54} ${xs[at]} ${y - 54} ${xs[at]} ${y - 12}`} fill="none" stroke={TONES.green.stroke} strokeWidth={3.4} />
+      <Arrow pts={[[xs[at], y - 14], [xs[at], y - 1]]} color={TONES.green.stroke} width={3} />
+      {words.map((t, i) => <Box key={i} x={xs[i] - 58} y={y} w={116} h={42} t={t} tone={i === 4 ? 'gray' : 'plain'} size={17} />)}
+      <Box x={xs[at] - 92} y={y + 50} w={184} h={34} t={note} tone={late ? 'red' : 'blue'} size={14.5} />
+    </g>
+  );
+  return (
+    <Fig h={318} label="Ghi chú đúng chỗ nằm ở Window nên head nhìn Window. Ghi chú trễ một token nằm ở went nên head nhìn went và chép went">
+      {row(56, 'đúng chỗ', 1, 'từ trước là Oliver', false)}
+      {row(204, 'trễ một token', 2, 'từ trước là Oliver', true)}
+      <Note y={312}>Dự đoán trước khi chạy</Note>
+    </Fig>
+  );
+};
+
 const TrainEndFig = () => (
-  <Fig h={164} label="Tỉ lệ đoán đúng cuối cùng. 2 lớp 0.92, 1 lớp 0.15, 1 lớp có sẵn ghi chú 0.88, 2 lớp bị cắt đường vào key 0.09">
+  <Fig h={182} label="Tỉ lệ đoán đúng cuối cùng. 2 lớp 0.92, 1 lớp 0.15, 1 lớp có sẵn ghi chú 0.88, 2 lớp bị cắt đường vào key 0.09">
+    <Note y={176}>Thanh là tỉ lệ đoán đúng token kế tiếp</Note>
     <Bars x={90} y={4} labelW={250} w={420} h={30} gap={10} best={[0, 2]} tone="green" items={[['2 lớp', 0.92], ['1 lớp', 0.15], ['1 lớp có sẵn ghi chú', 0.88], ['2 lớp, cắt đường vào key', 0.09]]} />
   </Fig>
 );
@@ -157,25 +227,40 @@ const PlanesFig = () => (
 
 export const LAB_SLIDES = {
   'lab-scores': slide(<>Ta cho cả 144 head làm <B>cùng một bài kiểm tra</B>, rồi chấm điểm xem head nào nhìn theo kiểu nào.</>, (
-    <Intro rows={['16 chuỗi, mỗi chuỗi có 50 token ngẫu nhiên lặp lại hai lần', 'Bốn bảng điểm, mỗi bảng 12 lớp x 12 head', 'Mỗi kiểu nhìn chỉ có vài head, còn 46 head chủ yếu nhìn token đầu']}><GptMap on={['attention']} /></Intro>
+    <Intro rows={['16 chuỗi, mỗi chuỗi có 50 token ngẫu nhiên xuất hiện hai lần', 'Bốn bảng điểm, mỗi bảng 12 lớp x 12 head', 'Mỗi kiểu nhìn chỉ có vài head, còn 46 head chủ yếu nhìn token đầu']}><GptMap on={['attention']} /></Intro>
   )),
-  'lab-scores-end': slide(<>Điểm số cho biết head <B>nhìn đâu</B>. Nó chưa cho biết head mang gì về, và cũng chưa chứng minh GPT-2 cần head đó.</>, <TypesFig />),
+  'lab-scores-end': slide(<>Lưới này cho biết mỗi head <B>nhìn vào đâu</B>. Nó chưa cho biết head mang gì về, và cũng chưa chứng minh GPT-2 cần head đó.</>, <TypesFig />),
   'lab-lens': slide(<>Ta đọc dự đoán của GPT-2 <B>sau từng lớp</B>, rồi đọc riêng phần mà từng head ghi ra.</>, (
     <Intro rows={['Câu "My friend Oliver Window …", 16 token', 'Dự đoán sau 12 lớp, và mức đẩy của 144 head', '"Window" xuất hiện rất muộn, và có head nhìn "Window" nhưng đẩy nó xuống']}><GptMap on={['stream', 'unembedding']} /></Intro>
   )),
-  'lab-lens-end': slide(<>Câu trả lời lộ ra ở các lớp cuối. Còn một câu hỏi mới là vì sao hai head <B>cùng nhìn "Window"</B> lại làm hai việc ngược nhau.</>, <LensEndFig />),
+  'lab-lens-end': slide(<>Câu trả lời lộ ra ở các lớp cuối. Còn lại một chuyện lạ là hai head <B>cùng nhìn "Window"</B> mà đẩy ngược chiều nhau. Hai bài sau giải thích.</>, <LensEndFig />),
   'lab-weights': slide(<>Ta đoán việc của từng head <B>chỉ từ trọng số</B>, rồi chạy GPT-2 để xem đoán có đúng không.</>, (
     <Intro rows={['Trọng số của GPT-2, chưa cần câu nào', 'Bảng QK, bảng OV và điểm chép của 144 head', 'Trọng số đoán đúng chiều của mọi head đã kiểm, nếu tính cả MLP của lớp 0']}><GptMap on={['attention']} /></Intro>
   )),
-  'lab-weights-end': slide(<>Head 10.7 chặn những chữ mà các lớp trước định chép lại. McDougall và cộng sự (2023) gọi việc này là <B>copy suppression</B>, và cho rằng nó giải thích 76.9% tác động của head.</>, <SuppressFig />),
-  'lab-circuit': slide(<>Ta đọc ghi chú của head 4.11, <B>đổi nội dung</B> của nó, rồi đặt sai chỗ để xem induction head có đi theo không.</>, (
-    <Intro rows={['Trọng số, chuỗi lặp lại và câu Oliver', 'Mức chú ý và tỉ lệ đoán đúng sau mỗi lần sửa', 'Sửa một head hầu như không sao, sửa cả nhóm thì hỏng hẳn']} />
+  'lab-weights-end': slide(<>Đọc trọng số trả lời được head tìm gì và mang gì về, miễn là vector ta dùng <B>đủ gần</B> với vector mà head thật sự nhận.</>, (
+    <Table size={16} head={['Đã làm', 'Kết quả', 'Còn thiếu']} rows={[
+      ['Bảng QK của head 0.5', 'Tìm từ trùng, đúng với câu thật', 'Head ở lớp sâu còn đọc thứ lớp trước ghi (chương 3)'],
+      ['Bảng OV của 7.10 và 11.10', 'Một head đẩy token được nhìn, một head kéo xuống', 'Vì sao GPT-2 cần cả hai'],
+      ['Điểm chép của 144 head', 'Đúng chiều ở cả 18 head đã kiểm', 'Tắt head đó thì câu trả lời có đổi không (chương 4)'],
+      ['Bỏ phần MLP lớp 0', <Hot key="a">Kết quả sai hẳn</Hot>, 'Vì sao khối này quan trọng tới vậy'],
+    ]} />
   )),
-  'lab-circuit-end': slide(<>Circuit này có thật, nhưng do <B>nhiều head cùng làm</B>. Vì vậy sửa một head rồi thấy không sao chưa có nghĩa là head đó vô ích.</>, <CircuitEndFig />),
+  'lab-circuit': slide(<>Bài 3.2 nói head 4.11 ghi lại từ đứng trước, và induction head tìm ghi chú đó. Lab này kiểm điều đó, chủ yếu <B>chỉ từ trọng số</B>.</>, (
+    <Intro rows={['Trọng số của GPT-2, và một chuỗi ngẫu nhiên ở bước cuối', 'Ghi chú của 4.11 nói về từ nào, và điểm của 60 head ở lớp 0 đến 4', 'Năm head ghi được loại ghi chú này, chỉ 4.11 nhìn gần hết vào từ đứng trước']}><GptMap on={['attention']} /></Intro>
+  )),
+  'lab-circuit-end': slide(<>Trên giấy, hai nhóm head <B>khớp với nhau</B>. Nhưng ta chưa biết khi chạy, GPT-2 có thật sự dùng ghi chú này không. Chương 4 sẽ thử sửa nó.</>, <HeadsNetFig />),
+  'lab-notes': slide(<>Lab 3.4 cho biết head nào ghi được "từ trước là gì". Giờ ta <B>sửa ghi chú đó lúc mô hình đang chạy</B>, rồi xem câu trả lời có đổi theo không.</>, (
+    <Intro rows={['Chuỗi ngẫu nhiên lặp lại, và câu Oliver', 'Mức chú ý và tỉ lệ đoán đúng sau mỗi lần sửa', 'Sửa một head hầu như không sao, sửa cả nhóm thì hỏng hẳn']}><GptMap on={['attention']} /></Intro>
+  )),
+  'lab-notes-late': slide(<>Ghi chú đúng ra nằm ở token đứng sau. Nếu dời nó <B>trễ thêm một token</B>, induction head sẽ nhìn trễ một token và chép sai chữ.</>, <LateFig />),
+  'lab-notes-end': slide(<>Circuit này có thật, nhưng do <B>nhiều head cùng làm</B>. Vì vậy sửa một head rồi thấy không sao chưa có nghĩa là head đó vô ích.</>, <NotesEndFig />),
   'lab-train': slide(<>Ta train hai mô hình rất nhỏ <B>từ đầu</B>, một mô hình 1 lớp và một mô hình 2 lớp, rồi theo dõi lúc induction head xuất hiện.</>, (
-    <Intro rows={['Chuỗi 64 token, trong đó một đoạn ngẫu nhiên lặp đi lặp lại', 'Tỉ lệ đoán đúng và điểm induction theo từng bước train', 'Mô hình 2 lớp học được trong khoảng 50 bước, mô hình 1 lớp thì không']} />
+    <Intro rows={['Chuỗi 64 token, trong đó một đoạn ngẫu nhiên lặp đi lặp lại', 'Tỉ lệ đoán đúng và điểm induction theo từng bước train', 'Sau 200 bước, mô hình 2 lớp nhảy vọt trong 50 bước, mô hình 1 lớp thì không']} />
   )),
-  'lab-train-curve': slide(<>Mô hình 2 lớp <B>nhảy vọt</B> trong khoảng từ bước 200 đến bước 250.</>, <TrainFig />),
+  'lab-train-data': slide(<>Mỗi chuỗi là một đoạn token ngẫu nhiên lặp đi lặp lại, và mô hình phải đoán token kế tiếp. Từ lần lặp thứ hai, <B>mọi token đều đoán được</B>, nếu biết nhìn lại lần trước.</>, <SequenceFig />),
+  'lab-train-score': slide(<>Giả sử mô hình đang đọc một token. Điểm induction của nó là tổng mức chú ý dành cho <B>những token từng đứng ngay sau token đó</B> ở phía trước.</>, <InductionScoreFig />),
+  'lab-train-cuts': slide(<>Lớp 1 có ba đường để đọc thứ lớp 0 ghi. Ta <B>cắt từng đường</B> và xem mô hình còn làm được bài không.</>, <CutsFig />),
+  'lab-train-curve': slide(<>Trong 200 bước đầu, hai mô hình học chậm như nhau. Sau đó tỉ lệ đoán đúng của mô hình 2 lớp <B>nhảy vọt</B> chỉ trong 50 bước, còn mô hình 1 lớp thì không.</>, <TrainFig />),
   'lab-train-end': slide(<>Induction head xuất hiện <B>đột ngột</B> và cần thông tin về token đứng trước. Hai mô hình này chỉ học chuỗi ngẫu nhiên, nên chưa nói gì về văn bản thật.</>, <TrainEndFig />),
   'lab-patching': slide(<>Ta có hai câu chỉ khác cái tên. Lab này tìm xem cái tên nằm ở <B>token nào, lớp nào</B>, rồi đo phần của head 7.10.</>, (
     <Intro rows={['Câu "Oliver Window" và câu "Oliver Bridge", mỗi câu 16 token', 'Mức khôi phục từ 0 đến 1 của từng vector và của 144 head', 'Cái tên nằm ở hai chữ "Window" tới giữa mô hình, rồi mới sang token cuối']} />

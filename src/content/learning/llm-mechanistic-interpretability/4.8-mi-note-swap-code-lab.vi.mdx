@@ -1,0 +1,313 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-note-swap-code-lab',
+  locale: 'vi',
+  title: 'Lab sửa ghi chú của head',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Hai nhóm head',
+    'Sửa một head lúc đang chạy',
+    'Ba con số để so',
+    'Đổi ghi chú sang từ khác',
+    'Năm head ngẫu nhiên thì sao',
+    'Dời ghi chú trễ một token',
+    'Thay induction head trên câu Oliver',
+    'Đổi chỗ ghi chú trên câu Oliver',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Induction Head',
+    'Activation Patching',
+  ],
+  conceptIds: [
+    'mi-lab-notes',
+    'mi-lab-nt-load',
+    'mi-lab-nt-run',
+    'mi-lab-nt-measure',
+    'mi-lab-nt-swap',
+    'mi-lab-nt-control',
+    'mi-lab-nt-late',
+    'mi-lab-nt-readers',
+    'mi-lab-nt-exchange',
+    'mi-lab-notes-end',
+  ],
+  pageCount: 10,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-notes" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Hai nhóm head
+
+Lab 3.4 tìm ra năm head **ghi được "từ trước là gì"**. Lab 2.3 tìm ra năm induction head, là những head có thể đọc ghi chú đó.
+
+<MechInterpVisual slide="lab-circuit-end" anchor />
+
+```python
+import random
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2", attn_implementation="eager").eval()
+torch.set_grad_enabled(False)          # chỉ đọc, không train
+layers = gpt2.transformer.h
+writers = [(1, 0), (2, 2), (3, 3), (3, 7), (4, 11)]      # ghi "từ trước là gì"
+readers = [(5, 1), (5, 5), (6, 9), (7, 2), (7, 10)]      # tìm ghi chú đó
+
+torch.manual_seed(0)
+def twice():                           # 16 chuỗi, mỗi chuỗi có 50 token ngẫu nhiên lặp lại
+    block = torch.randint(1000, 20000, (16, 50))
+    return torch.cat([torch.full((16, 1), tokenizer.eos_token_id), block, block], dim=1)
+
+ids, other = twice(), twice()
+print(tuple(ids.shape), tuple(other.shape))
+```
+
+```text
+(16, 101) (16, 101)
+```
+
+Ta tạo **hai bộ chuỗi** khác nhau. Bộ `ids` là bài GPT-2 phải làm. Bộ `other` chỉ dùng để lấy ghi chú nói về từ khác.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Sửa một head lúc đang chạy
+
+Mỗi head tạo ra 64 số rồi mới nhân W_O để ghi. Hàm `run` **chặn đúng chỗ đó**, giữ lại 64 số của mọi head và cho phép thay chúng.
+
+```python
+def run(ids, edit=None):
+    kept, hooks = {}, []
+    for l, layer in enumerate(layers):
+        def hook(module, inputs, l=l):
+            heads = inputs[0].unflatten(-1, (12, 64)).clone()    # chuỗi, token, head, 64 số
+            kept[l] = heads.clone()
+            if edit: edit(l, heads)                      # edit sửa thẳng vào heads
+            return (heads.flatten(2),)                   # W_O nhận bản đã sửa này
+        hooks.append(layer.attn.c_proj.register_forward_pre_hook(hook))
+    output = gpt2(ids, output_attentions=True)
+    for hook in hooks: hook.remove()
+    return output, kept
+
+gap = (run(ids)[0].logits - gpt2(ids).logits).abs().max().item()
+print("lệch khi không sửa gì:", gap)
+```
+
+```text
+lệch khi không sửa gì: 0.0
+```
+
+Không sửa gì thì kết quả **giống hệt** GPT-2 gốc, nên hàm này dùng được.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Ba con số để so
+
+Sau mỗi lần sửa ta đo ba con số. Số đầu là mức chú ý induction head dành cho đúng chỗ, tức token từng đứng ngay sau token đang đọc. Số thứ hai là tỉ lệ **đoán đúng token kế tiếp**. Số thứ ba là tỉ lệ đoán lệch sang token sau đó, dùng khi ta cố ý dời ghi chú ở trang 7.
+
+```python
+now = torch.arange(52, 99)             # các token đang đọc ở nửa sau
+
+def report(name, edit=None):
+    output = run(ids, edit)[0]
+    look = [output.attentions[l][:, h, now, now - 49].mean().item() for l, h in readers]
+    guess = output.logits[:, now].argmax(dim=-1)
+    one, two = [(guess == ids[:, now + k]).float().mean().item() for k in (1, 2)]
+    print(f"{name:22}{sum(look) / 5:12.2f}{one:10.2f}{two:9.2f}")
+
+header = " " * 22 + "nhìn đúng chỗ  kế tiếp   sau đó"
+print(header)
+report("không sửa gì")
+```
+
+```text
+                      nhìn đúng chỗ  kế tiếp   sau đó
+không sửa gì                  0.91      0.99     0.00
+```
+
+Khi chưa sửa, năm induction head dành trung bình **0.91** chú ý cho đúng chỗ. GPT-2 đoán đúng gần hết token kế tiếp.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Đổi ghi chú sang từ khác
+
+Khi GPT-2 đọc bộ `ids`, ta thay output của năm head ghi chú bằng output của chính chúng lúc đọc bộ `other`. Các head này vẫn ghi như thường, nhưng ghi chú **nói về từ khác**.
+
+```python
+def swap(heads, source):               # thay output của các head bằng output lấy từ chuỗi khác
+    def edit(l, z):
+        for a, b in heads:
+            if a == l: z[:, :, b] = source[l][:, :, b]
+    return edit
+
+notes, other_notes = run(ids)[1], run(other)[1]
+print(header)
+report("không sửa gì")
+report("đổi riêng 4.11", swap([(4, 11)], other_notes))
+report("đổi cả năm head", swap(writers, other_notes))
+```
+
+```text
+                      nhìn đúng chỗ  kế tiếp   sau đó
+không sửa gì                  0.91      0.99     0.00
+đổi riêng 4.11                0.63      0.95     0.00
+đổi cả năm head               0.22      0.34     0.02
+```
+
+Đổi riêng 4.11 thì induction head nhìn kém đi, nhưng câu trả lời gần như không đổi. Đổi **cả năm head** thì GPT-2 chỉ còn đoán đúng khoảng một phần ba.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Năm head ngẫu nhiên thì sao
+
+Có thể thay head nào cũng làm GPT-2 hỏng. Để loại khả năng đó, ta thay **năm head khác** ở cùng các lớp 0 đến 4, chọn ngẫu nhiên ba lần.
+
+```python
+rest = [(l, h) for l in range(5) for h in range(12) if (l, h) not in writers]
+print(header)
+for seed in range(3):
+    random.seed(seed)
+    report(f"năm head khác, lần {seed + 1}", swap(random.sample(rest, 5), other_notes))
+```
+
+```text
+                      nhìn đúng chỗ  kế tiếp   sau đó
+năm head khác, lần 1          0.91      0.99     0.00
+năm head khác, lần 2          0.91      0.99     0.00
+năm head khác, lần 3          0.90      0.99     0.00
+```
+
+Thay năm head khác thì **hầu như không có gì thay đổi**. Vậy GPT-2 hỏng ở trang trước là do đúng năm head kia, không phải do thay head nào cũng hỏng.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Dời ghi chú trễ một token
+
+Ta đặt ghi chú gốc của từng head **trễ một token**. Nếu induction head đi theo ghi chú, nó sẽ nhìn lệch một token và chép nhầm token sau đó.
+
+<MechInterpVisual slide="lab-notes-late" anchor />
+
+```python
+def late(l, z):
+    for a, b in writers:
+        if a == l: z[:, 1:, b] = notes[l][:, :-1, b]
+
+print(header)
+report("không sửa gì")
+report("ghi chú trễ một token", late)
+```
+
+```text
+                      nhìn đúng chỗ  kế tiếp   sau đó
+không sửa gì                  0.91      0.99     0.00
+ghi chú trễ một token         0.13      0.12     0.84
+```
+
+GPT-2 giờ đoán **token sau đó** ở 84% số lần. Ta làm nó chép sai theo đúng cách đã đoán trước, nên có lý do mạnh để tin rằng nó dùng ghi chú này.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Thay induction head trên câu Oliver
+
+Ta quay lại câu Oliver. Để làm mất phần của induction head, ta thay output của chúng bằng output ở một câu cùng khuôn mà **không tên nào lặp lại**.
+
+```python
+sentence = ("My friend Oliver Window went to school. "
+            "Then Oliver Window went home. Today Oliver")
+strangers = "My friend Emma Lake went to school. Then David Bridge went home. Today Sarah"
+x, y = [tokenizer(text, return_tensors="pt").input_ids for text in (sentence, strangers)]
+window = tokenizer(" Window").input_ids[0]
+plain = run(y)[1]
+
+def show(name, edit=None):
+    p = run(x, edit)[0].logits[0, -1].softmax(dim=-1)[window]
+    print(f"{name:26}{p:.3f}")
+
+print(" " * 20 + "xác suất của Window")
+show("không sửa gì")
+show("thay riêng 7.10", swap([(7, 10)], plain))
+show("thay năm induction head", swap(readers, plain))
+middle = [(l, h) for l in range(4, 9) for h in range(12) if (l, h) not in readers]
+for seed in range(3):
+    random.seed(seed)
+    show(f"năm head khác, lần {seed + 1}", swap(random.sample(middle, 5), plain))
+```
+
+```text
+                    xác suất của Window
+không sửa gì              0.485
+thay riêng 7.10           0.467
+thay năm induction head   0.058
+năm head khác, lần 1      0.472
+năm head khác, lần 2      0.505
+năm head khác, lần 3      0.430
+```
+
+Thay riêng 7.10 hầu như không sao, vì **bốn head kia vẫn làm việc đó**. Thay cả năm thì "Window" từ 48.5% còn 5.8%.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Đổi chỗ ghi chú trên câu Oliver
+
+Ghi chú ở "Window" (token 3 và 10) nói từ trước là "Oliver", còn ở "home" (token 12) nói từ trước là "went". Ta **đổi chỗ hai ghi chú**. Nếu GPT-2 dựa vào chúng, nó sẽ không tìm ra "Window" nữa.
+
+```python
+mine = run(x)[1]
+
+def exchange(heads):
+    def edit(l, z):
+        for a, b in heads:
+            if a == l:
+                z[:, [3, 10], b] = mine[l][:, [12], b]   # một ghi chú chép vào hai chỗ
+                z[:, 12, b] = mine[l][:, 10, b]
+    return edit
+
+print(" " * 20 + "xác suất của Window")
+show("không sửa gì")
+show("đổi chỗ riêng 4.11", exchange([(4, 11)]))
+show("đổi chỗ cả năm head", exchange(writers))
+```
+
+```text
+                    xác suất của Window
+không sửa gì              0.485
+đổi chỗ riêng 4.11        0.563
+đổi chỗ cả năm head       0.002
+```
+
+Đổi chỗ cả nhóm thì "Window" **gần như biến mất**. Đổi riêng 4.11 lại làm nó tăng từ 0.485 lên 0.563, và lab này không giải thích được vì sao.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-notes-end" />
+
+</MdxPage>

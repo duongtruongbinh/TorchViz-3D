@@ -4,111 +4,171 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Induction circuit',
   headings: [
-    'Thông tin nằm ở hai chỗ',
-    'Chia vector thành hai ngăn',
-    'Bước 1, dán ghi chú',
-    'Bước 2, tìm ghi chú',
+    'Điều "Window" chưa biết',
+    'Vector vị trí',
+    'Tìm token đứng trước bằng vị trí',
+    'Head 4.11 cần vị trí',
+    'Vector có hai ngăn',
+    'Bước 1, ghi từ đứng trước',
+    'Bước 2, tạo query và key',
+    'Bước 2, so query với key',
     'Bước 3, chép',
-    'Induction head',
+    'Induction circuit và induction head',
     'Đọc ghi chú thật của head 4.11',
-    'Ghi chú có tác dụng ở đúng hai chỗ',
-    'Không phải việc của riêng một head',
+    'Ghi chú của 4.11 nói gì',
+    '4.11 không làm một mình',
+    'Điểm của "Window" đến từ đâu',
+    'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
-    'Induction circuit',
-    'Induction head',
+    'Induction Head',
+    'Induction Circuit',
     'K-composition',
-    'Previous token head',
+    'GPT-2',
   ],
   conceptIds: [
-    'mi-ic-two-places',
+    'mi-ic-knows',
+    'mi-ic-position',
+    'mi-ic-previous',
+    'mi-ic-previous-real',
     'mi-ic-slots',
     'mi-ic-step1',
-    'mi-ic-step2',
-    'mi-ic-step3',
+    'mi-ic-query-key',
+    'mi-ic-score',
+    'mi-ic-copy',
     'mi-ic-name',
+    'mi-ic-real',
     'mi-ic-note',
-    'mi-ic-push',
     'mi-ic-heads',
+    'mi-ic-window-score',
+    'mi-ic-known',
     'mi-ic-sources',
   ],
-  pageCount: 10,
+  pageCount: 16,
 };
 
 <MdxPage page={0}>
 
-## Thông tin nằm ở hai chỗ
+## Điều "Window" chưa biết
 
-<MechInterpVisual slide="ic-two-places" />
+<MechInterpVisual slide="ic-knows" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Chia vector thành hai ngăn
+## Vector vị trí
 
-<MechInterpVisual slide="ic-slots" />
+<MechInterpVisual slide="ic-position" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Bước 1, dán ghi chú
+## Tìm token đứng trước bằng vị trí
 
-<MechInterpVisual slide="ic-step1" />
+<MechInterpVisual slide="ic-previous" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Bước 2, tìm ghi chú
+## Head 4.11 cần vị trí
 
-<MechInterpVisual slide="ic-step2" />
+<MechInterpVisual slide="ic-previous-real" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Bước 3, chép
+## Vector có hai ngăn
 
-<MechInterpVisual slide="ic-step3" />
+<MechInterpVisual slide="ic-slots" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Induction head
+## Bước 1, ghi từ đứng trước
 
-<MechInterpVisual slide="ic-name" />
+<MechInterpVisual slide="ic-step1" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Đọc ghi chú thật của head 4.11
+## Bước 2, tạo query và key
 
-<MechInterpVisual slide="ic-note" />
+<MechInterpVisual slide="ic-query-key" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Ghi chú có tác dụng ở đúng hai chỗ
+## Bước 2, so query với key
 
-<MechInterpVisual slide="ic-push" />
+<MechInterpVisual slide="ic-score" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Không phải việc của riêng một head
+## Bước 3, chép
+
+<MechInterpVisual slide="ic-copy" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Induction circuit và induction head
+
+<MechInterpVisual slide="ic-name" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Đọc ghi chú thật của head 4.11
+
+<MechInterpVisual slide="ic-real" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Ghi chú của 4.11 nói gì
+
+<MechInterpVisual slide="ic-note" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## 4.11 không làm một mình
 
 <MechInterpVisual slide="ic-heads" />
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={13}>
+
+## Điểm của "Window" đến từ đâu
+
+<MechInterpVisual slide="ic-window-score" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="ic-known" />
+
+</MdxPage>
+
+<MdxPage page={15}>
 
 ## Nguồn
 

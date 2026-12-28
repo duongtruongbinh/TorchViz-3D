@@ -4,37 +4,49 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Bằng chứng về induction head',
   headings: [
-    'Chép tên có quan trọng không',
+    'Một giả thuyết lớn hơn',
     'Đo in-context learning bằng một con số',
-    'Hai thứ xuất hiện cùng lúc',
-    'Mô hình một lớp thì không',
-    'Cho mô hình một lớp một đường tắt',
+    'Tăng nhanh trong một đoạn ngắn',
+    'Mô hình một lớp',
+    'Cùng lúc chưa phải nguyên nhân',
+    'Cách hiểu thứ nhất',
+    'Cách hiểu thứ hai',
+    'Cho mô hình một lớp sẵn ghi chú',
+    'Mô hình một lớp có sẵn ghi chú',
     'Tắt induction head',
-    'Chép theo nghĩa',
+    'Tìm từ cùng nghĩa',
+    'Tìm dòng cùng loại',
+    'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
-    'Induction head',
-    'In-context learning',
-    'Ablation',
-    'Smeared key',
+    'Induction Head',
+    'In-Context Learning',
+    'Loss',
+    'Smeared Key',
   ],
   conceptIds: [
     'mi-ie-claim',
     'mi-ie-measure',
-    'mi-ie-together',
+    'mi-ie-jump',
     'mi-ie-one-layer',
+    'mi-ie-cause',
+    'mi-ie-cause-direct',
+    'mi-ie-cause-other',
     'mi-ie-smeared',
-    'mi-ie-strength',
-    'mi-ie-abstract',
+    'mi-ie-ready',
+    'mi-ie-ablate',
+    'mi-ie-translate',
+    'mi-ie-pattern',
+    'mi-ie-known',
     'mi-ie-sources',
   ],
-  pageCount: 8,
+  pageCount: 14,
 };
 
 <MdxPage page={0}>
 
-## Chép tên có quan trọng không
+## Một giả thuyết lớn hơn
 
 <MechInterpVisual slide="ie-claim" />
 
@@ -50,15 +62,15 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
-## Hai thứ xuất hiện cùng lúc
+## Tăng nhanh trong một đoạn ngắn
 
-<MechInterpVisual slide="ie-together" />
+<MechInterpVisual slide="ie-jump" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Mô hình một lớp thì không
+## Mô hình một lớp
 
 <MechInterpVisual slide="ie-one-layer" />
 
@@ -66,29 +78,77 @@ export const lessonMetadata = {
 
 <MdxPage page={4}>
 
-## Cho mô hình một lớp một đường tắt
+## Cùng lúc chưa phải nguyên nhân
 
-<MechInterpVisual slide="ie-smeared" />
+<MechInterpVisual slide="ie-cause" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Tắt induction head
+## Cách hiểu thứ nhất
 
-<MechInterpVisual slide="ie-strength" />
+<MechInterpVisual slide="ie-cause-direct" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Chép theo nghĩa
+## Cách hiểu thứ hai
 
-<MechInterpVisual slide="ie-abstract" />
+<MechInterpVisual slide="ie-cause-other" />
 
 </MdxPage>
 
 <MdxPage page={7}>
+
+## Cho mô hình một lớp sẵn ghi chú
+
+<MechInterpVisual slide="ie-smeared" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Mô hình một lớp có sẵn ghi chú
+
+<MechInterpVisual slide="ie-ready" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Tắt induction head
+
+<MechInterpVisual slide="ie-ablate" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Tìm từ cùng nghĩa
+
+<MechInterpVisual slide="ie-translate" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Tìm dòng cùng loại
+
+<MechInterpVisual slide="ie-pattern" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="ie-known" />
+
+</MdxPage>
+
+<MdxPage page={13}>
 
 ## Nguồn
 

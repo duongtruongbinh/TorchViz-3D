@@ -60,8 +60,8 @@ const ReplaceFig = () => {
     </g>
   );
   return (
-    <Fig h={262} label="SAE dựng lại vector đi vào. Transcoder nhận vector vào MLP và dựng ra output của MLP. Cả hai đều thưa">
-      {row(8, 'một vector', 'SAE', 'gray', 'phải giống vector đi vào')}
+    <Fig h={262} label="SAE dựng lại input của nó. Transcoder nhận input của MLP và dựng ra output của MLP. Cả hai đều thưa">
+      {row(8, 'một vector', 'SAE', 'gray', 'phải giống input')}
       {row(132, 'vào MLP', 'Transcoder', 'blue', 'phải giống output của MLP')}
       <Note y={256}>{ILLUSTRATIVE}</Note>
     </Fig>
@@ -69,7 +69,7 @@ const ReplaceFig = () => {
 };
 
 const ReadWriteFig = () => (
-  <Fig h={286} label="Vector 3, 1 đi vào. Chỉ feature thứ nhất bật 3 và ghi ra 0, 3. Output của MLP thật là 0.2, 3.1">
+  <Fig h={286} label="Input là vector 3, 1. Chỉ feature thứ nhất bật 3 và ghi ra 0, 3. Output của MLP thật là 0.2, 3.1">
     <Vec x={14} y={106} v={['3', '1']} pitch={48} />
     <T x={62} y={92} color={MUTED}>vào MLP</T>
     <T x={262} y={20} color={MUTED}>hướng đọc</T>
@@ -165,14 +165,14 @@ export const TRANSCODER_SLIDES = {
       <TableNote>Số chỉ để minh họa. C là một feature khác trong câu</TableNote>
     </div>
   )),
-  'tc-name': slide(<>SAE đọc một vector rồi dựng lại chính vector đó. <B>Transcoder</B> đọc vector đi vào MLP rồi dựng ra vector mà MLP sẽ trả về, nên nó có thể thay chỗ MLP.</>, <ReplaceFig />),
+  'tc-name': slide(<>SAE đọc một vector rồi dựng lại chính vector đó. <B>Transcoder</B> đọc input của MLP rồi dựng ra output của MLP, nên nó có thể thay chỗ MLP.</>, <ReplaceFig />),
   'tc-read-write': slide(<>Mỗi feature của transcoder có một hướng để <B>đọc</B> và một hướng để <B>ghi</B>. Ở đây chỉ một trong ba feature bật, và nó dựng gần đúng output của MLP.</>, <ReadWriteFig />),
   'tc-fixed': slide(<>Hướng ghi của A nhân vô hướng với hướng đọc của B ra <B>2.5, ở câu nào cũng vậy</B>. Câu chỉ quyết định A bật mạnh bao nhiêu.</>, <FixedFig />),
   'tc-blind': slide(<>Dunefsky và cộng sự (2024) đoán nghĩa một feature của GPT-2 small mà <B>không xem câu</B>. Họ chỉ lần ngược về các feature phía trước, và đoán đúng.</>, <CitationFig />),
   'tc-readable': slide(<>Họ trộn 50 feature của transcoder với 50 feature của SAE rồi chấm mà không biết loại nào. Hai bên dễ đọc <B>gần như nhau</B>.</>, (
     <div>
       <Table size={17} head={['', 'Transcoder', 'SAE']} rows={[['Đọc được', <Hot key="t">41</Hot>, <Hot key="s">38</Hot>], ['Có thể đọc được', '8', '8'], ['Không đọc được', '1', '4']]} />
-      <TableNote>Pythia-410M, lớp 15. SAE này được train trên vector đi vào MLP</TableNote>
+      <TableNote>Pythia-410M, lớp 15. SAE này được train trên input của MLP</TableNote>
     </div>
   )),
   'tc-cross': slide(<>Khi mỗi lớp có transcoder riêng, một feature hiện lại ở nhiều lớp. <B>Cross-layer transcoder</B> cho một feature ghi vào lớp của nó và mọi lớp sau, nên đồ thị gọn hơn.</>, <CrossLayerFig />),
@@ -315,7 +315,7 @@ export const GRAPH_SLIDES = {
   'ag-acronym': slide(<>Mô hình 18 lớp viết tiếp tên viết tắt này bằng <B>"DAG"</B>. Tổ chức này không có thật, nên ta muốn biết từng chữ cái đến từ đâu.</>, <AcronymFig />),
   'ag-error': slide(<>Mô hình đã thay MLP còn sai nhiều. Khi xét đúng một câu, ta đo phần còn thiếu ở mỗi token, mỗi lớp rồi cộng bù, gọi là <B>error node</B>.</>, <ErrorNodeFig />),
   'ag-frozen': slide(<>Attention cũng được giữ y như lúc mô hình gốc đọc câu này. Nhờ vậy nguồn mạnh gấp đôi thì phần chép sang <B>cũng gấp đôi</B>.</>, <FrozenFig />),
-  'ag-edge': slide(<>Bây giờ độ mạnh của một feature tách được thành các <B>cạnh</B> đi vào nó. Mỗi cạnh bằng độ mạnh của nguồn nhân một trọng số.</>, <EdgeFig />),
+  'ag-edge': slide(<>Bây giờ độ mạnh của một feature tách được thành các <B>cạnh</B> tới nó. Mỗi cạnh bằng độ mạnh của nguồn nhân một trọng số.</>, <EdgeFig />),
   'ag-prune': slide(<>Đồ thị đầy đủ có thể có tới hàng triệu cạnh. Người ta bỏ các nút ít ảnh hưởng tới câu trả lời, và chấp nhận <B>giải thích được ít hơn</B>.</>, (
     <div>
       <Table size={17} head={['Mức cắt', 'Số nút còn lại', 'Phần giải thích được']} rows={[['Nhẹ, 0.95', '236', '0.87'], ['0.9', '137', '0.83'], ['Mặc định, 0.8', '55', <Hot key="s">0.70</Hot>], ['Mạnh, 0.7', '27', '0.58']]} />

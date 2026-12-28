@@ -8,7 +8,7 @@ const Dot = ({ x, y, tone, r = 8 }: { x: number; y: number; tone: ToneName; r?: 
 // ── 6.1 Probing ──
 
 const AskFig = () => (
-  <Fig h={206} label="Hai câu nhận xét phim đi vào GPT-2 thành hai vector. Hỏi vector đó câu này khen hay chê">
+  <Fig h={206} label="Hai câu nhận xét phim qua GPT-2 thành hai vector. Hỏi vector đó câu này khen hay chê">
     {([['a stirring, funny … re-imagining', 'cảm động, hài hước', ['0.4', '−1.2', '…'], 8], ['reassembled from the cutting room floor', 'như ghép từ phim bỏ đi', ['−0.7', '0.3', '…'], 108]] as const).map(([t, sub, v, y]) => (
       <g key={t}>
         <Box x={8} y={y} w={336} h={64} t={t} sub={sub} size={14} />

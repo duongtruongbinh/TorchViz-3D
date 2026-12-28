@@ -49,6 +49,9 @@ Bốn subagent đóng vai người chỉ nhớ mang máng Transformer, đọc c�
 8. Trang mở bài nói câu hỏi còn treo từ bài trước. Trang áp chót là bảng "Đã biết / Chưa biết".
 9. Mỗi dòng tính toán trong code của lab đã có trên một slide trước đó.
 10. Không có câu khẩu hiệu, không có trang cổ vũ.
+11. Chữ ít, hình nói thay (người dùng yêu cầu 2026-12-28). Hình có tối đa một dòng chú thích. Bảng nào vẽ được thành hình thì vẽ, bảng còn lại giữ ô thật ngắn. Hai ý thì tách hai trang. Câu dẫn vẫn phải là câu đầy đủ, tự nhiên, đọc riêng cũng hiểu, một hoặc hai câu, khoảng 20 tới 35 từ. Lần rút xuống 18 từ bị người dùng nhận xét là "hơi ngắn khó hiểu".
+12. Mở bài theo thứ tự của một thí nghiệm (người dùng yêu cầu 2026-12-28). Đặt bài toán, xem hiện tượng, chỉ ra điều lạ, kiểm, rồi mới kết luận. Mỗi bước một trang.
+13. Hình nêu hai khả năng hoặc hai cách làm thì theo sau là mỗi khả năng một trang (người dùng yêu cầu 2026-12-28, hai lần). Dùng lại đúng hình đó, làm nổi một bên, làm mờ bên kia, và câu dẫn nói nếu khả năng đó đúng thì ta phải thấy gì.
 
 Một ví dụ về cách tách trang, lấy từ chỗ vướng nặng nhất là bài residual stream. Hiện một trang nói "thông tin nằm lại trong kênh". Bản mới tách thành năm trang, dùng cùng một bộ số:
 
@@ -75,6 +78,7 @@ Một ví dụ về cách tách trang, lấy từ chỗ vướng nặng nhất l
 | cộng một hướng | thêm vector vào residual stream, tức là steering |
 | tắt | thay output của một phần bằng 0 hoặc bằng trung bình, luôn nói rõ cách nào |
 | token | đơn vị mô hình đọc. "Từ" chỉ dùng khi nói về ngôn ngữ |
+| input, output, prompt | giữ tiếng Anh. Không viết "câu đưa vào", "đi vào", "đi ra", "đầu vào", "đầu ra" (người dùng yêu cầu 2026-12-28) |
 
 Lớp luôn đếm từ 0, cả với Qwen. Trang nào không dùng GPT-2 small thì ghi tên mô hình ở cùng một góc hình.
 
@@ -256,3 +260,15 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
   - Để ý ở phase 3: tắt riêng head 7.10 thì xác suất "Window" lại tăng lên 53.6%, tắt 4.11 thì 49.8% (đo khi kiểm số, đặt phần ghi ra về 0).
   - Chưa kiểm được: video "Neural Breakdown with AVB" ở trang nguồn 1.1 chỉ dựa vào link người dùng đưa.
   - Lần kiểm lại sau cùng: cả 9 chỗ chậm đã hết, không có chỗ chặn hay chậm mới, 5 chỗ nhỏ cuối đã sửa.
+- 2026-12-28: Phase 2 được duyệt. Trong lúc làm, người dùng thêm bốn yêu cầu, đã ghi thành quy tắc 11 đến 13 và áp dụng cả cho bài 1.1.
+  - Giữ input, output, prompt bằng tiếng Anh. Chữ trên trang ít hơn nhưng câu dẫn vẫn đủ ý.
+  - Đi theo thứ tự bài toán, hiện tượng, điều lạ, phép kiểm, rồi mới kết luận.
+  - Sau trang có hai khả năng là một trang riêng cho mỗi khả năng. Áp dụng ở 1.1 (hai nguồn của cái tên, hai cách ra cùng output) và 3.3 (hai cách hiểu).
+- 2026-12-28: Phase 2 viết xong. Bài 1.1 làm lại thành 26 trang. Chương 2 có 8 bài, chương 3 có 5 bài. Bài mới: 2.7 "OV" tách từ 2.6, và lab 4.8 "Lab sửa ghi chú của head" (tách khỏi lab 3.4 vì cần kiến thức chương 4).
+  - Mọi output trong sáu lab là output thật, chạy lại sau lần sửa code cuối.
+  - Đọc thử lần một: ba người đọc, khoảng 16 chỗ vướng ở 1.1 và chương 2, 20 chỗ ở chương 3, thêm các chỗ ở lab. Đã sửa.
+  - Đọc thử lần hai: hai người đọc mới, không có chỗ chặn. Có 27 chỗ vướng hoặc nhỏ, đã sửa 26. Giữ tiêu đề "Cái tên được lấy từ câu prompt input" vì người dùng chọn. Chưa đọc lại lần ba sau các chỗ sửa này.
+  - Đối chiếu bài báo: sửa 7 chỗ nói quá hoặc gán sai nguồn (Olsson 2022, Marks 2025, Elhage 2021, Xiao 2023, Belrose 2023).
+  - Đo lại bác bỏ một câu cũ: không phải cả năm head ghi chú đều nhìn từ đứng trước. Mức chú ý là 0.20, 0.48, 0.30, 0.53 và 0.99, chỉ 4.11 gần như chỉ nhìn chỗ đó.
+  - Chưa giải thích được: vì sao với prompt tên Emma GPT-2 đoán "Bridge" dù 7.10 vẫn nhìn "Window" 0.90, và vì sao đổi riêng ghi chú của 4.11 lại làm "Window" tăng lên 56.3%.
+  - Chưa kiểm được: các đồ thị riêng từng mô hình của Olsson 2022, và ai dùng cụm "induction circuit" đầu tiên.

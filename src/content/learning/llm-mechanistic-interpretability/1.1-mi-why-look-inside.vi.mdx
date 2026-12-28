@@ -4,141 +4,272 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Vì sao cần mở mô hình',
   headings: [
-    'GPT-2 đoán một cái tên bịa',
-    'Cái tên được lấy từ câu đưa vào',
+    'Một prompt với cái tên bịa',
+    'GPT-2 đoán đúng cái họ',
+    'Điều lạ là cái tên không có thật',
+    'Khả năng thứ nhất, từ trọng số',
+    'Khả năng thứ hai, từ prompt',
+    'Trọng số không lưu cái tên này',
+    'Cái tên được lấy từ câu prompt input',
+    'Hai cách làm, cùng một output',
+    'Cách A, lấy chữ ngay sau',
+    'Cách B, lấy họ nhiều nhất',
+    'Thêm Emma vào prompt',
+    'GPT-2 đoán nhầm người',
+    'Prompt khác thì nó lại đúng',
+    'Vì sao cần mở',
+    'Hỏi thẳng mô hình',
+    'Bên trong Claude làm khác',
+    'Một mục tiêu bị giấu',
+    'Bên trong toàn là số',
     'Trọng số và activation',
-    'Lúc đọc câu, cái tên nằm ở đâu',
-    'Nhìn từ ngoài chỉ thấy input và output',
-    'Cùng câu trả lời, khác cách làm',
-    'Bên trong chỉ có số',
+    '144 attention head',
+    'Một head nhìn vào "Window"',
+    'Output sai, head vẫn nhìn đúng',
+    'Tắt thử năm head',
     'Mechanistic Interpretability',
-    'Xem trước một kết quả',
-    'Nhìn để đoán, can thiệp để kiểm',
-    'Bốn hướng giải thích mô hình',
-    'Tám câu hỏi của khóa học',
+    'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
     'Mechanistic Interpretability',
     'GPT-2',
     'Activation',
+    'Attention Head',
     'Trọng số',
   ],
   conceptIds: [
-    'mi-why-guess',
-    'mi-why-learned',
-    'mi-why-kinds',
-    'mi-why-where',
-    'mi-why-box',
+    'mi-why-setup',
+    'mi-why-seen',
+    'mi-why-odd',
+    'mi-why-from-weights',
+    'mi-why-from-prompt',
+    'mi-why-memory',
+    'mi-why-prompt',
     'mi-why-two-ways',
+    'mi-why-way-a',
+    'mi-why-way-b',
+    'mi-why-new-prompt',
+    'mi-why-wrong',
+    'mi-why-right',
+    'mi-why-open',
+    'mi-why-ask',
+    'mi-why-claude',
+    'mi-why-hidden',
     'mi-why-numbers',
-    'mi-why-reverse',
-    'mi-why-answer',
-    'mi-why-check',
-    'mi-why-four',
-    'mi-why-roadmap',
+    'mi-why-activation',
+    'mi-why-heads',
+    'mi-why-look',
+    'mi-why-look-wrong',
+    'mi-why-off',
+    'mi-why-name',
+    'mi-why-known',
     'mi-why-sources',
   ],
-  pageCount: 13,
+  pageCount: 26,
 };
 
 <MdxPage page={0}>
 
-## GPT-2 đoán một cái tên bịa
+## Một prompt với cái tên bịa
 
-<MechInterpVisual slide="why-guess" />
+<MechInterpVisual slide="why-setup" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Cái tên được lấy từ câu đưa vào
+## GPT-2 đoán đúng cái họ
 
-<MechInterpVisual slide="why-learned" />
+<MechInterpVisual slide="why-seen" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Trọng số và activation
+## Điều lạ là cái tên không có thật
 
-<MechInterpVisual slide="why-kinds" />
+<MechInterpVisual slide="why-odd" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Lúc đọc câu, cái tên nằm ở đâu
+## Khả năng thứ nhất, từ trọng số
 
-<MechInterpVisual slide="why-where" />
+<MechInterpVisual slide="why-from-weights" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Nhìn từ ngoài chỉ thấy input và output
+## Khả năng thứ hai, từ prompt
 
-<MechInterpVisual slide="why-box" />
+<MechInterpVisual slide="why-from-prompt" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Cùng câu trả lời, khác cách làm
+## Trọng số không lưu cái tên này
 
-<MechInterpVisual slide="why-two-ways" />
+<MechInterpVisual slide="why-memory" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Bên trong chỉ có số
+## Cái tên được lấy từ câu prompt input
 
-<MechInterpVisual slide="why-numbers" />
+<MechInterpVisual slide="why-prompt" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Mechanistic Interpretability
+## Hai cách làm, cùng một output
 
-<MechInterpVisual slide="why-reverse" />
+<MechInterpVisual slide="why-two-ways" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Xem trước một kết quả
+## Cách A, lấy chữ ngay sau
 
-<MechInterpVisual slide="why-answer" />
+<MechInterpVisual slide="why-way-a" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Nhìn để đoán, can thiệp để kiểm
+## Cách B, lấy họ nhiều nhất
 
-<MechInterpVisual slide="why-check" />
+<MechInterpVisual slide="why-way-b" />
 
 </MdxPage>
 
 <MdxPage page={10}>
 
-## Bốn hướng giải thích mô hình
+## Thêm Emma vào prompt
 
-<MechInterpVisual slide="why-four" />
+<MechInterpVisual slide="why-new-prompt" />
 
 </MdxPage>
 
 <MdxPage page={11}>
 
-## Tám câu hỏi của khóa học
+## GPT-2 đoán nhầm người
 
-<MechInterpVisual slide="why-roadmap" />
+<MechInterpVisual slide="why-wrong" />
 
 </MdxPage>
 
 <MdxPage page={12}>
+
+## Prompt khác thì nó lại đúng
+
+<MechInterpVisual slide="why-right" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Vì sao cần mở
+
+<MechInterpVisual slide="why-open" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Hỏi thẳng mô hình
+
+<MechInterpVisual slide="why-ask" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Bên trong Claude làm khác
+
+<MechInterpVisual slide="why-claude" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Một mục tiêu bị giấu
+
+<MechInterpVisual slide="why-hidden" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Bên trong toàn là số
+
+<MechInterpVisual slide="why-numbers" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Trọng số và activation
+
+<MechInterpVisual slide="why-activation" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## 144 attention head
+
+<MechInterpVisual slide="why-heads" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Một head nhìn vào "Window"
+
+<MechInterpVisual slide="why-look" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Output sai, head vẫn nhìn đúng
+
+<MechInterpVisual slide="why-look-wrong" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Tắt thử năm head
+
+<MechInterpVisual slide="why-off" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
+## Mechanistic Interpretability
+
+<MechInterpVisual slide="why-name" />
+
+</MdxPage>
+
+<MdxPage page={24}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="why-known" />
+
+</MdxPage>
+
+<MdxPage page={25}>
 
 ## Nguồn
 

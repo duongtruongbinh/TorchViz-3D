@@ -20,7 +20,7 @@ const TokensFig = () => (
     ))}
     <T x={812} y={97} size={22} color={MUTED}>…</T>
     <T x={812} y={147} size={22} color={MUTED}>…</T>
-    <Note y={200}>Dấu ␣ là khoảng trắng. Nó thuộc về token, nên "␣Oliver" và "Oliver" là hai token khác nhau</Note>
+    <Note y={200}>Dấu ␣ là khoảng trắng, nó thuộc về token</Note>
   </Fig>
 );
 
@@ -45,7 +45,7 @@ const EmbedFig = () => (
     <Vec x={502} y={99} v={['−0.05', '−0.09', '0.24', '…', '−0.11']} tone="blue" pitch={66} />
     <T x={671} y={86} size={15.5}>vector của "Oliver"</T>
     <T x={671} y={164} size={14} weight={500} color={MUTED}>768 số</T>
-    <Note y={264}>Các hàng này được học khi train. Bài 1.7 dùng lại chính bảng này ở đầu ra</Note>
+    <Note y={264}>Các hàng này được học khi train</Note>
   </Fig>
 );
 
@@ -56,7 +56,7 @@ const PositionFig = () => (
   <Fig h={258} label="Vector token của Oliver giống nhau ở ba vị trí 2, 9 và 15. Cộng thêm ba vector vị trí khác nhau thì ra ba vector khác nhau">
     <T x={271} y={20} size={15.5}>vector của "Oliver"</T>
     <T x={498} y={20} size={15.5}>vector của vị trí</T>
-    <T x={735} y={20} size={15.5}>vector đi vào lớp 0</T>
+    <T x={735} y={20} size={15.5}>input của lớp 0</T>
     {POSITIONS.map(([p, pos, sum], i) => (
       <g key={p}>
         <T x={134} y={64 + i * 64} size={16} anchor="end">{`vị trí ${p}`}</T>
@@ -67,7 +67,7 @@ const PositionFig = () => (
         <Vec x={630} y={38 + i * 64} v={[...sum, '…']} pitch={68} tone="blue" />
       </g>
     ))}
-    <Note y={248}>Vị trí đếm từ 0. Hình chỉ ghi hai số đầu trong 768 số</Note>
+    <Note y={248}>Hình chỉ ghi hai số đầu trong 768 số</Note>
   </Fig>
 );
 
@@ -85,15 +85,15 @@ const ShapeFig = () => (
     ))}
     <Arrow pts={[[250, 106], [276, 106]]} width={2.6} />
     <Arrow pts={[[536, 106], [590, 106]]} width={2.6} dash="5 5" />
-    <Note y={226}>Mỗi hàng là vector của một token. Hình chỉ vẽ 9 trong 768 cột</Note>
+    <Note y={226}>Hình chỉ vẽ 9 trong 768 cột</Note>
   </Fig>
 );
 
 const READING_SLIDES = {
-  'rd-map': slide(<>Trước khi mở từng phần, ta đi theo một câu từ <B>đầu vào tới đầu ra</B> của GPT-2. Mỗi trang sau nói về một chặng trong hình này.</>, (
+  'rd-map': slide(<>Trước khi mở từng phần, ta đi theo một câu từ <B>input tới output</B> của GPT-2. Mỗi trang sau nói về một chặng trong hình này.</>, (
     <div>
       <GptMap />
-      <TableNote>Bên trái là token đi vào, bên phải là token GPT-2 đoán sẽ đứng kế tiếp. Hình chỉ vẽ 3 trong 16 token. Đường ngang tên residual stream là đường đi của vector, bài 1.6 nói kỹ</TableNote>
+      <TableNote>Bên trái là input, bên phải là output. Hình vẽ 3 trong 16 token</TableNote>
     </div>
   )),
   'rd-tokens': slide(<>GPT-2 không đọc chữ. Câu được cắt thành các đơn vị gọi là token, và mỗi token được thay bằng <B>số thứ tự</B> của nó trong một từ điển có 50 257 token.</>, <TokensFig />),
@@ -108,7 +108,7 @@ const READING_SLIDES = {
   )),
   'rd-position': slide(<>Câu của ta có ba chữ "Oliver", lấy cùng một hàng nên ra cùng một vector. GPT-2 cộng thêm <B>vector vị trí</B> để ba chữ này khác nhau.</>, <PositionFig />),
   'rd-layers': slide(<>Các vector đi qua 12 lớp có cấu tạo giống nhau. Mỗi lớp có <B>hai khối</B>, Attention trước rồi tới MLP.</>, <GptMap on={['attention', 'mlp']} />),
-  'rd-two-blocks': slide(<>Hai khối làm hai việc khác nhau. Chỉ có Attention <B>chuyển thông tin giữa các token</B>.</>, (
+  'rd-two-blocks': slide(<>Hai khối làm hai việc khác nhau. Chỉ có Attention <B>chuyển thông tin giữa các token</B>, còn MLP xử lý từng token riêng.</>, (
     <div>
       <Table size={16} head={['Khối', 'Nhìn thấy gì', 'Làm gì']} rows={[
         [<b key="a">Attention</b>, 'Vector của token đang xét và các token đứng trước', <Hot key="h">Lấy thông tin từ token khác về</Hot>],
@@ -127,7 +127,7 @@ const READING_SLIDES = {
         ['… 50 253 token khác …', '…'],
         ['banana', '−44.36'],
       ]} />
-      <TableNote>Bài 1.7 cho biết 768 số thành 50 257 điểm bằng cách nào</TableNote>
+      <TableNote>Bài 1.7 chỉ cách tính từ 768 số ra 50 257 điểm</TableNote>
     </div>
   )),
   'rd-softmax': slide(<>Logit âm hay dương không quan trọng, chỉ cần biết token nào hơn token nào bao nhiêu. <B>Softmax</B> đổi các khoảng cách đó thành xác suất có tổng bằng 1.</>, (
@@ -138,7 +138,7 @@ const READING_SLIDES = {
         ['was', '−31.66', '−1.99', '0.137', '6.7%'],
         ['banana', '−44.36', '−14.69', '0.0000004', 'gần 0%'],
       ]} />
-      <TableNote>2.06 là tổng cột thứ tư của cả 50 257 token, không chỉ bốn token trong bảng</TableNote>
+      <TableNote>2.06 là tổng của cả 50 257 token</TableNote>
     </div>
   )),
   'rd-every': slide(<>Mọi token đều có một vector đi hết 12 lớp, nên ở token nào GPT-2 cũng đoán token kế tiếp. Muốn viết tiếp câu, ta dùng dự đoán ở <B>token cuối</B>.</>, (
@@ -172,7 +172,7 @@ const UnembedFig = () => (
     <Vec x={556} y={99} v={['0.02', '0.09', '0.27', '…']} tone="blue" pitch={66} />
     <T x={692} y={86} size={15.5}>hướng của "Window"</T>
     <T x={692} y={164} size={14} weight={500} color={MUTED}>768 số</T>
-    <Note y={264}>GPT-2 dùng lại chính bảng embedding ở bài 1.2. Các hàng này không dài đúng 1, như query và key ở bài 1.5</Note>
+    <Note y={264}>GPT-2 dùng lại chính bảng embedding ở bài 1.2</Note>
   </Fig>
 );
 
@@ -186,7 +186,7 @@ const DotRow = ({ y, name, row, sum, total, hot }: { y: number; name: string; ro
   </g>
 );
 
-const LogitDotFig = () => (
+export const LogitDotFig = () => (
   <Fig h={284} label="Vector cuối (1, 2, 1) nhân vô hướng với hàng của Window ra 5, của is ra 2, của banana ra trừ 2">
     <T x={150} y={51} size={16} anchor="end">vector cuối</T>
     <Vec x={166} y={24} v={['1', '2', '1']} pitch={62} />
@@ -213,7 +213,7 @@ const SumFig = () => (
       </g>
     ))}
     <T x={623} y={101} size={24}>+</T>
-    <Note y={182}>1 + 12 + 12 = 25 phần, mỗi phần là một vector 768 số</Note>
+    <Note y={182}>1 + 12 + 12 = 25 phần, mỗi phần 768 số</Note>
   </Fig>
 );
 
@@ -233,7 +233,7 @@ const SplitFig = () => (
     <T x={204} y={239} size={16} anchor="end">Tổng</T>
     <Vec x={224} y={212} v={['1', '2', '1']} pitch={62} />
     <Box x={720} y={211} w={96} h={44} t="5" tone="blue" size={19} />
-    <Note y={290}>{`Hàng của "Window" là (0, 2, 1). ${ILLUSTRATIVE}`}</Note>
+    <Note y={290}>{ILLUSTRATIVE}, bỏ qua Layer Norm</Note>
   </Fig>
 );
 
@@ -251,8 +251,8 @@ const LayerNormFig = () => (
     <T x={295} y={54} size={17}>3</T>
     <T x={605} y={34} size={15}>chia độ lệch chuẩn</T>
     <T x={605} y={54} size={17}>2</T>
-    <Note y={184}>Độ lệch chuẩn cho biết các số nằm cách trung bình bao xa. Ở đây số nào cũng cách 3 đúng 2 đơn vị</Note>
-    <Note y={210}>{`Sau đó mỗi số còn được nhân và cộng với một số học được khi train. ${ILLUSTRATIVE}`}</Note>
+    <Note y={184}>Độ lệch chuẩn bằng 2, vì số nào cũng cách 3 đúng 2 đơn vị</Note>
+    <Note y={210}>{`${ILLUSTRATIVE}. GPT-2 còn nhân và cộng thêm vài số đã học`}</Note>
   </Fig>
 );
 
@@ -268,8 +268,7 @@ const DivideFig = () => (
         <Box x={740} y={y + 4} w={74} h={44} t={c} tone="blue" size={20} />
       </g>
     ))}
-    <Note y={180}>Ở câu "Oliver Window", số chia đo được là 16.79 và dùng chung cho cả 25 phần</Note>
-    <Note y={206}>Phép trừ và phép nhân cũng làm riêng cho từng phần được. Số cộng thêm không thuộc phần nào, nên để riêng</Note>
+    <Note y={180}>Ở câu "Oliver Window", số chia đo được là 16.79</Note>
   </Fig>
 );
 
@@ -292,7 +291,7 @@ const RelativeFig = () => {
       <Arrow pts={[[px(-45.65) + 4, 88], [px(-29.67) - 2, 88]]} color={DEEP_BLUE} width={3} />
       <path d={`M ${px(-29.67)} 72 V 120`} stroke={DEEP_BLUE} strokeWidth={2} strokeDasharray="5 4" />
       <T x={(px(-45.65) + px(-29.67)) / 2 + 40} y={76} size={18} weight={800} color={DEEP_BLUE}>cao hơn 15.98</T>
-      <Note y={230}>Với mỗi phần, lấy điểm nó cho "Window" trừ điểm trung bình nó cho cả từ điển</Note>
+      <Note y={230}>Điểm dành cho "Window" trừ điểm trung bình của cả từ điển</Note>
     </Fig>
   );
 };
@@ -307,12 +306,12 @@ const ScoreFig = () => (
         <T x={x + 73} y={92} size={i === 4 ? 14 : 15.5} weight={600}>{t}</T>
       </g>
     ))}
-    <Note y={132}>Hằng số là phần Layer Norm cộng thêm, giống nhau ở mọi câu</Note>
+    <Note y={132}>Hằng số là phần Layer Norm cộng thêm</Note>
   </Fig>
 );
 
 /** Push of each block towards "Window" at the last token, against the average token. Output of the lab of this chapter. */
-const PUSH_ATTENTION = [0.2, 0.06, 0.05, 0.1, 0.04, 0.32, 0.85, 2.06, 0.22, 2.3, 4.8, 2.85];
+export const PUSH_ATTENTION = [0.2, 0.06, 0.05, 0.1, 0.04, 0.32, 0.85, 2.06, 0.22, 2.3, 4.8, 2.85];
 const PUSH_MLP = [-0.23, -0.13, 0, 0.13, -0.03, -0.14, -0.1, 0.34, 0.25, 0.68, 1.1, -0.1];
 
 const CreditFig = () => {
@@ -365,22 +364,22 @@ const IndirectFig = () => (
 );
 
 const LOGIT_SLIDES = {
-  'lo-question': slide(<>Sau lớp 11, token "Oliver" cuối có một vector 768 số. Bài này trả lời hai câu. 768 số đó thành <B>50 257 logit</B> bằng cách nào, và khối nào đã làm "Window" cao nhất.</>, <GptMap on={['unembedding']} />),
+  'lo-question': slide(<>Sau lớp 11, token "Oliver" cuối có một vector 768 số. Vector đó thành <B>50 257 logit</B> bằng cách nào, và khối nào đã làm "Window" cao nhất?</>, <GptMap on={['unembedding']} />),
   'lo-table': slide(<>GPT-2 giữ một bảng có 50 257 hàng, mỗi token trong từ điển một hàng 768 số. Hàng của một token là <B>hướng</B> của token đó. Bảng này gọi là unembedding.</>, <UnembedFig />),
   'lo-dot': slide(<>Logit của một token là <B>tích vô hướng</B> giữa vector cuối và hàng của token đó. Vector cuối đi càng xa theo hướng của hàng này thì logit càng cao.</>, <LogitDotFig />),
-  'lo-soft': slide(<>Đưa ba logit này qua softmax, ta được <B>xác suất</B> của từng token.</>, (
+  'lo-soft': slide(<>Đưa ba logit này qua softmax, ta được <B>xác suất</B> của từng token. Token có logit cao nhất cũng có xác suất cao nhất.</>, (
     <div>
       <Table size={16} hl={3} head={['Token', 'Logit', 'Lấy e mũ logit', 'Chia cho tổng 155.9']} rows={[
         ['Window', '5', '148.4', '95.2%'],
         ['is', '2', '7.4', '4.7%'],
         ['banana', '−2', '0.1', '0.1%'],
       ]} />
-      <TableNote>{`${ILLUSTRATIVE}, từ điển tí hon chỉ có ba token. Bài 1.2 trừ logit của "Window" trước cho số gọn, kết quả như nhau`}</TableNote>
+      <TableNote>{`${ILLUSTRATIVE}, từ điển chỉ có ba token`}</TableNote>
     </div>
   )),
   'rc-sum': slide(<>Giờ tới câu hỏi thứ hai. Mọi khối chỉ cộng thêm vào residual stream, nên vector cuối là <B>tổng của 25 phần</B>, và ta biết phần nào do khối nào ghi.</>, <SumFig />),
   'lo-split': slide(<>Lấy tích vô hướng của từng phần với hàng của "Window" rồi cộng lại, kết quả bằng đúng logit tính từ cả vector. Vì vậy logit <B>chia được</B> cho từng phần.</>, <SplitFig />),
-  'lo-norm': slide(<>GPT-2 thật còn một bước ta đã bỏ qua, nằm trước mỗi khối và trước khi tính logit. <B>Layer Norm</B> đưa 768 số về trung bình 0 và độ lệch chuẩn 1, để vector lớn hay nhỏ đều về cùng một cỡ.</>, <LayerNormFig />),
+  'lo-norm': slide(<>GPT-2 thật còn một bước trước khi tính logit. <B>Layer Norm</B> đưa 768 số về trung bình 0 và độ lệch chuẩn 1, để vector lớn hay nhỏ đều về cùng một cỡ.</>, <LayerNormFig />),
   'lo-divide': slide(<>Layer Norm có làm hỏng phép chia logit cho từng phần không? Không, vì cả 25 phần <B>cùng chia cho một số</B>.</>, <DivideFig />),
   'lo-relative': slide(<>Logit của "Window" là −29.67, nhìn riêng thì không biết cao hay thấp. So với <B>trung bình của cả từ điển</B>, nó cao hơn 15.98. Từ đây ta chia con số 15.98.</>, <RelativeFig />),
   'rc-score': slide(<>Chia cho bốn nhóm, gần hết phần hơn này đến từ <B>12 khối Attention</B>.</>, <ScoreFig />),

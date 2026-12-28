@@ -3,6 +3,14 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-28 — Mechanistic Interpretability lesson 1.1, chapters 2 and 3 rewritten.** Each
+  lesson now sets the task, shows what happens, points at what is odd, checks it, then
+  concludes. A figure with two possible answers is followed by one slide per answer. OV has
+  its own lesson (2.7), and a new lab (4.8) edits what five heads write and watches the
+  answer change. Input, output and prompt stay in English. Figures are in `WhyVisuals.tsx`,
+  `ContextVisuals.tsx`, `LensVisuals.tsx`, `QkOvVisuals.tsx`, `ComposeVisuals.tsx`,
+  `InductionVisuals.tsx` and `LabVisuals.tsx`; `AttentionVisuals.tsx` is gone. Record:
+  [docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
 - **2026-12-28 — Mechanistic Interpretability chapter 1 rewritten.** The course is being
   redone for readers who only half remember the Transformer. Chapter 1 went from four
   lessons to nine: how GPT-2 reads a sentence, one attention head and one MLP worked out by

@@ -160,7 +160,7 @@ def save(name):
         saved[name] = output[0] if isinstance(output, tuple) else output
     return hook
 
-def save_input(module, inputs):         # pre hook chạy trước khi khối tính, nên chỉ thấy đầu vào
+def save_input(module, inputs):         # pre hook chạy trước khi khối tính, nên chỉ thấy input
     saved["final"] = inputs[0]
 
 # drop chạy ngay sau phép cộng token + vị trí, và không đổi gì khi không train
@@ -216,7 +216,7 @@ Sai lệch bằng 0, nên không phần nào bị bỏ sót. Mọi thứ có tro
 
 Hook cho biết một khối ghi ra gì. Muốn biết một head **nhìn vào token nào**, ta xem mức chú ý của nó.
 
-<MechInterpVisual slide="why-answer" anchor />
+<MechInterpVisual slide="why-look" anchor />
 
 ```python
 def looks_at(layer, head, position):

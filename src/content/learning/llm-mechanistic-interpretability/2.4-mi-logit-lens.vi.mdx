@@ -4,41 +4,51 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Logit lens',
   headings: [
-    'Câu trả lời xuất hiện khi nào',
-    'Cách mô hình đọc vector cuối',
-    'Đọc sớm hơn',
-    'Thử với số nhỏ',
-    'Logit lens',
-    'Đọc theo thứ hạng',
-    'Không đọc được không có nghĩa là không có',
-    'Mô hình khác có thể nói ngôn ngữ khác',
-    'Đọc riêng từng phần',
+    'Câu trả lời lộ ra từ lớp nào',
+    'Nhắc lại cách tính logit',
+    'Đọc như thể mô hình dừng sớm',
+    'Ví dụ với vector ba số',
+    'Logit lens trên câu Oliver',
+    'Bốn lớp đầu lặp lại token đang đọc',
+    'Các lớp giữa đoán từ hay đi sau tên',
+    'Thứ hạng cho thấy sớm hơn',
+    'Vì sao lớp 11 làm xác suất giảm',
+    'Logit lens không hợp với mọi mô hình',
+    'Tuned lens',
+    'Đọc riêng phần vừa ghi',
+    'Đọc riêng từng head',
+    'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
-    'Logit lens',
+    'Logit Lens',
+    'Tuned Lens',
+    'Direct Logit Attribution',
     'Unembedding',
-    'Residual stream',
-    'Direct logit attribution',
   ],
   conceptIds: [
     'mi-ll-when',
-    'mi-ll-directions',
+    'mi-ll-remind',
     'mi-ll-early',
     'mi-ll-small',
     'mi-ll-gpt2',
+    'mi-ll-first',
+    'mi-ll-mid',
     'mi-ll-rank',
-    'mi-ll-hidden',
+    'mi-ll-drop',
+    'mi-ll-other',
     'mi-ll-tuned',
     'mi-ll-parts',
+    'mi-ll-heads',
+    'mi-ll-known',
     'mi-ll-sources',
   ],
-  pageCount: 10,
+  pageCount: 15,
 };
 
 <MdxPage page={0}>
 
-## Câu trả lời xuất hiện khi nào
+## Câu trả lời lộ ra từ lớp nào
 
 <MechInterpVisual slide="ll-when" />
 
@@ -46,15 +56,15 @@ export const lessonMetadata = {
 
 <MdxPage page={1}>
 
-## Cách mô hình đọc vector cuối
+## Nhắc lại cách tính logit
 
-<MechInterpVisual slide="ll-directions" />
+<MechInterpVisual slide="ll-remind" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Đọc sớm hơn
+## Đọc như thể mô hình dừng sớm
 
 <MechInterpVisual slide="ll-early" />
 
@@ -62,7 +72,7 @@ export const lessonMetadata = {
 
 <MdxPage page={3}>
 
-## Thử với số nhỏ
+## Ví dụ với vector ba số
 
 <MechInterpVisual slide="ll-small" />
 
@@ -70,7 +80,7 @@ export const lessonMetadata = {
 
 <MdxPage page={4}>
 
-## Logit lens
+## Logit lens trên câu Oliver
 
 <MechInterpVisual slide="ll-gpt2" />
 
@@ -78,37 +88,77 @@ export const lessonMetadata = {
 
 <MdxPage page={5}>
 
-## Đọc theo thứ hạng
+## Bốn lớp đầu lặp lại token đang đọc
 
-<MechInterpVisual slide="ll-rank" />
+<MechInterpVisual slide="ll-first" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Không đọc được không có nghĩa là không có
+## Các lớp giữa đoán từ hay đi sau tên
 
-<MechInterpVisual slide="ll-hidden" />
+<MechInterpVisual slide="ll-mid" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Mô hình khác có thể nói ngôn ngữ khác
+## Thứ hạng cho thấy sớm hơn
 
-<MechInterpVisual slide="ll-tuned" />
+<MechInterpVisual slide="ll-rank" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Đọc riêng từng phần
+## Vì sao lớp 11 làm xác suất giảm
+
+<MechInterpVisual slide="ll-drop" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Logit lens không hợp với mọi mô hình
+
+<MechInterpVisual slide="ll-other" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Tuned lens
+
+<MechInterpVisual slide="ll-tuned" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Đọc riêng phần vừa ghi
 
 <MechInterpVisual slide="ll-parts" />
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={12}>
+
+## Đọc riêng từng head
+
+<MechInterpVisual slide="ll-heads" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="ll-known" />
+
+</MdxPage>
+
+<MdxPage page={14}>
 
 ## Nguồn
 

@@ -2,51 +2,52 @@ export const lessonMetadata = {
   domainId: 'llm-mechanistic-interpretability',
   id: 'mi-qk-ov-circuits',
   locale: 'vi',
-  title: 'QK circuit và OV circuit',
+  title: 'QK circuit, head nhìn vào đâu',
   headings: [
-    'Cùng nhìn một chữ, kết quả ngược nhau',
-    'Hai việc của một head',
-    'QK chấm điểm từng cặp token',
-    'Bảng điểm không cần câu',
+    'Vì sao head nhìn đúng "Window"',
+    'Hai việc, hai cặp ma trận',
+    'Cùng một cặp token thì cùng điểm',
+    'Bảng QK',
+    'Giả định của bảng QK',
     'Bảng QK của head 0.5',
-    'OV quyết định mang gì về',
-    'Bảng OV của hai head',
-    'Vì sao không cần câu',
-    'Một chỗ bảng chưa giải thích được',
+    'Kiểm bằng câu thật',
+    'Viết gọn bằng ma trận',
+    'Khi bảng QK đoán sai',
+    'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
-    'QK circuit',
-    'OV circuit',
-    'Attention head',
-    'Copy suppression',
+    'QK Circuit',
+    'Attention Head',
+    'GPT-2',
   ],
   conceptIds: [
-    'mi-ov-opposite',
+    'mi-qk-question',
     'mi-ov-two-jobs',
-    'mi-ov-pair',
+    'mi-qk-same-pair',
     'mi-ov-toy-table',
+    'mi-qk-assume',
     'mi-ov-qk-cells',
-    'mi-ov-step',
-    'mi-ov-two-tables',
-    'mi-ov-formula',
+    'mi-qk-check',
+    'mi-qk-shapes',
     'mi-ov-missing',
-    'mi-ov-sources',
+    'mi-qk-known',
+    'mi-qk-sources',
   ],
-  pageCount: 10,
+  pageCount: 11,
 };
 
 <MdxPage page={0}>
 
-## Cùng nhìn một chữ, kết quả ngược nhau
+## Vì sao head nhìn đúng "Window"
 
-<MechInterpVisual slide="ov-opposite" />
+<MechInterpVisual slide="qk-question" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Hai việc của một head
+## Hai việc, hai cặp ma trận
 
 <MechInterpVisual slide="ov-two-jobs" />
 
@@ -54,15 +55,15 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
-## QK chấm điểm từng cặp token
+## Cùng một cặp token thì cùng điểm
 
-<MechInterpVisual slide="ov-pair" />
+<MechInterpVisual slide="qk-same-pair" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Bảng điểm không cần câu
+## Bảng QK
 
 <MechInterpVisual slide="ov-toy-table" />
 
@@ -70,39 +71,39 @@ export const lessonMetadata = {
 
 <MdxPage page={4}>
 
+## Giả định của bảng QK
+
+<MechInterpVisual slide="qk-assume" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
 ## Bảng QK của head 0.5
 
 <MechInterpVisual slide="ov-qk-cells" />
 
 </MdxPage>
 
-<MdxPage page={5}>
-
-## OV quyết định mang gì về
-
-<MechInterpVisual slide="ov-step" />
-
-</MdxPage>
-
 <MdxPage page={6}>
 
-## Bảng OV của hai head
+## Kiểm bằng câu thật
 
-<MechInterpVisual slide="ov-two-tables" />
+<MechInterpVisual slide="qk-check" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Vì sao không cần câu
+## Viết gọn bằng ma trận
 
-<MechInterpVisual slide="ov-formula" />
+<MechInterpVisual slide="qk-shapes" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Một chỗ bảng chưa giải thích được
+## Khi bảng QK đoán sai
 
 <MechInterpVisual slide="ov-missing" />
 
@@ -110,8 +111,16 @@ export const lessonMetadata = {
 
 <MdxPage page={9}>
 
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="qk-known" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
 ## Nguồn
 
-<MechInterpVisual slide="ov-sources" />
+<MechInterpVisual slide="qk-sources" />
 
 </MdxPage>
