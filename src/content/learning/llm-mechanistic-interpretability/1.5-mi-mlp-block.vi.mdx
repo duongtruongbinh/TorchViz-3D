@@ -10,18 +10,21 @@ export const lessonMetadata = {
     'Cách trả lời',
     'Trường hợp MLP góp gần hết',
     'Trường hợp MLP gần như không góp',
-    'Vector của "went" trước khối MLP',
-    'Bảng của bốn neuron',
-    'Neuron đọc vector',
-    'Neuron cần thấy đủ hai thứ',
-    'Bật hay tắt',
-    'Bật bao nhiêu thì ghi bấy nhiêu',
-    'Ghi vào token đang đọc',
-    'Cùng bảng, token khác',
-    'Nếu bỏ việc ghi',
-    'Bảng thật có 3 072 hàng',
-    'Cùng bảng đó với số thật',
-    'Từ một khối tới cả 12 khối',
+    'Bên trong một khối MLP',
+    'Mở một neuron thật',
+    'Trường hợp neuron bật',
+    'Trường hợp neuron tắt',
+    'Neuron 2287 đọc "went"',
+    'Neuron 2287 ghi gì',
+    'Thêm bao nhiêu điểm cho "to"',
+    'Đổi chữ cuối',
+    'Nếu nó chỉ bật ở "went"',
+    'Nếu nó bật ở mọi động từ',
+    'Neuron 2287 bật ở chữ nào',
+    'Cùng trọng số, khác chữ',
+    'Các neuron khác cùng lớp',
+    'Cộng cả 12 khối MLP',
+    'Điền vào đường đi',
     'MLP góp bao nhiêu cho "to"',
     'So với chữ "Window"',
     'So với attention head',
@@ -31,7 +34,6 @@ export const lessonMetadata = {
   keywords: [
     'MLP',
     'Neuron',
-    'ReLU',
     'GELU',
   ],
   conceptIds: [
@@ -41,17 +43,20 @@ export const lessonMetadata = {
     'mi-ml-plan',
     'mi-ml-most',
     'mi-ml-none',
-    'mi-ml-toy',
-    'mi-ml-board',
+    'mi-ml-field',
+    'mi-ml-one',
+    'mi-ml-on',
+    'mi-ml-off',
     'mi-ml-read',
-    'mi-ml-both',
-    'mi-ml-act',
     'mi-ml-write',
-    'mi-ml-add',
-    'mi-ml-other',
-    'mi-ml-no-write',
-    'mi-ml-shape',
-    'mi-ml-real-board',
+    'mi-ml-score',
+    'mi-ml-when',
+    'mi-ml-only',
+    'mi-ml-verbs',
+    'mi-ml-moves',
+    'mi-ml-same',
+    'mi-ml-neighbours',
+    'mi-ml-layers',
     'mi-ml-route',
     'mi-ml-to',
     'mi-ml-two-words',
@@ -59,7 +64,7 @@ export const lessonMetadata = {
     'mi-ml-known',
     'mi-ml-sources',
   ],
-  pageCount: 23,
+  pageCount: 26,
 };
 
 <MdxPage page={0}>
@@ -112,47 +117,47 @@ export const lessonMetadata = {
 
 <MdxPage page={6}>
 
-## Vector của "went" trước khối MLP
+## Bên trong một khối MLP
 
-<MechInterpVisual slide="ml-toy" />
+<MechInterpVisual slide="ml-field" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Bảng của bốn neuron
+## Mở một neuron thật
 
-<MechInterpVisual slide="ml-board" />
+<MechInterpVisual slide="ml-one" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Neuron đọc vector
+## Trường hợp neuron bật
 
-<MechInterpVisual slide="ml-read" />
+<MechInterpVisual slide="ml-on" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Neuron cần thấy đủ hai thứ
+## Trường hợp neuron tắt
 
-<MechInterpVisual slide="ml-both" />
+<MechInterpVisual slide="ml-off" />
 
 </MdxPage>
 
 <MdxPage page={10}>
 
-## Bật hay tắt
+## Neuron 2287 đọc "went"
 
-<MechInterpVisual slide="ml-act" />
+<MechInterpVisual slide="ml-read" />
 
 </MdxPage>
 
 <MdxPage page={11}>
 
-## Bật bao nhiêu thì ghi bấy nhiêu
+## Neuron 2287 ghi gì
 
 <MechInterpVisual slide="ml-write" />
 
@@ -160,53 +165,77 @@ export const lessonMetadata = {
 
 <MdxPage page={12}>
 
-## Ghi vào token đang đọc
+## Thêm bao nhiêu điểm cho "to"
 
-<MechInterpVisual slide="ml-add" />
+<MechInterpVisual slide="ml-score" />
 
 </MdxPage>
 
 <MdxPage page={13}>
 
-## Cùng bảng, token khác
+## Đổi chữ cuối
 
-<MechInterpVisual slide="ml-other" />
+<MechInterpVisual slide="ml-when" />
 
 </MdxPage>
 
 <MdxPage page={14}>
 
-## Nếu bỏ việc ghi
+## Nếu nó chỉ bật ở "went"
 
-<MechInterpVisual slide="ml-no-write" />
+<MechInterpVisual slide="ml-only" />
 
 </MdxPage>
 
 <MdxPage page={15}>
 
-## Bảng thật có 3 072 hàng
+## Nếu nó bật ở mọi động từ
 
-<MechInterpVisual slide="ml-shape" />
+<MechInterpVisual slide="ml-verbs" />
 
 </MdxPage>
 
 <MdxPage page={16}>
 
-## Cùng bảng đó với số thật
+## Neuron 2287 bật ở chữ nào
 
-<MechInterpVisual slide="ml-real-board" />
+<MechInterpVisual slide="ml-moves" />
 
 </MdxPage>
 
 <MdxPage page={17}>
 
-## Từ một khối tới cả 12 khối
+## Cùng trọng số, khác chữ
+
+<MechInterpVisual slide="ml-same" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Các neuron khác cùng lớp
+
+<MechInterpVisual slide="ml-neighbours" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Cộng cả 12 khối MLP
+
+<MechInterpVisual slide="ml-layers" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Điền vào đường đi
 
 <MechInterpVisual slide="ml-route" />
 
 </MdxPage>
 
-<MdxPage page={18}>
+<MdxPage page={21}>
 
 ## MLP góp bao nhiêu cho "to"
 
@@ -214,7 +243,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={19}>
+<MdxPage page={22}>
 
 ## So với chữ "Window"
 
@@ -222,7 +251,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={20}>
+<MdxPage page={23}>
 
 ## So với attention head
 
@@ -230,7 +259,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={21}>
+<MdxPage page={24}>
 
 ## Đã biết và chưa biết
 
@@ -238,7 +267,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={22}>
+<MdxPage page={25}>
 
 ## Nguồn
 

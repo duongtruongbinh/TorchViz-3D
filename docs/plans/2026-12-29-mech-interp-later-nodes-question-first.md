@@ -219,3 +219,9 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
   - 1.4 trang 13 kết thúc bằng câu hỏi chữ "to" từ đâu ra. 1.5 đổi câu hỏi, hình đường đi, hai trường hợp, ví dụ tính tay (Oliver, went, to), bốn neuron thật (lớp 11: 2172, 611, 1, 553), và thêm một trang so "to" với "Window". 1.5 giờ có 22 trang. 1.6 trang 1 dùng neuron 2172 thay neuron 345.
   - Số đo: embedding −0.07, Attention 1.31, MLP 10.73, tổng 11.97, hằng số 6.25. Bỏ phần ghi của 12 khối MLP thì xác suất "to" còn dưới 0.001%.
 - 2026-12-29: Người dùng thấy 1.5 trang 1 có hai khối mà các trang sau chỉ nói MLP. Thêm trang 2 nói rõ Attention đã mở ở 1.2 đến 1.4 còn MLP thì chưa, và nói cả hai bên đều được đo. 1.5 có 23 trang.
+- 2026-12-29: Người dùng không hiểu 1.5 từ trang 7, chỗ bài rời số thật sang ví dụ tự đặt (vector ba số, bảng bốn neuron). Bỏ ví dụ đó, mở một neuron thật, số 2287 của lớp 10.
+  - Trang 7 đến 13: một khối MLP có 3 072 neuron; hình bốn bước của neuron 2287 còn `??`; trường hợp bật; trường hợp tắt; đọc ra 3.72; ghi 3.72 lần vector để ghi; thêm 0.34 điểm cho "to".
+  - Trang 14 đến 17: chỉ đổi chữ cuối. Hai trường hợp rồi kết quả: "went" 3.72, "walked" 2.51, "flew" 2.15, còn "ate", "slept", "table" đều tắt. Thử 10 động từ di chuyển thì 9 chữ làm nó bật ("returned" thì không), 18 chữ khác đều tắt.
+  - Trang 18: người dùng hỏi "Neuron bật ở đây là có trọng số lớn?". Đặt "went" (đọc ra 3.72) cạnh "ate" (−1.45) với cùng hàng để đọc, để thấy trọng số không đổi còn độ bật đổi. Trang 7 nói rõ thế nào là bật.
+  - Trang 19, 20: neuron khác cùng lớp, rồi cộng 12 khối MLP ra 10.73. 1.5 có 26 trang.
+  - Số đo bằng hai script viết riêng, khớp nhau. 1.6 trang 1 dùng neuron 2287 thay neuron 2172. Bỏ các ô vẽ chỉ bảng cũ dùng trong `ToyHead.tsx`.
