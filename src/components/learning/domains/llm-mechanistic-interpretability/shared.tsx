@@ -89,19 +89,6 @@ export function NamedVec({ x, y, v, names, tone, pitch = 84, focus }: { x: numbe
 /** What the lesson settled and what it left open. The second column is where the next lessons start. */
 export const Known = ({ rows }: { rows: ReadonlyArray<readonly [React.ReactNode, React.ReactNode]> }) => <Table size={16} head={['Đã biết', 'Chưa biết']} rows={rows} />;
 
-/** Flat plane with axes. `u` pixels per unit, `o` the origin. */
-export function Plane({ o, u, xs, ys, ticks = true }: { o: readonly [number, number]; u: number; xs: readonly [number, number]; ys: readonly [number, number]; ticks?: boolean }) {
-  const ints = ([a, b]: readonly [number, number]) => Array.from({ length: Math.floor(b) - Math.ceil(a) + 1 }, (_, i) => Math.ceil(a) + i).filter((v) => v !== 0);
-  return (
-    <g>
-      <Arrow pts={[[o[0] + xs[0] * u, o[1]], [o[0] + xs[1] * u + 18, o[1]]]} width={1.6} />
-      <Arrow pts={[[o[0], o[1] - ys[0] * u], [o[0], o[1] - ys[1] * u - 18]]} width={1.6} />
-      {ticks && ints(xs).map((v) => <g key={`x${v}`}><path d={`M ${o[0] + v * u} ${o[1] - 4} v 8`} stroke="#94A3B8" strokeWidth={1.4} /><T x={o[0] + v * u} y={o[1] + 21} size={13.5} weight={500} color={MUTED}>{num(v)}</T></g>)}
-      {ticks && ints(ys).map((v) => <g key={`y${v}`}><path d={`M ${o[0] - 4} ${o[1] - v * u} h 8`} stroke="#94A3B8" strokeWidth={1.4} /><T x={o[0] - 10} y={o[1] - v * u + 5} size={13.5} weight={500} anchor="end" color={MUTED}>{num(v)}</T></g>)}
-    </g>
-  );
-}
-
 export type Dot = readonly [head: string, x: number, y: number];
 
 /** One dot per head. Heads listed in `named` get their name and a colour. */

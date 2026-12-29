@@ -8,7 +8,9 @@ no `type` frontmatter required.)
   turn out where something is measured, then fills in the same figure. Lesson 1.4 is now "Head 7.10
   theo quy tắc nào": it changes the prompt and measures where head 7.10 looks, instead of working a
   toy head by hand. The toy head moved to `ToyHead.tsx`, used by 1.5 and chapter 2. Lesson 1.5 asks where
-  "to" comes from after "My friend Oliver Window went", a word the prompt does not have yet. Record:
+  "to" comes from after "My friend Oliver Window went", a word the prompt does not have yet.
+  Lesson 1.6 draws the vector a neuron reads with as a ruler and lays real words on it (`RulerVisuals.tsx`, which replaces the
+  1.6 half of `VectorVisuals.tsx`; the 1.7 half is now `StreamVisuals.tsx`). Record:
   [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
 - **2026-12-29 — Mechanistic Interpretability lessons 1.1 to 1.4 reflowed.** Lesson 1.1 ends after
   "Trọng số và activation". Lesson 1.2 follows the last "Oliver" along the residual stream and picks

@@ -182,7 +182,7 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
 
 # Files (phase 1)
 
-- `src/components/learning/domains/llm-mechanistic-interpretability/`: `HeadVisuals.tsx` (1.4), `BlockVisuals.tsx` (1.5), `VectorVisuals.tsx` (1.6), `StreamMap.tsx`, `ReadingVisuals.tsx`, `FoundationsVisuals.tsx`, `LabVisuals.tsx`, `shared.tsx`.
+- `src/components/learning/domains/llm-mechanistic-interpretability/`: `HeadVisuals.tsx` (1.4), `BlockVisuals.tsx` (1.5), `RulerVisuals.tsx` (1.6), `StreamVisuals.tsx` (1.7), `StreamMap.tsx`, `ReadingVisuals.tsx`, `FoundationsVisuals.tsx`, `LabVisuals.tsx`, `shared.tsx`.
 - Hình đường đi và hình hai trường hợp của 1.3 được tách phần dùng chung nếu bài khác cần đúng dạng đó.
 - `src/content/learning/llm-mechanistic-interpretability/1.4` đến `1.10`, `wiki/log.md`, plan này.
 - Không đụng tới `src/content/learning/deep-learning/0.1-why-deep-learning.vi.mdx`.
@@ -238,3 +238,10 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
   - Số đo bằng hai script. Neuron 653 (lớp 10): 18 trong 20 cặp động từ ra số dương ở dạng quá khứ và số âm ở dạng hiện tại, ngoại lệ là "run" và "helped".
   - Tên bài đổi thành "Đọc thông tin trong một vector" (Reading What a Vector Holds).
   - Trang cuối của 1.5 đổi thành câu hỏi mở đầu 1.6: vector của "went" có gì mà vector của "ate" không có.
+- 2026-12-30: Người dùng thấy bản "mũi tên trên mặt phẳng" của 1.6 vẫn không đẹp và lời vẫn khó hiểu, và yêu cầu nhờ agent. Một người đọc mới chỉ ra ba nguyên nhân: ý mới (một vector chứa hai thông tin) tới trang 9 mới xuất hiện; không có hình neo giữ nguyên chỗ; cụm "chữ đi được bao xa" không tự nhiên và số tự đặt lại trái với số thật. Hai agent làm hai bản thiết kế độc lập, chọn bản cây thước, ghép thêm phép nhân từng cặp số thật của bản kia.
+  - Ý chính: vector để đọc của một neuron là một cây thước, mỗi chữ nằm ở vạch bằng số neuron đọc ra. Thước 2287 đứng nguyên một chỗ từ trang 2 đến 9.
+  - 15 trang: (1) hai kết quả; (2) nhân từng cặp số thật, "went" nằm ở vạch 3.72; (3) "ate" nằm ở −1.45; (4) tám chữ thật, có điểm gì chung `??`; (5) thước 2287 đo sự di chuyển; (6) thước 653 đo quá khứ; (7) một vector hai thông tin; (8) "went" thành "go"; (9) "went" thành "ate"; (10) góc giữa hai hướng `??`; (11) vuông góc, ví dụ đo chiều cao em bé; (12) nghiêng về phía sàn thì lẫn; (13) đo được 88.6 độ; (14) ba phép đo ở các bài trước; (15) câu hỏi cho 1.7.
+  - Bỏ mặt phẳng tọa độ, mọi số tự đặt và bảng "Đã biết, chưa biết". Vẫn dạy "hướng", "vuông góc", "tích vô hướng" vì 1.7, chương 3 và 5 dùng lại.
+  - Số mới: ba số đầu của vector "ate" là −0.21, 0.04, −0.10, tích từng cặp 0.00, −0.02, 0.02. "Khoảng 2 bước" là 100 × cos 88.62° = 2.4, tính từ góc chứ không đo riêng.
+  - `VectorVisuals.tsx` tách thành `RulerVisuals.tsx` (1.6) và `StreamVisuals.tsx` (1.7, giữ nguyên nội dung).
+  - Một người đọc mới đọc bản dựng xong: trang 1 đến 9 rất dễ theo, trang 10 bị khựng vì cây thước bỗng có hướng và góc. Đã viết lại trang 10 (vector để đọc chỉ về một hướng, cây thước nằm dọc theo hướng đó, thêm mũi tên), và sửa trang 2, 5, 8, 9, 12, 13, 14 theo góp ý.
