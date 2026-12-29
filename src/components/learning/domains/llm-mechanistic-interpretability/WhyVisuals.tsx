@@ -311,26 +311,25 @@ const STREAM = [
 ] as const;
 
 const StreamFig = () => (
-  <Fig h={326} label='Trên residual stream của chữ Oliver cuối, sau Embedding và sau các lớp đều có một vector 768 số mới. Các vector đó là activation'>
-    <Arrow pts={[[104, 264], [892, 264]]} width={5} />
-    <T x={498} y={300} size={15} color={MUTED}>residual stream</T>
-    <Box x={4} y={244} w={100} h={40} t="Oliver" size={16} tone="gray" />
-    <T x={450} y={18} size={19} weight={800} color={DEEP_BLUE}>activation</T>
+  <Fig h={296} label='Trên residual stream của chữ Oliver cuối, sau Embedding và sau các lớp đều có một vector 768 số mới. Các vector đó là activation'>
+    <Arrow pts={[[104, 100], [892, 100]]} width={5} />
+    <Box x={4} y={80} w={100} h={40} t="Oliver" size={16} tone="gray" />
+    <T x={174} y={146} size={15} color={MUTED}>residual stream</T>
     {STREAM.map((c, i) => {
       const x = 236 + i * 196;
       return (
         <g key={c.after}>
-          <path d={`M 450 28 L ${x + 36} 52`} stroke={DEEP_BLUE} strokeWidth={1.8} fill="none" />
-          <Box x={x - 114} y={244} w={104} h={40} rx={10} t={c.after} size={13.5} />
-          <path d={`M ${x + 36} 232 V 264`} stroke={TONES.blue.stroke} strokeWidth={2.2} />
-          <rect x={x} y={54} width={72} height={178} rx={14} fill={TONES.blue.fill} stroke={TONES.blue.stroke} strokeWidth={2.2} />
-          {c.v.map((t, k) => <T key={k} x={x + 36} y={82 + k * 28} size={15} weight={700} color={DEEP_BLUE}>{t}</T>)}
-          <T x={x + 36} y={200} size={18} color={DEEP_BLUE}>⋮</T>
-          <T x={x + 36} y={222} size={12.5} weight={500} color={MUTED}>768 số</T>
+          <Box x={x - 114} y={80} w={104} h={40} rx={10} t={c.after} size={13.5} />
+          <rect x={x} y={11} width={72} height={178} rx={14} fill={TONES.blue.fill} stroke={TONES.blue.stroke} strokeWidth={2.2} />
+          {c.v.map((t, k) => <T key={k} x={x + 36} y={39 + k * 28} size={15} weight={700} color={DEEP_BLUE}>{t}</T>)}
+          <T x={x + 36} y={157} size={18} color={DEEP_BLUE}>⋮</T>
+          <T x={x + 36} y={179} size={12.5} weight={500} color={MUTED}>768 số</T>
+          <path d={`M 450 234 L ${x + 36} 192`} stroke={DEEP_BLUE} strokeWidth={1.8} fill="none" />
         </g>
       );
     })}
-    <Note y={322}>Tại chữ "Oliver" đứng cuối prompt. Trọng số thì giữ nguyên, chỉ các vector này đổi theo prompt</Note>
+    <T x={450} y={256} size={19} weight={800} color={DEEP_BLUE}>activation</T>
+    <Note y={290}>Tại chữ "Oliver" đứng cuối prompt. Trọng số thì giữ nguyên, chỉ các vector này đổi theo prompt</Note>
   </Fig>
 );
 

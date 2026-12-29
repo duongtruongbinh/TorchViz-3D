@@ -308,3 +308,4 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
 - 2026-12-29: Người dùng chưa hiểu câu "giấu một mục tiêu riêng". Đọc lại Marks và cộng sự 2025 (arXiv 2503.10965), tách thành trang mục tiêu là gì (ví dụ sô-cô-la trong công thức nấu ăn, mô hình chối khi được hỏi) và trang ai tìm ra, ghi rõ "nhóm nghiên cứu" (36 thành 37 trang).
 - 2026-12-29: Thêm trang chỉ có câu "Vậy mở bằng cách nào?" trước trang "Bên trong toàn là số" (37 thành 38 trang).
 - 2026-12-29: Trang "Trọng số và activation" vẽ lại theo flow residual stream, bốn vector cột 768 số sau Embedding, lớp 0, lớp 7 và lớp 11, cùng chỉ lên chữ activation. Hình hai prompt vẫn dùng ở chương 2.
+- 2026-12-29: Trang activation đặt các vector nằm giữa đường residual stream, các nhánh chỉ lên "activation" chuyển xuống dưới.
