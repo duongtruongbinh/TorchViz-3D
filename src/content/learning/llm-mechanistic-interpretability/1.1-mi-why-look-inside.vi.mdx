@@ -24,7 +24,11 @@ export const lessonMetadata = {
     'Bên trong toàn là số',
     'Trọng số và activation',
     '144 attention head',
+    'Phóng to ô xanh',
+    'Vector "Oliver" thành query, key, value',
+    'Việc thứ nhất, chọn chữ để nhìn',
     'Một head nhìn vào "Window"',
+    'Việc thứ hai, mang thông tin về',
     'Output sai, head vẫn nhìn đúng',
     'Tắt thử năm head',
     'Mechanistic Interpretability',
@@ -59,14 +63,18 @@ export const lessonMetadata = {
     'mi-why-numbers',
     'mi-why-activation',
     'mi-why-heads',
+    'mi-why-head-zoom',
+    'mi-why-head-qkv',
+    'mi-why-head-choose',
     'mi-why-look',
+    'mi-why-head-bring',
     'mi-why-look-wrong',
     'mi-why-off',
     'mi-why-name',
     'mi-why-known',
     'mi-why-sources',
   ],
-  pageCount: 26,
+  pageCount: 30,
 };
 
 <MdxPage page={0}>
@@ -231,13 +239,45 @@ export const lessonMetadata = {
 
 <MdxPage page={20}>
 
+## Phóng to ô xanh
+
+<MechInterpVisual slide="why-head-zoom" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Vector "Oliver" thành query, key, value
+
+<MechInterpVisual slide="why-head-qkv" />
+
+</MdxPage>
+
+<MdxPage page={22}>
+
+## Việc thứ nhất, chọn chữ để nhìn
+
+<MechInterpVisual slide="why-head-choose" />
+
+</MdxPage>
+
+<MdxPage page={23}>
+
 ## Một head nhìn vào "Window"
 
 <MechInterpVisual slide="why-look" />
 
 </MdxPage>
 
-<MdxPage page={21}>
+<MdxPage page={24}>
+
+## Việc thứ hai, mang thông tin về
+
+<MechInterpVisual slide="why-head-bring" />
+
+</MdxPage>
+
+<MdxPage page={25}>
 
 ## Output sai, head vẫn nhìn đúng
 
@@ -245,7 +285,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={22}>
+<MdxPage page={26}>
 
 ## Tắt thử năm head
 
@@ -253,7 +293,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={23}>
+<MdxPage page={27}>
 
 ## Mechanistic Interpretability
 
@@ -261,7 +301,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={24}>
+<MdxPage page={28}>
 
 ## Đã biết và chưa biết
 
@@ -269,7 +309,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={25}>
+<MdxPage page={29}>
 
 ## Nguồn
 
