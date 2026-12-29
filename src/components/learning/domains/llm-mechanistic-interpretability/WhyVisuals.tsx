@@ -423,6 +423,34 @@ const HeadPushFig = () => (
   </Fig>
 );
 
+/** Two heads whose largest attention goes to a "Window" at the last "Oliver", and what each adds to the score of "Window". */
+const HeadOppositeFig = () => {
+  const px = (v: number) => 660 + v * 120;
+  return (
+    <Fig h={246} label="Hai head cùng nhìn nhiều nhất vào chữ Window. Head ở lớp 7 làm điểm của Window tăng 1.02, head ở lớp 11 làm điểm đó giảm 1.32">
+      <T x={346} y={16} color={MUTED}>nhìn nhiều nhất vào</T>
+      <T x={660} y={16} color={MUTED}>điểm của "Window"</T>
+      <path d="M 660 28 V 212" stroke={LINE} strokeWidth={1.8} />
+      {([[[7, 10], 'lớp 7', 1.02, '+1.02'], [[11, 10], 'lớp 11', -1.32, '−1.32']] as const).map(([at, t, v, out], i) => {
+        const y = 32 + i * 94;
+        const color = v > 0 ? DEEP_BLUE : TONES.orange.stroke;
+        return (
+          <g key={t}>
+            <rect x={30} y={y} width={84} height={84} rx={10} fill="#F8FAFC" stroke={SHUT} strokeWidth={1.8} />
+            <Heads x={36} y={y + 6} s={6.1} on={[at]} />
+            <T x={128} y={y + 48} anchor="start" size={17}>{`head ở ${t}`}</T>
+            <Arrow pts={[[254, y + 42], [286, y + 42]]} />
+            <Box x={292} y={y + 22} w={108} h={40} t="Window" size={17} />
+            <rect x={Math.min(px(0), px(v))} y={y + 22} width={Math.abs(v) * 120} height={40} rx={6} fill={color} opacity={0.8} />
+            <T x={px(v) + (v > 0 ? 10 : -10)} y={y + 48} anchor={v > 0 ? 'start' : 'end'} size={19} weight={800} color={v > 0 ? DEEP_BLUE : TONES.orange.text}>{out}</T>
+          </g>
+        );
+      })}
+      <Note y={240}>Đo trên cùng prompt, so với mức thay đổi trung bình của mọi từ. Chương 4 gặp lại loại head này</Note>
+    </Fig>
+  );
+};
+
 /** What head 7.10 looks at from the last "Oliver". Curves run on the right so they never cross a word. */
 const LookFig = ({ lines, looks, out, note }: { lines: readonly Line[]; looks: ReadonlyArray<readonly [number, string]>; out?: string; note?: string }) => {
   const [x, pitch] = [out ? 276 : 340, 54];
@@ -529,9 +557,10 @@ export const WHY_SLIDES = {
   'why-head-qkv': slide(<>GPT-2 đang đọc chữ "Oliver" đứng cuối prompt. Nhân vector của chữ này với ba ma trận đầu, ta được <B>query, key và value</B>.</>, <HeadQkvFig />),
   'why-head-choose': slide(<>Lấy query của chữ "Oliver" đang đọc <B>nhân với key của từng chữ</B>, ta được điểm chú ý. Hai chữ "Window" hợp nhất nên có điểm cao nhất.</>, <HeadChooseFig />),
   'why-head-bring': slide(<>Head lấy value của hai chữ "Window", nhân với ma trận cuối rồi <B>cộng vào activation</B> của chữ "Oliver" đang đọc.</>, <HeadBringFig />),
-  'why-head-push': slide(<>Phần vừa cộng vào làm tăng điểm của từ nào khi GPT-2 đoán? Trong cả từ điển, <B>"Window" được tăng nhiều nhất</B>, đúng cái họ cần tìm.</>, <HeadPushFig />),
+  'why-head-push': slide(<>Nhìn vào "Window" chưa chắc đã giúp "Window", nên ta kiểm lại. Với head này thì đúng là có, trong cả từ điển <B>"Window" được tăng điểm nhiều nhất</B>.</>, <HeadPushFig />),
+  'why-head-opposite': slide(<>Cũng nhìn vào "Window", nhưng một head khác ở lớp 11 lại <B>kéo điểm của "Window" xuống</B>. Vì vậy, thấy head nhìn đâu thôi thì chưa đủ để biết nó làm gì.</>, <HeadOppositeFig />),
   'why-look': slide(<>Điểm càng cao thì được chú ý càng nhiều. Khi đọc chữ "Oliver" này, head dành gần hết chú ý cho <B>hai chữ "Window"</B> ở phía trước.</>, <LookFig lines={OLIVER_TWICE} looks={[[1, '0.80'], [0, '0.16']]} note="Số là phần chú ý dành cho chữ đó, cộng cả prompt thì bằng 1" />),
-  'why-look-wrong': slide(<>Ở prompt mà GPT-2 đoán nhầm thành "Bridge", head này <B>vẫn nhìn đúng chữ "Window"</B>. Nếu chỉ xem output thì ta không biết được điều đó.</>, <LookFig lines={OLIVER_FIRST} looks={[[0, '0.90']]} out="Bridge" />),
+  'why-look-wrong': slide(<>Ở prompt mà GPT-2 đoán nhầm thành "Bridge", head ở lớp 7 <B>vẫn nhìn đúng chữ "Window"</B>. Nếu chỉ xem output thì ta không biết được điều đó.</>, <LookFig lines={OLIVER_FIRST} looks={[[0, '0.90']]} out="Bridge" />),
   'why-off': slide(<>Ngoài head vừa xem, GPT-2 còn bốn head cũng nhìn chữ đứng sau "Oliver" ở phía trước. Khi ta tắt cả năm, xác suất của "Window" <B>giảm từ 48.5% xuống 2.5%</B>.</>, <OffFig />),
   'why-name': slide(<>Đọc các con số bên trong để tìm ra từng bước mô hình làm, rồi kiểm lại xem có đúng không. Việc đó gọi là <B>Mechanistic Interpretability</B>.</>, <NameFig />),
   'why-known': slide(<>Mỗi điều ta vừa thấy còn để lại <B>một câu hỏi</B>. Các bài sau trả lời gần hết những câu này.</>, (
