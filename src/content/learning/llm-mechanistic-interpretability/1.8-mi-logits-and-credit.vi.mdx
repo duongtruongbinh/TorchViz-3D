@@ -4,19 +4,17 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Từ vector ra câu trả lời',
   headings: [
-    'Hai câu hỏi về câu trả lời',
-    'Mỗi token trong từ điển có một hướng',
-    'Logit là tích vô hướng',
-    'Từ logit ra xác suất',
-    'Vector cuối là tổng của 25 phần',
+    'Khối nào góp nhiều nhất',
+    'Từ vector cuối tới xác suất',
+    '25 phần cần đo',
+    'Trường hợp dễ nhất',
+    'Trường hợp khó nhất',
     'Chia logit cho từng phần',
     'Layer Norm',
     'Layer Norm không cản việc chia',
     'So với trung bình',
-    'Bốn nhóm đóng góp',
     'Đóng góp của từng khối',
-    'Riêng phần của head 7.10',
-    'Các bước tính ra 1.02',
+    'Bốn khối góp 12.0 trong 15.5',
     'Cộng cả 144 head',
     'Đóng góp gián tiếp',
     'Đã biết và chưa biết',
@@ -30,29 +28,27 @@ export const lessonMetadata = {
   ],
   conceptIds: [
     'mi-lo-question',
-    'mi-lo-table',
-    'mi-lo-dot',
-    'mi-lo-soft',
-    'mi-rc-sum',
+    'mi-lo-end',
+    'mi-lo-plan',
+    'mi-lo-one',
+    'mi-lo-even',
     'mi-lo-split',
     'mi-lo-norm',
     'mi-lo-divide',
     'mi-lo-relative',
-    'mi-rc-score',
     'mi-rc-credit',
-    'mi-lo-head-ask',
-    'mi-lo-head-score',
+    'mi-lo-four',
     'mi-lo-head-total',
     'mi-lo-indirect',
     'mi-lo-known',
     'mi-lo-sources',
   ],
-  pageCount: 17,
+  pageCount: 15,
 };
 
 <MdxPage page={0}>
 
-## Hai câu hỏi về câu trả lời
+## Khối nào góp nhiều nhất
 
 <MechInterpVisual slide="lo-question" />
 
@@ -60,33 +56,33 @@ export const lessonMetadata = {
 
 <MdxPage page={1}>
 
-## Mỗi token trong từ điển có một hướng
+## Từ vector cuối tới xác suất
 
-<MechInterpVisual slide="lo-table" />
+<MechInterpVisual slide="lo-end" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Logit là tích vô hướng
+## 25 phần cần đo
 
-<MechInterpVisual slide="lo-dot" />
+<MechInterpVisual slide="lo-plan" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Từ logit ra xác suất
+## Trường hợp dễ nhất
 
-<MechInterpVisual slide="lo-soft" />
+<MechInterpVisual slide="lo-one" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Vector cuối là tổng của 25 phần
+## Trường hợp khó nhất
 
-<MechInterpVisual slide="rc-sum" />
+<MechInterpVisual slide="lo-even" />
 
 </MdxPage>
 
@@ -124,37 +120,21 @@ export const lessonMetadata = {
 
 <MdxPage page={9}>
 
-## Bốn nhóm đóng góp
-
-<MechInterpVisual slide="rc-score" />
-
-</MdxPage>
-
-<MdxPage page={10}>
-
 ## Đóng góp của từng khối
 
 <MechInterpVisual slide="rc-credit" />
 
 </MdxPage>
 
+<MdxPage page={10}>
+
+## Bốn khối góp 12.0 trong 15.5
+
+<MechInterpVisual slide="lo-four" />
+
+</MdxPage>
+
 <MdxPage page={11}>
-
-## Riêng phần của head 7.10
-
-<MechInterpVisual slide="lo-head-ask" />
-
-</MdxPage>
-
-<MdxPage page={12}>
-
-## Các bước tính ra 1.02
-
-<MechInterpVisual slide="lo-head-score" />
-
-</MdxPage>
-
-<MdxPage page={13}>
 
 ## Cộng cả 144 head
 
@@ -162,7 +142,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={14}>
+<MdxPage page={12}>
 
 ## Đóng góp gián tiếp
 
@@ -170,7 +150,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={15}>
+<MdxPage page={13}>
 
 ## Đã biết và chưa biết
 
@@ -178,7 +158,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={16}>
+<MdxPage page={14}>
 
 ## Nguồn
 

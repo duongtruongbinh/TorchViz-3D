@@ -1,7 +1,7 @@
 // Chapter 2, first half: in-context learning (2.1) and what each head looks at (2.2).
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (labs 2.3 and 2.5) or is cited.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, heat, MUTED, slide, Sources, T, Table, Tokens, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { TOY, toyLook } from './HeadVisuals';
+import { TOY, toyLook } from './ToyHead';
 import { GptMap } from './GptMap';
 import { Hot, ILLUSTRATIVE, Known, Look, Note, num, SENTENCE, SentenceRow, TableNote, tokenX } from './shared';
 import { ActivationFig } from './WhyVisuals';
@@ -192,9 +192,9 @@ const IN_CONTEXT_SLIDES = {
 
 const ink = (v: number) => (v > 0.6 ? '#FFFFFF' : DARK_INK);
 
-/** The hand-computed head of lesson 1.4, now with every row of its attention table. */
+/** The head of `ToyHead`, every row of its attention table. */
 const ToyMapFig = () => (
-  <Fig h={286} label="Bảng mức chú ý 4 hàng 4 cột của head tính tay. Hàng cuối là 0.05, 0.85, 0.05, 0.05. Các ô phía sau token đang đọc để trống">
+  <Fig h={286} label="Bảng mức chú ý 4 hàng 4 cột của một head tí hon. Hàng cuối là 0.05, 0.85, 0.05, 0.05. Các ô phía sau token đang đọc để trống">
     <T x={500} y={16} size={15} color={MUTED}>token được nhìn</T>
     <T x={196} y={150} size={15} anchor="end" color={MUTED}>token đang đọc</T>
     <Grid x={310} y={50} rows={4} cols={4} cw={88} ch={42} gap={6} rowLabels={[...TOY]} colLabels={[...TOY]} size={17} cell={(i, j) => {
@@ -202,8 +202,8 @@ const ToyMapFig = () => (
       return v === undefined ? { fill: '#FFFFFF', ring: '#E2E8F0' } : { t: v.toFixed(2), fill: heat(v), color: ink(v) };
     }} />
     <rect x={304} y={188} width={382} height={54} rx={12} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} />
-    <T x={704} y={221} size={15.5} anchor="start" color={DEEP_BLUE}>hàng đã tính ở bài 1.4</T>
-    <Note y={274}>{ILLUSTRATIVE}. Mỗi hàng cộng lại bằng 1</Note>
+    <T x={704} y={221} size={15.5} anchor="start" color={DEEP_BLUE}>hàng của "Oliver" cuối</T>
+    <Note y={274}>{ILLUSTRATIVE}. Ô trống là token đứng sau, GPT-2 phải đoán token kế tiếp nên không được nhìn trước</Note>
   </Fig>
 );
 
@@ -361,7 +361,7 @@ const HEAD_SLIDES = {
   'hd-map': slide(<>Bảng của head 4.11 trên câu Oliver có 16 hàng. Trừ hàng đầu tiên, hàng nào ô đậm cũng nằm <B>ngay bên trái</B> token đang đọc.</>, <MapFig />),
   'hd-previous': slide(<>Vẽ lại bằng mũi tên cho dễ nhìn. Head 4.11 luôn nhìn <B>token đứng ngay trước</B>, dù đó là token gì.</>, <PreviousFig />),
   'hd-duplicate': slide(<>Head 3.0 tìm những chỗ mà <B>token đang đọc đã xuất hiện</B> trước đó. Khi đọc "Oliver" cuối, nó nhìn nhiều nhất vào "Oliver" đầu tiên.</>, <DuplicateFig />),
-  'hd-after': slide(<>Head 7.10 không nhìn "Oliver" cũ mà nhìn <B>token đứng ngay sau nó</B>. Đó chính là cái họ cần đoán. Vì sao nó tìm được đúng chỗ này thì chương 3 trả lời.</>, <AfterFig />),
+  'hd-after': slide(<>Còn head 7.10, như đã thử ở bài 1.4, nhìn <B>token đứng ngay sau</B> "Oliver" cũ. Đó chính là cái họ cần đoán. Vì sao nó tìm được đúng chỗ này thì chương 3 trả lời.</>, <AfterFig />),
   'hd-sink': slide(<>Nhưng phần lớn head lại nhìn một chỗ khó hiểu. Đó là <B>token đầu câu</B>, dù chữ "My" không giúp gì cho việc đoán họ.</>, <SinkFig />),
   'hd-not-my': slide(<>Đổi chữ đầu câu thành chữ khác thì các head vẫn nhìn vào đó. Chúng chọn <B>vị trí đầu</B>, không chọn chữ "My".</>, (
     <Fig h={214} label="Số head dành hơn nửa chú ý cho token đầu câu. My 102, His 104, The 103, Red 100">

@@ -1,7 +1,7 @@
 // Chapter 2, last part: reading a head from its weights. QK (2.6) is where it looks, OV (2.7) is what it brings back.
-// Every number without the note "chỉ để minh họa" was measured on GPT-2 small (lab 2.8) or is cited. The toy head is the one of lesson 1.4.
+// Every number without the note "chỉ để minh họa" was measured on GPT-2 small (lab 2.8) or is cited. The toy head is in `ToyHead`.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, heat, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { NAMES, TOY_SCORES, TOY_WRITES } from './HeadVisuals';
+import { NAMES, TOY_SCORES, TOY_WRITES } from './ToyHead';
 import { Hot, ILLUSTRATIVE, Known, Look, Mat, NamedVec, Note, num, SentenceRow, TableNote } from './shared';
 
 const Sub = ({ k }: { k: 'Q' | 'K' | 'V' | 'O' }) => <>W<sub>{k}</sub></>;
@@ -78,13 +78,13 @@ const SamePairFig = () => {
           </g>
         );
       })}
-      <Note y={250}>{ILLUSTRATIVE}, lấy từ bài 1.4</Note>
+      <Note y={250}>{ILLUSTRATIVE}. Query của "Oliver" và key của "Window" ở đây chỉ có hai số</Note>
     </Fig>
   );
 };
 
 const ToyTableFig = () => (
-  <Fig h={252} label="Bảng điểm 3 nhân 3 của head tính tay. Chỉ ô hàng Oliver, cột Window là 4, mọi ô khác là 0">
+  <Fig h={252} label="Bảng điểm 3 nhân 3 của head tí hon. Chỉ ô hàng Oliver, cột Window là 4, mọi ô khác là 0">
     <T x={440} y={16} weight={600} color={MUTED}>token được nhìn</T>
     <Grid x={300} y={48} rows={3} cols={3} cw={90} ch={46} rowLabels={[...NAMES]} colLabels={[...NAMES]} size={18} cell={(i, j) => ({ t: num(TOY_SCORES[i][j]), fill: heat(TOY_SCORES[i][j] / 8), color: TOY_SCORES[i][j] ? DEEP_BLUE : MUTED, ring: TOY_SCORES[i][j] ? DEEP_BLUE : undefined })} />
     <T x={200} y={124} anchor="end" weight={600} color={MUTED}>token đang đọc</T>
@@ -186,7 +186,7 @@ const QK_SLIDES = {
   'qk-question': slide(<>Ở "Oliver" cuối, head 7.10 nhìn gần hết vào hai token "Window". Bài này tìm xem trọng số nào khiến head <B>chọn nhìn token này</B> mà không nhìn token khác.</>, <LookFig />),
   'ov-two-jobs': slide(<>Một head làm hai việc, chọn token để nhìn rồi mang thông tin từ token đó về. Mỗi việc do <B>một cặp ma trận</B> quyết định, và bài này xem cặp thứ nhất.</>, <TwoJobsFig />),
   'qk-same-pair': slide(<>Tạm coi vector của mỗi token giống nhau ở mọi câu. Hai ma trận cũng không đổi, nên "Oliver" gặp "Window" ở câu nào cũng ra <B>cùng một điểm chú ý</B>.</>, <SamePairFig />),
-  'ov-toy-table': slide(<>Nghĩa là ta tính sẵn được điểm cho mọi cặp token, <B>chưa cần câu nào</B>. Bảng này gọi là bảng QK. Đây là bảng của head tính tay.</>, <ToyTableFig />),
+  'ov-toy-table': slide(<>Nghĩa là ta tính sẵn được điểm cho mọi cặp token, <B>chưa cần câu nào</B>. Bảng này gọi là bảng QK. Đây là bảng của một head tí hon chỉ biết ba token.</>, <ToyTableFig />),
   'qk-assume': slide(<>Cách tính sẵn này <B>giả định</B> vector của "Oliver" giống nhau ở mọi câu. Ở lớp 0 thì gần đúng. Ở lớp sâu, vector đã nhận thêm nhiều thứ từ câu.</>, <AssumeFig />),
   'ov-qk-cells': slide(<>Đây là một góc bảng QK thật của head 0.5, ở lớp 0. Số lớn nằm trên <B>đường chéo</B>, tức là đọc token nào thì tìm đúng token đó.</>, <RealQkFig />),
   'qk-check': slide(<>Từ bảng, ta đoán head 0.5 tìm từ trùng. Cho GPT-2 đọc câu Oliver thì nó <B>làm đúng như vậy</B>.</>, <CheckFig />),
@@ -212,7 +212,7 @@ const QK_SLIDES = {
 
 // ── 2.7 OV circuit ──
 
-/** From the word looked at to what the head writes, numbers of lesson 1.4. */
+/** From the word looked at to what the head writes, numbers of the toy head. */
 const PathFig = () => (
   <Fig h={210} label="Vector của Window (0, 1, 0) nhân W_V ra value (0, 2), nhân W_O ra phần ghi (0, 2, 0)">
     <NamedVec x={16} y={70} v={['0', '1', '0']} names={NAMES} pitch={72} />
@@ -256,7 +256,7 @@ const TwoOutFig = () => {
 };
 
 const ToyOvFig = () => (
-  <Fig h={252} label="Bảng OV 3 nhân 3 của head tính tay. Nhìn Oliver thì đẩy Oliver 1, nhìn Window thì đẩy Window 2, nhìn went thì không đẩy gì">
+  <Fig h={252} label="Bảng OV 3 nhân 3 của head tí hon. Nhìn Oliver thì đẩy Oliver 1, nhìn Window thì đẩy Window 2, nhìn went thì không đẩy gì">
     <T x={440} y={16} weight={600} color={MUTED}>token được đẩy</T>
     <Grid x={300} y={48} rows={3} cols={3} cw={90} ch={46} rowLabels={[...NAMES]} colLabels={[...NAMES]} size={18} cell={(i, j) => ({ t: num(TOY_WRITES[i][j]), fill: signed(TOY_WRITES[i][j], 3), color: TOY_WRITES[i][j] ? TONES.green.text : MUTED })} />
     <T x={200} y={124} anchor="end" weight={600} color={MUTED}>token được nhìn</T>

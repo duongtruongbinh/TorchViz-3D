@@ -6,25 +6,23 @@ export const lessonMetadata = {
   headings: [
     'Chữ went đến từ đâu',
     'MLP đứng ở đâu',
+    'Cách trả lời',
+    'Trường hợp MLP góp gần hết',
+    'Trường hợp MLP gần như không góp',
     'Vector của Window trước khối MLP',
-    'Bảng sẽ điền trong bài này',
+    'Bảng của bốn neuron',
     'Neuron đọc vector',
-    'Hằng số đặt điều kiện',
+    'Neuron cần thấy đủ hai thứ',
     'Bật hay tắt',
     'Bật bao nhiêu thì ghi bấy nhiêu',
-    'Cộng bốn hàng lại',
     'Ghi vào token đang đọc',
-    'Bảng đã điền xong',
-    'Cùng bảng, đọc token khác',
-    'Bỏ việc 1 thì neuron nào cũng bật',
-    'Bỏ việc 2 thì thấy mà không ghi',
-    'GPT-2 dùng GELU',
+    'Cùng bảng, token khác',
+    'Nếu bỏ việc ghi',
     'Bảng thật có 3 072 hàng',
     'Cùng bảng đó với số thật',
+    'Từ một khối tới cả 12 khối',
     'MLP góp bao nhiêu cho went',
     'So với attention head',
-    'Bao nhiêu neuron bật',
-    'Trọng số nằm ở đâu nhiều nhất',
     'Đã biết và chưa biết',
     'Nguồn',
   ],
@@ -37,29 +35,27 @@ export const lessonMetadata = {
   conceptIds: [
     'mi-ml-question',
     'mi-ml-where',
+    'mi-ml-plan',
+    'mi-ml-most',
+    'mi-ml-none',
     'mi-ml-toy',
     'mi-ml-board',
     'mi-ml-read',
     'mi-ml-both',
     'mi-ml-act',
     'mi-ml-write',
-    'mi-ml-sum',
     'mi-ml-add',
-    'mi-ml-recap',
     'mi-ml-other',
-    'mi-ml-no-read',
     'mi-ml-no-write',
-    'mi-ml-gelu',
     'mi-ml-shape',
     'mi-ml-real-board',
+    'mi-ml-route',
     'mi-ml-went',
     'mi-ml-compare',
-    'mi-ml-active',
-    'mi-ml-share',
     'mi-ml-known',
     'mi-ml-sources',
   ],
-  pageCount: 23,
+  pageCount: 21,
 };
 
 <MdxPage page={0}>
@@ -80,21 +76,45 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
+## Cách trả lời
+
+<MechInterpVisual slide="ml-plan" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Trường hợp MLP góp gần hết
+
+<MechInterpVisual slide="ml-most" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Trường hợp MLP gần như không góp
+
+<MechInterpVisual slide="ml-none" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
 ## Vector của Window trước khối MLP
 
 <MechInterpVisual slide="ml-toy" />
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={6}>
 
-## Bảng sẽ điền trong bài này
+## Bảng của bốn neuron
 
 <MechInterpVisual slide="ml-board" />
 
 </MdxPage>
 
-<MdxPage page={4}>
+<MdxPage page={7}>
 
 ## Neuron đọc vector
 
@@ -102,15 +122,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={8}>
 
-## Hằng số đặt điều kiện
+## Neuron cần thấy đủ hai thứ
 
 <MechInterpVisual slide="ml-both" />
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={9}>
 
 ## Bật hay tắt
 
@@ -118,7 +138,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={10}>
 
 ## Bật bao nhiêu thì ghi bấy nhiêu
 
@@ -126,15 +146,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
-
-## Cộng bốn hàng lại
-
-<MechInterpVisual slide="ml-sum" />
-
-</MdxPage>
-
-<MdxPage page={9}>
+<MdxPage page={11}>
 
 ## Ghi vào token đang đọc
 
@@ -142,33 +154,17 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={12}>
 
-## Bảng đã điền xong
-
-<MechInterpVisual slide="ml-recap" />
-
-</MdxPage>
-
-<MdxPage page={11}>
-
-## Cùng bảng, đọc token khác
+## Cùng bảng, token khác
 
 <MechInterpVisual slide="ml-other" />
 
 </MdxPage>
 
-<MdxPage page={12}>
-
-## Bỏ việc 1 thì neuron nào cũng bật
-
-<MechInterpVisual slide="ml-no-read" />
-
-</MdxPage>
-
 <MdxPage page={13}>
 
-## Bỏ việc 2 thì thấy mà không ghi
+## Nếu bỏ việc ghi
 
 <MechInterpVisual slide="ml-no-write" />
 
@@ -176,25 +172,25 @@ export const lessonMetadata = {
 
 <MdxPage page={14}>
 
-## GPT-2 dùng GELU
-
-<MechInterpVisual slide="ml-gelu" />
-
-</MdxPage>
-
-<MdxPage page={15}>
-
 ## Bảng thật có 3 072 hàng
 
 <MechInterpVisual slide="ml-shape" />
 
 </MdxPage>
 
-<MdxPage page={16}>
+<MdxPage page={15}>
 
 ## Cùng bảng đó với số thật
 
 <MechInterpVisual slide="ml-real-board" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Từ một khối tới cả 12 khối
+
+<MechInterpVisual slide="ml-route" />
 
 </MdxPage>
 
@@ -216,29 +212,13 @@ export const lessonMetadata = {
 
 <MdxPage page={19}>
 
-## Bao nhiêu neuron bật
-
-<MechInterpVisual slide="ml-active" />
-
-</MdxPage>
-
-<MdxPage page={20}>
-
-## Trọng số nằm ở đâu nhiều nhất
-
-<MechInterpVisual slide="ml-share" />
-
-</MdxPage>
-
-<MdxPage page={21}>
-
 ## Đã biết và chưa biết
 
 <MechInterpVisual slide="ml-known" />
 
 </MdxPage>
 
-<MdxPage page={22}>
+<MdxPage page={20}>
 
 ## Nguồn
 

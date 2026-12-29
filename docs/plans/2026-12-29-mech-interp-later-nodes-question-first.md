@@ -163,7 +163,7 @@ Bỏ bốn trang dạy lại unembedding và phép tính 1.02.
 
 | Chương | Câu hỏi nối từ chương trước |
 |---|---|
-| 2 | Head 7.10 chọn chữ theo quy tắc nào trong ba quy tắc, và 143 head kia tìm gì |
+| 2 | 143 head kia tìm gì (quy tắc của head 7.10 đã trả lời ở 1.4, chương 2 chỉ nhắc lại) |
 | 3 | Head 7.10 có thật sự đọc phần head 4.11 ghi không |
 | 4 | Bỏ hoặc thay một khối thì output đổi bao nhiêu |
 | 5 Probing và Steering, 6 Superposition và SAE | Hướng của một feature tìm bằng cách nào, và vì sao một neuron bật vì nhiều thứ |
@@ -206,3 +206,12 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
 
 - 2026-12-29: Đọc lại 1.4 đến 1.10, đo thử số cho 1.6, 1.7, 1.8. Viết plan, chờ duyệt.
 - 2026-12-29: Người dùng duyệt plan ("ok"). Bắt đầu phase 0 và phase 1.
+- 2026-12-29: Phase 0 xong, commit `e5651abf`. Phase 1 viết xong 1.4 đến 1.10 theo bảng trang ở trên.
+- 2026-12-29: Người dùng thấy 1.4 vẫn rất khó hiểu và yêu cầu dùng subagent thiết kế lại. Nguyên nhân tìm ra: hết 1.3 người học hỏi head 7.10 theo quy tắc nào, còn 1.4 lại trả lời quy tắc nằm ở ma trận nào, bằng một head tí hon mà quy tắc do bài gài sẵn. Phần 1.4 trong plan này được thay như sau.
+  - Câu hỏi: trong ba quy tắc (chữ ngay sau "Oliver", một cái họ, tên một đồ vật), head 7.10 theo quy tắc nào. Toàn bộ dùng số đo thật, bỏ head tí hon.
+  - Hình neo: prompt xếp ba dòng thẳng cột, dưới mỗi cột là mức chú ý.
+  - 14 trang: ba quy tắc cùng ra "Window"; prompt "Oliver showed Emma Smith a table" tách được ba quy tắc; hình `??`; trường hợp tốt nhất; trường hợp xấu nhất; kết quả ("showed" 0.79, "Smith" 0.01, "table" 0.00); trở lại "Window"; đổi chữ cuối thành "Emma"; hai trường hợp; kết quả ("Smith" 0.96); bảng gom ba lần đo; đã biết và chưa biết; nguồn.
+  - Số đo bằng hai script viết riêng, khớp nhau. 100 prompt ngẫu nhiên: chữ ngay sau tên được nhìn nhiều hơn họ và đồ vật ở 98 prompt.
+  - Người dùng xem bản đầu: trang 1 đến 6 dễ hiểu, từ trang 7 thì không. Phần sau viết lại theo nhịp của trang 1 đến 6, bỏ cụm "chữ sau chữ đang đọc", trang 100 prompt và bảng query, key.
+  - Head tí hon chuyển sang `ToyHead.tsx` vì 1.5 và chương 2 còn dùng. 1.5 tự giới thiệu vector ba số. Lời giải thích vì sao không nhìn được token đứng sau chuyển sang 2.2.
+- 2026-12-29: Một người đọc mới đọc 1.2 đến 1.10. Đã sửa các chỗ nói quá số đo ở 1.5, 1.7, 1.8, 1.9 và chú thích hai con số không khớp giữa 1.3 và 1.6. Chưa sửa: phần tính query, key, softmax lặp giữa 1.2 và 1.3 (ngoài phạm vi), "Activation" ở 1.7 trang 3.

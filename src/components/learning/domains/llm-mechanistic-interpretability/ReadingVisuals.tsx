@@ -1,9 +1,10 @@
-// Chapter 1, the way in and the way out: how a sentence becomes vectors (1.2) and how the last vector becomes an answer (1.7).
+// Chapter 1, the way in and the way out: how a sentence becomes vectors (1.2) and which blocks made that answer (1.8).
 // Numbers without the note "chỉ để minh họa" were measured on GPT-2 small with the running sentence.
-import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 import { GptMap } from './GptMap';
 import { HEAD_710, HEAD_WORDS } from './HeadBox';
-import { ILLUSTRATIVE, Known, Note, num, SentenceRow, TableNote, tokenX } from './shared';
+import { ShareFig } from './HeadBoxVisuals';
+import { ILLUSTRATIVE, Known, Note, num, SentenceRow, tokenX } from './shared';
 import { headY, LayerZoomFig, layerX, MAP_H, OutputSum, STREAM_Y, StreamMap } from './StreamMap';
 
 // ── 1.2 GPT-2 đọc một câu như thế nào ──
@@ -324,17 +325,6 @@ const READING_SLIDES = {
 
 // ── 1.8 Từ vector ra câu trả lời ──
 
-const UnembedFig = () => (
-  <Fig h={272} label="Unembedding là bảng 50 257 hàng, 768 cột. Mỗi token trong từ điển có một hàng">
-    <Lookup x={176} title="Bảng unembedding" rows={['is', '…', 'Window', '…', 'banana']} hot={2} />
-    <Arrow pts={[[484, 120], [548, 120]]} color={DEEP_BLUE} width={3} />
-    <Vec x={556} y={99} v={['0.02', '0.09', '0.27', '…']} tone="blue" pitch={66} />
-    <T x={692} y={86} size={15.5}>hướng của "Window"</T>
-    <T x={692} y={164} size={14} weight={500} color={MUTED}>768 số</T>
-    <Note y={264}>GPT-2 dùng lại chính bảng embedding ở bài 1.2</Note>
-  </Fig>
-);
-
 /** One dot product written out: vector, row of a token, products, sum. */
 const DotRow = ({ y, name, row, sum, total, hot }: { y: number; name: string; row: readonly number[]; sum: string; total: string; hot?: boolean }) => (
   <g>
@@ -359,6 +349,7 @@ export const LogitDotFig = () => (
   </Fig>
 );
 
+/** The 25 parts as vectors, for the lab. */
 const SumFig = () => (
   <Fig h={196} label="Vector cuối bằng 1 phần từ embedding, 12 phần từ attention và 12 phần từ MLP">
     <Box x={14} y={66} w={150} h={56} t="Vector cuối" tone="blue" size={17} />
@@ -373,6 +364,26 @@ const SumFig = () => (
     ))}
     <T x={623} y={101} size={24}>+</T>
     <Note y={182}>1 + 12 + 12 = 25 phần, mỗi phần 768 số</Note>
+  </Fig>
+);
+
+/** From the last vector to the answer, in the order GPT-2 does it. Values of "Window" at the last "Oliver". */
+const EndFig = () => (
+  <Fig h={236} label="Vector cuối qua Layer Norm, nhân với bảng unembedding ra logit trừ 29.67 cho Window, qua softmax thành 48.5%">
+    {([[8, 128, 'Vector cuối', '768 số', 'gray'], [186, 132, 'Layer Norm', 'đưa về cùng cỡ', 'plain'], [368, 158, 'Unembedding', 'mỗi token một hàng', 'violet'], [576, 128, 'logit', '50 257 số', 'blue'], [754, 138, 'softmax', '50 257 xác suất', 'plain']] as const).map(([x, w, t, sub, tone], i) => (
+      <g key={t}>
+        <Box x={x} y={34} w={w} h={64} t={t} sub={sub} tone={tone} size={16} strong={i === 3} />
+        {i > 0 && <Arrow pts={[[x - 44, 66], [x - 5, 66]]} width={2.6} />}
+      </g>
+    ))}
+    <T x={8} y={126} size={14} anchor="start" color={MUTED}>của "Oliver" cuối</T>
+    <T x={447} y={126} size={14} color={MUTED}>nhân từng cặp rồi cộng</T>
+    <Down x={640} y1={102} y2={142} color={DEEP_BLUE} />
+    <Down x={823} y1={102} y2={142} />
+    <Box x={576} y={146} w={128} h={44} t="−29.67" tone="blue" size={19} />
+    <Box x={754} y={146} w={138} h={44} t="48.5%" tone="gray" size={19} />
+    <T x={560} y={174} size={16} weight={800} anchor="end">của "Window"</T>
+    <Note y={228}>Đo trên GPT-2 small</Note>
   </Fig>
 );
 
@@ -455,108 +466,90 @@ const RelativeFig = () => {
   );
 };
 
-/** Parts of the score of "Window" at the last token, measured in the lab of this chapter. */
-const ScoreFig = () => (
-  <Fig h={150} label="Logit của Window so với trung bình bằng embedding trừ 0.1, cộng 12 attention 13.9, cộng 12 MLP 1.8, cộng hằng số 0.4, ra 16.0">
-    {([['Embedding', '−0.1', 'pink', 14], ['12 Attention', '13.9', 'green', 196], ['12 MLP', '1.8', 'orange', 378], ['Hằng số', '0.4', 'gray', 560], ['"Window" hơn trung bình', '16.0', 'blue', 740]] as const).map(([t, v, tone, x], i) => (
-      <g key={t}>
-        {i > 0 && <T x={x - 18} y={48} size={24}>{i === 4 ? '=' : '+'}</T>}
-        <Box x={x} y={12} w={146} h={56} t={v} tone={tone} size={22} />
-        <T x={x + 73} y={92} size={i === 4 ? 14 : 15.5} weight={600}>{t}</T>
-      </g>
-    ))}
-    <Note y={132}>Hằng số là phần Layer Norm cộng thêm</Note>
-  </Fig>
-);
-
 /** Push of each block towards "Window" at the last token, against the average token. Output of the lab of this chapter. */
 export const PUSH_ATTENTION = [0.2, 0.06, 0.05, 0.1, 0.04, 0.32, 0.85, 2.06, 0.22, 2.3, 4.8, 2.85];
 const PUSH_MLP = [-0.23, -0.13, 0, 0.13, -0.03, -0.14, -0.1, 0.34, 0.25, 0.68, 1.1, -0.1];
 
-const CreditFig = () => {
+const PUSH_EMBEDDING = -0.1;
+/** Two ways the 25 shares could turn out, made up, then the measured ones. */
+const PUSHES = {
+  one: { emb: 0, attention: PUSH_ATTENTION.map((_, l) => (l === 10 ? 5.6 : 0.1)), mlp: PUSH_MLP.map(() => 0.1) },
+  even: { emb: 0.62, attention: PUSH_ATTENTION.map(() => 0.62), mlp: PUSH_MLP.map(() => 0.62) },
+  measured: { emb: PUSH_EMBEDDING, attention: PUSH_ATTENTION, mlp: PUSH_MLP },
+} as const;
+
+/** The 25 parts of the last vector, one column each. Without `show` their shares are still to be found. */
+export const CreditFig = ({ show, says }: { show?: keyof typeof PUSHES; says?: string }) => {
   const zero = 246;
-  const bar = (x: number, v: number, tone: 'green' | 'orange') => {
-    const h = Math.max(1.5, Math.abs(v) * 38);
-    return <rect x={x} y={v >= 0 ? zero - h : zero} width={24} height={h} rx={3} fill={TONES[tone].stroke} />;
+  const d = PUSHES[show ?? 'measured'];
+  const col = (x: number, v: number, tone: 'pink' | 'green' | 'orange') => {
+    if (!show) {
+      return (
+        <g key={x}>
+          <rect x={x} y={zero - 120} width={26} height={120} rx={6} fill="#FFFFFF" stroke={TONES[tone].stroke} strokeWidth={1.6} strokeDasharray="4 3" />
+          <T x={x + 13} y={zero - 55} size={13.5} weight={800} color={TONES[tone].text}>??</T>
+        </g>
+      );
+    }
+    const h = Math.max(1.5, Math.abs(v) * 36);
+    const named = show === 'measured' ? v >= 0.8 : show === 'one' && v > 1;
+    return (
+      <g key={x}>
+        <rect x={x} y={v >= 0 ? zero - h : zero} width={26} height={h} rx={3} fill={TONES[tone].stroke} />
+        {named && <T x={x + 13 + (tone === 'orange' ? 3 : 0)} y={zero - h - 8} size={14.5} weight={800} color={TONES[tone].text}>{show === 'one' ? 'gần hết' : v.toFixed(2)}</T>}
+      </g>
+    );
   };
   return (
-    <Fig h={316} label="Mỗi khối cộng bao nhiêu vào logit của Window. Attention lớp 10 cao nhất với 4.80, các lớp 0 đến 5 gần như bằng 0">
-      <T x={40} y={16} anchor="start" size={14.5} weight={500} color={MUTED}>đẩy "Window" hơn trung bình bao nhiêu</T>
-      {([['Attention', 'green', 90], ['MLP', 'orange', 216]] as const).map(([t, tone, x]) => (
+    <Fig h={says ? 368 : 316} label={show === 'measured' ? 'Mỗi khối góp bao nhiêu vào logit của Window. Attention lớp 10 cao nhất với 4.80, các lớp 0 đến 5 gần như bằng 0' : show ? `Minh họa. ${says}` : '25 phần của vector cuối, một phần embedding, 12 khối Attention và 12 khối MLP. Phần góp của từng khối còn chưa biết'}>
+      <T x={40} y={16} anchor="start" size={14.5} weight={500} color={MUTED}>điểm góp cho "Window"</T>
+      {([['Embedding', 'pink', 40], ['Attention', 'green', 170], ['MLP', 'orange', 294]] as const).map(([t, tone, x]) => (
         <g key={t}>
           <rect x={x} y={34} width={18} height={18} rx={4} fill={TONES[tone].stroke} />
           <T x={x + 26} y={49} anchor="start" size={15.5}>{t}</T>
         </g>
       ))}
-      <path d={`M 40 ${zero} H 880`} stroke="#94A3B8" strokeWidth="1.8" />
+      <path d={`M 40 ${zero} H 884`} stroke="#94A3B8" strokeWidth="1.8" />
       <T x={34} y={zero + 5} anchor="end" size={14} weight={500} color={MUTED}>0</T>
-      {PUSH_ATTENTION.map((v, l) => {
-        const x = 52 + l * 69;
-        return (
-          <g key={l}>
-            {bar(x, v, 'green')}
-            {bar(x + 27, PUSH_MLP[l], 'orange')}
-            {v >= 0.8 && <T x={x + 12} y={zero - v * 38 - 8} size={14.5} weight={800} color={TONES.green.text}>{v.toFixed(2)}</T>}
-            {PUSH_MLP[l] > 1 && <T x={x + 41} y={zero - PUSH_MLP[l] * 38 - 8} size={14.5} weight={600} color={TONES.orange.text}>{PUSH_MLP[l].toFixed(2)}</T>}
-            <T x={x + 25} y={280} size={14.5} weight={600} color={MUTED}>{l}</T>
-          </g>
-        );
-      })}
-      <T x={466} y={308} size={15} weight={600} color={MUTED}>Lớp</T>
+      {col(52, d.emb, 'pink')}
+      {d.attention.map((v, l) => (
+        <g key={l}>
+          {col(102 + l * 65, v, 'green')}
+          {col(131 + l * 65, d.mlp[l], 'orange')}
+          <T x={129 + l * 65} y={280} size={14.5} weight={600} color={MUTED}>{l}</T>
+        </g>
+      ))}
+      <T x={490} y={306} size={15} weight={600} color={MUTED}>Lớp</T>
+      {says && <Box x={220} y={318} w={460} h={42} t={says} tone="blue" size={16} strong />}
     </Fig>
   );
 };
 
-/** The final vector as a sum, with the share of head 7.10 lit. */
-const HeadShare = () => (
-  <g>
-      <Box x={8} y={10} w={140} h={48} rx={12} t="embedding" size={15} op={0.4} />
-      <Box x={186} y={10} w={180} h={48} rx={12} t="head 7.10" tone="blue" size={17} />
-      <Box x={404} y={10} w={150} h={48} rx={12} t="143 head khác" size={15} op={0.4} />
-      <Box x={592} y={10} w={130} h={48} rx={12} t="các lớp MLP" size={15} op={0.4} />
-      {[167, 385, 573].map((x) => <T key={x} x={x} y={42} size={22} color={MUTED}>+</T>)}
-      <Arrow pts={[[728, 34], [774, 34]]} color="#94A3B8" width={2.6} />
-      <Box x={778} y={10} w={114} h={48} rx={12} t="vector cuối" tone="gray" size={15} />
-  </g>
-);
+/** The four strongest blocks against the 21 other parts. */
+const FourFig = () => {
+  const px = (v: number) => 266 + v * 36;
+  const starts = [[7, 2.06], [9, 2.3], [10, 4.8], [11, 2.85]] as const;
+  return (
+    <Fig h={176} label="Attention lớp 7, 9, 10 và 11 góp 2.06, 2.30, 4.80, 2.85, cộng lại 12.0. 21 phần còn lại góp 3.5">
+      <T x={250} y={43} size={16} anchor="end" weight={800}>4 khối Attention</T>
+      {starts.map(([l, v], i) => {
+        const from = starts.slice(0, i).reduce((sum, [, w]) => sum + w, 0);
+        return (
+          <g key={l}>
+            <rect x={px(from)} y={16} width={v * 36 - 3} height={42} rx={6} fill={TONES.green.stroke} opacity={0.85} />
+            <T x={px(from + v / 2)} y={42} size={14.5} weight={800} color="#FFFFFF">{`lớp ${l}`}</T>
+          </g>
+        );
+      })}
+      <T x={px(12) + 12} y={44} size={21} anchor="start" weight={800} color={TONES.green.text}>12.0</T>
+      <T x={250} y={105} size={16} anchor="end">21 phần còn lại</T>
+      <rect x={px(0)} y={78} width={3.5 * 36} height={42} rx={6} fill="#CBD5E1" />
+      <T x={px(3.5) + 12} y={105} size={17} anchor="start" weight={500}>3.5</T>
+      <Note y={164}>Cộng lại là 15.5. Phần còn thiếu để đủ 15.98 là hằng số của mô hình</Note>
+    </Fig>
+  );
+};
 
-const HeadAskFig = () => (
-  <Fig h={196} label="Vector cuối là tổng của nhiều phần, trong đó có phần của head 7.10. Phần này thêm 1.02 cho logit của Window">
-    <HeadShare />
-    <Arrow pts={[[276, 62], [276, 104]]} color={DEEP_BLUE} width={3} />
-    <Box x={136} y={108} w={280} h={56} t={'logit của "Window" thêm 1.02'} tone="blue" size={16} />
-  </Fig>
-);
-
-/** How the +1.02 of head 7.10 for "Window" is measured: its own vector through the final step of GPT-2. Measured values. */
-const ScoreStepsFig = () => (
-  <Fig h={404} label="Vector head 7.10 cộng vào qua Layer Norm, nhân với hàng Window trong bảng unembedding ra 0.92, trừ mức trung bình âm 0.10 được cộng 1.02">
-    {([
-      [10, '1. vector head 7.10 cộng vào', '768 số', ['0.25', '0.33', '−0.08', '…'], 'blue'],
-      [102, '2. qua Layer Norm', 'trừ trung bình, chia 16.79, nhân số đã học', ['0.020', '0.027', '−0.009', '…'], 'sky'],
-      [194, '3. hàng "Window" trong bảng unembedding', 'cũng 768 số', ['0.017', '0.095', '0.268', '…'], 'gray'],
-    ] as const).map(([y, t, sub, v, tone]) => (
-      <g key={t}>
-        <T x={400} y={y + 17} anchor="end" size={16} weight={800}>{t}</T>
-        <T x={400} y={y + 38} anchor="end" size={13.5} color={MUTED}>{sub}</T>
-        <Vec x={430} y={y} v={v} tone={tone} pitch={70} />
-      </g>
-    ))}
-    <Down x={574} y1={56} y2={98} />
-    <T x={574} y={176} size={22}>×</T>
-    <Arrow pts={[[724, 169], [760, 169]]} />
-    <Box x={764} y={144} w={96} h={50} rx={12} t="0.92" tone="blue" size={19} />
-    <T x={812} y={214} size={13.5} color={MUTED}>nhân từng cặp,</T>
-    <T x={812} y={232} size={13.5} color={MUTED}>cộng 768 cặp</T>
-    <path d="M 40 270 H 860" stroke="#E2E8F0" strokeWidth={1.6} />
-    <T x={400} y={318} anchor="end" size={16} weight={800}>4. so với trung bình</T>
-    <T x={400} y={339} anchor="end" size={13.5} color={MUTED}>trung bình của 50 257 token là −0.10</T>
-    <T x={430} y={326} anchor="start" size={22} weight={800} color={DEEP_BLUE}>0.92 − (−0.10) = +1.02</T>
-    <T x={450} y={392} size={13.5} color={MUTED}>Con số này đo phần head viết thẳng vào logit, chưa tính việc các lớp sau đọc phần đó</T>
-  </Fig>
-);
-
-/** What the vector written by head 7.10 adds to the final score of a few words, through the last layer norm, minus the mean over the vocabulary. */
 /** Every part of the final score of "Window" at the last "Oliver", each bar starting where the one above it ends. */
 const HeadTotalFig = () => {
   const px = (v: number) => 260 + v * 29;
@@ -576,7 +569,7 @@ const HeadTotalFig = () => {
           </g>
         );
       })}
-      <T x={244} y={202} anchor="end" size={17} weight={800}>logit của "Window"</T>
+      <T x={244} y={202} anchor="end" size={17} weight={800}>so với trung bình</T>
       <rect x={260} y={176} width={px(15.98) - 260} height={40} rx={6} fill="#475569" />
       <T x={px(15.98) + 12} y={203} anchor="start" size={20} weight={800}>15.98</T>
       <Note y={260}>So với logit trung bình của mọi token. Các phần còn lại là 12 khối MLP, embedding và hằng số</Note>
@@ -600,35 +593,25 @@ const IndirectFig = () => (
 );
 
 const LOGIT_SLIDES = {
-  'lo-question': slide(<>Sau lớp 11, token "Oliver" cuối có một vector 768 số. Vector đó thành <B>50 257 logit</B> bằng cách nào, và khối nào đã làm "Window" cao nhất?</>, <GptMap on={['unembedding']} />),
-  'lo-table': slide(<>Bảng unembedding đã gặp ở bài 1.3 có 50 257 hàng, mỗi token trong từ điển một hàng 768 số. Hàng của một token là <B>hướng</B> của token đó.</>, <UnembedFig />),
-  'lo-dot': slide(<>Logit của một token là <B>tích vô hướng</B> giữa vector cuối và hàng của token đó. Vector cuối đi càng xa theo hướng của hàng này thì logit càng cao.</>, <LogitDotFig />),
-  'lo-soft': slide(<>Đưa ba logit này qua softmax, ta được <B>xác suất</B> của từng token. Token có logit cao nhất cũng có xác suất cao nhất.</>, (
-    <div>
-      <Table size={16} hl={3} head={['Token', 'Logit', 'Lấy e mũ logit', 'Chia cho tổng 155.9']} rows={[
-        ['Window', '5', '148.4', '95.2%'],
-        ['is', '2', '7.4', '4.7%'],
-        ['banana', '−2', '0.1', '0.1%'],
-      ]} />
-      <TableNote>{`${ILLUSTRATIVE}, từ điển chỉ có ba token`}</TableNote>
-    </div>
-  )),
-  'rc-sum': slide(<>Giờ tới câu hỏi thứ hai. Mọi khối chỉ cộng thêm vào residual stream, nên vector cuối là <B>tổng của 25 phần</B>, và ta biết phần nào do khối nào ghi.</>, <SumFig />),
-  'lo-split': slide(<>Lấy tích vô hướng của từng phần với hàng của "Window" rồi cộng lại, kết quả bằng đúng logit tính từ cả vector. Vì vậy logit <B>chia được</B> cho từng phần.</>, <SplitFig />),
+  'lo-question': slide(<>Bài 1.3 cho biết head 7.10 góp 1.02 cho "Window", còn 143 head khác góp 12.82. Các head đó nằm rải ở 12 lớp, vậy <B>khối nào góp nhiều nhất</B>?</>, <ShareFig />),
+  'lo-end': slide(<>Nhắc lại chặng cuối. Vector cuối nhân với hàng của "Window" ra một điểm, điểm này có tên là <B>logit</B>. Logit càng cao thì xác suất càng cao.</>, <EndFig />),
+  'lo-plan': slide(<>Vector cuối là tổng của <B>25 phần</B>, gồm embedding, 12 khối Attention và 12 khối MLP. Ta sẽ tính mỗi phần góp bao nhiêu vào logit của "Window".</>, <CreditFig />),
+  'rc-sum': slide(<>Vector cuối là <B>tổng của 25 phần</B>, mỗi phần do một khối ghi vào residual stream.</>, <SumFig />),
+  'lo-one': slide(<>Trường hợp dễ nhất, <B>một khối góp gần hết</B>. Khi đó chỉ cần mở đúng khối này ra là hiểu được vì sao GPT-2 đoán "Window".</>, <CreditFig show="one" says="chỉ cần mở một khối" />),
+  'lo-even': slide(<>Trường hợp khó nhất, 25 phần <B>góp đều nhau</B>. Khi đó không khối nào nổi bật, và ta không biết nên bắt đầu xem từ đâu.</>, <CreditFig show="even" says="không biết bắt đầu từ khối nào" />),
+  'lo-split': slide(<>Thử với ba phần, mỗi phần ba số. Nhân từng phần với hàng của "Window" rồi cộng lại, kết quả bằng đúng logit của cả vector. Vậy logit <B>chia được</B>.</>, <SplitFig />),
   'lo-norm': slide(<>GPT-2 thật còn một bước trước khi tính logit. <B>Layer Norm</B> đưa 768 số về trung bình 0 và độ lệch chuẩn 1, để vector lớn hay nhỏ đều về cùng một cỡ.</>, <LayerNormFig />),
   'lo-divide': slide(<>Layer Norm có làm hỏng phép chia logit cho từng phần không? Không, vì cả 25 phần <B>cùng chia cho một số</B>.</>, <DivideFig />),
-  'lo-relative': slide(<>Logit của "Window" là −29.67, nhìn riêng thì không biết cao hay thấp. So với <B>trung bình của cả từ điển</B>, nó cao hơn 15.98. Từ đây ta chia con số 15.98.</>, <RelativeFig />),
-  'rc-score': slide(<>Chia 15.98 cho bốn nhóm, phần lớn đến từ <B>12 khối Attention</B>.</>, <ScoreFig />),
-  'rc-credit': slide(<>Chia tiếp cho từng khối. Cột đi lên là khối đó đẩy "Window" lên, cột đi xuống là kéo xuống. Attention ở <B>lớp 7, 9, 10 và 11</B> đẩy nhiều nhất.</>, <CreditFig />),
-  'lo-head-ask': slide(<>Cột Attention lớp 7 gộp cả 12 head. Bài 1.3 cho biết riêng head 7.10 góp 1.02 cho "Window", giờ ta xem <B>con số đó từ đâu ra</B>.</>, <HeadAskFig />),
-  'lo-head-score': slide(<>Ta lấy vector head 7.10 cộng vào rồi làm đúng các bước vừa học. Logit nó thêm cho "Window" là 0.92, <B>cao hơn trung bình 1.02</B>.</>, <ScoreStepsFig />),
-  'lo-head-total': slide(<>GPT-2 không chọn nghe head nào mà <B>cộng tất cả lại</B>. Ở prompt này, phần đẩy "Window" lên lớn hơn nhiều so với phần kéo xuống.</>, <HeadTotalFig />),
+  'lo-relative': slide(<>Logit của "Window" là −29.67, nhìn riêng thì không biết cao hay thấp. So với <B>trung bình của cả từ điển</B>, nó cao hơn 15.98. Đây là con số ta chia ra.</>, <RelativeFig />),
+  'rc-credit': slide(<>Tính đủ 25 phần thì không khối nào làm một mình, nhưng cũng không chia đều. <B>Attention ở lớp 10</B> góp nhiều nhất, 4.80, rồi tới lớp 11, 9 và 7.</>, <CreditFig show="measured" />),
+  'lo-four': slide(<>Riêng bốn khối này góp 12.0 trong 15.5 điểm. Vậy muốn hiểu vì sao GPT-2 đoán "Window", ta bắt đầu từ <B>các head ở bốn khối đó</B>.</>, <FourFig />),
+  'lo-head-total': slide(<>Mỗi khối Attention lại gồm 12 head. Tách cả 144 head ra thì có 90 head đẩy "Window" lên và 54 head <B>kéo xuống</B>, GPT-2 cộng tất cả lại.</>, <HeadTotalFig />),
   'lo-indirect': slide(<>Lớp 0 đến 5 gần như không đẩy "Window", nhưng chưa thể nói chúng vô ích. Chúng có thể ghi thông tin cho lớp sau dùng, tức là đóng góp <B>gián tiếp</B>.</>, <IndirectFig />),
-  'lo-known': slide(<>Ta đã biết khối nào đẩy "Window" lên, và riêng head 7.10 góp bao nhiêu. Còn <B>143 head khác</B> thì chưa xem kỹ.</>, (
+  'lo-known': slide(<>Ta đã biết khối nào góp nhiều cho "Window". Nhưng con số chưa cho biết <B>vì sao chúng góp như vậy</B>, và chúng có làm việc cùng nhau không.</>, (
     <Known rows={[
-      ['Logit là tích vô hướng của vector cuối với hướng của token', 'Vì sao các khối đó ghi "Window" mà không ghi từ khác (chương 2 và 3)'],
-      ['Logit chia được cho 25 phần', 'Head nào khác cũng đẩy "Window" (chương 2)'],
-      ['Attention lớp 7, 9, 10, 11 đẩy nhiều nhất', 'Các lớp đầu có giúp gián tiếp không (chương 3 và 4)'],
+      ['Bốn khối Attention lớp 7, 9, 10, 11 góp 12.0 trong 15.5', 'Chúng đọc được gì để biết phải ghi "Window" (bài 1.9)'],
+      ['Có head đẩy lên, có head kéo xuống', 'Mỗi head trong đó tìm thứ gì (chương 2)'],
+      ['Các con số này chỉ đếm đường trực tiếp', 'Các lớp đầu giúp gián tiếp ra sao (chương 3 và 4)'],
     ]} />
   )),
   'lo-sources': slide(<>Các số về GPT-2 được đo ở lab cuối chương. Cách chia logit cho từng phần lấy từ các nguồn sau.</>, <Sources items={[

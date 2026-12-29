@@ -3,6 +3,12 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-29 — Mechanistic Interpretability lessons 1.4 to 1.10 made question first.** Each lesson
+  opens with the question the previous one left, shows a figure with `??`, gives two ways it could
+  turn out where something is measured, then fills in the same figure. Lesson 1.4 is now "Head 7.10
+  theo quy tắc nào": it changes the prompt and measures where head 7.10 looks, instead of working a
+  toy head by hand. The toy head moved to `ToyHead.tsx`, used by 1.5 and chapter 2. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
 - **2026-12-29 — Mechanistic Interpretability lessons 1.1 to 1.4 reflowed.** Lesson 1.1 ends after
   "Trọng số và activation". Lesson 1.2 follows the last "Oliver" along the residual stream and picks
   head 7.10, 1.3 opens that head with measured numbers, and the new 1.4 works a small head out by

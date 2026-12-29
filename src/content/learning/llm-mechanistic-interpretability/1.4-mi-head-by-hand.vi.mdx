@@ -2,19 +2,20 @@ export const lessonMetadata = {
   domainId: 'llm-mechanistic-interpretability',
   id: 'mi-head-by-hand',
   locale: 'vi',
-  title: 'Tính tay một attention head',
+  title: 'Head 7.10 theo quy tắc nào',
   headings: [
-    'Cả head trong một bảng',
-    'Thay bằng ba số có tên',
-    '"Oliver" đang tìm gì',
-    '"Window" cho biết nó là gì',
-    'Khớp thì điểm cao',
-    'Key và value khác nhau ở đâu',
-    'Phần mang về gần như toàn "Window"',
-    '"Oliver" giờ mang "Window"',
-    'Nếu nhìn mọi chữ như nhau',
-    'Nếu nhìn mà không mang về',
-    'Không nhìn được chữ đứng sau',
+    'Ba quy tắc cùng ra một chữ',
+    'Một prompt tách được ba quy tắc',
+    'Đo xem head nhìn cột nào',
+    'Trường hợp tốt nhất',
+    'Trường hợp xấu nhất',
+    'Head nhìn "showed"',
+    'Trở lại với "Window"',
+    'Đổi chữ cuối thành "Emma"',
+    'Nếu head vẫn nhìn "showed"',
+    'Nếu head chuyển sang "Smith"',
+    'Head nhìn "Smith"',
+    'Quy tắc của head 7.10',
     'Đã biết và chưa biết',
     'Nguồn',
   ],
@@ -22,117 +23,126 @@ export const lessonMetadata = {
     'Attention head',
     'Query',
     'Key',
-    'Value',
     'Mức chú ý',
-    'Attention mask',
+    'Quy tắc của head',
+    'Thử nghiệm đổi prompt',
   ],
   conceptIds: [
-    'mi-ah-real-board',
-    'mi-ah-board',
-    'mi-ah-query',
-    'mi-ah-key',
-    'mi-ah-score',
-    'mi-ah-key-value',
-    'mi-ah-sum',
-    'mi-ah-write',
-    'mi-ah-no-choice',
-    'mi-ah-no-carry',
-    'mi-ah-mask',
+    'mi-ah-rules',
+    'mi-ah-split',
+    'mi-ah-plan',
+    'mi-ah-one',
+    'mi-ah-even',
+    'mi-ah-result',
+    'mi-ah-window',
+    'mi-ah-emma',
+    'mi-ah-stay',
+    'mi-ah-move',
+    'mi-ah-follow',
+    'mi-ah-runs',
     'mi-ah-known',
     'mi-ah-sources',
   ],
-  pageCount: 13,
+  pageCount: 14,
 };
 
 <MdxPage page={0}>
 
-## Cả head trong một bảng
+## Ba quy tắc cùng ra một chữ
 
-<MechInterpVisual slide="ah-real-board" />
+<MechInterpVisual slide="ah-rules" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Thay bằng ba số có tên
+## Một prompt tách được ba quy tắc
 
-<MechInterpVisual slide="ah-board" />
+<MechInterpVisual slide="ah-split" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## "Oliver" đang tìm gì
+## Đo xem head nhìn cột nào
 
-<MechInterpVisual slide="ah-query" />
+<MechInterpVisual slide="ah-plan" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## "Window" cho biết nó là gì
+## Trường hợp tốt nhất
 
-<MechInterpVisual slide="ah-key" />
+<MechInterpVisual slide="ah-one" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Khớp thì điểm cao
+## Trường hợp xấu nhất
 
-<MechInterpVisual slide="ah-score" />
+<MechInterpVisual slide="ah-even" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Key và value khác nhau ở đâu
+## Head nhìn "showed"
 
-<MechInterpVisual slide="ah-key-value" />
+<MechInterpVisual slide="ah-result" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Phần mang về gần như toàn "Window"
+## Trở lại với "Window"
 
-<MechInterpVisual slide="ah-sum" />
+<MechInterpVisual slide="ah-window" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## "Oliver" giờ mang "Window"
+## Đổi chữ cuối thành "Emma"
 
-<MechInterpVisual slide="ah-write" />
+<MechInterpVisual slide="ah-emma" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Nếu nhìn mọi chữ như nhau
+## Nếu head vẫn nhìn "showed"
 
-<MechInterpVisual slide="ah-no-choice" />
+<MechInterpVisual slide="ah-stay" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Nếu nhìn mà không mang về
+## Nếu head chuyển sang "Smith"
 
-<MechInterpVisual slide="ah-no-carry" />
+<MechInterpVisual slide="ah-move" />
 
 </MdxPage>
 
 <MdxPage page={10}>
 
-## Không nhìn được chữ đứng sau
+## Head nhìn "Smith"
 
-<MechInterpVisual slide="ah-mask" />
+<MechInterpVisual slide="ah-follow" />
 
 </MdxPage>
 
 <MdxPage page={11}>
+
+## Quy tắc của head 7.10
+
+<MechInterpVisual slide="ah-runs" />
+
+</MdxPage>
+
+<MdxPage page={12}>
 
 ## Đã biết và chưa biết
 
@@ -140,7 +150,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={13}>
 
 ## Nguồn
 

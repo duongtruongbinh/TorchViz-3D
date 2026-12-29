@@ -79,7 +79,7 @@ const chapters: LearningTocTrackSeed[] = [
       lesson('mi-why-look-inside', 'Why Look Inside a Model', 'Vì sao cần mở mô hình'),
       lesson('mi-reading-a-sentence', 'How GPT-2 Reads a Sentence', 'GPT-2 đọc một câu như thế nào'),
       lesson('mi-attention-head', 'Inside One Attention Head', 'Bên trong một attention head'),
-      lesson('mi-head-by-hand', 'One Attention Head by Hand', 'Tính tay một attention head'),
+      lesson('mi-head-by-hand', 'Which Rule Head 7.10 Follows', 'Head 7.10 theo quy tắc nào'),
       lesson('mi-mlp-block', 'Inside the MLP Block', 'Bên trong khối MLP'),
       lesson('mi-directions', 'Directions and Dot Products', 'Hướng và tích vô hướng'),
       lesson('mi-residual-stream', 'The Residual Stream Is a Shared Channel', 'Residual stream là kênh chung'),

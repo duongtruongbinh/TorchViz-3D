@@ -1,6 +1,6 @@
 // Chapter 1, vectors: directions and dot products on a plane (1.6), then the residual stream, where every block adds its part (1.7).
-import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Formula, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { ILLUSTRATIVE, Known, Note, num, Plane, Ray, TableNote } from './shared';
+import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { ILLUSTRATIVE, Known, Note, num, Plane, Ray, SENTENCE, SentenceRow, TableNote, tokenX } from './shared';
 import { addX, MAP_H, STREAM_Y, StreamMap } from './StreamMap';
 
 // ── 1.6 Hướng và tích vô hướng ──
@@ -12,19 +12,98 @@ const pair = (v: P2, d = 1) => `(${num(v[0], v[0] % 1 ? d : 0)}, ${num(v[1], v[1
 const A: P2 = [0.6, 0.8];
 const C: P2 = [0.8, -0.6];
 
-const QuestionFig = () => (
-  <Fig h={196} label="Vector 768 số của Oliver, bên cạnh là ba câu hỏi chưa biết đọc ở đâu">
-    <T x={246} y={52} size={15.5}>vector của "Oliver" cuối, 768 số</T>
-    <Vec x={56} y={66} v={['−0.79', '0.66', '7.17', '0.92', '…', '2.76']} pitch={62} />
-    {['Đây có phải tên người không', 'Từ nào đứng ngay trước nó', 'Từ kế tiếp có phải động từ không'].map((t, i) => (
-      <g key={t}>
-        <Arrow pts={[[440, 87], [540, 34 + i * 54]]} width={2} dash="5 5" />
-        <Box x={548} y={12 + i * 54} w={318} h={44} t={t} />
-      </g>
-    ))}
-    <Note y={188}>Các số đo trên GPT-2 small, sau lớp 7</Note>
+/** The three dot products the earlier lessons worked out. Measured. */
+const THREE = [
+  ['query của "Oliver"', ['−3.07', '−2.73', '0.64', '…'], 'amber', 'key của "Window"', ['−0.35', '4.68', '0.53', '…'], 'pink', '5.74', 'điểm chú ý, bài 1.2'],
+  ['neuron 345', ['0.28', '−0.02', '0.01', '…'], 'orange', 'vector của "Window"', ['−0.07', '−0.26', '0.28', '…'], 'gray', '3.56', 'số tính ra, bài 1.5'],
+  ['head 7.10 viết ra', ['0.020', '0.027', '−0.009', '…'], 'green', 'hàng "Window"', ['0.017', '0.095', '0.268', '…'], 'violet', '0.92', 'điểm thêm, bài 1.3'],
+] as const;
+const ThreeFig = () => (
+  <Fig h={320} label="Ba chỗ đã dùng tích vô hướng. Query nhân key ra 5.74, hàng để đọc của neuron nhân vector ra 3.56, phần head 7.10 viết ra nhân hàng Window ra 0.92">
+    {THREE.map(([a, va, ta, b, vb, tb, out, name], i) => {
+      const y = 28 + i * 86;
+      return (
+        <g key={a}>
+          <T x={144} y={y - 10} size={14.5} color={TONES[ta].text}>{a}</T>
+          <Vec x={20} y={y} v={va} tone={ta} pitch={60} />
+          <T x={292} y={y + 28} size={22}>·</T>
+          <T x={438} y={y - 10} size={14.5} color={TONES[tb].text}>{b}</T>
+          <Vec x={314} y={y} v={vb} tone={tb} pitch={60} />
+          <T x={586} y={y + 28} size={22}>=</T>
+          <Box x={608} y={y - 1} w={92} h={44} t={out} tone="blue" size={19} />
+          <T x={716} y={y + 27} size={15} anchor="start" color={MUTED}>{name}</T>
+        </g>
+      );
+    })}
+    <Note y={290}>Đo trên GPT-2 small. Điểm chú ý đã chia cho 8, neuron đã cộng hằng số −0.02</Note>
+    <Note y={312}>Phần head 7.10 viết ra đã qua chuẩn hóa. Trừ đi trung bình mọi chữ là −0.10 thì 0.92 thành 1.02 như ở bài 1.3</Note>
   </Fig>
 );
+
+/** The way of the lesson: a pair that can be drawn, then the real pair of 768 numbers. `done` fills in what the second pair is made of. */
+const SplitDotFig = ({ done }: { done?: boolean }) => {
+  const parts = [['độ dài phần head ghi', done ? '1.92' : '??'], ['độ dài hàng "Window"', done ? '3.64' : '??'], ['hai hướng khớp nhau', done ? '0.132' : '??']] as const;
+  const ask = (x: number, y: number, w: number, v: string) => (
+    <g key={x}>
+      <rect x={x} y={y} width={w} height={46} rx={12} fill={v === '??' ? '#FFFFFF' : TONES.blue.fill} stroke={DEEP_BLUE} strokeWidth={1.8} strokeDasharray={v === '??' ? '5 4' : undefined} />
+      <T x={x + w / 2} y={y + 31} size={20} weight={800} color={DEEP_BLUE}>{v}</T>
+    </g>
+  );
+  return (
+    <Fig h={316} label={`Bước 1 làm trên hai số, vẽ được. Bước 2 làm trên 768 số của head 7.10, 0.92 bằng tích của ba số${done ? ' 1.92, 3.64 và 0.132' : ' chưa biết'}`}>
+      <g opacity={done ? 0.45 : 1}>
+        <T x={20} y={20} size={16} weight={800} anchor="start">1. Hai số, vẽ được</T>
+        <Vec x={150} y={40} v={['3', '1']} pitch={56} />
+        <T x={292} y={68} size={22}>·</T>
+        <Vec x={314} y={40} v={['0.6', '0.8']} tone="green" pitch={56} />
+        <T x={458} y={68} size={22}>=</T>
+        {ask(480, 38, 90, done ? '2.6' : '??')}
+        <T x={586} y={67} size={15} anchor="start" color={MUTED}>{done ? 'đi được 2.6 bước theo hướng đó' : 'đo điều gì trên hình'}</T>
+      </g>
+      <path d="M 20 112 H 880" stroke="#E2E8F0" strokeWidth={2} />
+      <T x={20} y={140} size={16} weight={800} anchor="start">2. Vector thật, 768 số</T>
+      <T x={144} y={170} size={14.5} color={TONES.green.text}>head 7.10 viết ra</T>
+      <Vec x={20} y={180} v={THREE[2][1]} tone="green" pitch={60} />
+      <T x={292} y={208} size={22}>·</T>
+      <T x={438} y={170} size={14.5} color={TONES.violet.text}>hàng "Window"</T>
+      <Vec x={314} y={180} v={THREE[2][4]} tone="violet" pitch={60} />
+      <T x={586} y={208} size={22}>=</T>
+      <Box x={608} y={178} w={92} h={46} t="0.92" tone="gray" size={19} />
+      <T x={86} y={266} size={18} weight={800} anchor="end">0.92 =</T>
+      {parts.map(([t, v], i) => (
+        <g key={t}>
+          {i > 0 && <T x={98 + i * 250 - 40} y={268} size={20}>×</T>}
+          {ask(100 + i * 250, 238, 180, v)}
+          <T x={190 + i * 250} y={304} size={14.5} color={MUTED}>{t}</T>
+        </g>
+      ))}
+    </Fig>
+  );
+};
+
+/** Cosine between what head 7.10 wrote and each of the 50 257 rows, bins of 0.01 from −0.12 to 0.12. Measured. */
+const COSINES = [2, 7, 33, 101, 275, 748, 1739, 3391, 5563, 7609, 8611, 7998, 6198, 4015, 2227, 1073, 395, 180, 59, 18, 5, 5, 0, 1] as const;
+const CosineFig = () => {
+  const px = (v: number) => 450 + v * 2600;
+  const base = 208;
+  return (
+    <Fig h={286} label="Phân bố cosine của 50 257 hàng. Phần lớn nằm từ trừ 0.05 tới 0.05, hàng Window nằm ngoài cùng bên phải ở 0.132">
+      {COSINES.map((n, i) => {
+        const h = n ? Math.max(1.5, n / 48) : 0;
+        return <rect key={px(i)} x={px(-0.12 + i * 0.01) + 1} y={base - h} width={24} height={h} rx={2} fill="#AAB8CA" />;
+      })}
+      <path d={`M ${px(-0.145)} ${base} H ${px(0.155)}`} stroke="#94A3B8" strokeWidth={1.8} />
+      {[-0.1, -0.05, 0, 0.05, 0.1].map((v) => <T key={v} x={px(v)} y={base + 22} size={14} weight={500} color={MUTED}>{num(v, v ? 2 : 0)}</T>)}
+      <T x={px(0)} y={base + 46} size={15} color={MUTED}>vuông góc</T>
+      <path d={`M ${px(0.132)} 128 V ${base}`} stroke={DEEP_BLUE} strokeWidth={3} />
+      <circle cx={px(0.132)} cy={base} r={6.5} fill={DEEP_BLUE} />
+      <T x={px(0.132)} y={96} size={17} weight={800} color={DEEP_BLUE}>"Window"</T>
+      <T x={px(0.132)} y={118} size={17} weight={800} color={DEEP_BLUE}>0.132</T>
+      <T x={20} y={62} size={15.5} anchor="start">50 257 hàng của bảng unembedding</T>
+      <Note y={278}>Trục ngang là cosine giữa phần head 7.10 viết ra và từng hàng. Đo trên GPT-2 small</Note>
+    </Fig>
+  );
+};
 
 const PointFig = () => {
   const o: P2 = [270, 220];
@@ -203,12 +282,13 @@ const ReadOut = ({ v, rows, note }: { v: string; note: string; rows: ReadonlyArr
 );
 
 const VECTOR_SLIDES = {
-  'dr-question': slide(<>Vector của một token mang nhiều thông tin cùng lúc. Muốn đọc riêng một thông tin, ta cần biết phải <B>đo cái gì</B> trong 768 số này.</>, <QuestionFig />),
+  'dr-three': slide(<>Ta đã gặp tích vô hướng ở ba chỗ, và lần nào cũng ra một con số để GPT-2 dùng tiếp. Con số đó <B>đo điều gì</B>?</>, <ThreeFig />),
+  'dr-plan': slide(<>768 số thì không vẽ được. Ta xem trước với <B>hai số</B> để thấy nó đo điều gì trên hình, rồi quay lại tách con số 0.92 của head 7.10.</>, <SplitDotFig />),
   'dr-point': slide(<>Vector có hai số là <B>một điểm trên mặt phẳng</B>. Ta vẽ nó bằng mũi tên từ gốc tới điểm đó.</>, <PointFig />),
   'dr-length': slide(<><B>Độ dài</B> của vector là độ dài mũi tên. Theo định lý Pythagoras, lấy tổng các bình phương rồi lấy căn.</>, <LengthFig />),
   'dr-direction': slide(<>Một <B>hướng</B> chỉ cho biết đi về phía nào, không cho biết đi bao xa. Vì vậy ta luôn vẽ hướng bằng mũi tên dài đúng 1.</>, <DirectionFig />),
   'dr-dot': slide(<>Tích vô hướng nhân từng cặp số rồi cộng lại. Khi một bên là hướng dài 1, kết quả cho biết vector kia <B>đi được bao xa theo hướng đó</B>.</>, (uid) => <DotFig uid={uid} />),
-  'dr-sign': slide(<>Kết quả dương nghĩa là vector đi cùng phía với hướng, âm là đi ngược phía. Bằng 0 nghĩa là <B>không đi chút nào</B> theo hướng đó.</>, (uid) => <SignFig uid={uid} />),
+  'dr-sign': slide(<>Cùng phía với hướng thì ra số dương, ngược phía thì ra số âm. Ở giữa là vuông góc, vector <B>không đi chút nào</B> theo hướng đó nên ra 0.</>, (uid) => <SignFig uid={uid} />),
   'dr-ortho': slide(<>Hai hướng có tích vô hướng bằng 0 gọi là <B>vuông góc</B>. Đi thêm theo hướng thứ hai bao xa thì số đo theo hướng thứ nhất vẫn là 2.</>, (uid) => <OrthoFig uid={uid} />),
   'dr-add': slide(<>Cất hai con số vào chung một vector, 2 theo hướng thứ nhất và 3 theo hướng thứ hai. Nhìn vào <B>(3.6, −0.2)</B> thì không còn thấy 2 và 3.</>, <AddFig />),
   'dr-read': slide(<>Nhưng lấy tích vô hướng với từng hướng thì <B>đọc lại được đúng 2 và 3</B>. Hai số không lẫn vào nhau vì hai hướng vuông góc.</>, (
@@ -223,53 +303,35 @@ const VECTOR_SLIDES = {
       { t: 'hướng', tone: 'orange', d: '(0.6, 0.8)', sum: '3.8×0.6 + 2.4×0.8 = 2.28 + 1.92', out: '4.2', put: 'đã cất 3, lẫn 2 × 0.6', bad: true },
     ]} />
   )),
-  'dr-long': slide(<>Query, key và hàng trọng số của neuron không dài đúng 1. Nhân với chúng vẫn là <B>đo theo một hướng</B>, chỉ là kết quả được nhân thêm độ dài.</>, (
+  'dr-long': slide(<>Trong GPT-2, cả hai bên thường không dài đúng 1. Chia kết quả cho hai độ dài thì còn lại <B>cosine</B>, chỉ cho biết hai hướng khớp nhau tới đâu.</>, (
     <div>
-      <Table size={16} head={['Đo (3, 1) theo', 'Độ dài', 'Phép tính', 'Kết quả']} rows={[
-        ['(0.6, 0.8)', '1', '3×0.6 + 1×0.8', '2.6'],
-        ['(1.2, 1.6), cùng hướng đó', '2', '3×1.2 + 1×1.6', '5.2, gấp 2 lần'],
+      <Table size={16} head={['Đo (3, 1) theo', 'Kết quả', 'Chia cho hai độ dài', 'Cosine']} rows={[
+        ['(0.6, 0.8)', '2.6', '2.6 / (3.16 × 1)', '0.82'],
+        ['(1.2, 1.6), cùng hướng nhưng dài gấp đôi', '5.2', '5.2 / (3.16 × 2)', '0.82'],
       ]} />
-      <TableNote>Dương, âm và bằng 0 vẫn đọc như cũ</TableNote>
+      <TableNote>Cosine bằng 1 là cùng hướng, 0 là vuông góc, −1 là ngược hướng</TableNote>
     </div>
   )),
-  'dr-768': slide(<>Vector của GPT-2 có 768 số nên không vẽ được. <B>Phép tính thì y hệt</B>, chỉ là nhân 768 cặp số thay vì hai cặp.</>, (
-    <div className="space-y-6">
-      <Table size={16} head={['', 'Hai số', '768 số']} rows={[
-        ['Tích vô hướng', 'nhân 2 cặp số rồi cộng', 'nhân 768 cặp số rồi cộng'],
-        ['Độ dài', 'căn của tổng 2 bình phương', 'căn của tổng 768 bình phương'],
-        ['Vuông góc', 'tích vô hướng bằng 0', 'tích vô hướng bằng 0'],
-      ]} />
-      <Formula tex="x \cdot d = x_1 d_1 + x_2 d_2 + \dots + x_{768}\, d_{768}" />
-    </div>
-  )),
-  'dr-known': slide(<>Từ đây, <B>"đo theo một hướng"</B> luôn có nghĩa là lấy tích vô hướng với hướng đó.</>, (
+  'dr-real': slide(<>Quay lại head 7.10. Với 768 số, phép tính y hệt. Hai hướng chỉ khớp nhau <B>0.132</B>, tức là gần như vuông góc, nghe có vẻ rất ít.</>, <SplitDotFig done />),
+  'dr-rank': slide(<>So với mọi hàng khác thì 0.132 lại là <B>cao nhất</B>. Trong 768 chiều, hai hướng bất kỳ thường gần vuông góc, 99% số hàng có cosine dưới 0.05.</>, <CosineFig />),
+  'dr-known': slide(<>Tích vô hướng đo một vector <B>đi bao xa theo một hướng</B>. Nhờ vậy nhiều thông tin nằm chung một vector vẫn đọc riêng được, miễn là các hướng gần vuông góc.</>, (
     <Known rows={[
-      ['Tích vô hướng cho biết vector đi bao xa theo một hướng', 'Hướng nào trong GPT-2 ứng với thông tin nào (chương Probing và Steering)'],
-      ['Nhiều thông tin cất chung một vector vẫn đọc riêng được', 'Các khối của GPT-2 cất và đọc ra sao (bài 1.7)'],
+      ['Đo theo một hướng là lấy tích vô hướng với hướng đó', 'Một khối ghi thông tin vào, nhiều khối khác ghi tiếp, thông tin đó còn không (bài 1.7)'],
       ['Hướng không vuông góc thì bị lẫn', 'Mô hình có chịu bị lẫn để cất được nhiều hơn không (chương Superposition)'],
+      ['Phần head 7.10 ghi khớp với hàng "Window" nhất', 'Hướng nào ứng với "là tên người", "là động từ" (chương Probing và Steering)'],
     ]} />
   )),
 };
 
 // ── 1.7 Residual stream là kênh chung ──
 
-const GapFig = () => (
-  <Fig h={190} label="Khối ở lớp 4 có một thông tin, khối ở lớp 7 cần thông tin đó, ở giữa còn lớp 5 và lớp 6">
-    <Box x={40} y={50} w={220} h={62} t="Khối ở lớp 4" sub="tìm ra một thông tin" tone="orange" size={16} />
-    <Box x={640} y={50} w={220} h={62} t="Khối ở lớp 7" sub="cần dùng thông tin đó" tone="green" size={16} />
-    {[5, 6].map((l, i) => <Box key={l} x={330 + i * 130} y={56} w={110} h={50} t={`Lớp ${l}`} tone="gray" />)}
-    <path d="M 150 118 V 156 H 750 V 122" fill="none" stroke={DEEP_BLUE} strokeWidth={3} strokeDasharray="7 6" />
-    <T x={450} y={180} size={16} color={DEEP_BLUE}>đi bằng đường nào</T>
-  </Fig>
-);
-
 /** The map of lesson 1.2 with the stretch that carries what layer 4 added until layer 7 reads it. */
 const StillThereFig = () => {
   const [from, to] = [addX(4), addX(7) - 17];
   return (
-    <Fig h={MAP_H + 52} label="Trên residual stream của chữ Oliver cuối, phần lớp 4 cộng vào vẫn còn trên đường qua lớp 5, lớp 6 tới lúc lớp 7 đọc">
+    <Fig h={MAP_H + 52} label="Trên residual stream của chữ Window, phần lớp 4 cộng vào vẫn còn trên đường qua lớp 5, lớp 6 tới lúc lớp 7 đọc">
       <rect x={from} y={STREAM_Y - 11} width={to - from} height={22} fill={TONES.sky.stroke} opacity={0.5} />
-      <StreamMap only={[4, 7]} />
+      <StreamMap only={[4, 7]} word="Window" />
       <path d={`M ${from} ${MAP_H + 2} v 10 H ${to} v -10`} fill="none" stroke={DEEP_BLUE} strokeWidth={2} />
       <T x={(from + to) / 2} y={MAP_H + 34} size={16} weight={800} color={DEEP_BLUE}>phần lớp 4 cộng vào vẫn còn đây</T>
     </Fig>
@@ -293,22 +355,6 @@ const ReadWriteFig = () => (
     ))}
     {[[232, 270], [298, 336], [560, 598], [626, 664]].map(([a, b], i) => <Arrow key={a} pts={[[a, 190], [b, 190]]} color="#94A3B8" width={3} head={i % 2 === 1} />)}
     <Note y={242}>{ILLUSTRATIVE}</Note>
-  </Fig>
-);
-
-const SameLengthFig = () => (
-  <Fig h={196} label="Hai vector bốn số cộng được với nhau. Vector bốn số và vector ba số thì không cộng được">
-    <Vec x={60} y={24} v={['2', '−1', '0', '1']} pitch={56} />
-    <T x={312} y={53} size={24}>+</T>
-    <Vec x={332} y={24} v={['1', '1', '3', '−2']} tone="green" pitch={56} />
-    <T x={588} y={53} size={24}>=</T>
-    <Vec x={612} y={24} v={['3', '0', '3', '−1']} pitch={56} />
-    <Vec x={60} y={96} v={['2', '−1', '0', '1']} pitch={56} />
-    <T x={312} y={125} size={24}>+</T>
-    <Vec x={332} y={96} v={['1', '1', '3']} tone="green" pitch={56} />
-    <T x={588} y={125} size={24}>=</T>
-    <T x={612} y={123} size={16} anchor="start" color={TONES.red.text}>số 1 cuối cộng với số nào</T>
-    <Note y={184}>{ILLUSTRATIVE}</Note>
   </Fig>
 );
 
@@ -379,7 +425,7 @@ const Ledger = ({ entries, wrong }: { entries: readonly Entry[]; wrong?: boolean
       <T x={236} y={h + 34} size={16} anchor="end">Đo theo hướng (1, 0, 0)</T>
       <T x={526} y={h + 34} size={16} anchor="middle">{`${last.map((v, i) => `${v < 0 ? `(${num(v)})` : v}×${i ? 0 : 1}`).join(' + ')} =`}</T>
       <Box x={740} y={h + 8} w={80} h={42} t={num(last[0])} tone={wrong ? 'red' : 'blue'} size={19} />
-      <Note y={h + 78}>Ở bài này ba số là "trước tôi là Oliver", "đây là Window", chuyện khác</Note>
+      <Note y={h + 78}>Ở bài này ba số là "đứng sau Oliver", "đây là Window", chuyện khác</Note>
       <Note y={h + 102}>{ILLUSTRATIVE}</Note>
     </Fig>
   );
@@ -391,52 +437,117 @@ const OTHER: Entry = { who: 'Khối ở lớp 5 ghi', add: [0, 0, 3], tone: 'vio
 const MIXED: Entry = { who: 'Khối ở lớp 5 ghi', add: [1, 0, 3], tone: 'violet' };
 const ERASE: Entry = { who: 'Khối ở lớp 6 ghi', add: [-2, 0, 0], tone: 'teal' };
 
+/** Head 4.11 writes on the lane of "Window", three layers later head 7.10 reads it. */
 const FarFig = () => {
   const x = (l: number) => 180 + (l - 3) * 150;
   const [oliver, window, last] = [LANES[0][1], LANES[1][1], LANES[2][1]];
   return (
-    <Fig h={246} label="Ở lớp 4, head 4.11 chuyển thông tin từ kênh của Oliver sang kênh của Window. Thông tin nằm lại đó tới lớp 7, nơi head 7.10 đọc và chuyển sang kênh của Oliver cuối">
+    <Fig h={246} label="Ở lớp 4, head 4.11 ghi vào đường của Window. Tới lớp 7, head 7.10 đọc đường đó. Chưa biết phần đã ghi còn lại không">
       <Lanes />
-      <path d={`M ${x(4)} ${window} H ${x(7)}`} stroke={DEEP_BLUE} strokeWidth={8} />
-      <T x={(x(4) + x(7)) / 2 - 60} y={window + 26} size={15} color={DEEP_BLUE}>"trước tôi là Oliver"</T>
+      <path d={`M ${x(4)} ${window} H ${x(7)}`} stroke={DEEP_BLUE} strokeWidth={8} strokeDasharray="12 7" />
+      <T x={(x(4) + x(7)) / 2} y={window - 16} size={16} weight={800} color={DEEP_BLUE}>còn không ??</T>
       <Arrow pts={[[x(4), oliver + 3], [x(4), window - 7]]} color={TONES.green.stroke} width={4} />
-      <T x={x(4) + 14} y={83} anchor="start" size={16} weight={800} color={TONES.green.text}>head 4.11 ghi</T>
+      <T x={x(4) + 14} y={74} anchor="start" size={16} weight={800} color={TONES.green.text}>head 4.11 ghi</T>
       <Arrow pts={[[x(7), window + 5], [x(7), last - 5]]} color={TONES.green.stroke} width={4} />
-      <T x={x(7) - 14} y={164} anchor="end" size={16} weight={800} color={TONES.green.text}>head 7.10 chép "Window"</T>
+      <T x={x(7) - 14} y={158} anchor="end" size={16} weight={800} color={TONES.green.text}>head 7.10 đọc</T>
       {[4, 5, 6, 7].map((l) => <T key={l} x={x(l)} y={232} size={15} weight={600} color={MUTED}>{`Lớp ${l}`}</T>)}
     </Fig>
   );
 };
 
+/**
+ * What the vector of the second "Window" measures along the direction head 4.11 wrote, from layer 4 to layer 7.
+ * The two cases are made up, `done` was measured on GPT-2 small.
+ */
+const TRACKS = {
+  plan: { adds: ['??', '??', '??'], end: '??', says: null, tone: 'blue', note: 'Trước lớp 4, chữ nào cũng có sẵn một mức, từ 15 tới 34, trừ chữ đầu prompt. Đo trên GPT-2 small' },
+  best: { adds: ['0', '0', '0'], end: '42.4', says: 'vẫn đủ 42.4, phần đã ghi còn nguyên', tone: 'green', note: 'Ba số cộng thêm và số cuối chỉ để minh họa' },
+  worst: { adds: ['0', '−4.0', '−4.2'], end: '34.2', says: 'về lại 34.2, phần đã ghi bị xóa', tone: 'red', note: 'Ba số cộng thêm và số cuối chỉ để minh họa' },
+  done: { adds: ['−6.7', '+9.7', '+6.6'], end: '52.0', says: null, tone: 'blue', note: 'Đo trên GPT-2 small, ở chữ "Window" lần hai' },
+} as const;
+const TrackFig = ({ which }: { which: keyof typeof TRACKS }) => {
+  const { adds, end, says, tone, note } = TRACKS[which];
+  const y = 168;
+  const cell = (x: number, v: string, name: string, lit?: boolean) => {
+    const ask = v === '??';
+    return (
+      <g key={name}>
+        <path d={`M ${x} ${y} V ${y + 28}`} stroke="#94A3B8" strokeWidth={1.8} strokeDasharray="4 4" />
+        <circle cx={x} cy={y} r={5.5} fill="#475569" />
+        <rect x={x - 44} y={y + 30} width={88} height={44} rx={12} fill={ask ? '#FFFFFF' : lit ? TONES[tone].fill : TONES.gray.fill} stroke={ask ? DEEP_BLUE : lit ? TONES[tone].stroke : 'none'} strokeWidth={2} strokeDasharray={ask ? '5 4' : undefined} />
+        <T x={x} y={y + 59} size={19} weight={800} color={ask ? DEEP_BLUE : lit ? TONES[tone].text : TONES.gray.text}>{v}</T>
+        <T x={x} y={y + 94} size={14} color={MUTED}>{name}</T>
+      </g>
+    );
+  };
+  return (
+    <Fig h={says ? 356 : 300} label={`Số đo theo hướng head 4.11 ghi là 34.2 trước lớp 4, head 4.11 thêm 8.2 thành 42.4, các khối sau thêm ${adds.join(', ')}, trước lớp 7 là ${end}`}>
+      <SentenceRow y={2} tones={{ 10: 'gray' }} fade />
+      <Arrow pts={[[tokenX(10), 38], [tokenX(10), 48], [24, 48], [24, y - 22]]} width={2} />
+      <Arrow pts={[[80, y], [884, y]]} color="#94A3B8" width={5} />
+      <Box x={2} y={y - 20} w={80} h={40} rx={11} t="Window" tone="gray" />
+      {([[232, 'head 4.11', '+8.2', 'green', 118], [458, 'còn lại của lớp 4', adds[0], 'gray', 142], [598, 'lớp 5', adds[1], 'gray', 92], [714, 'lớp 6', adds[2], 'gray', 92]] as const).map(([x, t, v, k, w]) => (
+        <g key={t}>
+          <Box x={x - w / 2} y={62} w={w} h={40} t={t} tone={k} size={14.5} />
+          <Arrow pts={[[x, 104], [x, y - 15]]} color={k === 'green' ? TONES.green.stroke : '#94A3B8'} width={2.6} />
+          <Plus x={x} y={y} />
+          <T x={x + 12} y={134} size={16} anchor="start" weight={800} color={v === '??' ? DEEP_BLUE : TONES[k].text}>{v}</T>
+        </g>
+      ))}
+      {cell(142, '34.2', 'trước lớp 4')}
+      {cell(340, '42.4', 'sau head 4.11')}
+      {cell(818, end, 'trước lớp 7', true)}
+      {says && <Box x={230} y={284} w={440} h={42} t={says} tone={tone} size={16} strong />}
+      <Note y={says ? 348 : 292}>{note}</Note>
+    </Fig>
+  );
+};
+
+/** The same measurement before layer 7 for the words of the prompt. The first word, 1646.5, is left out. */
+const ALONG = [38.6, 36.1, 43.8, 34.4, 29.5, 36.3, 31.3, 25.4, 36.2, 52.0, 34.5, 29.2, 30.2, 25.6, 36.6] as const;
+const PromptAlongFig = () => (
+  <Fig h={262} label="Số đo theo hướng head 4.11 ghi ở từng chữ trước lớp 7. Hai chữ Window cao nhất, 43.8 và 52.0">
+    {ALONG.map((v, k) => {
+      const [i, h] = [k + 1, v * 3];
+      const lit = SENTENCE[i] === 'Window';
+      return (
+        <g key={i}>
+          <rect x={tokenX(i) - 14} y={186 - h} width={28} height={h} rx={5} fill={lit ? DEEP_BLUE : '#CBD5E1'} />
+          <T x={tokenX(i)} y={178 - h} size={lit ? 16 : 13.5} weight={lit ? 800 : 500} color={lit ? DEEP_BLUE : MUTED}>{num(v, 1)}</T>
+        </g>
+      );
+    })}
+    <SentenceRow y={192} tones={{ 0: 'gray', 3: 'blue', 10: 'blue' }} />
+    <Note y={254}>Đo trên GPT-2 small. Chữ đầu prompt luôn có số đo bất thường, ở đây là 1646, nên không vẽ</Note>
+  </Fig>
+);
+
 const STREAM_SLIDES = {
-  'rs-question': slide(<>Khối ở lớp 4 tìm ra một thông tin mà khối ở lớp 7 cần dùng. Giữa chúng không có đường nối riêng. Vậy thông tin <B>đi bằng đường nào</B>?</>, <GapFig />),
+  'rs-question': slide(<>Ở lớp 4, head 4.11 nhìn chữ đứng ngay trước rồi ghi vào vector của "Window". Tới lớp 7, sau nhiều khối khác cùng ghi vào đó, phần này <B>còn không</B>?</>, <FarFig />),
   'rc-read-write': slide(<>Mỗi khối đọc vector hiện tại, tính ra một phần mới rồi <B>cộng</B> vào vector đó. Đây chính là residual connection trong Transformer. Vector cũ không bị thay, nó chỉ được cộng thêm.</>, <ReadWriteFig />),
-  'rs-still': slide(<>Mỗi khối chỉ cộng thêm vào residual stream chứ không thay vector cũ. Vì vậy phần lớp 4 cộng vào <B>vẫn nằm trên đường</B> khi lớp 7 đọc.</>, (
+  'rs-still': slide(<>Mỗi khối chỉ cộng thêm 768 số vào residual stream chứ không thay vector cũ. Vì vậy phần lớp 4 ghi <B>vẫn nằm trong tổng</B> khi lớp 7 đọc.</>, (
     <div>
       <StillThereFig />
-      <TableNote>Transformer gọi cách cộng này là residual connection</TableNote>
+      <TableNote>Transformer gọi cách cộng này là residual connection. Khối nào cũng ghi đúng 768 số thì mới cộng được</TableNote>
     </div>
   )),
-  'rs-768': slide(<>Hai vector chỉ cộng được khi <B>dài bằng nhau</B>. Vì vậy mọi khối của GPT-2 small đều phải ghi ra đúng 768 số.</>, <SameLengthFig />),
-  'fc-activation': slide(<>Lấy activation ở điểm nào trên residual stream ta cũng được một vector <B>768 số</B>, nhưng mỗi điểm là một phiên bản khác của vector đó.</>, <ActivationFig />),
-  'rs-write': slide(<>Ta theo dõi vector của "Window" bằng ba số khác. Một head ở lớp 4 cộng (2, 0, 0), nghĩa là "trước tôi là Oliver". Đo theo hướng (1, 0, 0) thì <B>đọc được 2</B>.</>, <Ledger entries={[START, HEAD_NOTE]} />),
+  'fc-activation': slide(<>Lấy activation ở điểm nào trên residual stream ta cũng được một vector <B>768 số</B>, nhưng mỗi điểm là một phiên bản khác. Vì vậy phải nói rõ lấy ở đâu.</>, <ActivationFig />),
+  'rs-plan': slide(<>Nằm trong tổng chưa chắc còn đọc được. Ta đo vector của "Window" theo <B>đúng hướng head 4.11 đã ghi</B>, ngay sau khi ghi rồi trước lớp 7.</>, <TrackFig which="plan" />),
+  'rs-best': slide(<>Trường hợp tốt nhất, các khối ở giữa <B>không đụng tới</B> hướng này. Số đo giữ nguyên 42.4, và lớp 7 đọc được đúng thứ lớp 4 đã ghi.</>, <TrackFig which="best" />),
+  'rs-worst': slide(<>Trường hợp xấu nhất, có khối <B>ghi ngược lại</B>. Số đo về đúng mức trước khi ghi, và lớp 7 không còn gì của head 4.11 để đọc.</>, <TrackFig which="worst" />),
+  'rs-write': slide(<>Vì sao có thể xảy ra cả hai? Thử với ba số. Một head ở lớp 4 cộng (2, 0, 0) vào vector của "Window", đo theo hướng (1, 0, 0) thì <B>đọc được 2</B>.</>, <Ledger entries={[START, HEAD_NOTE]} />),
   'rs-other': slide(<>Khối ở lớp 5 ghi thêm chuyện khác vào cùng vector đó. Phần này vuông góc với hướng (1, 0, 0), nên đo lại <B>vẫn ra 2</B>.</>, <Ledger entries={[START, HEAD_NOTE, OTHER]} />),
   'rs-mixed': slide(<>Nếu phần ghi thêm không vuông góc thì số đo <B>bị lệch</B>, từ 2 thành 3. Mô hình phải học cách ghi sao cho ít làm lệch thông tin của nhau.</>, <Ledger entries={[START, HEAD_NOTE, MIXED]} wrong />),
   'rs-erase': slide(<>Chỉ có phép cộng nhưng vẫn xóa được thông tin. Khối ở lớp 6 <B>cộng (−2, 0, 0)</B> thì số đo về 0.</>, <Ledger entries={[START, HEAD_NOTE, OTHER, ERASE]} />),
-  'rc-far': slide(<>Ở lớp 4, head 4.11 nhìn chữ đứng trước rồi ghi vào residual stream của "Window". Thông tin <B>nằm lại đó</B>, tới lớp 7 head 7.10 có thể đọc.</>, (
-    <div>
-      <FarFig />
-      <TableNote>Head 7.10 có đọc phần này không, chương 3 và 4 mới kiểm</TableNote>
-    </div>
-  )),
-  'rs-known': slide(<>Residual stream là <B>kênh chung</B> của mọi khối. Mọi thứ khối này gửi cho khối kia đều đi qua đó.</>, (
+  'rs-track': slide(<>Đo thật thì số đo <B>không về mức cũ</B>. Phần còn lại của lớp 4 kéo xuống 6.7, nhưng lớp 5 và lớp 6 lại ghi thêm cùng hướng, nên trước lớp 7 nó là 52.0.</>, <TrackFig which="done" />),
+  'rs-prompt': slide(<>Đo cả prompt theo hướng này, hai chữ "Window" cao nhất, và đó cũng là hai chữ <B>đứng ngay sau "Oliver"</B>. Thông tin này đọc lại được ở lớp 7.</>, <PromptAlongFig />),
+  'rs-known': slide(<>Residual stream là <B>kênh chung</B>. Khối trước ghi, khối sau đọc. Cuối kênh là output, nơi phần ghi của mọi khối cộng lại thành câu trả lời.</>, (
     <Known rows={[
-      ['Mọi khối đều đọc từ và cộng vào residual stream', 'Vector cuối cùng thành câu trả lời ra sao (bài 1.8)'],
-      ['Ghi theo một hướng thì lớp sau đọc lại được', 'GPT-2 dùng những hướng nào (chương Probing và Steering)'],
-      ['Chỉ Attention chuyển thông tin giữa các token', 'Head 7.10 có đọc phần 4.11 ghi không (chương 3 và 4)'],
+      ['Phần head 4.11 ghi vẫn đọc được trước lớp 7', 'Còn đó không có nghĩa là được dùng. Head 7.10 có dùng phần này không (chương 3 và 4)'],
+      ['Mọi khối đều cộng vào cùng một vector', 'Trong các khối đó, khối nào góp nhiều nhất cho "Window" (bài 1.8)'],
     ]} />
   )),
-  'rc-sources': slide(<>Ví dụ ba số do khóa học đặt ra. Cách nhìn residual stream như một kênh chung lấy từ nguồn đầu tiên.</>, <Sources items={[
+  'rc-sources': slide(<>Ví dụ ba số do khóa học đặt ra, số đo ở head 4.11 do khóa học tự đo. Cách nhìn residual stream như một kênh chung lấy từ nguồn đầu tiên.</>, <Sources items={[
     ['Elhage và cộng sự, 2021', 'A Mathematical Framework for Transformer Circuits. Bài này gọi residual stream là kênh liên lạc'],
     ['He và cộng sự, 2015', 'Deep Residual Learning for Image Recognition, bài giới thiệu residual connection'],
   ]} />),

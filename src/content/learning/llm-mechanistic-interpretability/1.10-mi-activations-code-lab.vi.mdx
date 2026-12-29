@@ -280,7 +280,7 @@ Hai số **khớp nhau**, nên ta đã nắm đủ đường đi từ vector cu�
 
 ## Một khối đẩy bao nhiêu
 
-Giờ làm đúng các bước đó cho **một phần duy nhất**. Ta đo so với một token trung bình, nên lấy hàng của "Window" trừ đi trung bình của mọi hàng. Trừ hàng trước rồi nhân, hay nhân rồi trừ điểm trung bình như bài 1.8, đều ra cùng số. Hình dưới đây chưa có phép trừ này.
+Giờ làm đúng các bước đó cho **một phần duy nhất** để điền ô ?? đầu tiên. Ta đo so với một token trung bình, nên lấy hàng của "Window" trừ đi trung bình của mọi hàng. Hình dưới đây chưa có phép trừ này.
 
 <MechInterpVisual slide="lo-split" anchor />
 
@@ -312,7 +312,7 @@ Riêng khối Attention ở lớp 10 làm "Window" **hơn trung bình 4.80**. H�
 
 ## Khối nào đẩy "Window"
 
-Lặp lại cho cả 25 phần rồi cộng hết, ta kiểm được là **không sót phần nào**.
+Lặp lại cho cả 25 phần để **điền hết các ô ??**, rồi cộng lại xem có sót phần nào không.
 
 ```python
 print("lớp  attention    mlp")

@@ -1,7 +1,8 @@
-// Chapter 1: features and circuits (1.8), the first lab (1.9).
+// Chapter 1: features and circuits (1.9), the first lab (1.10).
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (see the course plan) or is cited.
 import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, Vec } from '../deep-learning/transformer/kit';
-import { Hot, ILLUSTRATIVE, Known, Note, num, SentenceRow, TableNote, tokenX } from './shared';
+import { CreditFig } from './ReadingVisuals';
+import { Hot, ILLUSTRATIVE, Known, Note, num, SentenceRow, tokenX } from './shared';
 
 // ── 1.9 Feature và circuit ──
 
@@ -47,9 +48,9 @@ const FOOD = [0.866, 0.5] as const;
 const at = (a: number, f: number) => [O[0] + (a * ANIMAL[0] + f * FOOD[0]) * U, O[1] - (a * ANIMAL[1] + f * FOOD[1]) * U] as const;
 const WORDS2D = [['chó', 3, 0.3, 'r'], ['mèo', 2.2, -0.2, 'l'], ['cà rốt', 0.3, 2.5, 'l'], ['bánh mì', -0.2, 3.2, 'r']] as const;
 
-type PlaneFigProps = { measure?: boolean; both?: boolean; work?: readonly string[]; label: string; children?: React.ReactNode };
-/** The same plane on three slides: the directions, the reading along "animal", and one word that has both features. */
-const FeaturePlane = ({ measure, both, work, label, children }: PlaneFigProps) => (
+type PlaneFigProps = { measure?: boolean; work?: readonly string[]; label: string; children?: React.ReactNode };
+/** The same plane on two slides: the directions, then the reading along "animal". */
+const FeaturePlane = ({ measure, work, label, children }: PlaneFigProps) => (
   <Fig h={334 + (work ? work.length * 26 + 6 : 0)} label={label}>
     <Arrow pts={[[O[0] - 190, O[1]], [O[0] + 330, O[1]]]} width={1.6} />
     <Arrow pts={[[O[0], O[1] + 10], [O[0], 14]]} width={1.6} />
@@ -59,12 +60,11 @@ const FeaturePlane = ({ measure, both, work, label, children }: PlaneFigProps) =
     <Arrow pts={[O, at(0, 3.8)]} color={TONES.orange.stroke} width={3.6} op={measure ? 0.3 : 1} />
     <T x={at(3.6, 0)[0] - 12} y={at(3.6, 0)[1] + 8} size={16} weight={800} anchor="end" color={TONES.green.text}>hướng "động vật"</T>
     <T x={at(0, 3.8)[0] + 12} y={at(0, 3.8)[1] + 4} size={16} weight={800} anchor="start" color={TONES.orange.text} op={measure ? 0.4 : 1}>hướng "thức ăn"</T>
-    {(both ? [['gà', 2.4, 2, 'r'] as const] : WORDS2D).map(([t, a, f, side]) => {
+    {WORDS2D.map(([t, a, f, side]) => {
       const [x, y] = at(a, f);
       return (
         <g key={t}>
-          {(measure || both) && <path d={`M ${x} ${y} L ${at(a, 0)[0]} ${at(a, 0)[1]}`} stroke="#64748B" strokeWidth={1.6} strokeDasharray="5 5" />}
-          {both && <path d={`M ${x} ${y} L ${at(0, f)[0]} ${at(0, f)[1]}`} stroke="#64748B" strokeWidth={1.6} strokeDasharray="5 5" />}
+          {measure && <path d={`M ${x} ${y} L ${at(a, 0)[0]} ${at(a, 0)[1]}`} stroke="#64748B" strokeWidth={1.6} strokeDasharray="5 5" />}
           <circle cx={x} cy={y} r={7} fill="#475569" />
           <T x={side === 'r' ? x + 12 : x - 12} y={side === 'r' ? y + 14 : y - 4} size={16} anchor={side === 'r' ? 'start' : 'end'}>{t}</T>
         </g>
@@ -112,56 +112,59 @@ const CarFig = () => (
   </Fig>
 );
 
-/** The two heads of the running example on one frame. The second slide adds the second head. */
-const TwoHeadsFig = ({ second }: { second?: boolean }) => (
-  <Fig h={312} label={second ? 'Từ chữ Oliver cuối, head 7.10 tìm token có ghi chú trước tôi là Oliver, và gặp Window' : 'Ở chữ Window thứ hai, head 4.11 nhìn Oliver đứng ngay trước rồi ghi vào vector của Window'}>
-    <SentenceRow y={104} tones={second ? { 10: 'green', 15: 'gray' } : { 9: 'gray', 10: 'blue' }} fade />
-    <g opacity={second ? 0.4 : 1}>
-      <path d={`M ${tokenX(9)} 100 C ${tokenX(9)} 66 ${tokenX(10)} 66 ${tokenX(10)} 88`} fill="none" stroke={TONES.green.stroke} strokeWidth={3} />
-      <Arrow pts={[[tokenX(10), 86], [tokenX(10), 101]]} color={TONES.green.stroke} width={3} />
-      <Box x={300} y={8} w={360} h={48} t="Head 4.11 lấy thông tin của từ ngay trước" tone="green" />
-    </g>
-    <Down x={tokenX(10)} y1={142} y2={166} />
-    <Box x={420} y={170} w={250} h={56} t={'Vector của "Window"'} sub={'có thêm "trước tôi là Oliver"'} tone={second ? 'gray' : 'blue'} />
-    {second && (
-      <g>
-        <path d={`M 674 198 C 760 198 ${tokenX(15)} 200 ${tokenX(15)} 156`} fill="none" stroke={TONES.green.stroke} strokeWidth={3.4} />
-        <Arrow pts={[[tokenX(15), 158], [tokenX(15), 142]]} color={TONES.green.stroke} width={3.4} />
-        <Box x={560} y={242} w={330} h={44} t={'Head 7.10 tìm "trước tôi là Oliver"'} tone="green" />
+/**
+ * The two heads of the running example on one frame. `plan` leaves open what the pieces mean, `write` names the note of head 4.11,
+ * `read` adds what head 7.10 does with it. Numbers measured on GPT-2 small.
+ */
+const CircuitFig = ({ step }: { step: 'plan' | 'write' | 'read' }) => {
+  const [plan, read] = [step === 'plan', step === 'read'];
+  const far = plan || read;
+  return (
+    <Fig h={380} label={plan ? 'Head 4.11 nhìn Oliver với mức 1.00 rồi ghi vào vector của Window. Head 7.10 nhìn Window lần hai với mức 0.80 và góp 1.02. Chưa biết vector chứa gì và hai head có nối với nhau không' : read ? 'Giả thuyết. Head 7.10 tìm chữ có ghi chú đứng sau Oliver, gặp Window rồi mang Window về' : 'Head 4.11 nhìn chữ Oliver đứng trước rồi ghi điều đó vào vector của Window'}>
+      <SentenceRow y={92} tones={{ 9: 'gray', 10: read ? 'green' : 'blue', 15: far ? 'gray' : 'plain' }} fade />
+      <g opacity={read ? 0.45 : 1}>
+        <Box x={tokenX(9) - 190} y={8} w={200} h={44} t="head 4.11" tone="green" size={16} />
+        <path d={`M ${tokenX(9) - 6} 90 V 54`} stroke={TONES.green.stroke} strokeWidth={2.6} />
+        <T x={tokenX(9) - 18} y={78} size={14.5} anchor="end" weight={800} color={TONES.green.text}>nhìn 1.00</T>
+        <Arrow pts={[[tokenX(9) + 12, 30], [tokenX(10), 30], [tokenX(10), 89]]} color={TONES.green.stroke} width={2.8} />
+        <T x={tokenX(10) + 12} y={66} size={14.5} anchor="start" weight={800} color={TONES.green.text}>ghi</T>
       </g>
-    )}
-    <Note y={306}>{second ? 'Mũi tên chỉ chiều thông tin đi' : 'Mũi tên chỉ chiều thông tin đi, từ "Oliver" sang "Window"'}</Note>
-  </Fig>
-);
+      <Down x={tokenX(10)} y1={130} y2={162} />
+      <Box x={tokenX(10) - 150} y={166} w={300} h={62} t={'vector của "Window"'} sub={plan ? 'chứa gì ??' : 'có lẽ thêm "đứng sau Oliver"'} tone="blue" size={16} dash={plan} strong={!plan} />
+      {far && (
+        <g>
+          <Arrow pts={[[tokenX(10), 231], [tokenX(10), 292]]} color={DEEP_BLUE} width={2.8} dash="6 5" />
+          <T x={tokenX(10) - 14} y={266} size={15} weight={800} anchor="end" color={DEEP_BLUE}>{plan ? 'có nối với nhau ??' : 'tìm "đứng sau Oliver"'}</T>
+          <Box x={tokenX(10) - 100} y={296} w={200} h={44} t="head 7.10" tone="green" size={16} />
+          <T x={tokenX(10) - 112} y={323} size={14.5} weight={800} anchor="end" color={TONES.green.text}>nhìn 0.80</T>
+          <Arrow pts={[[tokenX(10) + 103, 318], [tokenX(15), 318], [tokenX(15), 130]]} color={TONES.green.stroke} width={2.8} />
+          <T x={tokenX(15) - 14} y={256} size={14.5} weight={800} anchor="end" color={TONES.green.text}>"Window" +1.02</T>
+        </g>
+      )}
+      <Note y={372}>{far ? 'Mũi tên chỉ chiều thông tin đi. Các con số đo trên GPT-2 small' : 'Mũi tên chỉ chiều thông tin đi, từ "Oliver" sang "Window"'}</Note>
+    </Fig>
+  );
+};
 
 const CONCEPT_SLIDES = {
-  'fc-levels': slide(<>Ta đã mở từng bộ phận của GPT-2, nhưng có tới 144 head và hơn 36 000 neuron. Để mô tả cả mô hình, người ta đặt <B>hai câu hỏi</B>.</>, (
-    <Table size={16} head={['Câu hỏi', 'Tên gọi của câu trả lời', 'Ví dụ']} rows={[
-      ['Mô hình biết gì về chữ đang đọc', <Hot key="f">Feature</Hot>, 'Chữ "Oliver" này là tên người'],
-      ['Mô hình làm thế nào để ra câu trả lời', <Hot key="c">Circuit</Hot>, 'Bộ phận A ghi lại một điều, bộ phận B đọc điều đó rồi ghi ra "Window"'],
+  'fc-levels': slide(<>Bài 1.8 cho biết khối nào góp bao nhiêu cho "Window", nhưng chưa nói vì sao. Muốn hiểu, ta phải trả lời thêm <B>hai câu hỏi</B>.</>, (
+    <Table size={16} head={['Còn thiếu', 'Tên gọi của câu trả lời', 'Ví dụ']} rows={[
+      ['Vector ở mỗi chữ chứa điều gì', <Hot key="f">Feature</Hot>, 'Vector của "Window" có ghi "đứng sau Oliver"'],
+      ['Các khối nối với nhau ra sao', <Hot key="c">Circuit</Hot>, 'Head này ghi lại một điều, head kia đọc điều đó'],
     ]} />
   )),
-  'fc-feature': slide(<><B>Feature</B> là một tính chất của thứ đang đọc mà mô hình có lưu trong vector, và con người gọi tên được.</>, <FeatureFig />),
-  'fc-one-number': slide(<>Feature nằm ở đâu trong 768 số? Ý đầu tiên là mỗi số giữ một feature. Nhưng trong mô hình, <B>một số thường lớn với nhiều thứ không liên quan</B>.</>, <OneNumberFig />),
+  'fc-plan': slide(<>Đặt lên hai head đã gặp. Mức chú ý và điểm góp đều đã đo, nhưng <B>hai chỗ ??</B> thì chưa. Bài này đặt tên cho từng chỗ.</>, <CircuitFig step="plan" />),
+  'fc-feature': slide(<>Chỗ ?? thứ nhất là thứ nằm trong vector. <B>Feature</B> là một tính chất của chữ đang đọc mà mô hình có lưu lại, và con người gọi tên được.</>, <FeatureFig />),
+  'fc-one-number': slide(<>Feature nằm ở đâu trong 768 số? Ý đầu tiên là mỗi số giữ một feature. Nhưng cùng một số có thể <B>lớn với nhiều thứ không liên quan</B>, như ví dụ dưới đây.</>, <OneNumberFig />),
   'fc-direction': slide(<>Ý thứ hai hợp hơn. Mỗi feature là <B>một hướng</B>, như hướng ở bài 1.6. Càng đi xa theo hướng "động vật" thì càng giống động vật.</>, <FeaturePlane label="Chó và mèo nằm xa theo hướng động vật, cà rốt và bánh mì nằm xa theo hướng thức ăn" />),
   'fc-measure': slide(<>Đo một feature là lấy <B>tích vô hướng</B> với hướng của nó, như ở bài 1.6. Chó đi 3 bước theo hướng "động vật", còn bánh mì gần như không đi bước nào.</>, (
     <FeaturePlane measure work={['Hướng "động vật" là (−0.5, 0.87)', 'Chó (−1.24, 2.75) đo được 1.24×0.5 + 2.75×0.87 ≈ 3.0', 'Bánh mì (2.87, 1.43) đo được −2.87×0.5 + 1.43×0.87 ≈ −0.2']} label="Đo theo hướng động vật, chó được 3, mèo được 2,2, cà rốt được 0,3, bánh mì được trừ 0,2">
       <Readings title={'đo theo "động vật"'} rows={WORDS2D.map(([t, a]) => [t, num(a, 1), a > 1 ? 'green' : 'gray'] as const)} />
     </FeaturePlane>
   )),
-  'fc-both': slide(<>Một vector có thể mang <B>nhiều feature cùng lúc</B>. "Gà" vừa là động vật vừa là thức ăn, nên đi xa theo cả hai hướng.</>, (
-    <FeaturePlane both work={['Gà (0.53, 3.08) theo "động vật" (−0.5, 0.87) đo được −0.53×0.5 + 3.08×0.87 ≈ 2.4', 'Theo "thức ăn" (0.87, 0.5) đo được 0.53×0.87 + 3.08×0.5 ≈ 2.0']} label="Gà được 2,4 theo hướng động vật và 2 theo hướng thức ăn">
-      <Readings title={'đo "gà"'} rows={[['động vật', '2.4', 'green'], ['thức ăn', '2.0', 'orange']]} />
-    </FeaturePlane>
-  )),
-  'fc-car': slide(<>Một feature được tính từ các feature trước nó. Những feature nối nhau như vậy để làm một việc gọi là <B>circuit</B>, như "cửa kính" và "bánh xe" nối vào "ô tô".</>, <CarFig />),
-  'fc-heads': slide(<>Trong mô hình ngôn ngữ, circuit thường được vẽ bằng head. Đây là nửa đầu của một circuit. Ở "Window", head 4.11 <B>ghi lại từ đứng trước</B>.</>, <TwoHeadsFig />),
-  'fc-heads-2': slide(<>Nửa sau nằm ở "Oliver" cuối. Head 7.10 tìm token có ghi "trước tôi là Oliver", gặp "Window", rồi <B>chép "Window" về</B>.</>, (
-    <div>
-      <TwoHeadsFig second />
-      <TableNote>Đây mới là giả thuyết, chương 3 và 4 sẽ kiểm</TableNote>
-    </div>
-  )),
+  'fc-car': slide(<>Chỗ ?? thứ hai là đường nối. Các bộ phận nối nhau để làm một việc gọi là <B>circuit</B>. Ở mô hình đọc ảnh, "cửa kính" và "bánh xe" nối vào "ô tô".</>, <CarFig />),
+  'fc-heads': slide(<>Trở lại GPT-2. Head 4.11 nhìn chữ đứng ngay trước "Window", nên thứ nó ghi vào vector có lẽ là feature <B>"đứng sau Oliver"</B>.</>, <CircuitFig step="write" />),
+  'fc-heads-2': slide(<>Head 7.10 tìm chữ đứng sau "Oliver" cũ (bài 1.4), nên có lẽ nó đọc đúng feature này. Hai head nối nhau thành một circuit, nhưng đây mới là <B>giả thuyết</B>.</>, <CircuitFig step="read" />),
   'fc-nodes': slide(<>Như vậy, một mắt xích của circuit có thể là <B>head, MLP hoặc feature</B>, tùy ta muốn nhìn chi tiết tới đâu.</>, (
     <Table size={16} head={['Mắt xích', 'Là gì', 'Dùng ở']} rows={[
       ['Attention head', 'một bộ phận có sẵn trong mô hình', 'chương 2 đến 4'],
@@ -175,11 +178,10 @@ const CONCEPT_SLIDES = {
       ['Các mô hình khác nhau học ra cùng một circuit', 'Train lại từ đầu, cùng một việc có thể ra circuit khác', 'Rai, 2024'],
     ]} />
   )),
-  'fc-known': slide(<>Ta đã có tên cho <B>hai thứ cần tìm</B>. Lab kế tiếp bắt đầu lấy số thật từ GPT-2.</>, (
+  'fc-known': slide(<>Hai chỗ ?? giờ đã có tên, và ta có một giả thuyết để kiểm. Trước hết, lab kế tiếp sẽ tự lấy <B>các số thật</B> từ GPT-2.</>, (
     <Known rows={[
-      ['Feature là điều mô hình biết, circuit là cách nó làm', 'Head nào của GPT-2 thuộc circuit của câu "Oliver Window" (chương 2 và 3)'],
-      ['Feature được đo bằng tích vô hướng', 'Tìm hướng của một feature bằng cách nào (từ chương 5)'],
-      ['Head 4.11 ghi, head 7.10 đọc mới là giả thuyết', 'Kiểm giả thuyết bằng cách nào (chương 4)'],
+      ['Feature là thứ nằm trong vector, circuit là đường nối giữa các bộ phận', 'Tìm hướng của một feature bằng cách nào (chương Probing và Steering)'],
+      ['Head 4.11 ghi, head 7.10 mang "Window" về', 'Hai head này có thật sự nối với nhau không (chương 3 và 4)'],
     ]} />
   )),
   'fc-sources': slide(<>Các nguồn dùng trong bài này.</>, <Sources items={[
@@ -192,21 +194,8 @@ const CONCEPT_SLIDES = {
 // ── 1.10 Lab ──
 
 const LAB_SLIDES = {
-  'lab-activations': slide(<>Bài 1.8 nói vector cuối là tổng của 25 phần. Lab này lấy từng phần ra khỏi GPT-2 thật, rồi tìm xem <B>khối nào</B> đẩy "Window" lên.</>, (
-    <Table size={16} head={['Lab này', 'Nội dung']} rows={[
-      ['Input', 'Câu "My friend Oliver Window …", 16 token'],
-      ['Lấy ra', '25 phần, mỗi phần là một vector 768 số cho mỗi token'],
-      ['Tính', 'Mỗi phần cộng bao nhiêu vào logit của "Window"'],
-      ['Sẽ thấy', 'Cộng 25 phần ra đúng vector cuối. Attention ở lớp 7, 9, 10 và 11 đẩy nhiều nhất'],
-    ]} />
-  )),
-  'lab-activations-end': slide(<>Lab này mới chỉ nhìn, chưa can thiệp. Muốn biết <B>phần nào thật sự cần</B> thì phải tắt nó đi, chương 4 sẽ làm việc đó.</>, (
-    <Known rows={[
-      ['Head 7.10 nhìn vào hai chữ "Window"', 'Tắt nó đi thì GPT-2 còn đoán đúng không'],
-      ['Các lớp 0 đến 5 gần như không đẩy trực tiếp "Window"', 'Chúng có ghi thông tin cho các lớp sau không'],
-      ['Với bốn cái tên khác nhau, head 7.10 đều nhìn vào họ', 'Nó tìm ra đúng chỗ bằng cách nào (chương 3)'],
-    ]} />
-  )),
+  'lab-activations': slide(<>Input là câu "Oliver Window" quen thuộc. Lab này tự lấy 25 phần ra khỏi GPT-2 thật rồi điền các ô <B>??</B>, để thấy khối nào góp nhiều nhất cho "Window".</>, <CreditFig />),
+  'lab-activations-end': slide(<>Code của lab ra đúng hình ở bài 1.8. Nhưng ta mới chỉ nhìn chứ chưa can thiệp. Khối nào <B>thật sự cần</B> thì phải tắt đi mới biết, chương 4 sẽ làm.</>, <CreditFig show="measured" />),
 };
 
 export const FOUNDATION_SLIDES = { ...CONCEPT_SLIDES, ...LAB_SLIDES };

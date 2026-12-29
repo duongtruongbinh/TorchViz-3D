@@ -4,15 +4,18 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Residual stream là kênh chung',
   headings: [
-    'Hai lớp xa nhau cần trao đổi',
-    'Phần cộng vào vẫn còn trên đường',
-    'Vì sao khối nào cũng ghi 768 số',
+    'Ghi ở lớp 4, đọc ở lớp 7',
+    'Phần cộng vào vẫn còn trong tổng',
     'Activation lấy từ đâu',
+    'Cách kiểm tra',
+    'Trường hợp tốt nhất',
+    'Trường hợp xấu nhất',
     'Ghi theo một hướng',
     'Khối khác ghi thêm vào',
-    'Khi hai phần ghi bị lẫn',
+    'Ghi thêm làm lệch số đo',
     'Xóa cũng là cộng',
-    'Lớp 4 ghi, lớp 7 đọc',
+    'Đo từ lớp 4 tới lớp 7',
+    'Đo ở cả prompt',
     'Đã biết và chưa biết',
     'Nguồn',
   ],
@@ -25,22 +28,25 @@ export const lessonMetadata = {
   conceptIds: [
     'mi-rs-question',
     'mi-rs-still',
-    'mi-rs-768',
     'mi-fc-activation',
+    'mi-rs-plan',
+    'mi-rs-best',
+    'mi-rs-worst',
     'mi-rs-write',
     'mi-rs-other',
     'mi-rs-mixed',
     'mi-rs-erase',
-    'mi-rc-far',
+    'mi-rs-track',
+    'mi-rs-prompt',
     'mi-rs-known',
     'mi-rc-sources',
   ],
-  pageCount: 11,
+  pageCount: 14,
 };
 
 <MdxPage page={0}>
 
-## Hai lớp xa nhau cần trao đổi
+## Ghi ở lớp 4, đọc ở lớp 7
 
 <MechInterpVisual slide="rs-question" />
 
@@ -48,7 +54,7 @@ export const lessonMetadata = {
 
 <MdxPage page={1}>
 
-## Phần cộng vào vẫn còn trên đường
+## Phần cộng vào vẫn còn trong tổng
 
 <MechInterpVisual slide="rs-still" />
 
@@ -56,21 +62,37 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
-## Vì sao khối nào cũng ghi 768 số
-
-<MechInterpVisual slide="rs-768" />
-
-</MdxPage>
-
-<MdxPage page={3}>
-
 ## Activation lấy từ đâu
 
 <MechInterpVisual slide="fc-activation" />
 
 </MdxPage>
 
+<MdxPage page={3}>
+
+## Cách kiểm tra
+
+<MechInterpVisual slide="rs-plan" />
+
+</MdxPage>
+
 <MdxPage page={4}>
+
+## Trường hợp tốt nhất
+
+<MechInterpVisual slide="rs-best" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Trường hợp xấu nhất
+
+<MechInterpVisual slide="rs-worst" />
+
+</MdxPage>
+
+<MdxPage page={6}>
 
 ## Ghi theo một hướng
 
@@ -78,7 +100,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={7}>
 
 ## Khối khác ghi thêm vào
 
@@ -86,15 +108,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={8}>
 
-## Khi hai phần ghi bị lẫn
+## Ghi thêm làm lệch số đo
 
 <MechInterpVisual slide="rs-mixed" />
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={9}>
 
 ## Xóa cũng là cộng
 
@@ -102,15 +124,23 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={10}>
 
-## Lớp 4 ghi, lớp 7 đọc
+## Đo từ lớp 4 tới lớp 7
 
-<MechInterpVisual slide="rc-far" />
+<MechInterpVisual slide="rs-track" />
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={11}>
+
+## Đo ở cả prompt
+
+<MechInterpVisual slide="rs-prompt" />
+
+</MdxPage>
+
+<MdxPage page={12}>
 
 ## Đã biết và chưa biết
 
@@ -118,7 +148,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={13}>
 
 ## Nguồn
 

@@ -1,4 +1,4 @@
-// The one picture of GPT-2 small that lessons 1.2, 1.3 and 1.7 share: the residual stream of the last "Oliver" from left to right,
+// The one picture of GPT-2 small that lessons 1.2, 1.3, 1.7 and 1.8 share: the residual stream of one word, the last "Oliver" unless told otherwise, from left to right,
 // 12 layers on it, 12 heads in each layer from top to bottom. Attention adds first, then the MLP reads and adds.
 import { Arrow, Box, DEEP_BLUE, Fig, MUTED, Plus, T, TONES } from '../deep-learning/transformer/kit';
 
@@ -41,13 +41,14 @@ const Join = ({ x }: { x: number }) => (
 type Mode = 'path' | 'layers' | 'heads';
 /**
  * `path` keeps each layer closed on the stream, `layers` lifts the closed layers off it so their reading and adding shows, `heads` opens them.
- * `shade` darkens the heads that look at "Window", `pick` rings head 7.10, `only` fades every other layer.
+ * `shade` darkens the heads that look at "Window", `pick` rings head 7.10, `only` fades every other layer,
+ * `word` names the word whose stream this is.
  */
-export function StreamMap({ mode = 'heads', lit, shade, pick, only }: { mode?: Mode; lit?: boolean; shade?: boolean; pick?: boolean; only?: readonly number[] }) {
+export function StreamMap({ mode = 'heads', lit, shade, pick, only, word = 'Oliver' }: { mode?: Mode; lit?: boolean; shade?: boolean; pick?: boolean; only?: readonly number[]; word?: string }) {
   return (
     <g>
       <path d={`M 74 ${STREAM_Y} H 842`} stroke={lit ? DEEP_BLUE : LINE} strokeWidth={lit ? 7 : 5} />
-      <Box x={4} y={STREAM_Y - 20} w={72} h={40} rx={10} t="Oliver" tone="gray" size={15} />
+      <Box x={4} y={STREAM_Y - 20} w={72} h={40} rx={10} t={word} tone="gray" size={word.length > 6 ? 14 : 15} />
       <Box x={88} y={STREAM_Y - 20} w={88} h={40} rx={10} t="embedding" size={13} />
       <Box x={840} y={STREAM_Y - 20} w={58} h={40} rx={10} t="output" size={13} tone="gray" />
       {WINDOW_ATT.map((row, l) => {

@@ -426,11 +426,11 @@ const VocabFig = ({ all }: { all?: boolean }) => {
 };
 
 /** The sum that closes lesson 1.2, now with measured numbers. The five of them leave 0.47 for the constants of the model. */
-const ShareFig = () => (
+export const ShareFig = () => (
   <Fig h={MAP_H + 106} label='Điểm của "Window" ở output là 15.98. Embedding góp −0.10, 143 head khác góp 12.82, head 7.10 góp 1.02, 12 MLP góp 1.77, hằng số của mô hình góp 0.47'>
     <StreamMap shade pick only={[7]} />
     <OutputSum values={['−0.10', '+12.82', '+1.02', '+1.77', '15.98']} />
-    <Note y={MAP_H + 98}>Điểm của "Window", so với trung bình mọi chữ. Còn 0.47 là hằng số của mô hình</Note>
+    <Note y={MAP_H + 98}>Điểm của "Window", so với trung bình mọi chữ. Còn 0.47 là các hằng số của mô hình</Note>
   </Fig>
 );
 
