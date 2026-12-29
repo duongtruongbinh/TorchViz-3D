@@ -41,7 +41,7 @@ The course is being rewritten chapter by chapter for readers who only half remem
 Transformer; chapters 1 to 4 are done. The writing rules and the fixed Vietnamese terms are in
 [docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
 Slide tables follow the chapters. Chapter 1 is split over `WhyVisuals.tsx` (1.1), `FoundationsVisuals.tsx` (1.8, 1.9),
-`ReadingVisuals.tsx` (1.2, 1.7), `BlockVisuals.tsx` (1.3, 1.4; toy numbers computed from the small
+`ReadingVisuals.tsx` (1.2, 1.7), `HeadVisuals.tsx` (1.3) and `BlockVisuals.tsx` (1.4; toy numbers computed from the small
 matrices at the top of each section) and `VectorVisuals.tsx` (1.5, 1.6). Chapter 2 is split over `ContextVisuals.tsx` (2.1, 2.2),
 `LensVisuals.tsx` (2.4) and `QkOvVisuals.tsx` (2.6, 2.7), chapter 3 over `ComposeVisuals.tsx` (3.1)
 and `InductionVisuals.tsx` (3.2, 3.3). Chapter 4 is split over `AblationVisuals.tsx` (4.1),

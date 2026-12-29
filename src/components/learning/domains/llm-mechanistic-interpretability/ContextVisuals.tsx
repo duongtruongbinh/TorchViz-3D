@@ -1,7 +1,7 @@
 // Chapter 2, first half: in-context learning (2.1) and what each head looks at (2.2).
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (labs 2.3 and 2.5) or is cited.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, heat, MUTED, slide, Sources, T, Table, Tokens, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { TOY, toyLook } from './BlockVisuals';
+import { TOY, toyLook } from './HeadVisuals';
 import { GptMap } from './GptMap';
 import { Hot, ILLUSTRATIVE, Known, Look, Note, num, SENTENCE, SentenceRow, TableNote, tokenX } from './shared';
 import { ActivationFig } from './WhyVisuals';

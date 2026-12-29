@@ -288,3 +288,7 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
   - Người dùng nhầm hai từ "window" và "Window" của từ điển với hai chữ "Window" trong prompt. Tách thành trang riêng (31 trang). Bản đầu xếp sai thứ tự vì bỏ qua Layer Norm cuối, đã đo lại.
   - Người dùng hỏi trang này chỉ kiểm lại điều hiển nhiên phải không. Thêm ví dụ ngược (32 trang): head 11.10 cũng nhìn "Window" nhiều nhất (0.39) nhưng làm điểm " Window" giảm 1.32, hạng 50 256 trên 50 257.
   - Người dùng hỏi có lấy cả head kéo xuống không. Thêm trang cộng cả hai phía (33 trang): 90 head đẩy lên 17.90, 54 head kéo xuống 4.06, phần còn lại 2.14 (MLP 1.77), tổng 15.98, khớp điểm GPT-2 tính ra.
+- 2026-12-29: Làm lại bài 1.3 theo góp ý "không có điểm neo nên khó follow". Mỗi trang cũ có một bố cục riêng, người đọc không biết đang ở bước nào. Bản mới dùng một bảng tính suốt bài (19 thành 21 trang). Hàng là token, cột là query, key, điểm, mức chú ý, value, mang về, chia theo hai việc của head ở bài 1.1. Mỗi trang điền thêm một cột, ô đang tính được khoanh và cách tính nằm ngay dưới bảng.
+  - Trang mask và trang số thật của head 7.10 dùng lại đúng bảng đó. Bỏ ba bảng chữ và một bảng softmax, vì bảng tính đã nói thay.
+  - Hình của bài 1.3 tách sang `HeadVisuals.tsx`, `BlockVisuals.tsx` chỉ còn bài 1.4.
+  - Quy ước cho các bài tính tay sau này: một hình gốc giữ nguyên vị trí qua mọi trang, chỉ thay phần đang xét. Chưa có người đọc mới đọc thử bản này.

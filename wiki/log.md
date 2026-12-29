@@ -3,6 +3,11 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-29 — Mechanistic Interpretability lessons 1.1 and 1.3 revised.** Lesson 1.1 now
+  opens the lit square, shows how one head computes, and adds up what every head does to the
+  score of "Window". Lesson 1.3 keeps one worksheet on every page and fills one column at a
+  time; the same sheet ends with the measured numbers of head 7.10. Its figures moved from
+  `BlockVisuals.tsx` to `HeadVisuals.tsx`.
 - **2026-12-28 — Mechanistic Interpretability chapter 4 rewritten.** Eight lessons became
   twelve. Ablation has its own lab (4.2), the IOI circuit is split into finding the heads
   (4.6) and trying to break the result (4.7), and gradient estimates have a lesson (4.10)
