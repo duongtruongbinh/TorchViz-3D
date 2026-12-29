@@ -8,6 +8,7 @@ export const lessonMetadata = {
     'GPT-2 đoán đúng cái họ',
     'Điều lạ là cái tên không có thật',
     'Khả năng thứ nhất, từ trọng số',
+    'Nếu tên nằm trong trọng số',
     'Khả năng thứ hai, từ prompt',
     'Trọng số không lưu cái tên này',
     'Cái tên được lấy từ câu prompt input',
@@ -50,6 +51,7 @@ export const lessonMetadata = {
     'mi-why-seen',
     'mi-why-odd',
     'mi-why-from-weights',
+    'mi-why-weights-test',
     'mi-why-from-prompt',
     'mi-why-memory',
     'mi-why-prompt',
@@ -80,7 +82,7 @@ export const lessonMetadata = {
     'mi-why-known',
     'mi-why-sources',
   ],
-  pageCount: 33,
+  pageCount: 34,
 };
 
 <MdxPage page={0}>
@@ -117,13 +119,21 @@ export const lessonMetadata = {
 
 <MdxPage page={4}>
 
+## Nếu tên nằm trong trọng số
+
+<MechInterpVisual slide="why-weights-test" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
 ## Khả năng thứ hai, từ prompt
 
 <MechInterpVisual slide="why-from-prompt" />
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={6}>
 
 ## Trọng số không lưu cái tên này
 
@@ -131,7 +141,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={7}>
 
 ## Cái tên được lấy từ câu prompt input
 
@@ -139,7 +149,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={8}>
 
 ## Hai cách làm, cùng một output
 
@@ -147,7 +157,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={9}>
 
 ## Cách A, lấy chữ ngay sau
 
@@ -155,7 +165,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={10}>
 
 ## Cách B, lấy họ nhiều nhất
 
@@ -163,7 +173,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={11}>
 
 ## Thêm Emma vào prompt
 
@@ -171,7 +181,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={12}>
 
 ## GPT-2 đoán nhầm người
 
@@ -179,7 +189,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={13}>
 
 ## Prompt khác thì nó lại đúng
 
@@ -187,7 +197,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={13}>
+<MdxPage page={14}>
 
 ## Vì sao cần mở
 
@@ -195,7 +205,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={14}>
+<MdxPage page={15}>
 
 ## Hỏi thẳng mô hình
 
@@ -203,7 +213,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={15}>
+<MdxPage page={16}>
 
 ## Bên trong Claude làm khác
 
@@ -211,7 +221,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={16}>
+<MdxPage page={17}>
 
 ## Một mục tiêu bị giấu
 
@@ -219,7 +229,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={17}>
+<MdxPage page={18}>
 
 ## Bên trong toàn là số
 
@@ -227,7 +237,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={18}>
+<MdxPage page={19}>
 
 ## Trọng số và activation
 
@@ -235,7 +245,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={19}>
+<MdxPage page={20}>
 
 ## 144 attention head
 
@@ -243,7 +253,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={20}>
+<MdxPage page={21}>
 
 ## Phóng to ô xanh
 
@@ -251,7 +261,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={21}>
+<MdxPage page={22}>
 
 ## Vector "Oliver" thành query, key, value
 
@@ -259,7 +269,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={22}>
+<MdxPage page={23}>
 
 ## Việc thứ nhất, chọn chữ để nhìn
 
@@ -267,7 +277,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={23}>
+<MdxPage page={24}>
 
 ## Một head nhìn vào "Window"
 
@@ -275,7 +285,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={24}>
+<MdxPage page={25}>
 
 ## Việc thứ hai, mang thông tin về
 
@@ -283,7 +293,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={25}>
+<MdxPage page={26}>
 
 ## Phần cộng thêm giúp từ nào
 
@@ -291,7 +301,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={26}>
+<MdxPage page={27}>
 
 ## Cùng nhìn "Window", kết quả ngược nhau
 
@@ -299,7 +309,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={27}>
+<MdxPage page={28}>
 
 ## Phần đẩy lên và phần kéo xuống
 
@@ -307,7 +317,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={28}>
+<MdxPage page={29}>
 
 ## Output sai, head vẫn nhìn đúng
 
@@ -315,7 +325,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={29}>
+<MdxPage page={30}>
 
 ## Tắt thử năm head
 
@@ -323,7 +333,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={30}>
+<MdxPage page={31}>
 
 ## Mechanistic Interpretability
 
@@ -331,7 +341,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={31}>
+<MdxPage page={32}>
 
 ## Đã biết và chưa biết
 
@@ -339,7 +349,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={32}>
+<MdxPage page={33}>
 
 ## Nguồn
 

@@ -298,3 +298,5 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
   - Trang mới: chữ "went" đến từ đâu, cùng bảng với token khác, bỏ việc 1, bỏ việc 2, bảng số thật ở lớp 10, MLP góp bao nhiêu cho "went".
   - Số đo mới tại chữ "Window" thứ hai (token 10). Neuron 10.345 nâng điểm " went" 0.69, 10.1186 nâng 0.21, 10.2478 hạ 0.61. Mọi khối Attention góp 7.92, mọi khối MLP góp 6.19, tổng 14.04 so với trung bình của mọi từ. Bỏ phần ghi của 12 khối MLP thì xác suất " went" từ 27.1% còn 0.0003%. Ở lớp 10 có 443 trên 3 072 neuron nhận số dương.
   - Chưa có người đọc mới đọc thử hai bài này.
+- 2026-12-29: Bỏ dòng dịch prompt sang tiếng Việt ở trang mở đầu bài 1.1 theo yêu cầu của người dùng.
+- 2026-12-29: Sửa đầu bài 1.1 theo người dùng (33 thành 34 trang). Bỏ vài câu ở trang 1 và 2, đổi câu về từ "Window", cho câu hỏi xuống dòng riêng, bỏ hình trang 3, tách ý "chỉ cần thấy Oliver" thành một trang riêng.
