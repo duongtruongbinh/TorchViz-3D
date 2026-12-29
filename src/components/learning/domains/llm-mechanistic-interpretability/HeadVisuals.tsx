@@ -74,9 +74,9 @@ const COLS = [
 ] as const satisfies ReadonlyArray<{ t: string; x: number; w: number; tone: ToneName }>;
 type Col = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 const JOBS = [['việc 1, chọn token để nhìn', 214, 548, 1, 4], ['việc 2, mang thông tin về', 584, 802, 5, 6]] as const;
-const [ROW_Y, ROW_H, PITCH] = [54, 34, 40];
+export const [ROW_Y, ROW_H, PITCH] = [54, 34, 40];
 
-type Sheet = { tokens: readonly string[]; /** One entry per column, then per row. The query column has only the row being read. */ cells: ReadonlyArray<ReadonlyArray<readonly string[] | null>>; sum?: readonly string[]; /** Row of the token being read. Rows after it are hidden from the head. */ reading?: number };
+type Sheet = { tokens: readonly string[]; /** One entry per column, then per row. The query column has only the row being read. */ cells: ReadonlyArray<ReadonlyArray<readonly string[] | null>>; sum?: readonly string[]; /** Row of the token being read. Rows after it are hidden from the head. */ reading?: number; /** Index in JOBS of a job taken away. Its cells are empty lists. */ off?: 0 | 1 };
 const TOY_SHEET: Sheet = {
   tokens: TOY,
   cells: [X.map(s0), [null, null, null, s0(Q)], K.map(s0), SCORES.map((v) => [num(v)]), LOOK.map((v) => [num(v, 2)]), V.map(s0), V.map((v, i) => s2(v.map((a) => a * LOOK[i])))],
@@ -88,6 +88,11 @@ const WINDOW_SHEET: Sheet = {
   reading: 1,
   cells: [X.map(s0), [null, s0(times(X[1], WQ)), null, null], K.map(s0), [0, 1].map((j) => [num(TOY_SCORES[1][j])]), toyLook(1).map((v) => [num(v, 2)]), V.map(s0), V.map(() => ['', ''])],
 };
+const NOTHING = TOY.map(() => []);
+/** Without query and key the head has no way to choose, so the four tokens share the attention. */
+const EVEN = [0, 1].map((j) => V.reduce((s, v) => s + v[j] / 4, 0));
+const NO_CHOICE_SHEET: Sheet = { ...TOY_SHEET, off: 0, cells: [X.map(s0), NOTHING, NOTHING, NOTHING, V.map(() => ['0.25']), V.map(s0), V.map((v) => s2(v.map((a) => a / 4)))], sum: s2(EVEN) };
+const NO_CARRY_SHEET: Sheet = { ...TOY_SHEET, off: 1, cells: [...TOY_SHEET.cells.slice(0, 5), NOTHING, NOTHING] };
 /** Head 7.10 of GPT-2 small on the running prompt: both "Window", the "went" after the second one, and the last "Oliver". */
 const REAL_SHEET: Sheet = {
   tokens: ['Window', 'Window', 'went', 'Oliver'],
@@ -102,7 +107,7 @@ const REAL_SHEET: Sheet = {
   ],
 };
 
-const SheetCell = ({ x, y, w, v, tone, op, ring }: { x: number; y: number; w: number; v?: readonly string[]; tone: ToneName; op?: number; ring?: boolean }) => (
+export const SheetCell = ({ x, y, w, v, tone, op, ring }: { x: number; y: number; w: number; v?: readonly string[]; tone: ToneName; op?: number; ring?: boolean }) => (
   <g opacity={op}>
     <rect x={x} y={y} width={w} height={ROW_H} rx={10} fill={v ? TONES[tone].fill : '#FFFFFF'} stroke={v ? 'none' : '#D5DEE9'} strokeWidth={1.4} strokeDasharray="5 4" />
     {v?.map((t, i) => <T key={i} x={x + (v[1] === '…' ? w * (i ? 0.84 : 0.39) : 4 + ((w - 8) / v.length) * (i + 0.5))} y={y + 22} size={14.5} weight={700} color={TONES[tone].text}>{t}</T>)}
@@ -120,18 +125,20 @@ function Worksheet({ d = TOY_SHEET, upTo, ring = [], sum, quiet = true, note = I
       <g transform="translate(18 0)">
         <rect x={-6} y={ROW_Y + at * PITCH - 3} width={886} height={ROW_H + 6} rx={12} fill="#F3F6FA" />
         <T x={812} y={ROW_Y + at * PITCH + 22} size={14} anchor="start" color={MUTED}>đang đọc</T>
-        {JOBS.map(([t, a, b, from, to]) => {
+        {JOBS.map(([t, a, b, from, to], k) => {
+          const off = d.off === k;
           const on = quiet ? upTo >= from && upTo <= to && sum !== 'done' : upTo >= from;
           return (
             <g key={t}>
-              <T x={(a + b) / 2} y={14} size={15} weight={on ? 800 : 500} color={on ? DARK_INK : MUTED}>{t}</T>
-              <path d={`M ${a} 28 V 21 H ${b} V 28`} fill="none" stroke={on ? '#475569' : '#CBD5E1'} strokeWidth={1.8} />
+              <T x={(a + b) / 2} y={14} size={15} weight={on ? 800 : 500} color={off ? DEEP_BLUE : on ? DARK_INK : MUTED}>{off ? `đã bỏ việc ${k + 1}` : t}</T>
+              <path d={`M ${a} 28 V 21 H ${b} V 28`} fill="none" stroke={off ? DEEP_BLUE : on ? '#475569' : '#CBD5E1'} strokeWidth={1.8} strokeDasharray={off ? '6 5' : undefined} />
             </g>
           );
         })}
         {COLS.map((c, j) => {
-          const now = j === upTo && sum === undefined;
-          const named = now || (!quiet && j <= upTo);
+          const gone = d.cells[j].every((v) => v?.length === 0);
+          const now = j === upTo && sum === undefined && !gone;
+          const named = now || (!quiet && j <= upTo && !gone);
           return (
             <g key={c.t}>
               <T x={c.x + c.w / 2} y={46} size={14.5} weight={named ? 800 : 500} color={named ? TONES[c.tone].text : MUTED}>{c.t}</T>
@@ -139,7 +146,7 @@ function Worksheet({ d = TOY_SHEET, upTo, ring = [], sum, quiet = true, note = I
                 if (i > at && j > 1) return j > upTo ? null : <T key={i} x={c.x + c.w / 2} y={ROW_Y + i * PITCH + 22} size={14} weight={500} color="#94A3B8">che</T>;
                 const v = d.cells[j][i];
                 if (!v) return null;
-                const filled = j <= upTo;
+                const filled = j <= upTo && v.length > 0;
                 const ringHere = ringed(j, i);
                 return <SheetCell key={i} x={c.x} y={ROW_Y + i * PITCH} w={c.w} v={filled ? v : undefined} tone={c.tone} ring={ringHere} op={!quiet || now || ringHere || !filled || j === 0 ? 1 : 0.5} />;
               })}
@@ -161,10 +168,11 @@ function Worksheet({ d = TOY_SHEET, upTo, ring = [], sum, quiet = true, note = I
   );
 }
 
-const MID = 318;
-const StripTitle = ({ t = 'cách tính ô khoanh' }: { t?: string }) => <T x={30} y={290} size={14} weight={500} anchor="start" color={MUTED}>{t}</T>;
-const StripVec = ({ x, v, tone, p = 38 }: { x: number; v: readonly string[]; tone: ToneName; p?: number }) => <SheetCell x={x} y={MID - 17} w={v.length * p + 8} v={v} tone={tone} />;
-const Sign = ({ x, children }: { x: number; children: string }) => <T x={x} y={MID + 7} size={20}>{children}</T>;
+/** Middle line of the strip under the sheet, which spans y 266 to 370. Lesson 1.4 uses the same strip. */
+export const MID = 318;
+export const StripTitle = ({ t = 'cách tính ô khoanh' }: { t?: string }) => <T x={30} y={290} size={14} weight={500} anchor="start" color={MUTED}>{t}</T>;
+export const StripVec = ({ x, v, tone, p = 38 }: { x: number; v: readonly string[]; tone: ToneName; p?: number }) => <SheetCell x={x} y={MID - 17} w={v.length * p + 8} v={v} tone={tone} />;
+export const Sign = ({ x, children }: { x: number; children: string }) => <T x={x} y={MID + 7} size={20}>{children}</T>;
 
 /** vector x matrix = result, in the strip under the worksheet. */
 const MatrixStrip = ({ v, m, k, out, vTone, tone, says, write }: { v: readonly string[]; m: ReadonlyArray<readonly number[]>; k: 'Q' | 'K' | 'V' | 'O'; out: readonly string[]; vTone: ToneName; tone: ToneName; says: string; write: string }) => {
@@ -202,6 +210,20 @@ const SoftmaxStrip = () => (
       </g>
     ))}
     {['chia √2', 'e mũ', `chia tổng ${TOTAL.toFixed(1)}`].map((t, k) => <T key={t} x={416 + k * 138} y={284} size={13.5} weight={500} color={MUTED}>{t}</T>)}
+  </g>
+);
+
+/** The new vector of the token being read, with both jobs and with one taken away. */
+const BeforeAfter = ({ t, v }: { t: string; v: readonly number[] }) => (
+  <g>
+    <StripTitle t="vector mới" />
+    {([[230, 'đủ hai việc', OUT.map((a, i) => a + X[3][i]), 'gray'], [566, t, v, 'blue']] as const).map(([x, label, w, tone]) => (
+      <g key={label}>
+        {NAMES.map((n, i) => <T key={n} x={x + 4 + 80 * (i + 0.5)} y={MID - 24} size={13.5} weight={500} color={MUTED}>{n}</T>)}
+        <StripVec x={x} v={s2(w)} tone={tone} p={80} />
+        <T x={x + 124} y={MID + 40} size={14.5} color={TONES[tone].text}>{label}</T>
+      </g>
+    ))}
   </g>
 );
 
@@ -333,6 +355,16 @@ export const HEAD_SLIDES = {
     </Worksheet>
   )),
   'ah-recap': slide(<>Đọc bảng từ trái sang phải là <B>trọn phép tính của một head</B>. Bốn cột đầu chọn token để nhìn, hai cột sau mang thông tin về.</>, <Worksheet upTo={6} sum="done" quiet={false} label="Bảng đã điền xong cả sáu cột và dòng cộng" />),
+  'ah-no-choice': slide(<>Thử bỏ việc 1. Head không còn cách chọn nên nhìn cả bốn token như nhau. "Window" chỉ còn 0.50 và <B>bị "Oliver" lấn át</B>.</>, (
+    <Worksheet d={NO_CHOICE_SHEET} upTo={6} sum="done" quiet={false} label="Bỏ query, key và điểm thì mức chú ý là 0.25 ở cả bốn token, cộng lại ra (0.50, 0.50)" note={`Bỏ việc 1 ở cả 144 head của GPT-2 small thì xác suất "Window" từ 48.5% còn 0.01%. Bảng trên chỉ để minh họa`}>
+      <BeforeAfter t="bỏ việc 1" v={X[3].map((a, i) => a + (EVEN[i] ?? 0))} />
+    </Worksheet>
+  )),
+  'ah-no-carry': slide(<>Giờ giữ việc 1 và bỏ việc 2. Head vẫn nhìn đúng vào "Window" nhưng không mang gì về, nên vector của "Oliver" <B>y như lúc đầu</B>.</>, (
+    <Worksheet d={NO_CARRY_SHEET} upTo={6} quiet={false} label="Bỏ value và phần mang về thì mức chú ý vẫn là 0.85 ở Window nhưng không có gì được cộng vào" note={`Bỏ việc 2 ở cả 144 head của GPT-2 small thì xác suất "Window" từ 48.5% còn dưới 0.01%. Bảng trên chỉ để minh họa`}>
+      <BeforeAfter t="bỏ việc 2" v={X[3]} />
+    </Worksheet>
+  )),
   'ah-mask': slide(<>Khi đọc "Window", head <B>không được nhìn hai token đứng sau</B>. Lúc train, GPT-2 phải đoán token kế tiếp, nên nó không được xem trước đáp án.</>, <Worksheet d={WINDOW_SHEET} upTo={4} quiet={false} label="Khi đọc Window, head chỉ nhìn được Oliver và Window với mức 0.50 mỗi token. Hai token đứng sau bị che" note={`"Window" không tìm họ nên query bằng 0, và hai token nhìn được chia đều mức chú ý. ${ILLUSTRATIVE}`} />),
   'ah-real-board': slide(<>Đây là cùng bảng đó, điền bằng số thật của ô xanh ở bài 1.1. Các bước y hệt, và head này cũng <B>nhìn gần hết vào "Window"</B>.</>, <Worksheet d={REAL_SHEET} upTo={6} quiet={false} label="Bảng với số thật của head 7.10. Hai chữ Window có mức chú ý 0.16 và 0.80, went và Oliver đang đọc là 0.00" note="Đo trên GPT-2 small, chỉ vẽ 4 trong 16 token. 12 token còn lại nhận tổng cộng 0.04 mức chú ý" />),
   'ah-real': slide(<>Bảng thì giống, còn bên trong mỗi ô <B>vector dài hơn nhiều</B>. GPT-2 cũng có thêm hai bước nhỏ mà ta đã bỏ qua khi tính tay.</>, (

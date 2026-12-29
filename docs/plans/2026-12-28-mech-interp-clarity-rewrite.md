@@ -292,3 +292,9 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
   - Trang mask và trang số thật của head 7.10 dùng lại đúng bảng đó. Bỏ ba bảng chữ và một bảng softmax, vì bảng tính đã nói thay.
   - Hình của bài 1.3 tách sang `HeadVisuals.tsx`, `BlockVisuals.tsx` chỉ còn bài 1.4.
   - Quy ước cho các bài tính tay sau này: một hình gốc giữ nguyên vị trí qua mọi trang, chỉ thay phần đang xét. Chưa có người đọc mới đọc thử bản này.
+- 2026-12-29: Thêm hai trang vào bài 1.3 theo yêu cầu của người dùng (21 thành 23 trang), bỏ việc 1 thì sao và bỏ việc 2 thì sao, trên cùng bảng tính. Bỏ việc 1, mức chú ý chia đều 0.25 và vector mới thành (1.50, 0.50, 0). Bỏ việc 2, vector y như lúc đầu.
+  - Đo trên GPT-2 small, câu prompt chung, cả 144 head. Chia đều mức chú ý cho các token được phép nhìn thì xác suất " Window" từ 48.5% còn 0.01%. Cho phần ghi của mọi head bằng 0 thì còn dưới 0.01%. Riêng head 7.10, chia đều còn 34.9%, cho bằng 0 lại lên 53.6%, chưa giải thích được nên không đưa vào bài.
+- 2026-12-29: Làm lại bài 1.4 quanh một bảng cố định như bài 1.3 (12 thành 23 trang). Hàng là bốn neuron, cột có sẵn số là trọng số, ba cột tính ra, độ bật, phần ghi ra được điền dần. Neuron 2 và 3 đổi số để mỗi neuron có một thứ dễ gọi tên để tìm.
+  - Trang mới: chữ "went" đến từ đâu, cùng bảng với token khác, bỏ việc 1, bỏ việc 2, bảng số thật ở lớp 10, MLP góp bao nhiêu cho "went".
+  - Số đo mới tại chữ "Window" thứ hai (token 10). Neuron 10.345 nâng điểm " went" 0.69, 10.1186 nâng 0.21, 10.2478 hạ 0.61. Mọi khối Attention góp 7.92, mọi khối MLP góp 6.19, tổng 14.04 so với trung bình của mọi từ. Bỏ phần ghi của 12 khối MLP thì xác suất " went" từ 27.1% còn 0.0003%. Ở lớp 10 có 443 trên 3 072 neuron nhận số dương.
+  - Chưa có người đọc mới đọc thử hai bài này.

@@ -3,6 +3,10 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-29 — Mechanistic Interpretability lesson 1.4 rebuilt, 1.3 extended.** Lesson 1.4
+  keeps one board on every page (rows are neurons, weight columns are given, three columns are
+  filled in), then reuses it for another token, for each of the two jobs taken away, and for
+  four measured neurons of layer 10. Lesson 1.3 gained the same two "job taken away" pages.
 - **2026-12-29 — Mechanistic Interpretability lessons 1.1 and 1.3 revised.** Lesson 1.1 now
   opens the lit square, shows how one head computes, and adds up what every head does to the
   score of "Window". Lesson 1.3 keeps one worksheet on every page and fills one column at a
