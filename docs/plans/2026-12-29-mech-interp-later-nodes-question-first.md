@@ -228,3 +228,4 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
 - 2026-12-29: Người dùng thấy 1.5 vẫn chưa rõ vì không biết MLP được lưu dưới dạng gì. Thêm ba trang sau trang 7, vẽ theo kiểu bảng unembedding ở bài 1.3.
   - Trang 8: một khối MLP lưu hai ma trận, để đọc và để ghi, mỗi ma trận 3 072 hàng × 768 cột. Trang 9: một neuron là một hàng lấy ra từ mỗi ma trận. Trang 10: nhân vector của "went" với cả ma trận, mỗi hàng ra một số, riêng hàng 2287 còn `??`.
   - Số thật của lớp 10. Trong file của GPT-2 ma trận để đọc có shape 768 × 3 072 nên mỗi neuron là một cột; bài vẽ xoay lại và ghi chú. 1.5 có 29 trang, các trang sau lùi ba số.
+- 2026-12-29: Người dùng hỏi shape có phải 1 × 768, 768 × 3 072 rồi về 768 không, và đồng ý ("Có") thêm một trang vẽ đường shape. Thêm trang 11 vào 1.5, vẽ đúng tỉ lệ, tô neuron 2287 là một cột ở ma trận để đọc và một hàng ở ma trận để ghi. 1.5 có 30 trang.
