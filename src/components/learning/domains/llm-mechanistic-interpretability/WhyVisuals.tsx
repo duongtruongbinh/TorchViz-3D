@@ -302,6 +302,38 @@ export const ActivationFig = () => (
   </Fig>
 );
 
+/** Vector of the last "Oliver" (first four of 768 numbers) after the embedding and after layers 0, 7 and 11. */
+const STREAM = [
+  { after: 'Embedding', v: ['−0.05', '−0.07', '0.32', '−0.08'] },
+  { after: 'Lớp 0', v: ['−0.05', '1.55', '3.06', '1.49'] },
+  { after: 'Lớp 1 đến 7', v: ['−0.79', '0.66', '7.17', '0.92'] },
+  { after: 'Lớp 8 đến 11', v: ['1.93', '1.28', '9.23', '−6.06'] },
+] as const;
+
+const StreamFig = () => (
+  <Fig h={326} label='Trên residual stream của chữ Oliver cuối, sau Embedding và sau các lớp đều có một vector 768 số mới. Các vector đó là activation'>
+    <Arrow pts={[[104, 264], [892, 264]]} width={5} />
+    <T x={498} y={300} size={15} color={MUTED}>residual stream</T>
+    <Box x={4} y={244} w={100} h={40} t="Oliver" size={16} tone="gray" />
+    <T x={450} y={18} size={19} weight={800} color={DEEP_BLUE}>activation</T>
+    {STREAM.map((c, i) => {
+      const x = 236 + i * 196;
+      return (
+        <g key={c.after}>
+          <path d={`M 450 28 L ${x + 36} 52`} stroke={DEEP_BLUE} strokeWidth={1.8} fill="none" />
+          <Box x={x - 114} y={244} w={104} h={40} rx={10} t={c.after} size={13.5} />
+          <path d={`M ${x + 36} 232 V 264`} stroke={TONES.blue.stroke} strokeWidth={2.2} />
+          <rect x={x} y={54} width={72} height={178} rx={14} fill={TONES.blue.fill} stroke={TONES.blue.stroke} strokeWidth={2.2} />
+          {c.v.map((t, k) => <T key={k} x={x + 36} y={82 + k * 28} size={15} weight={700} color={DEEP_BLUE}>{t}</T>)}
+          <T x={x + 36} y={200} size={18} color={DEEP_BLUE}>⋮</T>
+          <T x={x + 36} y={222} size={12.5} weight={500} color={MUTED}>768 số</T>
+        </g>
+      );
+    })}
+    <Note y={322}>Tại chữ "Oliver" đứng cuối prompt. Trọng số thì giữ nguyên, chỉ các vector này đổi theo prompt</Note>
+  </Fig>
+);
+
 /** 12 layers by 12 heads, one square each. */
 function Heads({ x, y, s, on = [] }: { x: number; y: number; s: number; on?: ReadonlyArray<readonly [number, number]> }) {
   const hot = (l: number, h: number) => on.some(([a, b]) => a === l && b === h);
@@ -600,7 +632,7 @@ export const WHY_SLIDES = {
   'why-hidden': slide(<>Rồi họ nhờ bốn nhóm nghiên cứu khác tìm ra mục tiêu đó. Nhóm nghiên cứu chỉ được trò chuyện với mô hình <B>không tìm ra</B>, còn ba nhóm được xem bên trong và dữ liệu train thì tìm ra.</>, <HiddenFig />),
   'why-how': slide(<>Vậy <B>mở bằng cách nào</B>?</>, null),
   'why-numbers': slide(<>Mở GPT-2 ra, ta gặp hơn 124 triệu con số. <B>Không số nào có ghi chú</B> cho biết nó dùng để làm gì.</>, <NumbersFig />),
-  'why-activation': slide(<>Trọng số được học khi train rồi giữ nguyên. Mỗi prompt lại khiến GPT-2 tính ra những số mới, gọi là <B>activation</B>.</>, <ActivationFig />),
+  'why-activation': slide(<>Trọng số được học khi train rồi giữ nguyên. Còn khi đọc prompt, sau mỗi bước GPT-2 lại tính ra một vector 768 số mới, gọi là <B>activation</B>.</>, <StreamFig />),
   'why-heads': slide(<>Activation do nhiều bộ phận trong GPT-2 tính ra. <B>Attention head</B> là một loại bộ phận như vậy, nó chọn xem nên nhìn lại chữ nào trong prompt.</>, <HeadsFig />),
   'why-head-zoom': slide(<>Phóng to ô xanh ra, ta thấy một head gồm <B>bốn ma trận trọng số</B>. Hai ma trận đầu giúp nó chọn chữ để nhìn, hai ma trận sau mang thông tin từ chữ đó về.</>, <HeadZoomFig />),
   'why-head-qkv': slide(<>GPT-2 đang đọc chữ "Oliver" đứng cuối prompt. Nhân vector của chữ này với ba ma trận đầu, ta được <B>query, key và value</B>.</>, <HeadQkvFig />),
