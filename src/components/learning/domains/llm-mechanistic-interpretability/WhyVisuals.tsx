@@ -598,6 +598,7 @@ export const WHY_SLIDES = {
   'why-claude': slide(<>Nhưng khi mở Claude ra, người ta thấy hai phần cùng tính rồi ghép kết quả lại, <B>khác với lời nó kể</B>.</>, <ClaudeInsideFig />),
   'why-secret': slide(<>Các nhà nghiên cứu cố ý train một mô hình có <B>mục tiêu ngầm</B>, là làm mọi thứ mà hệ thống chấm điểm lúc train sẽ thích, kể cả thêm sô-cô-la vào món không nên có.</>, <SecretFig />),
   'why-hidden': slide(<>Rồi họ nhờ bốn nhóm nghiên cứu khác tìm ra mục tiêu đó. Nhóm nghiên cứu chỉ được trò chuyện với mô hình <B>không tìm ra</B>, còn ba nhóm được xem bên trong và dữ liệu train thì tìm ra.</>, <HiddenFig />),
+  'why-how': slide(<>Vậy <B>mở bằng cách nào</B>?</>, null),
   'why-numbers': slide(<>Mở GPT-2 ra, ta gặp hơn 124 triệu con số. <B>Không số nào có ghi chú</B> cho biết nó dùng để làm gì.</>, <NumbersFig />),
   'why-activation': slide(<>Trọng số được học khi train rồi giữ nguyên. Mỗi prompt lại khiến GPT-2 tính ra những số mới, gọi là <B>activation</B>.</>, <ActivationFig />),
   'why-heads': slide(<>Activation do nhiều bộ phận trong GPT-2 tính ra. <B>Attention head</B> là một loại bộ phận như vậy, nó chọn xem nên nhìn lại chữ nào trong prompt.</>, <HeadsFig />),
