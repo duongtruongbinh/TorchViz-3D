@@ -144,13 +144,13 @@ const NamedStrip = ({ items, p = 80 }: { items: ReadonlyArray<readonly [x: numbe
   </g>
 );
 
-/** Two places "to" can come from. */
-const SourceFig = () => (
+/** Two places "to" can come from. `open` says which of them the course has looked into already. */
+const SourceFig = ({ open }: { open?: boolean }) => (
   <Fig h={286} label='GPT-2 mới đọc "My friend Oliver Window went", chưa có chữ to, mà đoán to với 45.1%. Điểm của to có thể đến từ các khối Attention hoặc các khối MLP'>
     <Prompt />
     <T x={tokenX(READ)} y={58} size={14} color={MUTED}>mới đọc tới đây</T>
-    <Box x={130} y={92} w={290} h={60} t="12 khối Attention" sub="lấy thông tin từ năm chữ đã đọc" tone="green" size={16} />
-    <Box x={130} y={182} w={290} h={60} t="12 khối MLP" sub={'chỉ tính trên vector của "went"'} tone="orange" size={16} />
+    <Box x={130} y={92} w={290} h={60} t="12 khối Attention" sub={open ? 'đã mở ở bài 1.2 đến 1.4' : 'lấy thông tin từ năm chữ đã đọc'} tone="green" size={16} op={open ? 0.5 : 1} />
+    <Box x={130} y={182} w={290} h={60} t="12 khối MLP" sub={open ? 'chưa mở, bài này sẽ mở' : 'chỉ tính trên vector của "went"'} tone="orange" size={16} strong={open} />
     <Arrow pts={[[424, 122], [530, 122], [530, 150], [592, 150]]} color={TONES.green.stroke} width={2.8} />
     <Arrow pts={[[424, 212], [530, 212], [530, 184], [592, 184]]} color={TONES.orange.stroke} width={2.8} />
     <T x={480} y={112} size={18} weight={800} color={DEEP_BLUE}>??</T>
@@ -264,8 +264,9 @@ const SharesFig = ({ shares, digits = 2, note, says }: { shares: readonly Share[
 
 export const MLP_SLIDES = {
   'ml-question': slide(<>Mới đọc tới "went", GPT-2 đã đoán đúng "to". Năm chữ đã đọc không có "to", nên không head nào lấy về được. Vậy chữ này <B>từ đâu ra</B>?</>, <SourceFig />),
+  'ml-open': slide(<>Attention thì ta đã mở ở các bài trước và biết cách đo phần góp của nó. MLP thì chưa, nên bài này <B>mở khối MLP</B> trước, rồi đo cả hai bên.</>, <SourceFig open />),
   'ml-where': slide(<>Khối <B>MLP</B> đứng ngay sau khối Attention ở mỗi lớp. Nó nhận vector của từng token rồi tính tiếp, không nhìn sang token khác.</>, <GptMap on={['mlp']} end="đoán chữ" />),
-  'ml-plan': slide(<>Cách trả lời giống bài 1.3. Output là tổng, nên ta xem một khối MLP cộng gì vào vector, rồi đo <B>phần của MLP</B> trong 11.97 điểm của "to".</>, <RouteFig />),
+  'ml-plan': slide(<>Cách trả lời giống bài 1.3. Output là tổng, nên ta xem một khối MLP cộng gì vào vector, rồi đo <B>phần của từng bên</B> trong 11.97 điểm của "to".</>, <RouteFig />),
   'ml-most': slide(<>Trường hợp thứ nhất, <B>MLP góp gần hết</B>. Khi đó muốn hiểu vì sao GPT-2 đoán "to" thì phải mở MLP, chỉ xem attention head là chưa đủ.</>, <SharesFig shares={[{ word: 'to', mlp: 11.5, attention: 0.5 }]} digits={1} says={'"to" chủ yếu nhờ MLP'} note={ILLUSTRATIVE} />),
   'ml-none': slide(<>Trường hợp thứ hai, <B>MLP góp gần 0</B>. Khi đó các head đã tự làm ra "to" bằng cách nào đó, và ta chưa cần mở MLP để hiểu chỗ này.</>, <SharesFig shares={[{ word: 'to', mlp: 0.5, attention: 11.5 }]} digits={1} says={'"to" chủ yếu nhờ Attention'} note={ILLUSTRATIVE} />),
   'ml-toy': slide(<>Trước hết xem một khối MLP tính gì. Để tính tay được, ta rút vector còn <B>ba số có tên</B>, cho biết nó mang bao nhiêu "Oliver", "went" và "to".</>, <BeforeMlpFig />),
@@ -347,7 +348,7 @@ export const MLP_SLIDES = {
       ))}
     </MlpBoard>
   )),
-  'ml-route': slide(<>Đo như vậy cho mọi neuron của cả 12 lớp rồi cộng lại. Trong 11.97 điểm của "to", các khối <B>MLP góp 10.73</B>, các khối Attention chỉ góp 1.31.</>, <RouteFig done />),
+  'ml-route': slide(<>Cộng phần góp của mọi neuron ở cả 12 lớp thì <B>MLP được 10.73</B>. Đo 12 khối Attention theo cách của bài 1.3 thì chỉ được 1.31.</>, <RouteFig done />),
   'ml-to': slide(<>Đúng là trường hợp thứ nhất. Chữ "to" chưa có trong prompt, và gần 90% số điểm của nó là <B>do MLP thêm vào</B>.</>, <SharesFig shares={[{ word: 'to', mlp: 10.73, attention: 1.31 }]} note="Đo trên GPT-2 small. Embedding góp −0.07, tổng là 11.97" />),
   'ml-two-words': slide(<>So với "Window" ở bài 1.3 thì ngược hẳn. "Window" có sẵn trong prompt và <B>chủ yếu nhờ Attention</B>, còn "to" chưa có và chủ yếu nhờ MLP.</>, <SharesFig shares={[{ word: 'to', mlp: 10.73, attention: 1.31 }, { word: 'Window', mlp: 1.77, attention: 13.87 }]} note="Đo trên GPT-2 small. Mới là hai chữ, chưa phải quy luật cho mọi chữ" />),
   'ml-compare': slide(<>Đặt cạnh nhau, attention head và neuron đều đọc rồi ghi. Chúng khác nhau ở <B>chỗ lấy thông tin</B>.</>, (
