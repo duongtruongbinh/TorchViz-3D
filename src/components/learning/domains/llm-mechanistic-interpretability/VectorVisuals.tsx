@@ -19,7 +19,7 @@ const THREE = [
   ['head 7.10 viết ra', ['0.020', '0.027', '−0.009', '…'], 'green', 'hàng "Window"', ['0.017', '0.095', '0.268', '…'], 'violet', '0.92', 'điểm thêm, bài 1.3'],
 ] as const;
 const ThreeFig = () => (
-  <Fig h={320} label="Ba chỗ đã dùng tích vô hướng. Query nhân key ra 5.74, hàng để đọc của neuron nhân vector ra 3.72, phần head 7.10 viết ra nhân hàng Window ra 0.92">
+  <Fig h={320} label="Ba chỗ đã dùng tích vô hướng. Query nhân key ra 5.74, vector để đọc của neuron nhân vector ra 3.72, phần head 7.10 viết ra nhân hàng Window ra 0.92">
     {THREE.map(([a, va, ta, b, vb, tb, out, name], i) => {
       const y = 28 + i * 86;
       return (

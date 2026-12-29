@@ -98,7 +98,7 @@ const FieldFig = () => {
   );
 };
 
-/** Six of the 3 072 rows of the MLP in layer 10, with the number each neuron works out for "went". */
+/** Six of the 3 072 neurons of the MLP in layer 10: a column of the reading matrix, a row of the writing matrix, and the number each works out for "went". */
 const ROWS = [
   { n: '0', read: ['−0.05', '0.05', '0.17'], write: ['0.053', '0.204', '−0.228'], pre: '−1.03' },
   { n: '1', read: ['−0.18', '−0.29', '−0.06'], write: ['0.165', '−0.204', '0.016'], pre: '−2.09' },
@@ -108,137 +108,153 @@ const ROWS = [
   { n: '3071', read: ['0.07', '0.10', '0.09'], write: ['0.180', '−0.129', '0.139'], pre: '−0.21' },
 ] as const;
 const MINE = '2287';
-const MORE = '… còn 3 066 hàng nữa';
 
-/** One matrix with a row per neuron. `pull` lights the row of neuron 2287 and fades the rest. */
-const Matrix = ({ x, k, pull }: { x: number; k: 'read' | 'write'; pull?: boolean }) => {
-  const tone = k === 'read' ? 'amber' : 'teal';
+/** The path of one vector through the block, drawn to scale. It heads four pages in the same place, each of which lights the parts it is about. */
+const STRIP = [
+  { k: 'vec', x: 66, w: 30, h: 12, tone: 'gray', t: 'vector của "went"', shape: '1 × 768' },
+  { k: 'read', x: 215, w: 120, h: 30, tone: 'amber', t: 'ma trận để đọc', shape: '768 × 3 072' },
+  { k: 'pre', x: 365, w: 120, h: 12, tone: 'amber', t: 'số đọc ra', shape: '1 × 3 072' },
+  { k: 'act', x: 550, w: 120, h: 12, tone: 'orange', t: 'độ bật', shape: '1 × 3 072' },
+  { k: 'write', x: 690, w: 30, h: 120, tone: 'teal', t: 'ma trận để ghi', shape: '3 072 × 768' },
+  { k: 'wrote', x: 822, w: 30, h: 12, tone: 'orange', t: 'phần ghi', shape: '1 × 768' },
+] as const satisfies ReadonlyArray<{ k: string; x: number; w: number; h: number; tone: ToneName; t: string; shape: string }>;
+type Part = (typeof STRIP)[number]['k'];
+const MID_Y = 84;
+const STRIP_H = 172;
+const MlpStrip = ({ on, mark }: { /** Parts at full strength. All of them when left out. */ on?: readonly Part[]; /** Draws neuron 2287 in the lit parts. */ mark?: boolean }) => {
+  const lit = (k: Part) => !on || on.includes(k);
+  const op = (...ks: Part[]) => (ks.every(lit) ? 1 : 0.3);
+  const share = Number(MINE) / 3072;
   return (
     <g>
-      <T x={x + 212} y={18} size={16} weight={800} color={TONES[tone].text}>{k === 'read' ? 'ma trận để đọc' : 'ma trận để ghi'}</T>
-      <rect x={x} y={30} width={424} height={270} rx={16} fill="#FFFFFF" stroke={TONES[tone].stroke} strokeWidth={1.8} />
-      {ROWS.map((row, i) => {
-        const [y, lit] = [40 + i * 38, pull && row.n === MINE];
-        return (
-          <g key={row.n} opacity={pull && !lit ? 0.35 : 1}>
-            <T x={x + 114} y={y + 22} size={15} anchor="end" weight={lit ? 800 : undefined} color={lit ? DEEP_BLUE : DARK_INK}>{`neuron ${row.n}`}</T>
-            {[...row[k], '…'].map((v, c) => (
-              <g key={c}>
-                <rect x={x + 123 + c * 73} y={y} width={68} height={31} rx={8} fill={TONES[tone].fill} />
-                <T x={x + 157 + c * 73} y={y + 21} size={15.5} color={TONES[tone].text}>{v}</T>
-              </g>
-            ))}
-            {lit && <rect x={x + 6} y={y - 4} width={412} height={39} rx={11} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} />}
-          </g>
-        );
-      })}
-      <T x={x + 212} y={288} size={14} weight={500} color={MUTED}>{MORE}</T>
+      {STRIP.map(({ k, x, w, h, tone, t, shape }) => (
+        <g key={k} opacity={op(k)}>
+          <rect x={x - w / 2} y={MID_Y - h / 2} width={w} height={h} rx={3} fill={TONES[tone].fill} stroke={TONES[tone].stroke} strokeWidth={1.8} />
+          <T x={x} y={MID_Y - h / 2 - 9} size={14.5} color={TONES[tone].text}>{t}</T>
+          <T x={x} y={MID_Y + h / 2 + 20} size={14.5} weight={800}>{shape}</T>
+          {mark && lit(k) && w === 120 && <rect x={x - w / 2 + w * share - 1.5} y={MID_Y - h / 2} width={3} height={h} fill={DEEP_BLUE} />}
+          {mark && lit(k) && h === 120 && <rect x={x - w / 2} y={MID_Y - h / 2 + h * share - 1.5} width={w} height={3} fill={DEEP_BLUE} />}
+        </g>
+      ))}
+      {([[130, '×', 'vec', 'read'], [290, '=', 'read', 'pre'], [632, '×', 'act', 'write'], [760, '=', 'write', 'wrote']] as const).map(([x, t, a, b]) => <T key={x} x={x} y={MID_Y + 7} size={20} op={op(a, b)}>{t}</T>)}
+      <g opacity={op('pre', 'act')}>
+        <Arrow pts={[[433, MID_Y], [483, MID_Y]]} width={2.4} />
+        <T x={458} y={MID_Y - 12} size={14}>GELU</T>
+      </g>
     </g>
   );
 };
 
-const StoreFig = () => (
-  <Fig h={362} label="Khối MLP của lớp 10 gồm ma trận để đọc và ma trận để ghi. Mỗi ma trận có 3 072 hàng, mỗi hàng 768 số, mỗi hàng ứng với một neuron">
-    <Matrix x={10} k="read" />
-    <Matrix x={466} k="write" />
-    {[222, 678].map((x) => <T key={x} x={x} y={324} size={15.5}>3 072 hàng × 768 cột</T>)}
-    <Note y={354}>Số thật của GPT-2 small, lớp 10. Mỗi khối còn có vài nghìn hằng số để cộng thêm, chưa vẽ ở đây</Note>
+/** The whole path with the names of its three steps, and the prompt the vector comes from. */
+const PathFig = () => {
+  const y = STRIP_H + 12;
+  return (
+    <Fig h={294} label="Vector 1 × 768 nhân ma trận để đọc 768 × 3 072 ra 1 × 3 072. Qua GELU vẫn là 1 × 3 072. Nhân ma trận để ghi 3 072 × 768 ra 1 × 768">
+      <MlpStrip />
+      {([[155, 398, '1. đọc'], [518, 840, '3. ghi']] as const).map(([a, b, t]) => (
+        <g key={t}>
+          <path d={`M ${a} ${y - 8} V ${y} H ${b} V ${y - 8}`} fill="none" stroke="#94A3B8" strokeWidth={1.8} />
+          <T x={(a + b) / 2} y={y + 20} size={16} weight={800}>{t}</T>
+        </g>
+      ))}
+      <T x={458} y={y + 20} size={16} weight={800}>2. bật hay tắt</T>
+      <Prompt y={228} />
+      <Arrow pts={[[tokenX(READ), 226], [tokenX(READ), 216], [66, 216], [66, 118]]} width={2} />
+      <Note y={286}>Vẽ đúng tỉ lệ. Chưa vẽ các hằng số được cộng thêm ở bước đọc và bước ghi</Note>
+    </Fig>
+  );
+};
+
+const [PANEL_Y, CELL_H] = [STRIP_H + 34, 30];
+const cellY = (r: number) => PANEL_Y + 32 + r * 34;
+/** Some numbers of both matrices, a neuron per column on the left and per row on the right. `pull` lights neuron 2287. */
+const MatrixPanels = ({ pull }: { pull?: boolean }) => {
+  const neurons = ROWS.filter((row) => row.n !== '900');
+  const cell = (x: number, y: number, w: number, v: string, tone: ToneName) => (
+    <g key={`${x}-${y}`}>
+      <rect x={x} y={y} width={w} height={CELL_H} rx={8} fill={TONES[tone].fill} />
+      <T x={x + w / 2} y={y + 21} size={15} color={TONES[tone].text}>{v}</T>
+    </g>
+  );
+  const name = (n: string) => ({ weight: pull && n === MINE ? 800 : undefined, color: pull && n === MINE ? DEEP_BLUE : DARK_INK });
+  const colX = (c: number) => 20 + c * 69;
+  const mine = neurons.findIndex((row) => row.n === MINE);
+  return (
+    <g>
+      {([[10, 420, 'amber', 'mỗi neuron là một cột, dài 768 số'], [456, 434, 'teal', 'mỗi neuron là một hàng, dài 768 số']] as const).map(([x, w, tone, t]) => (
+        <g key={t}>
+          <rect x={x} y={PANEL_Y} width={w} height={202} rx={16} fill="#FFFFFF" stroke={TONES[tone].stroke} strokeWidth={1.8} />
+          <T x={x + w / 2} y={PANEL_Y - 9} size={15} color={TONES[tone].text}>{t}</T>
+        </g>
+      ))}
+      {neurons.map(({ n, read, write }, i) => (
+        <g key={n} opacity={pull && n !== MINE ? 0.35 : 1}>
+          <T x={colX(i) + 32} y={PANEL_Y + 22} size={14.5} {...name(n)}>{n}</T>
+          {[...read, '…'].map((v, r) => cell(colX(i), cellY(r), 64, v, 'amber'))}
+          <T x={562} y={PANEL_Y + 32 + i * 33} size={14.5} anchor="end" {...name(n)}>{`neuron ${n}`}</T>
+          {[...write, '…'].map((v, c) => cell(570 + c * 77, PANEL_Y + 11 + i * 33, 72, v, 'teal'))}
+        </g>
+      ))}
+      <T x={colX(5) + 28} y={cellY(1) + 21} size={16} color={MUTED}>…</T>
+      {!pull && <T x={666} y={PANEL_Y + 192} size={16} color={MUTED}>…</T>}
+      {pull && (
+        <g fill="none" stroke={DEEP_BLUE} strokeWidth={2.4}>
+          <rect x={colX(mine) - 4} y={PANEL_Y + 5} width={72} height={166} rx={11} />
+          <rect x={461} y={PANEL_Y + 7 + mine * 33} width={423} height={38} rx={11} />
+        </g>
+      )}
+      {pull && <T x={colX(mine) + 32} y={PANEL_Y + 191} size={15} weight={800} color={DEEP_BLUE}>vector để đọc</T>}
+      {pull && <T x={673} y={PANEL_Y + 192} size={15} weight={800} color={DEEP_BLUE}>vector để ghi</T>}
+    </g>
+  );
+};
+const StoreFig = ({ pull }: { pull?: boolean }) => (
+  <Fig h={438} label={pull ? 'Neuron 2287 là cột 2287 của ma trận để đọc và hàng 2287 của ma trận để ghi' : 'Hai ma trận được tô sáng trên đường đi của vector. Ma trận để đọc 768 × 3 072 có mỗi neuron một cột, ma trận để ghi 3 072 × 768 có mỗi neuron một hàng'}>
+    <MlpStrip on={['read', 'write']} mark={pull} />
+    <MatrixPanels pull={pull} />
+    <Note y={430}>Số thật của GPT-2 small, lớp 10. Mới vẽ 5 trong 3 072 neuron, chưa vẽ các hằng số</Note>
   </Fig>
 );
 
-/** The two rows of neuron 2287 taken out of the matrices. */
-const RowsFig = () => {
-  const mine = ROWS.find((row) => row.n === MINE);
+/** The vector of "went" against every column of the reading matrix. Each column gives the number of its neuron. */
+const AllFig = () => {
+  const colX = (c: number) => 262 + c * 82;
+  const resultY = cellY(4) + 14;
   return (
-    <Fig h={438} label="Lấy hàng 2287 của ma trận để đọc và hàng 2287 của ma trận để ghi. Hai hàng đó là neuron 2287">
-      <Matrix x={10} k="read" pull />
-      <Matrix x={466} k="write" pull />
-      {([[222, mine?.read, 'amber', 'hàng để đọc'], [678, mine?.write, 'teal', 'vector để ghi']] as const).map(([x, v, tone, t]) => (
-        <g key={t}>
-          <Arrow pts={[[x, 304], [x, 334]]} color={DEEP_BLUE} width={2.6} />
-          <Vec x={x - 140} y={338} v={[...(v ?? []), '…']} tone={tone} pitch={68} />
-          <T x={x} y={400} size={15.5} weight={800} color={TONES[tone].text}>{t}</T>
+    <Fig h={476} label="Vector của went nhân với từng cột của ma trận để đọc. Neuron 379 và 900 ra số dương nên bật, neuron 0, 1 và 3071 ra số âm nên tắt, neuron 2287 còn là dấu hỏi">
+      <MlpStrip on={['vec', 'read', 'pre']} mark />
+      <T x={120} y={PANEL_Y + 21} size={14.5}>vector của "went"</T>
+      {WENT_VEC.map((v, r) => (
+        <g key={v}>
+          <rect x={84} y={cellY(r)} width={72} height={CELL_H} rx={8} fill={TONES.gray.fill} />
+          <T x={120} y={cellY(r) + 21} size={15}>{v}</T>
+          {r < 3 && <T x={204} y={cellY(r) + 22} size={20}>×</T>}
         </g>
       ))}
-      <Note y={430}>Trong file của GPT-2, ma trận để đọc được lưu xoay ngang nên mỗi neuron là một cột. Ở đây xoay lại cho dễ nhìn</Note>
-    </Fig>
-  );
-};
-
-/** The vector of "went" against every row of the reading matrix, drawn like the unembedding table of lesson 1.3. */
-const AllRowsFig = () => {
-  const cx = (c: number) => 296 + c * 84;
-  const cells = (v: readonly string[], y: number, tone: ToneName) => v.map((t, c) => (
-    <g key={cx(c)}>
-      <rect x={cx(c) - 38} y={y} width={76} height={30} rx={8} fill={TONES[tone].fill} />
-      <T x={cx(c)} y={y + 21} size={16} color={TONES[tone].text}>{t}</T>
-    </g>
-  ));
-  return (
-    <Fig h={402} label="Vector của went nhân với từng hàng của ma trận để đọc. Neuron 379 và 900 ra số dương nên bật, neuron 0, 1 và 3071 ra số âm nên tắt, neuron 2287 còn là dấu hỏi">
-      <T x={238} y={29} anchor="end" size={16} weight={800}>vector của "went"</T>
-      {cells(WENT_VEC, 8, 'gray')}
-      {[0, 1, 2].map((c) => <T key={c} x={cx(c)} y={64} size={22}>×</T>)}
-      <rect x={114} y={78} width={490} height={294} rx={16} fill="#FFFFFF" stroke={TONES.amber.stroke} strokeWidth={1.8} />
-      <T x={359} y={102} size={15} color={TONES.amber.text}>ma trận để đọc, mỗi neuron một hàng</T>
-      <T x={648} y={64} anchor="start" size={15} color={MUTED}>nhân từng cặp rồi cộng lại</T>
-      <T x={694} y={102} size={15}>đọc ra</T>
+      <T x={504} y={PANEL_Y - 9} size={15} color={TONES.amber.text}>ma trận để đọc, mỗi neuron một cột</T>
+      <rect x={250} y={PANEL_Y} width={530} height={170} rx={16} fill="none" stroke={TONES.amber.stroke} strokeWidth={1.8} />
+      <T x={236} y={resultY + 21} size={15} anchor="end">nhân từng cặp rồi cộng lại</T>
       {ROWS.map(({ n, read, pre }, i) => {
-        const [y, mine, on] = [114 + i * 38, n === MINE, !pre.startsWith('−')];
+        const [mine, on] = [n === MINE, !pre.startsWith('−')];
+        const x = colX(i);
         return (
           <g key={n}>
-            {mine && <rect x={122} y={y - 4} width={474} height={38} rx={11} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} />}
-            <T x={238} y={y + 21} anchor="end" size={15.5} weight={mine ? 800 : undefined} color={mine ? DEEP_BLUE : DARK_INK}>{`neuron ${n}`}</T>
-            {cells([...read, '…'], y, 'amber')}
-            <Arrow pts={[[608, y + 15], [644, y + 15]]} color={mine ? DEEP_BLUE : '#94A3B8'} width={2} />
-            <rect x={650} y={y} width={88} height={30} rx={8} fill={mine ? '#FFFFFF' : TONES[on ? 'orange' : 'gray'].fill} stroke={mine ? DEEP_BLUE : 'none'} strokeWidth={1.8} strokeDasharray="5 4" />
-            <T x={694} y={y + 21} size={17} weight={mine || on ? 800 : 500} color={mine ? DEEP_BLUE : on ? TONES.orange.text : MUTED}>{mine ? '??' : pre}</T>
-            {!mine && <T x={756} y={y + 21} anchor="start" size={15.5} weight={on ? 800 : 500} color={on ? TONES.orange.text : MUTED}>{on ? 'bật' : 'tắt'}</T>}
+            <T x={x + 38} y={PANEL_Y + 21} size={14.5} weight={mine ? 800 : undefined} color={mine ? DEEP_BLUE : DARK_INK}>{n}</T>
+            {[...read, '…'].map((v, r) => (
+              <g key={cellY(r)}>
+                <rect x={x} y={cellY(r)} width={76} height={CELL_H} rx={8} fill={TONES.amber.fill} />
+                <T x={x + 38} y={cellY(r) + 21} size={15} color={TONES.amber.text}>{v}</T>
+              </g>
+            ))}
+            {mine && <rect x={x - 3} y={PANEL_Y + 4} width={82} height={162} rx={11} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} />}
+            <rect x={x} y={resultY} width={76} height={CELL_H} rx={8} fill={mine ? '#FFFFFF' : TONES[on ? 'orange' : 'gray'].fill} stroke={mine ? DEEP_BLUE : 'none'} strokeWidth={1.8} strokeDasharray="5 4" />
+            <T x={x + 38} y={resultY + 21} size={16.5} weight={mine || on ? 800 : 500} color={mine ? DEEP_BLUE : on ? TONES.orange.text : MUTED}>{mine ? '??' : pre}</T>
+            {!mine && <T x={x + 38} y={resultY + 49} size={15} weight={on ? 800 : 500} color={on ? TONES.orange.text : MUTED}>{on ? 'bật' : 'tắt'}</T>}
           </g>
         );
       })}
-      <T x={359} y={360} size={14} weight={500} color={MUTED}>{MORE}</T>
-      <Note y={394}>Đo trên GPT-2 small, lớp 10. Số đọc ra đã cộng hằng số của từng neuron</Note>
-    </Fig>
-  );
-};
-
-/** The two products with their shapes, drawn to scale. Neuron 2287 is one column of the first matrix and one row of the second. */
-const ShapeFig = () => {
-  const [small, big, thin] = [48, 192, 14];
-  const at = big * (2287 / 3072);
-  const [left, mid, right] = [170, 450, 730];
-  const [r1, r2] = [60, 262];
-  const parts = [
-    [left, r1, small, thin, 'gray', 'vector của "went"', '1 × 768'],
-    [mid, r1, big, small, 'amber', 'ma trận để đọc', '768 × 3 072'],
-    [right, r1, big, thin, 'amber', 'số đọc ra', '1 × 3 072'],
-    [left, r2, big, thin, 'orange', 'độ bật', '1 × 3 072'],
-    [mid, r2, small, big, 'teal', 'ma trận để ghi', '3 072 × 768'],
-    [right, r2, small, thin, 'orange', 'phần ghi vào vector', '1 × 768'],
-  ] as const;
-  return (
-    <Fig h={444} label="Vector 1 × 768 nhân ma trận để đọc 768 × 3 072 ra 1 × 3 072. Qua GELU vẫn là 1 × 3 072. Nhân ma trận để ghi 3 072 × 768 ra 1 × 768">
-      {parts.map(([x, y, w, h, tone, t, shape]) => (
-        <g key={t}>
-          <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={3} fill={TONES[tone].fill} stroke={TONES[tone].stroke} strokeWidth={1.8} />
-          <T x={x} y={y - h / 2 - 10} size={15} color={TONES[tone].text}>{t}</T>
-          <T x={x} y={y + h / 2 + 21} size={16} weight={800}>{shape}</T>
-        </g>
-      ))}
-      {([[310, r1, '×'], [590, r1, '='], [345, r2, '×'], [590, r2, '=']] as const).map(([x, y, t]) => <T key={`${x}-${y}`} x={x} y={y + 7} size={22}>{t}</T>)}
-      <Arrow pts={[[right, r1 + 36], [right, 132], [left, 132], [left, r2 - 32]]} width={2.4} />
-      <T x={300} y={124} size={15}>GELU, bật hay tắt</T>
-      {/* neuron 2287 along the way */}
-      <g fill={DEEP_BLUE}>
-        <rect x={mid - big / 2 + at - 2} y={r1 - small / 2} width={4} height={small} />
-        <rect x={right - big / 2 + at - 2} y={r1 - thin / 2} width={4} height={thin} />
-        <rect x={left - big / 2 + at - 2} y={r2 - thin / 2} width={4} height={thin} />
-        <rect x={mid - small / 2} y={r2 - big / 2 + at - 2} width={small} height={4} />
-        <rect x={258} y={400} width={16} height={4} />
-      </g>
-      <T x={284} y={407} size={15} anchor="start" weight={800} color={DEEP_BLUE}>neuron 2287, một cột ở trên và một hàng ở dưới</T>
-      <Note y={435}>Ma trận để đọc vẽ đúng như trong file của GPT-2, tức là bảng ở trang trước xoay ngang. Chưa vẽ các hằng số</Note>
+      <T x={806} y={cellY(1) + 21} size={18} color={MUTED}>…</T>
+      <Note y={468}>Đo trên GPT-2 small, lớp 10. Vector dựng dọc cho thẳng hàng với cột. Kết quả đã cộng hằng số của từng neuron</Note>
     </Fig>
   );
 };
@@ -295,7 +311,7 @@ function NeuronFig({ pre = '??', act = '??', wrote = UNKNOWN, to = '??', at, vec
 /** Reading done by hand: 768 products, their sum, then the constant. */
 const ReadWork = () => {
   const px = (j: number) => 190 + j * 76;
-  const rows = [['vector của "went"', WENT_VEC, 'gray'], ['hàng để đọc', ['0.00', '−0.36', '−0.19', '…'], 'amber']] as const;
+  const rows = [['vector của "went"', WENT_VEC, 'gray'], ['vector để đọc', ['0.00', '−0.36', '−0.19', '…'], 'amber']] as const;
   return (
     <g>
       <rect x={10} y={192} width={880} height={166} rx={16} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.4} />
@@ -369,8 +385,8 @@ const WordsFig = ({ v, group, says, note, label }: { v: readonly string[]; /** N
 /** The same neuron on two words: the weights stay, the vector changes, so the number it works out changes. */
 const SAME = [['went', ['−0.36', '−0.27', '0.16', '…'], '3.72', '3.72', 'bật'], ['ate', ['−0.21', '0.04', '−0.10', '…'], '−1.45', '−0.11', 'tắt']] as const;
 const SameWeightsFig = () => (
-  <Fig h={246} label="Cùng hàng để đọc (0.00, −0.36, −0.19, …). Vector của went cho ra 3.72 nên bật, vector của ate cho ra −1.45 nên tắt">
-    {([[50, 'chữ cuối'], [218, 'vector của chữ đó'], [482, 'hàng để đọc (trọng số)'], [672, 'đọc ra'], [810, 'độ bật']] as const).map(([x, t]) => <T key={t} x={x} y={20} size={14.5} color={MUTED}>{t}</T>)}
+  <Fig h={246} label="Cùng vector để đọc (0.00, −0.36, −0.19, …). Vector của went cho ra 3.72 nên bật, vector của ate cho ra −1.45 nên tắt">
+    {([[50, 'chữ cuối'], [218, 'vector của chữ đó'], [482, 'vector để đọc (trọng số)'], [672, 'đọc ra'], [810, 'độ bật']] as const).map(([x, t]) => <T key={t} x={x} y={20} size={14.5} color={MUTED}>{t}</T>)}
     <rect x={366} y={32} width={232} height={176} rx={16} fill="none" stroke={DEEP_BLUE} strokeWidth={2} strokeDasharray="6 5" />
     <T x={482} y={126} size={15} weight={800} color={DEEP_BLUE}>giống hệt nhau</T>
     {SAME.map(([w, v, pre, act, state], i) => {
@@ -478,11 +494,11 @@ export const MLP_SLIDES = {
   'ml-most': slide(<>Trường hợp thứ nhất, <B>MLP góp gần hết</B>. Khi đó muốn hiểu vì sao GPT-2 đoán "to" thì phải mở MLP, chỉ xem attention head là chưa đủ.</>, <SharesFig shares={[{ word: 'to', mlp: 11.5, attention: 0.5 }]} digits={1} says={'"to" chủ yếu nhờ MLP'} note={ILLUSTRATIVE} />),
   'ml-none': slide(<>Trường hợp thứ hai, <B>MLP góp gần 0</B>. Khi đó các head đã tự làm ra "to" bằng cách nào đó, và ta chưa cần mở MLP để hiểu chỗ này.</>, <SharesFig shares={[{ word: 'to', mlp: 0.5, attention: 11.5 }]} digits={1} says={'"to" chủ yếu nhờ Attention'} note={ILLUSTRATIVE} />),
   'ml-field': slide(<>Một khối MLP có 3 072 neuron. Mỗi neuron đọc vector của "went" rồi tính ra một số. Số đó dương thì ta nói <B>neuron bật</B>, và nó ghi thêm vào vector.</>, <FieldFig />),
-  'ml-store': slide(<>Vậy các neuron nằm ở đâu? Mỗi khối MLP lưu <B>hai ma trận</B>, một để đọc và một để ghi. Các số trong đó có được sau khi train, rồi giữ nguyên.</>, <StoreFig />),
-  'ml-rows': slide(<>Một neuron là <B>một hàng</B> lấy ra từ mỗi ma trận. Với neuron 2287, ta lấy hàng 2287 của ma trận để đọc và hàng 2287 của ma trận để ghi.</>, <RowsFig />),
-  'ml-all': slide(<>Nhân vector của "went" với ma trận để đọc thì <B>mỗi hàng ra một số</B>, giống bảng unembedding ở bài 1.3. Số dương là bật, số âm là tắt.</>, <AllRowsFig />),
-  'ml-shape': slide(<>Vậy vector của "went" có 768 số, qua ma trận để đọc thành 3 072 số, rồi qua ma trận để ghi <B>về lại 768 số</B>. Mỗi số ở giữa là của một neuron.</>, <ShapeFig />),
-  'ml-one': slide(<>Giờ ta theo riêng <B>hàng 2287</B> xem neuron này ra số mấy và làm gì với "to". Nó có bốn bước, ta sẽ điền dần bốn ô còn trống.</>, (
+  'ml-shape': slide(<>Khối MLP làm ba bước. Vector 768 số của "went" được <B>đọc thành 3 072 số</B>, mỗi neuron một số, rồi được ghi về lại 768 số.</>, <PathFig />),
+  'ml-store': slide(<>Trên đường đó, phần MLP lưu lại là <B>hai ma trận</B>, có được sau khi train rồi giữ nguyên. Bốn phần còn lại được tính lại mỗi khi đọc một chữ.</>, <StoreFig />),
+  'ml-rows': slide(<>Lấy neuron 2287 ra thì được một cột của ma trận để đọc và một hàng của ma trận để ghi. Một neuron chính là <B>hai vector đó</B>.</>, <StoreFig pull />),
+  'ml-all': slide(<>Ở bước đọc, vector của "went" nhân với từng cột, <B>mỗi neuron ra một số</B>. Số dương là bật, số âm là tắt. Neuron 2287 ra bao nhiêu?</>, <AllFig />),
+  'ml-one': slide(<>Giờ ta theo riêng <B>neuron 2287</B> qua ba bước đó, rồi xem nó thêm bao nhiêu điểm cho "to". Ta sẽ điền dần bốn ô còn trống.</>, (
     <NeuronFig note={LAYER_NORM} label="Neuron 2287 đọc vector của went ra một số, bật hay tắt, ghi vào vector, rồi thêm điểm cho to. Bốn ô còn là dấu hỏi" />
   )),
   'ml-on': slide(<>Trường hợp thứ nhất, bước đọc ra <B>một số dương</B>. Neuron bật, ghi vào vector, và phần ghi đó có thể nâng điểm của "to".</>, (
@@ -491,10 +507,10 @@ export const MLP_SLIDES = {
   'ml-off': slide(<>Trường hợp thứ hai, bước đọc ra <B>một số âm</B>. Số âm bị đưa về gần 0, nên neuron tắt, không ghi gì đáng kể và điểm của "to" giữ nguyên.</>, (
     <NeuronFig vec={['…', '…', '…']} pre="−3.0" act="0.0" wrote={['0.0', '0.0', '…']} to="0.0" says={{ t: 'neuron tắt, gần như không ghi', tone: 'gray' }} note={`Hàm giữ số dương và đưa số âm về gần 0 tên là GELU. ${ILLUSTRATIVE}`} label="Ví dụ bước đọc ra −3.0, độ bật gần 0, phần ghi gần 0 và to không được thêm điểm" />
   )),
-  'ml-read': slide(<>Giờ tính với số thật. Nhân vector của "went" với hàng để đọc của neuron 2287 rồi cộng lại thì được <B>3.72</B>. Đây là số dương, nên neuron bật.</>, (
+  'ml-read': slide(<>Giờ tính với số thật. Nhân vector của "went" với vector để đọc của neuron 2287 rồi cộng lại thì được <B>3.72</B>. Đây là số dương, nên neuron bật.</>, (
     <NeuronFig pre="3.72" act="3.72" at={0} h={386} note={LAYER_NORM} label="768 số của vector nhân 768 số để đọc, cộng lại được 3.85, trừ 0.13 còn 3.72. Neuron bật 3.72"><ReadWork /></NeuronFig>
   )),
-  'ml-write': slide(<>Giờ dùng tới hàng 2287 của ma trận để ghi. Neuron bật bao nhiêu thì ghi <B>bấy nhiêu lần</B> hàng đó, ở đây là 3.72 lần.</>, (
+  'ml-write': slide(<>Giờ dùng tới vector để ghi của neuron 2287. Neuron bật bao nhiêu thì ghi <B>bấy nhiêu lần</B> vector đó, ở đây là 3.72 lần.</>, (
     <NeuronFig pre="3.72" act="3.72" wrote={WROTE} at={2} h={318} note={LAYER_NORM} label="Độ bật 3.72 nhân vector để ghi (0.135, 0.037, 0.041, …) ra phần ghi (0.50, 0.14, 0.15, …)"><WriteWork /></NeuronFig>
   )),
   'ml-score': slide(<>Nhân phần ghi với hàng "to" của bảng unembedding như ở bài 1.3 thì được 0.34. Đây là trường hợp thứ nhất, neuron này <B>nâng "to" lên</B>.</>, (
@@ -526,7 +542,7 @@ export const MLP_SLIDES = {
       ['Số lượng ở mỗi lớp', '12', '3 072'],
     ]} />
   )),
-  'ml-known': slide(<>Head đo query với key, neuron đo vector với hàng để đọc. Chỗ nào cũng dùng <B>tích vô hướng</B>, nhưng ta chưa rõ con số đó nói lên điều gì.</>, (
+  'ml-known': slide(<>Head đo query với key, neuron đo vector với vector để đọc. Chỗ nào cũng dùng <B>tích vô hướng</B>, nhưng ta chưa rõ con số đó nói lên điều gì.</>, (
     <Known rows={[
       ['Mọi thứ đều đi qua tích vô hướng', 'Tích vô hướng đo điều gì (bài 1.6)'],
       ['Neuron 2287 bật ở động từ chỉ di chuyển', 'Neuron nào cũng bật vì một thứ rõ như vậy không (chương Superposition)'],

@@ -165,7 +165,7 @@ const NeuronFig = () => (
   <Fig h={236} label="Một neuron đọc vector bằng hàng trọng số của nó, ra độ khớp 2, rồi ghi 2 lần vector mang nghĩa while">
     <Box x={8} y={62} w={170} h={64} t="Vector của token" tone="gray" size={16} />
     <Arrow pts={[[184, 94], [246, 94]]} />
-    <Box x={252} y={48} w={200} h={92} t="Hàng để đọc" sub="gọi là key" tone="orange" size={17} />
+    <Box x={252} y={48} w={200} h={92} t="Vector để đọc" sub="gọi là key" tone="orange" size={17} />
     <Arrow pts={[[458, 94], [560, 94]]} color={TONES.orange.stroke} width={3.6} />
     <T x={506} y={76} size={16} color={TONES.orange.text}>khớp 2</T>
     <Box x={566} y={48} w={200} h={92} t="Vector để ghi" sub="gọi là value" tone="green" size={17} />
@@ -294,7 +294,7 @@ export const FACT_SLIDES = {
       <Note y={122}>Phần xác suất lấy lại được, GPT-2 XL, mỗi lần trả lại 10 lớp liền nhau. Meng và cộng sự, 2022</Note>
     </Fig>
   )),
-  'fr-neuron': slide(<>Vì sao MLP tra cứu được? Mỗi neuron có một hàng để đọc và một vector để ghi (bài 1.5). Token càng khớp với hàng để đọc thì vector để ghi <B>được cộng vào càng mạnh</B>.</>, <NeuronFig />),
+  'fr-neuron': slide(<>Vì sao MLP tra cứu được? Mỗi neuron có một vector để đọc và một vector để ghi (bài 1.5). Token càng khớp với vector để đọc thì vector để ghi <B>được cộng vào càng mạnh</B>.</>, <NeuronFig />),
   'fr-memory': slide(<>Vì vậy Geva và cộng sự (2020) xem cả khối MLP như một <B>bảng tra</B>. Mỗi neuron là một dòng, dòng nào khớp với câu thì value của dòng đó được cộng vào.</>, <MemoryFig />),
   'fr-patterns': slide(<>Họ lấy ngẫu nhiên 160 key và đọc những câu làm mỗi key khớp mạnh nhất. <B>Key nào cũng có</B> ít nhất một mẫu mà người đọc nhận ra được.</>, (
     <div>
