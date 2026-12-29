@@ -1,7 +1,7 @@
 // Lesson 1.4: which rule head 7.10 follows. The prompt is stacked in three lines so that repeated words share a column, and what the head looks at is written under each column.
 // Every page keeps those columns. The words change once to pull the three rules apart, then only the last word changes. Measured on GPT-2 small unless a page says otherwise.
 import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, type ToneName } from '../deep-learning/transformer/kit';
-import { ILLUSTRATIVE, Known, Note } from './shared';
+import { ILLUSTRATIVE, Known, Note, SentenceRow, tokenX } from './shared';
 
 const COL_X = [250, 370, 490, 610, 704, 802] as const;
 const COL_W = [104, 104, 104, 104, 56, 104] as const;
@@ -111,6 +111,16 @@ const RunsFig = () => (
 
 const OLD_RULES: readonly Rule[] = [{ t: AFTER, col: 1, x: 220, w: 210 }, { t: SURNAME, col: 1, x: 450, w: 160 }, { t: THING, col: 1, x: 680, w: 170 }];
 
+/** The prompt of the course at the place the next lesson starts from: the second "Window", where GPT-2 says "went". */
+const WentFig = () => (
+  <Fig h={106} label='Prompt "My friend Oliver Window went to school. Then Oliver Window went home. Today Oliver". Đọc tới "Window" lần hai, GPT-2 đoán "went"'>
+    <SentenceRow y={2} tones={{ 10: 'gray' }} fade />
+    <T x={tokenX(10) - 14} y={58} anchor="end" size={14.5} color={MUTED}>đọc tới đây</T>
+    <Arrow pts={[[tokenX(10), 40], [tokenX(10), 64]]} width={2.4} />
+    <Box x={tokenX(10) - 80} y={67} w={160} h={36} t={'đoán tiếp "went"'} tone="blue" size={15.5} />
+  </Fig>
+);
+
 export const HEAD_SLIDES = {
   'ah-rules': slide(<>Cuối bài 1.3 còn ba quy tắc. Trong prompt này cả ba <B>cùng chỉ vào "Window"</B>, nên nhìn mức chú ý 0.96 thì không biết head 7.10 theo quy tắc nào.</>, (
     <Stack p={OLD} tones={{ 1: 'amber' }} rules={OLD_RULES} look={[undefined, '0.96']} note={MEASURED} label='Prompt của bài trước xếp thành ba dòng. Ba quy tắc, chữ ngay sau "Oliver", một cái họ, tên một đồ vật, đều chỉ vào cột "Window", nơi head 7.10 nhìn 0.96' />
@@ -147,10 +157,13 @@ export const HEAD_SLIDES = {
   )),
   'ah-runs': slide(<>Ba lần đo đều theo một quy tắc. Head 7.10 tìm chỗ chữ cuối từng xuất hiện trong prompt, rồi nhìn <B>chữ đứng ngay sau nó</B>.</>, <RunsFig />),
   'ah-known': slide(<>Head 7.10 lấy "Window" có sẵn trong prompt. Đọc xong "Window", GPT-2 đoán tiếp "went". Chữ này cũng do head mang về, hay do <B>MLP thêm vào</B>?</>, (
-    <Known rows={[
-      ['Head 7.10 nhìn chữ từng đứng ngay sau chữ cuối', 'Nhờ đâu nó biết "Window" từng đứng sau "Oliver" (chương 3)'],
-      ['Head lấy thông tin từ các chữ có sẵn trong prompt', 'Chữ "went" do head mang về hay do MLP thêm vào (bài 1.5)'],
-    ]} />
+    <div className="space-y-4">
+      <WentFig />
+      <Known rows={[
+        ['Head 7.10 nhìn chữ từng đứng ngay sau chữ cuối', 'Nhờ đâu nó biết "Window" từng đứng sau "Oliver" (chương 3)'],
+        ['Head lấy thông tin từ các chữ có sẵn trong prompt', 'Chữ "went" do head mang về hay do MLP thêm vào (bài 1.5)'],
+      ]} />
+    </div>
   )),
   'ah-sources': slide(<>Mọi mức chú ý trong bài do khóa học đo trên <B>GPT-2 small</B>, trừ những trang có ghi là minh họa. Cách tính attention và kiểu head này lấy từ các nguồn sau.</>, <Sources items={[
     ['Vaswani và cộng sự, 2017', 'Attention Is All You Need'],
