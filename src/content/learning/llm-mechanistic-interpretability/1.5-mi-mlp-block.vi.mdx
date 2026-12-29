@@ -4,12 +4,12 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Bên trong khối MLP',
   headings: [
-    'Chữ went đến từ đâu',
+    'Chữ "to" từ đâu ra',
     'MLP đứng ở đâu',
     'Cách trả lời',
     'Trường hợp MLP góp gần hết',
     'Trường hợp MLP gần như không góp',
-    'Vector của Window trước khối MLP',
+    'Vector của "went" trước khối MLP',
     'Bảng của bốn neuron',
     'Neuron đọc vector',
     'Neuron cần thấy đủ hai thứ',
@@ -21,7 +21,8 @@ export const lessonMetadata = {
     'Bảng thật có 3 072 hàng',
     'Cùng bảng đó với số thật',
     'Từ một khối tới cả 12 khối',
-    'MLP góp bao nhiêu cho went',
+    'MLP góp bao nhiêu cho "to"',
+    'So với chữ "Window"',
     'So với attention head',
     'Đã biết và chưa biết',
     'Nguồn',
@@ -50,17 +51,18 @@ export const lessonMetadata = {
     'mi-ml-shape',
     'mi-ml-real-board',
     'mi-ml-route',
-    'mi-ml-went',
+    'mi-ml-to',
+    'mi-ml-two-words',
     'mi-ml-compare',
     'mi-ml-known',
     'mi-ml-sources',
   ],
-  pageCount: 21,
+  pageCount: 22,
 };
 
 <MdxPage page={0}>
 
-## Chữ went đến từ đâu
+## Chữ "to" từ đâu ra
 
 <MechInterpVisual slide="ml-question" />
 
@@ -100,7 +102,7 @@ export const lessonMetadata = {
 
 <MdxPage page={5}>
 
-## Vector của Window trước khối MLP
+## Vector của "went" trước khối MLP
 
 <MechInterpVisual slide="ml-toy" />
 
@@ -196,13 +198,21 @@ export const lessonMetadata = {
 
 <MdxPage page={17}>
 
-## MLP góp bao nhiêu cho went
+## MLP góp bao nhiêu cho "to"
 
-<MechInterpVisual slide="ml-went" />
+<MechInterpVisual slide="ml-to" />
 
 </MdxPage>
 
 <MdxPage page={18}>
+
+## So với chữ "Window"
+
+<MechInterpVisual slide="ml-two-words" />
+
+</MdxPage>
+
+<MdxPage page={19}>
 
 ## So với attention head
 
@@ -210,7 +220,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={19}>
+<MdxPage page={20}>
 
 ## Đã biết và chưa biết
 
@@ -218,7 +228,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={20}>
+<MdxPage page={21}>
 
 ## Nguồn
 

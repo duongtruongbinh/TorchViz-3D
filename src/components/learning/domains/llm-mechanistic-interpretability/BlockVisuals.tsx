@@ -1,17 +1,25 @@
-// Lesson 1.5: how much the MLP blocks give to "went", with one MLP block worked out by hand on one board. The rows are neurons, the coloured columns are weights, and every page fills one more
+// Lesson 1.5: where "to" comes from when GPT-2 has read only "My friend Oliver Window went", with one MLP block worked out by hand on one board. The rows are neurons, the coloured columns are weights, and every page fills one more
 // of the three empty columns. The numbers follow from M and NEURONS.
 import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
 import { GptMap } from './GptMap';
-import { MID, NAMES, PITCH, ROW_H, ROW_Y, s0, SheetCell, Sign, StripTitle, StripVec, TOY } from './ToyHead';
-import { Hot, ILLUSTRATIVE, Known, NamedVec, Note, num, SentenceRow, tokenX } from './shared';
+import { MID, PITCH, ROW_H, ROW_Y, s0, SheetCell, Sign, StripTitle, StripVec } from './ToyHead';
+import { Hot, ILLUSTRATIVE, Known, NamedVec, Note, num, SENTENCE, sentenceParts } from './shared';
 
-/** The token "Window", (0, 1, 0), after a head added (1, 0, 0) for the "Oliver" before it. */
+/** What GPT-2 has read so far. The next word is still open. */
+const READ = 4;
+const { tokenX, SentenceRow } = sentenceParts([...SENTENCE.slice(0, READ + 1), '??']);
+const Prompt = ({ y = 2 }: { y?: number }) => <SentenceRow y={y} tones={{ [READ]: 'gray', [READ + 1]: 'blue' }} />;
+/** Words of the small example, and what each number of its vectors stands for. */
+const TOY = ['Oliver', 'Window', 'went', '??'] as const;
+const NAMES = ['Oliver', 'went', 'to'] as const;
+
+/** The token "went", (0, 1, 0), after a head added (1, 0, 0) for the "Oliver" before it. */
 const M = [1, 1, 0] as const;
 const NEURONS = [
-  { finds: 'cả tên lẫn họ', read: [1, 1, 0], bias: -1, write: [0, 0, 2] },
-  { finds: 'chữ "went"', read: [0, 0, 1], bias: 0, write: [0, 0, -1] },
-  { finds: 'tên mà thiếu họ', read: [1, -2, 0], bias: 0, write: [0, 0, -1] },
-  { finds: 'họ', read: [0, 2, 0], bias: 0, write: [0, -0.5, 0] },
+  { finds: 'tên và "went"', read: [1, 1, 0], bias: -1, write: [0, 0, 2] },
+  { finds: 'chữ "to"', read: [0, 0, 1], bias: 0, write: [0, 0, -1] },
+  { finds: 'tên, thiếu "went"', read: [1, -2, 0], bias: 0, write: [0, 0, -1] },
+  { finds: 'chữ "went"', read: [0, 2, 0], bias: 0, write: [0, -0.5, 0] },
 ] as const;
 const plain = (v: number) => num(v, v % 1 ? 1 : 0);
 const total = (rows: ReadonlyArray<readonly number[]>) => [0, 1, 2].map((j) => rows.reduce((s, w) => s + w[j], 0));
@@ -36,16 +44,16 @@ const toy = (v: readonly number[], at: number, mute?: boolean): Board & { out: r
     })),
   };
 };
-const WINDOW = toy(M, 1);
-const NEW = M.map((a, i) => a + WINDOW.out[i]);
-/** Four of the 3 072 neurons in layer 10 of GPT-2 small, at the second "Window" of the running prompt. */
+const WENT = toy(M, 2);
+const NEW = M.map((a, i) => a + WENT.out[i]);
+/** Four of the 3 072 neurons in layer 11 of GPT-2 small, when it has read up to the first "went" of the running prompt. */
 const REAL: Board = {
-  tokens: ['Then', 'Oliver', 'Window', 'went'], at: 2, vec: ['−0.07', '…'], vecName: 'vector của "Window"',
+  tokens: TOY, at: 2, vec: ['−0.23', '…'], vecName: 'vector của "went"',
   rows: [
-    { name: 'số 345', finds: '?', read: ['0.28', '…'], bias: '−0.02', pre: '3.56', act: '3.56', write: ['0.11', '…'], wrote: ['0.40', '…'] },
-    { name: 'số 1186', finds: '?', read: ['0.16', '…'], bias: '−0.06', pre: '3.67', act: '3.67', write: ['0.01', '…'], wrote: ['0.04', '…'] },
-    { name: 'số 0', finds: '?', read: ['−0.05', '…'], bias: '−0.07', pre: '−1.19', act: '−0.14', write: ['0.05', '…'], wrote: ['−0.01', '…'] },
-    { name: 'số 2478', finds: '?', read: ['0.05', '…'], bias: '−0.11', pre: '2.10', act: '2.06', write: ['−0.16', '…'], wrote: ['−0.34', '…'] },
+    { name: 'số 2172', finds: '?', read: ['−0.23', '…'], bias: '0.08', pre: '2.07', act: '2.03', write: ['−0.08', '…'], wrote: ['−0.15', '…'] },
+    { name: 'số 611', finds: '?', read: ['0.07', '…'], bias: '0.19', pre: '4.93', act: '4.93', write: ['0.01', '…'], wrote: ['0.04', '…'] },
+    { name: 'số 1', finds: '?', read: ['0.22', '…'], bias: '−0.16', pre: '−0.61', act: '−0.17', write: ['0.17', '…'], wrote: ['−0.03', '…'] },
+    { name: 'số 553', finds: '?', read: ['−0.05', '…'], bias: '−0.24', pre: '1.04', act: '0.88', write: ['−0.06', '…'], wrote: ['−0.05', '…'] },
   ],
 };
 
@@ -63,7 +71,7 @@ const JOBS = [['việc 1, đọc rồi quyết định bật', 208, 562, [1, 2]]
 const TOP = 62;
 
 /** The board. `step` 0 shows only the weights, 1 to 3 fill the three empty columns. `quiet` fades what the current step does not use. */
-function MlpBoard({ d = WINDOW, step, ring = [], sum, quiet = true, note = ILLUSTRATIVE, label, children }: { d?: Board; step: 0 | 1 | 2 | 3; ring?: ReadonlyArray<readonly [Key, number]>; sum?: boolean; quiet?: boolean; note?: string; label: string; children?: React.ReactNode }) {
+function MlpBoard({ d = WENT, step, ring = [], sum, quiet = true, note = ILLUSTRATIVE, label, children }: { d?: Board; step: 0 | 1 | 2 | 3; ring?: ReadonlyArray<readonly [Key, number]>; sum?: boolean; quiet?: boolean; note?: string; label: string; children?: React.ReactNode }) {
   const h = TOP + (children ? 374 : sum ? 262 : 220) + 26;
   const cell = (v: string | readonly string[] | undefined) => (typeof v === 'string' ? [v] : v);
   return (
@@ -136,33 +144,32 @@ const NamedStrip = ({ items, p = 80 }: { items: ReadonlyArray<readonly [x: numbe
   </g>
 );
 
-/** Two ways "went" can get into the vector of the second "Window". */
-const WentFig = () => (
-  <Fig h={306} label="Khi đọc tới Window lần hai, GPT-2 đoán went. Chữ này có thể do một head mang từ went phía trước về, hoặc do MLP thêm vào">
-    <SentenceRow y={2} tones={{ 4: 'green', 10: 'gray' }} fade />
-    <T x={tokenX(10)} y={58} size={14} color={MUTED}>đang đọc</T>
-    <path d={`M ${tokenX(4)} 40 V 112`} stroke={TONES.green.stroke} strokeWidth={2.4} />
-    <Box x={tokenX(4) - 130} y={112} w={260} h={60} t={'một head mang "went" về'} sub="từ chữ went phía trước" tone="green" size={16} />
-    <Box x={tokenX(4) - 130} y={202} w={260} h={60} t={'MLP tự thêm "went" vào'} sub="chỉ từ vector của Window" tone="orange" size={16} />
-    <Arrow pts={[[tokenX(4) + 134, 142], [540, 142], [540, 170], [602, 170]]} color={TONES.green.stroke} width={2.8} />
-    <Arrow pts={[[tokenX(4) + 134, 232], [540, 232], [540, 204], [602, 204]]} color={TONES.orange.stroke} width={2.8} />
-    <T x={500} y={132} size={18} weight={800} color={DEEP_BLUE}>??</T>
-    <T x={500} y={222} size={18} weight={800} color={DEEP_BLUE}>??</T>
-    <Box x={608} y={152} w={210} h={70} t={'đoán "went"'} sub="27.1%" tone="blue" size={17} />
-    <Note y={298}>Xác suất đo trên GPT-2 small, khi nó đọc tới chữ "Window" được tô</Note>
+/** Two places "to" can come from. */
+const SourceFig = () => (
+  <Fig h={286} label='GPT-2 mới đọc "My friend Oliver Window went", chưa có chữ to, mà đoán to với 45.1%. Điểm của to có thể đến từ các khối Attention hoặc các khối MLP'>
+    <Prompt />
+    <T x={tokenX(READ)} y={58} size={14} color={MUTED}>mới đọc tới đây</T>
+    <Box x={130} y={92} w={290} h={60} t="12 khối Attention" sub="lấy thông tin từ năm chữ đã đọc" tone="green" size={16} />
+    <Box x={130} y={182} w={290} h={60} t="12 khối MLP" sub={'chỉ tính trên vector của "went"'} tone="orange" size={16} />
+    <Arrow pts={[[424, 122], [530, 122], [530, 150], [592, 150]]} color={TONES.green.stroke} width={2.8} />
+    <Arrow pts={[[424, 212], [530, 212], [530, 184], [592, 184]]} color={TONES.orange.stroke} width={2.8} />
+    <T x={480} y={112} size={18} weight={800} color={DEEP_BLUE}>??</T>
+    <T x={480} y={202} size={18} weight={800} color={DEEP_BLUE}>??</T>
+    <Box x={598} y={132} w={190} h={70} t={'đoán "to"'} sub="45.1%" tone="blue" size={17} />
+    <Note y={278}>Xác suất đo trên GPT-2 small</Note>
   </Fig>
 );
 
-/** The whole way of the second "Window" with its 24 blocks drawn as two. Under each part, what it gives to "went". `done` fills in the measured shares. */
+/** The whole way of "went" with its 24 blocks drawn as two. Under each part, what it gives to "to". `done` fills in the measured shares. */
 const RouteFig = ({ done }: { done?: boolean }) => {
   const [y, row] = [170, 262];
-  const parts = [[150, '−0.1', 'pink'], [366, done ? '7.9' : '??', 'green'], [582, done ? '6.2' : '??', 'orange'], [838, '14.0', 'gray']] as const;
+  const parts = [[150, '−0.07', 'pink'], [366, done ? '1.31' : '??', 'green'], [582, done ? '10.73' : '??', 'orange'], [838, '11.97', 'gray']] as const;
   return (
-    <Fig h={356} label={`Vector của Window qua embedding, 12 khối Attention, 12 khối MLP rồi unembedding. Went được 14.0 điểm, embedding góp trừ 0.1, ${done ? 'Attention góp 7.9, MLP góp 6.2' : 'phần của Attention và MLP chưa biết'}`}>
-      <SentenceRow y={2} tones={{ 10: 'gray' }} fade />
-      <Arrow pts={[[tokenX(10), 38], [tokenX(10), 50], [42, 50], [42, y - 24]]} width={2} />
+    <Fig h={356} label={`Vector của went qua embedding, 12 khối Attention, 12 khối MLP rồi unembedding. To được 11.97 điểm, embedding góp trừ 0.07, ${done ? 'Attention góp 1.31, MLP góp 10.73' : 'phần của Attention và MLP chưa biết'}`}>
+      <Prompt />
+      <Arrow pts={[[tokenX(READ), 38], [tokenX(READ), 50], [42, 50], [42, y - 24]]} width={2} />
       <Arrow pts={[[80, y], [792, y]]} color="#94A3B8" width={5} />
-      <Box x={4} y={y - 20} w={78} h={40} rx={11} t="Window" tone="gray" />
+      <Box x={4} y={y - 20} w={78} h={40} rx={11} t="went" tone="gray" />
       <Box x={96} y={y - 24} w={108} h={48} t="Embedding" tone="pink" />
       {([[366, '12 khối Attention', 'green'], [582, '12 khối MLP', 'orange']] as const).map(([x, t, tone]) => (
         <g key={t}>
@@ -173,8 +180,8 @@ const RouteFig = ({ done }: { done?: boolean }) => {
         </g>
       ))}
       <Box x={672} y={y - 24} w={112} h={48} t="Unembedding" tone="violet" size={14.5} />
-      <Box x={798} y={y - 20} w={80} h={40} rx={11} t="went" tone="blue" />
-      <T x={94} y={row - 14} anchor="start" size={14.5} color={MUTED}>điểm góp cho "went"</T>
+      <Box x={798} y={y - 20} w={80} h={40} rx={11} t="to" tone="blue" />
+      <T x={4} y={row - 14} anchor="start" size={14.5} color={MUTED}>điểm góp cho "to"</T>
       {parts.map(([x, v, tone], i) => {
         const ask = v === '??';
         const lit = ask || (done && i === 2);
@@ -187,16 +194,16 @@ const RouteFig = ({ done }: { done?: boolean }) => {
           </g>
         );
       })}
-      <Note y={346}>So với điểm trung bình của mọi chữ, chưa tính 2.7 là hằng số của mô hình. Đo trên GPT-2 small</Note>
+      <Note y={346}>So với điểm trung bình của mọi chữ, chưa tính 6.25 là hằng số của mô hình. Đo trên GPT-2 small</Note>
     </Fig>
   );
 };
 
 const BeforeMlpFig = () => (
-  <Fig h={214} label="Vector của Window lúc đầu là (0, 1, 0). Một head cộng thêm (1, 0, 0), thành (1, 1, 0)">
-    {TOY.map((t, i) => <Box key={i} x={262 + i * 96} y={6} w={86} h={36} t={t} size={15} tone={i === 1 ? 'gray' : 'plain'} op={i > 1 ? 0.35 : 1} />)}
-    <T x={654} y={30} size={14} anchor="start" color={MUTED}>đang đọc "Window"</T>
-    {([[24, [0, 1, 0], 'gray', 'vector lúc đầu', 'họ'], [318, [1, 0, 0], 'green', 'một head khác ghi', 'tên'], [612, M, 'blue', 'vector trước khối MLP', 'tên và họ']] as const).map(([x, v, tone, t, has]) => (
+  <Fig h={214} label="Vector của went lúc đầu là (0, 1, 0). Một head cộng thêm (1, 0, 0), thành (1, 1, 0)">
+    {TOY.map((t, i) => <Box key={i} x={262 + i * 96} y={6} w={86} h={36} t={t} size={15} tone={i === 2 ? 'gray' : i === 3 ? 'blue' : 'plain'} />)}
+    <T x={654} y={30} size={14} anchor="start" color={MUTED}>đang đọc "went"</T>
+    {([[24, [0, 1, 0], 'gray', 'vector lúc đầu', '"went"'], [318, [1, 0, 0], 'green', 'một head ghi thêm', 'tên'], [612, M, 'blue', 'vector trước khối MLP', 'tên và "went"']] as const).map(([x, v, tone, t, has]) => (
       <g key={t}>
         <NamedVec x={x} y={94} v={s0(v)} names={NAMES} tone={tone} pitch={82} />
         <T x={x + 127} y={160} size={15} color={TONES[tone].text}>{t}</T>
@@ -228,33 +235,42 @@ const ShapeFig = () => (
   </Fig>
 );
 
-/** What the two kinds of block give to "went": the two ways it could turn out, then the measured one. */
-const SharesFig = ({ mlp, attention, note, says }: { mlp: number; attention: number; note: string; says?: string }) => {
-  const rows = [['12 khối MLP', mlp, 'orange'], ['12 khối Attention', attention, 'green']] as const;
+type Share = { word: string; mlp: number; attention: number };
+/** What the two kinds of block give to a word: the two ways it could turn out, then the measured one, then next to another word. */
+const SharesFig = ({ shares, digits = 2, note, says }: { shares: readonly Share[]; digits?: number; note: string; says?: string }) => {
+  const [group, end] = [116, shares.length * 116];
   return (
-    <Fig h={says ? 206 : 144} label={`Trong 14.0 điểm của went, MLP góp ${mlp}, Attention góp ${attention}`}>
-      {rows.map(([t, v, tone], i) => (
-        <g key={t}>
-          <T x={250} y={36 + i * 50} size={16} anchor="end">{t}</T>
-          <rect x={266} y={12 + i * 50} width={Math.max(3, v * 36)} height={36} rx={8} fill={TONES[tone].stroke} opacity={i ? 0.45 : 0.9} />
-          <T x={282 + v * 36} y={36 + i * 50} size={i ? 17 : 20} anchor="start" weight={i ? 500 : 800} color={i ? DARK_INK : TONES[tone].text}>{num(v, 1)}</T>
+    <Fig h={end + (says ? 90 : 28)} label={shares.map((s) => `Trong điểm của ${s.word}, MLP góp ${s.mlp}, Attention góp ${s.attention}`).join('. ')}>
+      {shares.map(({ word, mlp, attention }, k) => (
+        <g key={word} transform={`translate(0 ${k * group})`}>
+          <T x={70} y={58} size={18} weight={800} color={DEEP_BLUE}>{`"${word}"`}</T>
+          {([['12 khối MLP', mlp, 'orange'], ['12 khối Attention', attention, 'green']] as const).map(([t, v, tone], i) => {
+            const most = v >= Math.max(mlp, attention);
+            return (
+              <g key={t}>
+                <T x={270} y={36 + i * 46} size={16} anchor="end">{t}</T>
+                <rect x={286} y={12 + i * 46} width={Math.max(3, v * 34)} height={36} rx={8} fill={TONES[tone].stroke} opacity={most ? 0.9 : 0.45} />
+                <T x={302 + v * 34} y={36 + i * 46} size={most ? 20 : 17} anchor="start" weight={most ? 800 : 500} color={most ? TONES[tone].text : DARK_INK}>{num(v, digits)}</T>
+              </g>
+            );
+          })}
         </g>
       ))}
-      {says && <Box x={230} y={122} w={440} h={44} t={says} tone="blue" size={16} strong />}
-      <Note y={says ? 196 : 134}>{note}</Note>
+      {says && <Box x={230} y={end + 4} w={440} h={44} t={says} tone="blue" size={16} strong />}
+      <Note y={end + (says ? 80 : 18)}>{note}</Note>
     </Fig>
   );
 };
 
 export const MLP_SLIDES = {
-  'ml-question': slide(<>Đọc tới "Window" lần hai, GPT-2 đoán "went". Có thể một head đã mang chữ này từ phía trước về, cũng có thể <B>MLP tự thêm vào</B>. Mỗi bên góp bao nhiêu?</>, <WentFig />),
+  'ml-question': slide(<>Mới đọc tới "went", GPT-2 đã đoán đúng "to". Năm chữ đã đọc không có "to", nên không head nào lấy về được. Vậy chữ này <B>từ đâu ra</B>?</>, <SourceFig />),
   'ml-where': slide(<>Khối <B>MLP</B> đứng ngay sau khối Attention ở mỗi lớp. Nó nhận vector của từng token rồi tính tiếp, không nhìn sang token khác.</>, <GptMap on={['mlp']} end="đoán chữ" />),
-  'ml-plan': slide(<>Cách trả lời giống bài 1.3. Output là tổng, nên ta xem một khối MLP cộng gì vào vector, rồi đo <B>phần của MLP</B> trong 14.0 điểm của "went".</>, <RouteFig />),
-  'ml-most': slide(<>Trường hợp thứ nhất, <B>MLP góp gần hết</B>. Khi đó muốn hiểu vì sao GPT-2 đoán "went" thì phải mở MLP, chỉ xem attention head là chưa đủ.</>, <SharesFig mlp={13} attention={1} says={'"went" chủ yếu do MLP thêm vào'} note={ILLUSTRATIVE} />),
-  'ml-none': slide(<>Trường hợp thứ hai, <B>MLP góp gần 0</B>. Khi đó "went" được head mang về, còn MLP có thể tạm bỏ qua khi tìm hiểu câu này.</>, <SharesFig mlp={0} attention={14} says={'"went" chỉ do head mang về'} note={ILLUSTRATIVE} />),
-  'ml-toy': slide(<>Để tính tay được, ta rút vector còn <B>ba số có tên</B>, cho biết nó mang bao nhiêu "Oliver", "Window", "went". Trước khối MLP, một head đã thêm "Oliver" cho "Window".</>, <BeforeMlpFig />),
+  'ml-plan': slide(<>Cách trả lời giống bài 1.3. Output là tổng, nên ta xem một khối MLP cộng gì vào vector, rồi đo <B>phần của MLP</B> trong 11.97 điểm của "to".</>, <RouteFig />),
+  'ml-most': slide(<>Trường hợp thứ nhất, <B>MLP góp gần hết</B>. Khi đó muốn hiểu vì sao GPT-2 đoán "to" thì phải mở MLP, chỉ xem attention head là chưa đủ.</>, <SharesFig shares={[{ word: 'to', mlp: 11.5, attention: 0.5 }]} digits={1} says={'"to" chủ yếu nhờ MLP'} note={ILLUSTRATIVE} />),
+  'ml-none': slide(<>Trường hợp thứ hai, <B>MLP góp gần 0</B>. Khi đó các head đã tự làm ra "to" bằng cách nào đó, và ta chưa cần mở MLP để hiểu chỗ này.</>, <SharesFig shares={[{ word: 'to', mlp: 0.5, attention: 11.5 }]} digits={1} says={'"to" chủ yếu nhờ Attention'} note={ILLUSTRATIVE} />),
+  'ml-toy': slide(<>Trước hết xem một khối MLP tính gì. Để tính tay được, ta rút vector còn <B>ba số có tên</B>, cho biết nó mang bao nhiêu "Oliver", "went" và "to".</>, <BeforeMlpFig />),
   'ml-board': slide(<>MLP tí hon này có bốn <B>neuron</B>, mỗi neuron là một hàng. Neuron tìm một thứ trong vector, thấy thì ghi thêm vào. Ta sẽ điền ba cột còn trống.</>, <MlpBoard step={0} quiet={false} label="Bảng có bốn hàng là bốn neuron. Cột để đọc, hằng số và để ghi đã có số. Cột tính ra, độ bật và phần ghi ra còn trống" note={`Ba cột có sẵn số là trọng số, học được khi train. ${ILLUSTRATIVE}`} />),
-  'ml-read': slide(<>Neuron lấy tích vô hướng của hàng <B>để đọc</B> với vector. Neuron 4 tìm họ, vector có họ, nên kết quả là số dương.</>, (
+  'ml-read': slide(<>Neuron lấy tích vô hướng của hàng <B>để đọc</B> với vector. Neuron 4 tìm "went", vector có "went", nên kết quả là số dương.</>, (
     <MlpBoard step={1} ring={[['read', 3], ['pre', 3]]} label="Cột tính ra là 1, 0, −1, 2. Hàng để đọc của neuron 4 (0, 2, 0) nhân vector (1, 1, 0) ra 2" note={`Hằng số của neuron 4 bằng 0 nên chưa có tác dụng gì. ${ILLUSTRATIVE}`}>
       <StripTitle />
       <StripVec x={196} v={s0(NEURONS[3].read)} tone="amber" />
@@ -266,10 +282,10 @@ export const MLP_SLIDES = {
       <Box x={680} y={MID - 18} w={58} h={36} t="2" size={18} tone="gray" />
     </MlpBoard>
   )),
-  'ml-both': slide(<>Neuron 1 cần thấy cả tên lẫn họ. Nhờ <B>hằng số −1</B>, chỉ có tên hoặc chỉ có họ thì chưa đủ để ra số dương.</>, (
-    <MlpBoard step={1} ring={[['bias', 0], ['pre', 0]]} label="Neuron 1 có hằng số −1. Chỉ có tên hoặc chỉ có họ thì ra 0, có cả hai thì ra 1">
+  'ml-both': slide(<>Neuron 1 cần thấy cả tên lẫn "went". Nhờ <B>hằng số −1</B>, chỉ có một trong hai thì chưa đủ để ra số dương.</>, (
+    <MlpBoard step={1} ring={[['bias', 0], ['pre', 0]]} label="Neuron 1 có hằng số −1. Chỉ có tên hoặc chỉ có went thì ra 0, có cả hai thì ra 1">
       <StripTitle t="neuron 1 với ba vector" />
-      {([['chỉ có tên', 1, 0], ['chỉ có họ', 0, 1], ['có cả hai', 1, 1]] as const).map(([t, a, b], i) => (
+      {([['chỉ có tên', 1, 0], ['chỉ có "went"', 0, 1], ['có cả hai', 1, 1]] as const).map(([t, a, b], i) => (
         <g key={t}>
           <T x={170 + i * 280} y={MID + 38} size={14.5} weight={a && b ? 800 : 500} color={a && b ? DARK_INK : MUTED}>{t}</T>
           <T x={196 + i * 280} y={MID + 8} size={17} anchor="end">{`${a} + ${b} − 1 =`}</T>
@@ -283,10 +299,10 @@ export const MLP_SLIDES = {
       {([[2, 96], [3, 526]] as const).map(([i, x]) => (
         <g key={i}>
           <T x={x + 62} y={MID + 6} size={15} anchor="end">{`neuron ${i + 1}`}</T>
-          <Box x={x + 78} y={MID - 18} w={56} h={36} t={WINDOW.rows[i].pre} size={17} tone="gray" />
+          <Box x={x + 78} y={MID - 18} w={56} h={36} t={WENT.rows[i].pre} size={17} tone="gray" />
           <Arrow pts={[[x + 142, MID], [x + 202, MID]]} width={2.2} />
-          <Box x={x + 210} y={MID - 18} w={56} h={36} t={WINDOW.rows[i].act} size={17} tone="blue" />
-          <Cap x={x + 172}>{i === 2 ? 'vector đã có họ, neuron 3 tắt' : 'vector có họ, neuron 4 bật'}</Cap>
+          <Box x={x + 210} y={MID - 18} w={56} h={36} t={WENT.rows[i].act} size={17} tone="blue" />
+          <Cap x={x + 172}>{i === 2 ? 'vector đã có "went", neuron 3 tắt' : 'vector có "went", neuron 4 bật'}</Cap>
         </g>
       ))}
     </MlpBoard>
@@ -300,30 +316,30 @@ export const MLP_SLIDES = {
       <StripVec x={326} v={NEURONS[3].write.map(plain)} tone="teal" p={44} />
       <Cap x={396}>để ghi</Cap>
       <Sign x={488}>=</Sign>
-      <StripVec x={510} v={WINDOW.rows[3].wrote ?? []} tone="orange" p={44} />
+      <StripVec x={510} v={WENT.rows[3].wrote ?? []} tone="orange" p={44} />
       <Cap x={580}>phần ghi ra</Cap>
-      <T x={666} y={MID + 6} size={15.5} weight={800} anchor="start" color={TONES.orange.text}>hạ ô "Window" xuống 1</T>
+      <T x={666} y={MID + 6} size={15.5} weight={800} anchor="start" color={TONES.orange.text}>hạ ô "went" xuống 1</T>
     </MlpBoard>
   )),
-  'ml-add': slide(<>Cộng bốn hàng rồi cộng vào vector của token. Ô "went" từ 0 thành 2 dù trước đó chưa có, vậy MLP <B>thêm được thứ mới</B> vào vector.</>, (
-    <MlpBoard step={3} sum label="Vector (1, 1, 0) cộng phần MLP ghi (0, −1, 2) thành (1, 0, 2)" note={`Trong ví dụ, mỗi ô ứng với một từ nên từ được đoán là "went". ${ILLUSTRATIVE}`}>
-      <NamedStrip items={[[30, s0(M), 'gray', 'vector đang đọc'], [326, WINDOW.out.map(plain), 'orange', 'phần MLP ghi'], [622, NEW.map(plain), 'blue', 'vector mới']]} />
+  'ml-add': slide(<>Cộng bốn hàng rồi cộng vào vector của token. Ô "to" từ 0 thành 2 dù trước đó chưa có, vậy MLP <B>thêm được thứ mới</B> vào vector.</>, (
+    <MlpBoard step={3} sum label="Vector (1, 1, 0) cộng phần MLP ghi (0, −1, 2) thành (1, 0, 2)" note={`Trong ví dụ, mỗi ô ứng với một chữ nên chữ được đoán là "to". ${ILLUSTRATIVE}`}>
+      <NamedStrip items={[[30, s0(M), 'gray', 'vector đang đọc'], [326, WENT.out.map(plain), 'orange', 'phần MLP ghi'], [622, NEW.map(plain), 'blue', 'vector mới']]} />
       <Sign x={302}>+</Sign>
       <Sign x={598}>=</Sign>
     </MlpBoard>
   )),
-  'ml-other': slide(<>Vẫn bảng đó, nhưng giờ MLP đọc chữ "Oliver" đầu tiên. Vector chỉ có tên mà thiếu họ, nên lần này <B>neuron 3 bật</B> và hạ "went" xuống.</>, <MlpBoard d={toy([1, 0, 0], 0)} step={3} sum quiet={false} label="Khi đọc Oliver đầu câu, vector là (1, 0, 0). Chỉ neuron 3 bật, ghi (0, 0, −1)" note={`Trọng số giữ nguyên, chỉ ba cột tính ra, độ bật và phần ghi ra đổi theo token. ${ILLUSTRATIVE}`} />),
-  'ml-no-write': slide(<>Thử bỏ việc ghi. Neuron 1 vẫn thấy đủ tên và họ nhưng không ghi gì ra, nên vector <B>vẫn chưa có "went"</B>. GPT-2 thật cũng mất chữ này.</>, (
-    <MlpBoard d={toy(M, 1, true)} step={3} quiet={false} label="Bỏ việc ghi thì độ bật vẫn là 1, 0, 0, 2 nhưng không có gì được cộng vào" note={'Bỏ phần ghi của cả 12 khối MLP trong GPT-2 small thì xác suất "went" từ 27.1% còn dưới 0.001%. Bảng trên chỉ để minh họa'}>
+  'ml-other': slide(<>Vẫn bảng đó, nhưng giờ MLP đọc chữ "Oliver". Vector chỉ có tên mà thiếu "went", nên lần này <B>neuron 3 bật</B> và hạ "to" xuống.</>, <MlpBoard d={toy([1, 0, 0], 0)} step={3} sum quiet={false} label="Khi đọc Oliver đầu câu, vector là (1, 0, 0). Chỉ neuron 3 bật, ghi (0, 0, −1)" note={`Trọng số giữ nguyên, chỉ ba cột tính ra, độ bật và phần ghi ra đổi theo token. ${ILLUSTRATIVE}`} />),
+  'ml-no-write': slide(<>Thử bỏ việc ghi. Neuron 1 vẫn thấy đủ tên và "went" nhưng không ghi gì ra, nên vector <B>vẫn chưa có "to"</B>. GPT-2 thật cũng mất chữ này.</>, (
+    <MlpBoard d={toy(M, 2, true)} step={3} quiet={false} label="Bỏ việc ghi thì độ bật vẫn là 1, 0, 0, 2 nhưng không có gì được cộng vào" note={'Bỏ phần ghi của cả 12 khối MLP trong GPT-2 small thì xác suất "to" từ 45.1% còn dưới 0.001%. Bảng trên chỉ để minh họa'}>
       <StripTitle t="vector mới" />
       <NamedStrip items={[[230, NEW.map(plain), 'gray', 'đủ hai việc'], [566, M.map(plain), 'blue', 'bỏ việc 2']]} />
     </MlpBoard>
   )),
   'ml-shape': slide(<>MLP của GPT-2 small cũng là bảng này nhưng mỗi lớp có <B>3 072 hàng</B>. Mỗi neuron đọc 768 số và ghi 768 số.</>, <ShapeFig />),
-  'ml-real-board': slide(<>Đây là bốn trong 3 072 hàng ở lớp 10, khi GPT-2 đọc "Window". Neuron 345 <B>nâng "went"</B>, còn neuron 2478 lại hạ nó xuống.</>, (
-    <MlpBoard d={REAL} step={3} quiet={false} label="Bảng với số thật của neuron 345, 1186, 0 và 2478 ở lớp 10" note={'Đo trên GPT-2 small, vector đã qua Layer Norm (bài 1.8). Dấu ? vì ta chưa biết neuron thật tìm gì'}>
-      <StripTitle t={'điểm của "went" đổi'} />
-      {([['số 345', '+0.69', 'blue'], ['số 1186', '+0.21', 'gray'], ['số 0', '0.00', 'gray'], ['số 2478', '−0.61', 'gray']] as const).map(([t, v, tone], i) => (
+  'ml-real-board': slide(<>Đây là bốn trong 3 072 hàng ở lớp 11, khi GPT-2 đọc "went". Neuron 2172 <B>nâng "to"</B>, còn neuron 553 lại hạ nó xuống.</>, (
+    <MlpBoard d={REAL} step={3} quiet={false} label="Bảng với số thật của neuron 2172, 611, 1 và 553 ở lớp 11" note={'Đo trên GPT-2 small, vector đã qua Layer Norm (bài 1.8). Dấu ? vì ta chưa biết neuron thật tìm gì'}>
+      <StripTitle t={'điểm của "to" đổi'} />
+      {([['số 2172', '+1.19', 'blue'], ['số 611', '+0.47', 'gray'], ['số 1', '0.00', 'gray'], ['số 553', '−1.11', 'gray']] as const).map(([t, v, tone], i) => (
         <g key={t}>
           <Box x={222 + i * 150} y={MID - 18} w={92} h={36} t={v} size={17} tone={tone} />
           <Cap x={268 + i * 150}>{t}</Cap>
@@ -331,8 +347,9 @@ export const MLP_SLIDES = {
       ))}
     </MlpBoard>
   )),
-  'ml-route': slide(<>Đo như vậy cho mọi neuron của cả 12 lớp rồi cộng lại. Trong 14.0 điểm của "went", các khối <B>MLP góp 6.2</B>, các khối Attention góp 7.9.</>, <RouteFig done />),
-  'ml-went': slide(<>Kết quả nằm giữa hai trường hợp. Attention góp nhiều hơn một chút, nhưng <B>gần một nửa</B> số điểm là do MLP thêm vào, nên không thể bỏ qua bên nào.</>, <SharesFig mlp={6.2} attention={7.9} note="Đo trên GPT-2 small. Embedding góp −0.1, tổng là 14.0" />),
+  'ml-route': slide(<>Đo như vậy cho mọi neuron của cả 12 lớp rồi cộng lại. Trong 11.97 điểm của "to", các khối <B>MLP góp 10.73</B>, các khối Attention chỉ góp 1.31.</>, <RouteFig done />),
+  'ml-to': slide(<>Đúng là trường hợp thứ nhất. Chữ "to" chưa có trong prompt, và gần 90% số điểm của nó là <B>do MLP thêm vào</B>.</>, <SharesFig shares={[{ word: 'to', mlp: 10.73, attention: 1.31 }]} note="Đo trên GPT-2 small. Embedding góp −0.07, tổng là 11.97" />),
+  'ml-two-words': slide(<>So với "Window" ở bài 1.3 thì ngược hẳn. "Window" có sẵn trong prompt và <B>chủ yếu nhờ Attention</B>, còn "to" chưa có và chủ yếu nhờ MLP.</>, <SharesFig shares={[{ word: 'to', mlp: 10.73, attention: 1.31 }, { word: 'Window', mlp: 1.77, attention: 13.87 }]} note="Đo trên GPT-2 small. Mới là hai chữ, chưa phải quy luật cho mọi chữ" />),
   'ml-compare': slide(<>Đặt cạnh nhau, attention head và neuron đều đọc rồi ghi. Chúng khác nhau ở <B>chỗ lấy thông tin</B>.</>, (
     <Table size={16} head={['', 'Một attention head', 'Một neuron']} rows={[
       ['Lấy thông tin từ', <Hot key="a">nhiều token</Hot>, <Hot key="m">một token</Hot>],
@@ -345,7 +362,7 @@ export const MLP_SLIDES = {
     <Known rows={[
       ['Mọi thứ đều đi qua tích vô hướng', 'Tích vô hướng đo điều gì (bài 1.6)'],
       ['Neuron đọc một vector, bật hoặc tắt, rồi ghi', 'Một neuron thật bật vì thứ gì (chương Superposition)'],
-      ['MLP góp 6.2 trong 14.0 điểm của "went"', 'MLP có lưu các sự kiện như tên thủ đô không (chương 4)'],
+      ['MLP góp 10.73 trong 11.97 điểm của "to"', 'MLP có lưu các sự kiện như tên thủ đô không (chương 4)'],
     ]} />
   )),
   'ml-sources': slide(<>Ví dụ số trong bài do khóa học đặt ra. Các số của GPT-2 small do khóa học tự đo.</>, <Sources items={[

@@ -15,11 +15,11 @@ const C: P2 = [0.8, -0.6];
 /** The three dot products the earlier lessons worked out. Measured. */
 const THREE = [
   ['query của "Oliver"', ['−3.07', '−2.73', '0.64', '…'], 'amber', 'key của "Window"', ['−0.35', '4.68', '0.53', '…'], 'pink', '5.74', 'điểm chú ý, bài 1.2'],
-  ['neuron 345', ['0.28', '−0.02', '0.01', '…'], 'orange', 'vector của "Window"', ['−0.07', '−0.26', '0.28', '…'], 'gray', '3.56', 'số tính ra, bài 1.5'],
+  ['neuron 2172', ['−0.23', '−0.09', '0.01', '…'], 'orange', 'vector của "went"', ['−0.23', '−0.19', '0.30', '…'], 'gray', '2.07', 'số tính ra, bài 1.5'],
   ['head 7.10 viết ra', ['0.020', '0.027', '−0.009', '…'], 'green', 'hàng "Window"', ['0.017', '0.095', '0.268', '…'], 'violet', '0.92', 'điểm thêm, bài 1.3'],
 ] as const;
 const ThreeFig = () => (
-  <Fig h={320} label="Ba chỗ đã dùng tích vô hướng. Query nhân key ra 5.74, hàng để đọc của neuron nhân vector ra 3.56, phần head 7.10 viết ra nhân hàng Window ra 0.92">
+  <Fig h={320} label="Ba chỗ đã dùng tích vô hướng. Query nhân key ra 5.74, hàng để đọc của neuron nhân vector ra 2.07, phần head 7.10 viết ra nhân hàng Window ra 0.92">
     {THREE.map(([a, va, ta, b, vb, tb, out, name], i) => {
       const y = 28 + i * 86;
       return (
@@ -35,7 +35,7 @@ const ThreeFig = () => (
         </g>
       );
     })}
-    <Note y={290}>Đo trên GPT-2 small. Điểm chú ý đã chia cho 8, neuron đã cộng hằng số −0.02</Note>
+    <Note y={290}>Đo trên GPT-2 small. Điểm chú ý đã chia cho 8, neuron đã cộng hằng số 0.08</Note>
     <Note y={312}>Phần head 7.10 viết ra đã qua chuẩn hóa. Trừ đi trung bình mọi chữ là −0.10 thì 0.92 thành 1.02 như ở bài 1.3</Note>
   </Fig>
 );

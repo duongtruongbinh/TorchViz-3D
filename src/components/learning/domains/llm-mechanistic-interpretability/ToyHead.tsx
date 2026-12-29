@@ -1,4 +1,4 @@
-// A head small enough to work out by hand: three words, vectors of three named numbers, queries and keys of two. Chapter 2 reads its tables, lesson 1.5 uses the same vectors and cells.
+// A head small enough to work out by hand: three words, vectors of three named numbers, queries and keys of two. Chapter 2 reads its tables, lesson 1.5 uses the same cells.
 import { DARK_INK, DEEP_BLUE, MUTED, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
 import { num } from './shared';
 

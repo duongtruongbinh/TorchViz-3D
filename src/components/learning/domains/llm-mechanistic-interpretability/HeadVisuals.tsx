@@ -1,7 +1,7 @@
 // Lesson 1.4: which rule head 7.10 follows. The prompt is stacked in three lines so that repeated words share a column, and what the head looks at is written under each column.
 // Every page keeps those columns. The words change once to pull the three rules apart, then only the last word changes. Measured on GPT-2 small unless a page says otherwise.
 import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, type ToneName } from '../deep-learning/transformer/kit';
-import { ILLUSTRATIVE, Known, Note, SentenceRow, tokenX } from './shared';
+import { ILLUSTRATIVE, Known, Note, SENTENCE, sentenceParts } from './shared';
 
 const COL_X = [250, 370, 490, 610, 704, 802] as const;
 const COL_W = [104, 104, 104, 104, 56, 104] as const;
@@ -111,13 +111,14 @@ const RunsFig = () => (
 
 const OLD_RULES: readonly Rule[] = [{ t: AFTER, col: 1, x: 220, w: 210 }, { t: SURNAME, col: 1, x: 450, w: 160 }, { t: THING, col: 1, x: 680, w: 170 }];
 
-/** The prompt of the course at the place the next lesson starts from: the second "Window", where GPT-2 says "went". */
-const WentFig = () => (
-  <Fig h={106} label='Prompt "My friend Oliver Window went to school. Then Oliver Window went home. Today Oliver". Đọc tới "Window" lần hai, GPT-2 đoán "went"'>
-    <SentenceRow y={2} tones={{ 10: 'gray' }} fade />
-    <T x={tokenX(10) - 14} y={58} anchor="end" size={14.5} color={MUTED}>đọc tới đây</T>
-    <Arrow pts={[[tokenX(10), 40], [tokenX(10), 64]]} width={2.4} />
-    <Box x={tokenX(10) - 80} y={67} w={160} h={36} t={'đoán tiếp "went"'} tone="blue" size={15.5} />
+/** What GPT-2 has read when it says "to", a word the prompt does not have yet. */
+const early = sentenceParts([...SENTENCE.slice(0, 5), '??']);
+const NextFig = () => (
+  <Fig h={106} label='GPT-2 mới đọc "My friend Oliver Window went", trong đó chưa có chữ "to", mà đã đoán chữ kế tiếp là "to"'>
+    <early.SentenceRow y={2} tones={{ 4: 'gray', 5: 'blue' }} />
+    <T x={early.tokenX(4)} y={58} anchor="end" size={14.5} color={MUTED}>mới đọc tới đây</T>
+    <Arrow pts={[[early.tokenX(5), 40], [early.tokenX(5), 64]]} width={2.4} />
+    <Box x={early.tokenX(5) - 70} y={67} w={140} h={36} t={'đoán "to"'} tone="blue" size={15.5} />
   </Fig>
 );
 
@@ -156,12 +157,12 @@ export const HEAD_SLIDES = {
     <Stack p={EMMA} tones={EMMA_TONES} rules={settle(TWO_RULES, 1)} look={MEASURED_EMMA} first="0.03" note={MEASURED} label="Khi chữ cuối là Emma, head 7.10 nhìn Smith 0.96 và showed 0.00" />
   )),
   'ah-runs': slide(<>Ba lần đo đều theo một quy tắc. Head 7.10 tìm chỗ chữ cuối từng xuất hiện trong prompt, rồi nhìn <B>chữ đứng ngay sau nó</B>.</>, <RunsFig />),
-  'ah-known': slide(<>Head 7.10 lấy "Window" có sẵn trong prompt. Đọc xong "Window", GPT-2 đoán tiếp "went". Chữ này cũng do head mang về, hay do <B>MLP thêm vào</B>?</>, (
+  'ah-known': slide(<>Head chỉ lấy được thứ có sẵn trong prompt. Vậy mà mới đọc tới "went", GPT-2 đã đoán đúng "to", một chữ <B>chưa hề xuất hiện</B>. Chữ đó từ đâu ra?</>, (
     <div className="space-y-4">
-      <WentFig />
+      <NextFig />
       <Known rows={[
         ['Head 7.10 nhìn chữ từng đứng ngay sau chữ cuối', 'Nhờ đâu nó biết "Window" từng đứng sau "Oliver" (chương 3)'],
-        ['Head lấy thông tin từ các chữ có sẵn trong prompt', 'Chữ "went" do head mang về hay do MLP thêm vào (bài 1.5)'],
+        ['Head lấy thông tin từ các chữ có sẵn trong prompt', 'Chữ "to" chưa có trong prompt thì từ đâu ra (bài 1.5)'],
       ]} />
     </div>
   )),
