@@ -225,3 +225,6 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
   - Trang 18: người dùng hỏi "Neuron bật ở đây là có trọng số lớn?". Đặt "went" (đọc ra 3.72) cạnh "ate" (−1.45) với cùng hàng để đọc, để thấy trọng số không đổi còn độ bật đổi. Trang 7 nói rõ thế nào là bật.
   - Trang 19, 20: neuron khác cùng lớp, rồi cộng 12 khối MLP ra 10.73. 1.5 có 26 trang.
   - Số đo bằng hai script viết riêng, khớp nhau. 1.6 trang 1 dùng neuron 2287 thay neuron 2172. Bỏ các ô vẽ chỉ bảng cũ dùng trong `ToyHead.tsx`.
+- 2026-12-29: Người dùng thấy 1.5 vẫn chưa rõ vì không biết MLP được lưu dưới dạng gì. Thêm ba trang sau trang 7, vẽ theo kiểu bảng unembedding ở bài 1.3.
+  - Trang 8: một khối MLP lưu hai ma trận, để đọc và để ghi, mỗi ma trận 3 072 hàng × 768 cột. Trang 9: một neuron là một hàng lấy ra từ mỗi ma trận. Trang 10: nhân vector của "went" với cả ma trận, mỗi hàng ra một số, riêng hàng 2287 còn `??`.
+  - Số thật của lớp 10. Trong file của GPT-2 ma trận để đọc có shape 768 × 3 072 nên mỗi neuron là một cột; bài vẽ xoay lại và ghi chú. 1.5 có 29 trang, các trang sau lùi ba số.
