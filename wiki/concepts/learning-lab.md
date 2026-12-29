@@ -24,25 +24,26 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 128 tracks, and 1092 lesson nodes. Six hundred
-forty Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
+The catalog contains 19 domains, 128 tracks, and 1093 lesson nodes. Six hundred
+forty-one Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
 chapters), fifty-three in `research-papers`, fifteen in `evolutionary-algorithms`,
 eight in `ai-projects`, eighty-nine in `fundamentals`, sixty-six in
-`llm-unlearning`, fifty-three in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
+`llm-unlearning`, fifty-four in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
-The `llm-mechanistic-interpretability` domain has eight chapters and 53 lessons.
+The `llm-mechanistic-interpretability` domain has eight chapters and 54 lessons.
 All eight chapters are written. Its MDX uses one component, `MechInterpVisual slide="…"`.
 The course is being rewritten chapter by chapter for readers who only half remember the
 Transformer; chapters 1 to 4 are done. The writing rules and the fixed Vietnamese terms are in
 [docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
-Slide tables follow the chapters. Chapter 1 is split over `WhyVisuals.tsx` (1.1), `FoundationsVisuals.tsx` (1.8, 1.9),
-`ReadingVisuals.tsx` (1.2, 1.7), `HeadVisuals.tsx` (1.3) and `BlockVisuals.tsx` (1.4; toy numbers computed from the small
-matrices at the top of each section) and `VectorVisuals.tsx` (1.5, 1.6). Chapter 2 is split over `ContextVisuals.tsx` (2.1, 2.2),
+Slide tables follow the chapters. Chapter 1 is split over `WhyVisuals.tsx` (1.1), `FoundationsVisuals.tsx` (1.9, 1.10),
+`ReadingVisuals.tsx` (1.2, 1.8), `HeadBoxVisuals.tsx` (1.3), `HeadVisuals.tsx` (1.4), `BlockVisuals.tsx` (1.5; toy numbers computed from
+the small matrices at the top of each section) and `VectorVisuals.tsx` (1.6, 1.7). Two figures are shared: `StreamMap.tsx`, the residual
+stream with 12 layers of 12 heads (1.2, 1.3, 1.7), and `HeadBox.tsx`, the four matrices of head 7.10 with its measured numbers (1.3, 1.4). Chapter 2 is split over `ContextVisuals.tsx` (2.1, 2.2),
 `LensVisuals.tsx` (2.4) and `QkOvVisuals.tsx` (2.6, 2.7), chapter 3 over `ComposeVisuals.tsx` (3.1)
 and `InductionVisuals.tsx` (3.2, 3.3). Chapter 4 is split over `AblationVisuals.tsx` (4.1),
 `PatchingVisuals.tsx` (4.3), `IoiVisuals.tsx` (4.6, 4.7), `DiscoveryVisuals.tsx` (4.9, 4.10) and `FactVisuals.tsx` (4.12), chapter 5 over `SuperpositionVisuals.tsx`

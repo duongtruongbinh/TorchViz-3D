@@ -28,29 +28,6 @@ export const lessonMetadata = {
     'Mở bằng cách nào',
     'Bên trong toàn là số',
     'Trọng số và activation',
-    'Mỗi head có ba ma trận',
-    'Thêm một ma trận W_O',
-    'Một lớp có 12 head',
-    'Xếp 12 head chồng lên nhau',
-    'Cả đường residual stream',
-    '144 attention head',
-    'Chọn head nào để xem',
-    'Phóng to ô xanh',
-    'Query của chữ "Oliver"',
-    'Key của các chữ đứng trước',
-    'Việc thứ nhất, chọn chữ để nhìn',
-    'Một head nhìn vào "Window"',
-    'Value của các chữ đứng trước',
-    'Trộn value theo mức chú ý',
-    'Chỉ còn hai chữ "Window"',
-    'Nhân với ma trận W_O',
-    'Việc thứ hai, mang thông tin về',
-    'Đo điểm head cộng cho "Window"',
-    'Phần cộng thêm giúp từ nào',
-    'Cùng nhìn "Window", kết quả ngược nhau',
-    'Phần đẩy lên và phần kéo xuống',
-    'Output sai, head vẫn nhìn đúng',
-    'Tắt thử năm head',
     'Mechanistic Interpretability',
     'Đã biết và chưa biết',
     'Nguồn',
@@ -59,7 +36,6 @@ export const lessonMetadata = {
     'Mechanistic Interpretability',
     'GPT-2',
     'Activation',
-    'Attention Head',
     'Trọng số',
   ],
   conceptIds: [
@@ -87,34 +63,11 @@ export const lessonMetadata = {
     'mi-why-how',
     'mi-why-numbers',
     'mi-why-activation',
-    'mi-why-weights-head',
-    'mi-why-weights-wo',
-    'mi-why-layer-heads',
-    'mi-why-layer-stack',
-    'mi-why-stream-overview',
-    'mi-why-heads',
-    'mi-why-stream-pick',
-    'mi-why-head-zoom',
-    'mi-why-head-query',
-    'mi-why-head-key',
-    'mi-why-head-choose',
-    'mi-why-look',
-    'mi-why-head-value',
-    'mi-why-head-mix',
-    'mi-why-head-only',
-    'mi-why-head-out',
-    'mi-why-head-bring',
-    'mi-why-head-score',
-    'mi-why-head-push',
-    'mi-why-head-opposite',
-    'mi-why-head-total',
-    'mi-why-look-wrong',
-    'mi-why-off',
     'mi-why-name',
-    'mi-why-known',
+    'mi-why-unknown',
     'mi-why-sources',
   ],
-  pageCount: 50,
+  pageCount: 27,
 };
 
 <MdxPage page={0}>
@@ -311,205 +264,21 @@ export const lessonMetadata = {
 
 <MdxPage page={24}>
 
-## Mỗi head có ba ma trận
-
-<MechInterpVisual slide="why-weights-head" />
-
-</MdxPage>
-
-<MdxPage page={25}>
-
-## Thêm một ma trận W_O
-
-<MechInterpVisual slide="why-weights-wo" />
-
-</MdxPage>
-
-<MdxPage page={26}>
-
-## Một lớp có 12 head
-
-<MechInterpVisual slide="why-layer-heads" />
-
-</MdxPage>
-
-<MdxPage page={27}>
-
-## Xếp 12 head chồng lên nhau
-
-<MechInterpVisual slide="why-layer-stack" />
-
-</MdxPage>
-
-<MdxPage page={28}>
-
-## Cả đường residual stream
-
-<MechInterpVisual slide="why-stream-overview" />
-
-</MdxPage>
-
-<MdxPage page={29}>
-
-## 144 attention head
-
-<MechInterpVisual slide="why-heads" />
-
-</MdxPage>
-
-<MdxPage page={30}>
-
-## Chọn head nào để xem
-
-<MechInterpVisual slide="why-stream-pick" />
-
-</MdxPage>
-
-<MdxPage page={31}>
-
-## Phóng to ô xanh
-
-<MechInterpVisual slide="why-head-zoom" />
-
-</MdxPage>
-
-<MdxPage page={32}>
-
-## Query của chữ "Oliver"
-
-<MechInterpVisual slide="why-head-query" />
-
-</MdxPage>
-
-<MdxPage page={33}>
-
-## Key của các chữ đứng trước
-
-<MechInterpVisual slide="why-head-key" />
-
-</MdxPage>
-
-<MdxPage page={34}>
-
-## Việc thứ nhất, chọn chữ để nhìn
-
-<MechInterpVisual slide="why-head-choose" />
-
-</MdxPage>
-
-<MdxPage page={35}>
-
-## Một head nhìn vào "Window"
-
-<MechInterpVisual slide="why-look" />
-
-</MdxPage>
-
-<MdxPage page={36}>
-
-## Value của các chữ đứng trước
-
-<MechInterpVisual slide="why-head-value" />
-
-</MdxPage>
-
-<MdxPage page={37}>
-
-## Trộn value theo mức chú ý
-
-<MechInterpVisual slide="why-head-mix" />
-
-</MdxPage>
-
-<MdxPage page={38}>
-
-## Chỉ còn hai chữ "Window"
-
-<MechInterpVisual slide="why-head-only" />
-
-</MdxPage>
-
-<MdxPage page={39}>
-
-## Nhân với ma trận W_O
-
-<MechInterpVisual slide="why-head-out" />
-
-</MdxPage>
-
-<MdxPage page={40}>
-
-## Việc thứ hai, mang thông tin về
-
-<MechInterpVisual slide="why-head-bring" />
-
-</MdxPage>
-
-<MdxPage page={41}>
-
-## Đo điểm head cộng cho "Window"
-
-<MechInterpVisual slide="why-head-score" />
-
-</MdxPage>
-
-<MdxPage page={42}>
-
-## Phần cộng thêm giúp từ nào
-
-<MechInterpVisual slide="why-head-push" />
-
-</MdxPage>
-
-<MdxPage page={43}>
-
-## Cùng nhìn "Window", kết quả ngược nhau
-
-<MechInterpVisual slide="why-head-opposite" />
-
-</MdxPage>
-
-<MdxPage page={44}>
-
-## Phần đẩy lên và phần kéo xuống
-
-<MechInterpVisual slide="why-head-total" />
-
-</MdxPage>
-
-<MdxPage page={45}>
-
-## Output sai, head vẫn nhìn đúng
-
-<MechInterpVisual slide="why-look-wrong" />
-
-</MdxPage>
-
-<MdxPage page={46}>
-
-## Tắt thử năm head
-
-<MechInterpVisual slide="why-off" />
-
-</MdxPage>
-
-<MdxPage page={47}>
-
 ## Mechanistic Interpretability
 
 <MechInterpVisual slide="why-name" />
 
 </MdxPage>
 
-<MdxPage page={48}>
+<MdxPage page={25}>
 
 ## Đã biết và chưa biết
 
-<MechInterpVisual slide="why-known" />
+<MechInterpVisual slide="why-unknown" />
 
 </MdxPage>
 
-<MdxPage page={49}>
+<MdxPage page={26}>
 
 ## Nguồn
 

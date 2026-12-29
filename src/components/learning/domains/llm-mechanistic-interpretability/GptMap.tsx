@@ -9,8 +9,8 @@ const FADED = 0.22;
 const TOKENS = [['Oliver', 92, 'was'], ['Window', 152, 'went'], ['Oliver', 212, 'Window']] as const;
 const LAYERS = [[206, 'Lớp 0'], [482, 'Lớp 11']] as const;
 
-/** `on` empty means everything is lit. */
-export function GptMap({ on }: { on?: readonly GptPart[] }) {
+/** `on` empty means everything is lit. `end` renames the last step for a lesson that has not introduced unembedding yet. */
+export function GptMap({ on, end = 'Unembedding' }: { on?: readonly GptPart[]; end?: string }) {
   const lit = (p: GptPart) => !on || on.includes(p);
   const op = (p: GptPart) => (lit(p) ? 1 : FADED);
   const stream = !!on && lit('stream') && on.length === 1;
@@ -34,7 +34,7 @@ export function GptMap({ on }: { on?: readonly GptPart[] }) {
           </g>
         </g>
       ))}
-      {column('unembedding', 706, 96, 'Unembedding', 'violet')}
+      {column('unembedding', 706, 96, end, 'violet')}
       {TOKENS.map(([t, y, next]) => (
         <g key={y}>
           <Box x={4} y={y - 18} w={76} h={36} t={t} />

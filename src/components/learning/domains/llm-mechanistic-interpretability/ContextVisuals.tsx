@@ -93,7 +93,7 @@ const LossFig = () => {
 const HeadsFig = () => (
   <Fig h={314} label="Lưới 12 lớp nhân 12 head">
     <Grid x={250} y={26} rows={12} cols={12} cw={34} ch={18} gap={4} rowLabels={Array.from({ length: 12 }, (_, l) => `lớp ${l}`)} colLabels={Array.from({ length: 12 }, (_, i) => String(i))} cell={() => ({ fill: TONES.green.fill, ring: TONES.green.stroke })} />
-    <Note x={478} y={308}>Head 7.10 là head số 10 ở lớp 7 (bài 1.3)</Note>
+    <Note x={478} y={308}>Head 7.10 là head số 10 ở lớp 7 (bài 1.2)</Note>
   </Fig>
 );
 
@@ -154,7 +154,7 @@ const RecipeFig = () => (
 );
 
 const IN_CONTEXT_SLIDES = {
-  'icl-question': slide(<>Ở chương 1, vài khối Attention đẩy "Window" lên nhiều nhất, và mỗi khối có 12 head. Chương này mở <B>từng head</B> để xem nó tìm gì và mang gì về.</>, <GptMap on={['attention']} />),
+  'icl-question': slide(<>Chương 1 mới mở một head là 7.10, trong khi GPT-2 small có 144 head. Chương này mở <B>các head còn lại</B> để xem mỗi head tìm gì và mang gì về.</>, <GptMap on={['attention']} />),
   'icl-two-names': slide(<>Trước hết xem các head phải làm được việc gì. Câu này có hai cái tên bịa. Chỉ đổi <B>chữ cuối</B>, GPT-2 đã đổi sang đúng họ của người đó.</>, <TwoNamesFig />),
   'icl-frozen': slide(<>Đổi cái họ trong prompt thì chỉ activation đổi theo, còn trọng số giữ nguyên. Vậy cái họ vừa đọc phải <B>nằm trong activation</B>, không nằm trong trọng số.</>, <ActivationFig />),
   'icl-where': slide(<>Vậy khi đọc tới "Oliver" cuối, cái họ nằm trong <B>vector của hai token "Window"</B> đã đọc trước đó. Phải có bộ phận mang nó sang token cuối.</>, <WhereFig />),
@@ -174,7 +174,7 @@ const IN_CONTEXT_SLIDES = {
   )),
   'icl-loss': slide(<>Khi chuỗi bắt đầu lặp lại, loss <B>rơi xuống gần 0</B> chỉ sau vài token. Token đầu tiên của đoạn lặp thì vẫn khó, vì chưa có gì báo rằng chuỗi sắp lặp.</>, <LossFig />),
   'icl-recipe': slide(<>Cùng một bộ trọng số chép được những cái họ khác nhau. Trọng số giữ <B>cách tìm và chép</B>, còn cái họ thì nằm trong prompt.</>, <RecipeFig />),
-  'icl-heads': slide(<>Trong GPT-2, chỉ Attention chuyển được thông tin giữa các token (bài 1.2). Vậy việc chép phải có head tham gia. GPT-2 có <B>144 head</B>, và ta cần biết head nào.</>, <HeadsFig />),
+  'icl-heads': slide(<>Trong GPT-2, chỉ Attention chuyển được thông tin giữa các token (bài 1.2). Vậy việc chép phải có head tham gia. Head 7.10 là một, còn <B>143 head khác</B> thì ta chưa xem.</>, <HeadsFig />),
   'icl-known': slide(<>Ta đã biết <B>việc cần làm</B>. Bài sau xem từng head nhìn vào đâu.</>, (
     <Known rows={[
       ['Trọng số không đổi khi đọc câu', 'Head nào nhìn vào đúng chỗ có cái họ (bài 2.2)'],
@@ -192,7 +192,7 @@ const IN_CONTEXT_SLIDES = {
 
 const ink = (v: number) => (v > 0.6 ? '#FFFFFF' : DARK_INK);
 
-/** The hand-computed head of lesson 1.3, now with every row of its attention table. */
+/** The hand-computed head of lesson 1.4, now with every row of its attention table. */
 const ToyMapFig = () => (
   <Fig h={286} label="Bảng mức chú ý 4 hàng 4 cột của head tính tay. Hàng cuối là 0.05, 0.85, 0.05, 0.05. Các ô phía sau token đang đọc để trống">
     <T x={500} y={16} size={15} color={MUTED}>token được nhìn</T>
@@ -202,7 +202,7 @@ const ToyMapFig = () => (
       return v === undefined ? { fill: '#FFFFFF', ring: '#E2E8F0' } : { t: v.toFixed(2), fill: heat(v), color: ink(v) };
     }} />
     <rect x={304} y={188} width={382} height={54} rx={12} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} />
-    <T x={704} y={221} size={15.5} anchor="start" color={DEEP_BLUE}>hàng đã tính ở bài 1.3</T>
+    <T x={704} y={221} size={15.5} anchor="start" color={DEEP_BLUE}>hàng đã tính ở bài 1.4</T>
     <Note y={274}>{ILLUSTRATIVE}. Mỗi hàng cộng lại bằng 1</Note>
   </Fig>
 );

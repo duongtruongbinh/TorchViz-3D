@@ -180,7 +180,7 @@ export const COMPOSITION_SLIDES = {
       <TableNote>Bài 3.2 có một ví dụ thật của K-composition</TableNote>
     </div>
   )),
-  'hc-align': slide(<>Có đoán được hai head ghép với nhau chỉ từ trọng số không? Phần ghi thêm chỉ có tác dụng khi nó <B>không vuông góc với hướng được đọc</B>, như ở bài 1.5.</>, <AlignFig />),
+  'hc-align': slide(<>Có đoán được hai head ghép với nhau chỉ từ trọng số không? Phần ghi thêm chỉ có tác dụng khi nó <B>không vuông góc với hướng được đọc</B>, như ở bài 1.6.</>, <AlignFig />),
   'hc-degree': slide(<>Để so nhiều cặp head, ta cần một con số. <B>Độ ghép</B> là độ lớn của tích hai ma trận, chia cho độ lớn của từng ma trận. Nó bằng 0 khi head sau không đọc được gì.</>, <DegreeFig />),
   'hc-measure': slide(<>Tính độ ghép giữa head 4.11 và head 7.10. Chỉ <B>đường vào key</B> cao hơn hẳn mức của hai ma trận ngẫu nhiên, nên ta nghi hai head này ghép qua key.</>, <ComposeFig />),
   'hc-limits': slide(<>Nhưng độ ghép không cho biết hai head <B>trao đổi điều gì</B>. Head 4.7 có độ ghép gần bằng 4.11 dù ít nhìn token đứng trước, nên ta chưa biết nó ghi gì cho 7.10.</>, (

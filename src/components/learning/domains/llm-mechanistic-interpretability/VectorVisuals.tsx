@@ -1,9 +1,9 @@
-// Chapter 1, vectors: directions and dot products on a plane (1.5), then the residual stream, where every block adds its part (1.6).
+// Chapter 1, vectors: directions and dot products on a plane (1.6), then the residual stream, where every block adds its part (1.7).
 import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Formula, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { GptMap } from './GptMap';
 import { ILLUSTRATIVE, Known, Note, num, Plane, Ray, TableNote } from './shared';
+import { addX, MAP_H, STREAM_Y, StreamMap } from './StreamMap';
 
-// ── 1.5 Hướng và tích vô hướng ──
+// ── 1.6 Hướng và tích vô hướng ──
 
 type P2 = readonly [number, number];
 const dot = (a: P2, b: P2) => a[0] * b[0] + a[1] * b[1];
@@ -212,7 +212,7 @@ const VECTOR_SLIDES = {
   'dr-ortho': slide(<>Hai hướng có tích vô hướng bằng 0 gọi là <B>vuông góc</B>. Đi thêm theo hướng thứ hai bao xa thì số đo theo hướng thứ nhất vẫn là 2.</>, (uid) => <OrthoFig uid={uid} />),
   'dr-add': slide(<>Cất hai con số vào chung một vector, 2 theo hướng thứ nhất và 3 theo hướng thứ hai. Nhìn vào <B>(3.6, −0.2)</B> thì không còn thấy 2 và 3.</>, <AddFig />),
   'dr-read': slide(<>Nhưng lấy tích vô hướng với từng hướng thì <B>đọc lại được đúng 2 và 3</B>. Hai số không lẫn vào nhau vì hai hướng vuông góc.</>, (
-    <ReadOut v="(3.6, −0.2)" note="Residual stream ở bài 1.6 dùng đúng cách này để nhiều khối ghi chung một vector" rows={[
+    <ReadOut v="(3.6, −0.2)" note="Residual stream ở bài 1.7 dùng đúng cách này để nhiều khối ghi chung một vector" rows={[
       { t: 'hướng thứ nhất', tone: 'green', d: '(0.6, 0.8)', sum: '3.6×0.6 + (−0.2)×0.8 = 2.16 − 0.16', out: '2', put: 'đã cất 2' },
       { t: 'hướng thứ hai', tone: 'orange', d: '(0.8, −0.6)', sum: '3.6×0.8 + (−0.2)×(−0.6) = 2.88 + 0.12', out: '3', put: 'đã cất 3' },
     ]} />
@@ -245,13 +245,13 @@ const VECTOR_SLIDES = {
   'dr-known': slide(<>Từ đây, <B>"đo theo một hướng"</B> luôn có nghĩa là lấy tích vô hướng với hướng đó.</>, (
     <Known rows={[
       ['Tích vô hướng cho biết vector đi bao xa theo một hướng', 'Hướng nào trong GPT-2 ứng với thông tin nào (chương Probing và Steering)'],
-      ['Nhiều thông tin cất chung một vector vẫn đọc riêng được', 'Các khối của GPT-2 cất và đọc ra sao (bài 1.6)'],
+      ['Nhiều thông tin cất chung một vector vẫn đọc riêng được', 'Các khối của GPT-2 cất và đọc ra sao (bài 1.7)'],
       ['Hướng không vuông góc thì bị lẫn', 'Mô hình có chịu bị lẫn để cất được nhiều hơn không (chương Superposition)'],
     ]} />
   )),
 };
 
-// ── 1.6 Residual stream là kênh chung ──
+// ── 1.7 Residual stream là kênh chung ──
 
 const GapFig = () => (
   <Fig h={190} label="Khối ở lớp 4 có một thông tin, khối ở lớp 7 cần thông tin đó, ở giữa còn lớp 5 và lớp 6">
@@ -262,6 +262,19 @@ const GapFig = () => (
     <T x={450} y={180} size={16} color={DEEP_BLUE}>đi bằng đường nào</T>
   </Fig>
 );
+
+/** The map of lesson 1.2 with the stretch that carries what layer 4 added until layer 7 reads it. */
+const StillThereFig = () => {
+  const [from, to] = [addX(4), addX(7) - 17];
+  return (
+    <Fig h={MAP_H + 52} label="Trên residual stream của chữ Oliver cuối, phần lớp 4 cộng vào vẫn còn trên đường qua lớp 5, lớp 6 tới lúc lớp 7 đọc">
+      <rect x={from} y={STREAM_Y - 11} width={to - from} height={22} fill={TONES.sky.stroke} opacity={0.5} />
+      <StreamMap only={[4, 7]} />
+      <path d={`M ${from} ${MAP_H + 2} v 10 H ${to} v -10`} fill="none" stroke={DEEP_BLUE} strokeWidth={2} />
+      <T x={(from + to) / 2} y={MAP_H + 34} size={16} weight={800} color={DEEP_BLUE}>phần lớp 4 cộng vào vẫn còn đây</T>
+    </Fig>
+  );
+};
 
 const ReadWriteFig = () => (
   <Fig h={250} label="Vector 2, trừ 1, 0, 1 cộng phần của Attention ra 3, 0, 3, trừ 1, cộng tiếp phần của MLP ra 2, 2, 4, 0">
@@ -343,22 +356,6 @@ const Lanes = () => LANES.map(([t, y], i) => (
   </g>
 ));
 
-const LanesFig = () => (
-  <Fig h={236} label="Ba token có ba residual stream riêng. MLP đọc và ghi trên cùng một kênh, attention chuyển thông tin từ kênh của Window sang kênh của Oliver cuối">
-    <Lanes />
-    <Arrow pts={[[280, 117], [280, 180]]} color={TONES.green.stroke} width={4} />
-    <T x={296} y={156} anchor="start" size={16} weight={800} color={TONES.green.text}>Attention, từ kênh này sang kênh khác</T>
-    {LANES.map(([, y]) => (
-      <g key={y}>
-        <Arrow pts={[[640, y - 4], [640, y - 24], [656, y - 24]]} width={2} />
-        <Box x={658} y={y - 37} w={66} h={26} rx={8} t="MLP" tone="orange" size={13.5} />
-        <Arrow pts={[[726, y - 24], [742, y - 24], [742, y - 8]]} color={TONES.orange.stroke} width={2.4} />
-      </g>
-    ))}
-    <Note y={230}>Mỗi token chỉ nhìn được các token đứng trước</Note>
-  </Fig>
-);
-
 type Entry = { who: string; add?: readonly number[]; tone: ToneName };
 
 /** The vector of "Window" as a running total. Each slide of the group shows one more entry and what a later block reads. */
@@ -382,7 +379,7 @@ const Ledger = ({ entries, wrong }: { entries: readonly Entry[]; wrong?: boolean
       <T x={236} y={h + 34} size={16} anchor="end">Đo theo hướng (1, 0, 0)</T>
       <T x={526} y={h + 34} size={16} anchor="middle">{`${last.map((v, i) => `${v < 0 ? `(${num(v)})` : v}×${i ? 0 : 1}`).join(' + ')} =`}</T>
       <Box x={740} y={h + 8} w={80} h={42} t={num(last[0])} tone={wrong ? 'red' : 'blue'} size={19} />
-      <Note y={h + 78}>Ba số là "trước tôi là Oliver", "đây là Window", chuyện khác</Note>
+      <Note y={h + 78}>Ở bài này ba số là "trước tôi là Oliver", "đây là Window", chuyện khác</Note>
       <Note y={h + 102}>{ILLUSTRATIVE}</Note>
     </Fig>
   );
@@ -414,15 +411,19 @@ const FarFig = () => {
 const STREAM_SLIDES = {
   'rs-question': slide(<>Khối ở lớp 4 tìm ra một thông tin mà khối ở lớp 7 cần dùng. Giữa chúng không có đường nối riêng. Vậy thông tin <B>đi bằng đường nào</B>?</>, <GapFig />),
   'rc-read-write': slide(<>Mỗi khối đọc vector hiện tại, tính ra một phần mới rồi <B>cộng</B> vào vector đó. Đây chính là residual connection trong Transformer. Vector cũ không bị thay, nó chỉ được cộng thêm.</>, <ReadWriteFig />),
-  'rc-stream': slide(<>Nối các phép cộng của 12 lớp lại, mỗi token có một vector được cập nhật dần từ đầu tới cuối mô hình. Đường đi của vector này gọi là <B>residual stream</B>.</>, <GptMap on={['stream']} />),
+  'rs-still': slide(<>Mỗi khối chỉ cộng thêm vào residual stream chứ không thay vector cũ. Vì vậy phần lớp 4 cộng vào <B>vẫn nằm trên đường</B> khi lớp 7 đọc.</>, (
+    <div>
+      <StillThereFig />
+      <TableNote>Transformer gọi cách cộng này là residual connection</TableNote>
+    </div>
+  )),
   'rs-768': slide(<>Hai vector chỉ cộng được khi <B>dài bằng nhau</B>. Vì vậy mọi khối của GPT-2 small đều phải ghi ra đúng 768 số.</>, <SameLengthFig />),
   'fc-activation': slide(<>Lấy activation ở điểm nào trên residual stream ta cũng được một vector <B>768 số</B>, nhưng mỗi điểm là một phiên bản khác của vector đó.</>, <ActivationFig />),
-  'rc-lanes': slide(<>Mỗi token có một residual stream riêng. MLP đọc và ghi trong kênh của một token. Chỉ <B>Attention</B> mang thông tin từ kênh này sang kênh khác.</>, <LanesFig />),
-  'rs-write': slide(<>Ta theo dõi vector của "Window" bằng ba số. Một head ở lớp 4 cộng (2, 0, 0) vào, nghĩa là "trước tôi là Oliver". Ai đo theo hướng (1, 0, 0) sẽ <B>đọc được 2</B>.</>, <Ledger entries={[START, HEAD_NOTE]} />),
+  'rs-write': slide(<>Ta theo dõi vector của "Window" bằng ba số khác. Một head ở lớp 4 cộng (2, 0, 0), nghĩa là "trước tôi là Oliver". Đo theo hướng (1, 0, 0) thì <B>đọc được 2</B>.</>, <Ledger entries={[START, HEAD_NOTE]} />),
   'rs-other': slide(<>Khối ở lớp 5 ghi thêm chuyện khác vào cùng vector đó. Phần này vuông góc với hướng (1, 0, 0), nên đo lại <B>vẫn ra 2</B>.</>, <Ledger entries={[START, HEAD_NOTE, OTHER]} />),
   'rs-mixed': slide(<>Nếu phần ghi thêm không vuông góc thì số đo <B>bị lệch</B>, từ 2 thành 3. Mô hình phải học cách ghi sao cho ít làm lệch thông tin của nhau.</>, <Ledger entries={[START, HEAD_NOTE, MIXED]} wrong />),
   'rs-erase': slide(<>Chỉ có phép cộng nhưng vẫn xóa được thông tin. Khối ở lớp 6 <B>cộng (−2, 0, 0)</B> thì số đo về 0.</>, <Ledger entries={[START, HEAD_NOTE, OTHER, ERASE]} />),
-  'rc-far': slide(<>Head 4.11 ghi vào kênh của "Window" ở lớp 4, và thông tin <B>nằm lại trong kênh</B>. Tới lớp 7, head 7.10 có thể đọc nó để chọn "Window".</>, (
+  'rc-far': slide(<>Ở lớp 4, head 4.11 nhìn chữ đứng trước rồi ghi vào residual stream của "Window". Thông tin <B>nằm lại đó</B>, tới lớp 7 head 7.10 có thể đọc.</>, (
     <div>
       <FarFig />
       <TableNote>Head 7.10 có đọc phần này không, chương 3 và 4 mới kiểm</TableNote>
@@ -430,7 +431,7 @@ const STREAM_SLIDES = {
   )),
   'rs-known': slide(<>Residual stream là <B>kênh chung</B> của mọi khối. Mọi thứ khối này gửi cho khối kia đều đi qua đó.</>, (
     <Known rows={[
-      ['Mọi khối đều đọc từ và cộng vào residual stream', 'Vector cuối cùng thành câu trả lời ra sao (bài 1.7)'],
+      ['Mọi khối đều đọc từ và cộng vào residual stream', 'Vector cuối cùng thành câu trả lời ra sao (bài 1.8)'],
       ['Ghi theo một hướng thì lớp sau đọc lại được', 'GPT-2 dùng những hướng nào (chương Probing và Steering)'],
       ['Chỉ Attention chuyển thông tin giữa các token', 'Head 7.10 có đọc phần 4.11 ghi không (chương 3 và 4)'],
     ]} />

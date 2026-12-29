@@ -3,7 +3,7 @@
 import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, Vec } from '../deep-learning/transformer/kit';
 import { Hot, ILLUSTRATIVE, Known, Note, num, SentenceRow, TableNote, tokenX } from './shared';
 
-// ── 1.8 Feature và circuit ──
+// ── 1.9 Feature và circuit ──
 
 const FeatureFig = () => (
   <Fig h={262} label="Token dog có các feature động vật, thú nuôi, có bốn chân. Bên trong mô hình chỉ có một vector 768 số">
@@ -143,8 +143,8 @@ const CONCEPT_SLIDES = {
   )),
   'fc-feature': slide(<><B>Feature</B> là một tính chất của thứ đang đọc mà mô hình có lưu trong vector, và con người gọi tên được.</>, <FeatureFig />),
   'fc-one-number': slide(<>Feature nằm ở đâu trong 768 số? Ý đầu tiên là mỗi số giữ một feature. Nhưng trong mô hình, <B>một số thường lớn với nhiều thứ không liên quan</B>.</>, <OneNumberFig />),
-  'fc-direction': slide(<>Ý thứ hai hợp hơn. Mỗi feature là <B>một hướng</B>, như hướng ở bài 1.5. Càng đi xa theo hướng "động vật" thì càng giống động vật.</>, <FeaturePlane label="Chó và mèo nằm xa theo hướng động vật, cà rốt và bánh mì nằm xa theo hướng thức ăn" />),
-  'fc-measure': slide(<>Đo một feature là lấy <B>tích vô hướng</B> với hướng của nó, như ở bài 1.5. Chó đi 3 bước theo hướng "động vật", còn bánh mì gần như không đi bước nào.</>, (
+  'fc-direction': slide(<>Ý thứ hai hợp hơn. Mỗi feature là <B>một hướng</B>, như hướng ở bài 1.6. Càng đi xa theo hướng "động vật" thì càng giống động vật.</>, <FeaturePlane label="Chó và mèo nằm xa theo hướng động vật, cà rốt và bánh mì nằm xa theo hướng thức ăn" />),
+  'fc-measure': slide(<>Đo một feature là lấy <B>tích vô hướng</B> với hướng của nó, như ở bài 1.6. Chó đi 3 bước theo hướng "động vật", còn bánh mì gần như không đi bước nào.</>, (
     <FeaturePlane measure work={['Hướng "động vật" là (−0.5, 0.87)', 'Chó (−1.24, 2.75) đo được 1.24×0.5 + 2.75×0.87 ≈ 3.0', 'Bánh mì (2.87, 1.43) đo được −2.87×0.5 + 1.43×0.87 ≈ −0.2']} label="Đo theo hướng động vật, chó được 3, mèo được 2,2, cà rốt được 0,3, bánh mì được trừ 0,2">
       <Readings title={'đo theo "động vật"'} rows={WORDS2D.map(([t, a]) => [t, num(a, 1), a > 1 ? 'green' : 'gray'] as const)} />
     </FeaturePlane>
@@ -189,10 +189,10 @@ const CONCEPT_SLIDES = {
   ]} />),
 };
 
-// ── 1.9 Lab ──
+// ── 1.10 Lab ──
 
 const LAB_SLIDES = {
-  'lab-activations': slide(<>Bài 1.7 nói vector cuối là tổng của 25 phần. Lab này lấy từng phần ra khỏi GPT-2 thật, rồi tìm xem <B>khối nào</B> đẩy "Window" lên.</>, (
+  'lab-activations': slide(<>Bài 1.8 nói vector cuối là tổng của 25 phần. Lab này lấy từng phần ra khỏi GPT-2 thật, rồi tìm xem <B>khối nào</B> đẩy "Window" lên.</>, (
     <Table size={16} head={['Lab này', 'Nội dung']} rows={[
       ['Input', 'Câu "My friend Oliver Window …", 16 token'],
       ['Lấy ra', '25 phần, mỗi phần là một vector 768 số cho mỗi token'],

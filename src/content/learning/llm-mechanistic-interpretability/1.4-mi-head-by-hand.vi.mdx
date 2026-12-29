@@ -1,0 +1,149 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-head-by-hand',
+  locale: 'vi',
+  title: 'Tính tay một attention head',
+  headings: [
+    'Cả head trong một bảng',
+    'Thay bằng ba số có tên',
+    '"Oliver" đang tìm gì',
+    '"Window" cho biết nó là gì',
+    'Khớp thì điểm cao',
+    'Key và value khác nhau ở đâu',
+    'Phần mang về gần như toàn "Window"',
+    '"Oliver" giờ mang "Window"',
+    'Nếu nhìn mọi chữ như nhau',
+    'Nếu nhìn mà không mang về',
+    'Không nhìn được chữ đứng sau',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Attention head',
+    'Query',
+    'Key',
+    'Value',
+    'Mức chú ý',
+    'Attention mask',
+  ],
+  conceptIds: [
+    'mi-ah-real-board',
+    'mi-ah-board',
+    'mi-ah-query',
+    'mi-ah-key',
+    'mi-ah-score',
+    'mi-ah-key-value',
+    'mi-ah-sum',
+    'mi-ah-write',
+    'mi-ah-no-choice',
+    'mi-ah-no-carry',
+    'mi-ah-mask',
+    'mi-ah-known',
+    'mi-ah-sources',
+  ],
+  pageCount: 13,
+};
+
+<MdxPage page={0}>
+
+## Cả head trong một bảng
+
+<MechInterpVisual slide="ah-real-board" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Thay bằng ba số có tên
+
+<MechInterpVisual slide="ah-board" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## "Oliver" đang tìm gì
+
+<MechInterpVisual slide="ah-query" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## "Window" cho biết nó là gì
+
+<MechInterpVisual slide="ah-key" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Khớp thì điểm cao
+
+<MechInterpVisual slide="ah-score" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Key và value khác nhau ở đâu
+
+<MechInterpVisual slide="ah-key-value" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Phần mang về gần như toàn "Window"
+
+<MechInterpVisual slide="ah-sum" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## "Oliver" giờ mang "Window"
+
+<MechInterpVisual slide="ah-write" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nếu nhìn mọi chữ như nhau
+
+<MechInterpVisual slide="ah-no-choice" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nếu nhìn mà không mang về
+
+<MechInterpVisual slide="ah-no-carry" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Không nhìn được chữ đứng sau
+
+<MechInterpVisual slide="ah-mask" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="ah-known" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Nguồn
+
+<MechInterpVisual slide="ah-sources" />
+
+</MdxPage>

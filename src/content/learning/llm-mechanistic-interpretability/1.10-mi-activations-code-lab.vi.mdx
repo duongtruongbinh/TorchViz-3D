@@ -248,7 +248,7 @@ head 7.10 ở ' Oliver' (token 15) nhìn
 
 ## Tính lại logit bằng tay
 
-Trước khi chia logit, ta thử tự tính nó từ vector cuối. Có **ba bước**, đúng như bài 1.7.
+Trước khi chia logit, ta thử tự tính nó từ vector cuối. Có **ba bước**, đúng như bài 1.8.
 
 <MechInterpVisual slide="lo-norm" anchor />
 
@@ -280,7 +280,7 @@ Hai số **khớp nhau**, nên ta đã nắm đủ đường đi từ vector cu�
 
 ## Một khối đẩy bao nhiêu
 
-Giờ làm đúng các bước đó cho **một phần duy nhất**. Ta đo so với một token trung bình, nên lấy hàng của "Window" trừ đi trung bình của mọi hàng. Trừ hàng trước rồi nhân, hay nhân rồi trừ điểm trung bình như bài 1.7, đều ra cùng số. Hình dưới đây chưa có phép trừ này.
+Giờ làm đúng các bước đó cho **một phần duy nhất**. Ta đo so với một token trung bình, nên lấy hàng của "Window" trừ đi trung bình của mọi hàng. Trừ hàng trước rồi nhân, hay nhân rồi trừ điểm trung bình như bài 1.8, đều ra cùng số. Hình dưới đây chưa có phép trừ này.
 
 <MechInterpVisual slide="lo-split" anchor />
 
@@ -346,7 +346,7 @@ cộng 25 phần và hằng số       15.98
 logit của Window - trung bình 15.98
 ```
 
-Attention ở **lớp 7, 9, 10 và 11** đẩy nhiều nhất. Đây chính là các cột cao trong biểu đồ của bài 1.7.
+Attention ở **lớp 7, 9, 10 và 11** đẩy nhiều nhất. Đây chính là các cột cao trong biểu đồ của bài 1.8.
 
 </MdxPage>
 
@@ -377,7 +377,7 @@ David Bridge: đoán Bridge 0.67, head 7.10 nhìn họ 0.81
 Sarah Cloud: đoán Cloud 0.67, head 7.10 nhìn họ 0.74
 ```
 
-GPT-2 đoán đúng cả bốn lần, và lần nào head 7.10 cũng dành **phần lớn chú ý** cho cái họ. Vậy nó không thuộc lòng một chữ cố định. Bài 1.8 đã nêu một giả thuyết về cách nó tìm ra đúng chỗ, chương 3 sẽ kiểm.
+GPT-2 đoán đúng cả bốn lần, và lần nào head 7.10 cũng dành **phần lớn chú ý** cho cái họ. Vậy nó không thuộc lòng một chữ cố định. Bài 1.9 đã nêu một giả thuyết về cách nó tìm ra đúng chỗ, chương 3 sẽ kiểm.
 
 </MdxPage>
 

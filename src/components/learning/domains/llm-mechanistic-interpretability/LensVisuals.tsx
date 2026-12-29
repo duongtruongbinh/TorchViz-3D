@@ -35,7 +35,7 @@ const EarlyFig = () => (
   </Fig>
 );
 
-/** Toy rows of lesson 1.7, and what two layers write on the stream. */
+/** Toy rows of lesson 1.8, and what two layers write on the stream. */
 const WINDOW = [0, 2, 1] as const;
 const IS = [1, 0, 1] as const;
 const PARTS = [['Embedding', [1, 0, 0]], ['Lớp A ghi', [0, 1, 0]], ['Lớp B ghi', [0, 1, 1]]] as const;
@@ -215,14 +215,14 @@ const HeadPushFig = () => {
           </g>
         );
       })}
-      <Note y={236}>{`Cộng cả 12 head được khoảng ${PUSH_ATTENTION[7].toFixed(1)}, bằng cột Attention lớp 7 ở bài 1.7`}</Note>
+      <Note y={236}>{`Cộng cả 12 head được khoảng ${PUSH_ATTENTION[7].toFixed(1)}, bằng cột Attention lớp 7 ở bài 1.8`}</Note>
     </Fig>
   );
 };
 
 export const LENS_SLIDES = {
-  'll-when': slide(<>Bài 1.7 cho biết khối nào đẩy "Window" lên. Còn một điều chưa biết là trong 12 lớp, GPT-2 bắt đầu nghiêng về "Window" <B>từ lớp nào</B>.</>, <WhenFig />),
-  'll-remind': slide(<>Nhắc lại bài 1.7. Sau lớp cuối, mô hình lấy tích vô hướng của vector với <B>hàng của từng token</B> trong bảng unembedding để ra logit.</>, <LogitDotFig />),
+  'll-when': slide(<>Bài 1.8 cho biết khối nào đẩy "Window" lên. Còn một điều chưa biết là trong 12 lớp, GPT-2 bắt đầu nghiêng về "Window" <B>từ lớp nào</B>.</>, <WhenFig />),
+  'll-remind': slide(<>Nhắc lại bài 1.8. Sau lớp cuối, mô hình lấy tích vô hướng của vector với <B>hàng của từng token</B> trong bảng unembedding để ra logit.</>, <LogitDotFig />),
   'll-early': slide(<>Vector ở giữa nằm trên cùng residual stream, nên cũng đo được bằng chính bảng đó. Ta đọc <B>như thể mô hình dừng ở đây</B>. Cách này gọi là logit lens.</>, <EarlyFig />),
   'll-small': slide(<>Lấy lại vector ba số. Mỗi lớp cộng thêm một phần, và logit của "Window" <B>tăng dần</B> từ 0 lên 5.</>, <SmallLensFig />),
   'll-gpt2': slide(<>Đây là logit lens trên câu Oliver. "Window" chỉ lên đầu <B>sau lớp 10</B>. Bốn trang sau giải thích từng đoạn của hình này.</>, <LensFig />),
@@ -244,7 +244,7 @@ export const LENS_SLIDES = {
     </div>
   )),
   'll-tuned': slide(<>Belrose và cộng sự (2023) sửa bằng <B>tuned lens</B>. Trước khi đọc, họ nhân vector của mỗi lớp với một ma trận riêng, được train để ra gần giống dự đoán cuối cùng.</>, <TunedFig />),
-  'll-parts': slide(<>Logit lens đọc cả tổng. Ta cũng có thể đọc riêng <B>phần vừa được ghi</B>, như khi chia logit ở bài 1.7. Cách này gọi là direct logit attribution.</>, <PartsFig />),
+  'll-parts': slide(<>Logit lens đọc cả tổng. Ta cũng có thể đọc riêng <B>phần vừa được ghi</B>, như khi chia logit ở bài 1.8. Cách này gọi là direct logit attribution.</>, <PartsFig />),
   'll-heads': slide(<>Khối Attention là tổng của 12 head, nên đọc riêng được từng head. Ở lớp 7, <B>head 7.10</B> đẩy "Window" nhiều nhất.</>, <HeadPushFig />),
   'll-known': slide(<>Ta đã biết "Window" lộ ra <B>ở lớp nào</B> và đọc được phần của từng head.</>, (
     <Known rows={[

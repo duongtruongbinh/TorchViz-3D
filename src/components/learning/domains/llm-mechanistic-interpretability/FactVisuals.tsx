@@ -294,7 +294,7 @@ export const FACT_SLIDES = {
       <Note y={122}>Phần xác suất lấy lại được, GPT-2 XL, mỗi lần trả lại 10 lớp liền nhau. Meng và cộng sự, 2022</Note>
     </Fig>
   )),
-  'fr-neuron': slide(<>Vì sao MLP tra cứu được? Mỗi neuron có một hàng để đọc và một vector để ghi (bài 1.4). Token càng khớp với hàng để đọc thì vector để ghi <B>được cộng vào càng mạnh</B>.</>, <NeuronFig />),
+  'fr-neuron': slide(<>Vì sao MLP tra cứu được? Mỗi neuron có một hàng để đọc và một vector để ghi (bài 1.5). Token càng khớp với hàng để đọc thì vector để ghi <B>được cộng vào càng mạnh</B>.</>, <NeuronFig />),
   'fr-memory': slide(<>Vì vậy Geva và cộng sự (2020) xem cả khối MLP như một <B>bảng tra</B>. Mỗi neuron là một dòng, dòng nào khớp với câu thì value của dòng đó được cộng vào.</>, <MemoryFig />),
   'fr-patterns': slide(<>Họ lấy ngẫu nhiên 160 key và đọc những câu làm mỗi key khớp mạnh nhất. <B>Key nào cũng có</B> ít nhất một mẫu mà người đọc nhận ra được.</>, (
     <div>

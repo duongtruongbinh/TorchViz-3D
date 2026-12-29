@@ -1,6 +1,6 @@
 ---
 title: "Viết lại flow bài 1.1, 1.2, 1.3 của khóa Mechanistic Interpretability"
-status: approved
+status: completed
 created: 2026-12-29
 updated: 2026-12-29
 author: Claude Code
@@ -165,3 +165,21 @@ Ba subagent đọc độc lập: một đóng vai người học xem ảnh chụ
 # Execution log
 
 - 2026-12-29: Tạo plan từ ba báo cáo của subagent. Người dùng duyệt.
+- 2026-12-29: Commit hai mốc trước khi viết lại. Đo lại mọi số của head 7.10 trên GPT-2 small, khớp với số đang có trong bài.
+- 2026-12-29: Vẽ `StreamMap.tsx` và `HeadBox.tsx`. Ba subagent viết 1.2 (kèm phần kết 1.1), 1.3 và 1.4. Tôi đổi số bài, sửa 1.7, 1.8, các chỗ trỏ ngược và xóa hình không còn dùng.
+- 2026-12-29: Một subagent chưa biết plan đọc thử bằng ảnh chụp. Đã sửa các mâu thuẫn họ tìm ra.
+
+# Khác với plan
+
+- 1.8 nhận bốn trang thay vì ba. Trang "Token được tăng nhiều nhất" được tách riêng để mỗi trang một ý. Id mới là `lo-head-*`.
+- 1.3 trang 3 và 6 đổi "các chữ đứng trước" thành "từng chữ", vì chữ "Oliver" cuối cũng nhìn chính nó.
+- Tiêu đề có "W_O" đổi thành "Thêm ma trận thứ tư" và "Từ 64 số về 768 số", vì tiêu đề không hiện được chỉ số dưới.
+- Phần đo head 7.10 ở 1.8 gọi là "logit" thay cho "điểm", để không lẫn với điểm chú ý ở 1.3.
+- `ah-question` và `rc-lanes` được vẽ lại thành `rd-other-word` và `rd-lanes`, cùng hình với trang 7 của 1.2.
+- Hàng "tắt năm head ngẫu nhiên" không cần chuyển, vì bài 4.1 đã có.
+
+# Kết quả kiểm
+
+- Mỗi trang của 1.1 đến 1.5, 1.7, 1.8 được mở ở 1280 × 900 và đo tự động: không chữ đè, không chữ tràn hình, nút nằm trong màn hình.
+- Khung bài của 24 trang đầu bài 1.1 chỉ khác số trang.
+- `tsc`, 198 test, build và kiểm số liệu catalog đều qua. Mọi slide đều có bài dùng.

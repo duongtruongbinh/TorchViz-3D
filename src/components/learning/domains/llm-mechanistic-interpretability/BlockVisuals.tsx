@@ -1,4 +1,4 @@
-// Lesson 1.4: one MLP block worked out by hand on one board. The rows are neurons, the coloured columns are weights, and every page fills one more
+// Lesson 1.5: one MLP block worked out by hand on one board. The rows are neurons, the coloured columns are weights, and every page fills one more
 // of the three empty columns. The numbers follow from M and NEURONS.
 import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, Plot, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
 import { GptMap } from './GptMap';
@@ -160,7 +160,7 @@ const BeforeMlpFig = () => (
   <Fig h={214} label="Vector của Window lúc đầu là (0, 1, 0). Một head cộng thêm (1, 0, 0), thành (1, 1, 0)">
     {TOY.map((t, i) => <Box key={i} x={262 + i * 96} y={6} w={86} h={36} t={t} size={15} tone={i === 1 ? 'gray' : 'plain'} op={i > 1 ? 0.35 : 1} />)}
     <T x={654} y={30} size={14} anchor="start" color={MUTED}>đang đọc "Window"</T>
-    {([[24, [0, 1, 0], 'gray', 'vector lúc đầu', 'họ'], [318, [1, 0, 0], 'green', 'phần head ghi (bài 1.3)', 'tên'], [612, M, 'blue', 'vector trước khối MLP', 'tên và họ']] as const).map(([x, v, tone, t, has]) => (
+    {([[24, [0, 1, 0], 'gray', 'vector lúc đầu', 'họ'], [318, [1, 0, 0], 'green', 'một head khác ghi', 'tên'], [612, M, 'blue', 'vector trước khối MLP', 'tên và họ']] as const).map(([x, v, tone, t, has]) => (
       <g key={t}>
         <NamedVec x={x} y={94} v={s0(v)} names={NAMES} tone={tone} pitch={82} />
         <T x={x + 127} y={160} size={15} color={TONES[tone].text}>{t}</T>
@@ -233,8 +233,8 @@ const ActiveFig = () => (
 
 export const MLP_SLIDES = {
   'ml-question': slide(<>Đọc tới "Window", GPT-2 đoán từ kế tiếp là "went". Giả sử vector ở đây mới chỉ có "Oliver" và "Window", vậy <B>"went" đến từ đâu</B>?</>, <WentFig />),
-  'ml-where': slide(<>Khối <B>MLP</B> đứng ngay sau khối Attention ở mỗi lớp. Nó nhận vector của từng token rồi tính tiếp, không nhìn sang token khác.</>, <GptMap on={['mlp']} />),
-  'ml-toy': slide(<>Để tính tay, ta giữ vector ba số của bài 1.3. Một head đã mang "Oliver" về, nên vector của "Window" giờ có <B>cả tên lẫn họ</B>.</>, <BeforeMlpFig />),
+  'ml-where': slide(<>Khối <B>MLP</B> đứng ngay sau khối Attention ở mỗi lớp. Nó nhận vector của từng token rồi tính tiếp, không nhìn sang token khác.</>, <GptMap on={['mlp']} end="đoán chữ" />),
+  'ml-toy': slide(<>Để tính tay, ta giữ vector ba số của bài 1.4. Một head đã mang "Oliver" về, nên vector của "Window" giờ có <B>cả tên lẫn họ</B>.</>, <BeforeMlpFig />),
   'ml-board': slide(<>MLP tí hon này có bốn <B>neuron</B>, mỗi neuron là một hàng. Neuron tìm một thứ trong vector, thấy thì ghi thêm vào. Ta sẽ điền ba cột còn trống.</>, <MlpBoard step={0} quiet={false} label="Bảng có bốn hàng là bốn neuron. Cột để đọc, hằng số và để ghi đã có số. Cột tính ra, độ bật và phần ghi ra còn trống" note={`Ba cột có sẵn số là trọng số, học được khi train. ${ILLUSTRATIVE}`} />),
   'ml-read': slide(<>Neuron lấy tích vô hướng của hàng <B>để đọc</B> với vector. Neuron 4 tìm họ, vector có họ, nên kết quả là số dương.</>, (
     <MlpBoard step={1} ring={[['read', 3], ['pre', 3]]} label="Cột tính ra là 1, 0, −1, 2. Hàng để đọc của neuron 4 (0, 2, 0) nhân vector (1, 1, 0) ra 2" note={`Hằng số của neuron 4 bằng 0 nên chưa có tác dụng gì. ${ILLUSTRATIVE}`}>
@@ -321,7 +321,7 @@ export const MLP_SLIDES = {
   'ml-gelu': slide(<>Ở bước bật tắt, GPT-2 dùng hàm <B>GELU</B> thay cho ReLU. Hai hàm gần giống nhau, chỉ khác là số hơi âm không về hẳn 0.</>, <GeluFig />),
   'ml-shape': slide(<>MLP của GPT-2 small cũng là bảng này nhưng có <B>3 072 hàng</B> ở mỗi lớp. Mỗi neuron đọc và ghi một vector dài 768 số.</>, <ShapeFig />),
   'ml-real-board': slide(<>Đây là bốn trong 3 072 hàng ở lớp 10, khi GPT-2 đọc "Window". Neuron 345 <B>nâng "went"</B>, còn neuron 2478 lại hạ nó xuống.</>, (
-    <MlpBoard d={REAL} step={3} quiet={false} label="Bảng với số thật của neuron 345, 1186, 0 và 2478 ở lớp 10" note={'Đo trên GPT-2 small, vector đã qua Layer Norm (bài 1.7). Dấu ? vì ta chưa biết neuron thật tìm gì'}>
+    <MlpBoard d={REAL} step={3} quiet={false} label="Bảng với số thật của neuron 345, 1186, 0 và 2478 ở lớp 10" note={'Đo trên GPT-2 small, vector đã qua Layer Norm (bài 1.8). Dấu ? vì ta chưa biết neuron thật tìm gì'}>
       <StripTitle t={'điểm của "went" đổi'} />
       {([['số 345', '+0.69', 'blue'], ['số 1186', '+0.21', 'gray'], ['số 0', '0.00', 'gray'], ['số 2478', '−0.61', 'gray']] as const).map(([t, v, tone], i) => (
         <g key={t}>
@@ -350,7 +350,7 @@ export const MLP_SLIDES = {
     <Known rows={[
       ['Neuron đọc một vector, bật hoặc tắt, rồi ghi', 'Một neuron thật bật vì thứ gì (chương Superposition)'],
       ['MLP không chuyển thông tin giữa các token', 'MLP có lưu các sự kiện như tên thủ đô không (chương 4)'],
-      ['Mọi thứ đều đi qua tích vô hướng', 'Tích vô hướng đo điều gì (bài 1.5)'],
+      ['Mọi thứ đều đi qua tích vô hướng', 'Tích vô hướng đo điều gì (bài 1.6)'],
     ]} />
   )),
   'ml-sources': slide(<>Ví dụ số trong bài do khóa học đặt ra. Các số của GPT-2 small do khóa học tự đo.</>, <Sources items={[

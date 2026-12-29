@@ -3,6 +3,13 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-29 — Mechanistic Interpretability lessons 1.1 to 1.4 reflowed.** Lesson 1.1 ends after
+  "Trọng số và activation". Lesson 1.2 follows the last "Oliver" along the residual stream and picks
+  head 7.10, 1.3 opens that head with measured numbers, and the new 1.4 works a small head out by
+  hand. Old 1.4 to 1.9 became 1.5 to 1.10. The score head 7.10 adds to "Window" moved to 1.8. Two
+  shared figures were added, `StreamMap.tsx` and `HeadBox.tsx`; the old stream figure, where
+  Attention and MLP shared one plus node, is gone. Record:
+  [docs/plans/2026-12-29-mech-interp-nodes-1-to-3-reflow.md](../docs/plans/2026-12-29-mech-interp-nodes-1-to-3-reflow.md).
 - **2026-12-29 — Transformer Multi-Head lesson reworked per head.** The lesson keeps the three-word
   encoder figure on almost every page, puts the W_Q, W_K, W_V of the three heads side by side, lights
   one head at a time, then joins the three Z for all words. New figures are in `MultiHeadByHead.tsx`.

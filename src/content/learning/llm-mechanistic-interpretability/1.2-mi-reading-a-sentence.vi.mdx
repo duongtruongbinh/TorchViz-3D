@@ -4,50 +4,58 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'GPT-2 đọc một câu như thế nào',
   headings: [
-    'Một câu đi qua GPT-2',
+    'Đường đi của chữ "Oliver"',
     'Câu được cắt thành token',
     'Từ số thứ tự ra vector',
-    'Vì sao là 768 số',
     'Thêm thông tin vị trí',
-    '12 lớp, mỗi lớp hai khối',
-    'Attention và MLP làm gì',
-    'Kích thước không đổi qua các lớp',
-    'Từ vector ra logit',
-    'Từ logit ra xác suất',
-    'Token nào cũng có dự đoán',
+    'Residual stream',
+    'Mỗi lớp có hai khối',
+    'Chữ nào cũng có đường riêng',
+    'Thông tin nằm ở chữ khác',
+    'Chỉ Attention nhìn sang chữ khác',
+    'Mỗi head có ba ma trận',
+    'Thêm ma trận thứ tư',
+    'Một lớp có 12 head',
+    'Xếp 12 head chồng lên nhau',
+    '144 attention head',
+    'Head nào nhìn vào "Window"',
     'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
     'Token',
     'Embedding',
-    'Logit',
-    'Softmax',
+    'Attention Head',
+    'Residual Stream',
     'GPT-2',
   ],
   conceptIds: [
-    'mi-rd-map',
+    'mi-rd-path',
     'mi-rd-tokens',
     'mi-rd-embed',
-    'mi-rd-768',
     'mi-rd-position',
-    'mi-rd-layers',
-    'mi-rd-two-blocks',
-    'mi-rd-shape',
-    'mi-rd-logit',
-    'mi-rd-softmax',
-    'mi-rd-every',
-    'mi-rd-known',
+    'mi-rd-stream',
+    'mi-rd-blocks',
+    'mi-rd-map',
+    'mi-rd-other-word',
+    'mi-rd-lanes',
+    'mi-why-weights-head',
+    'mi-why-weights-wo',
+    'mi-why-layer-heads',
+    'mi-rd-heads',
+    'mi-rd-144',
+    'mi-rd-pick',
+    'mi-rd-inside',
     'mi-rd-sources',
   ],
-  pageCount: 13,
+  pageCount: 17,
 };
 
 <MdxPage page={0}>
 
-## Một câu đi qua GPT-2
+## Đường đi của chữ "Oliver"
 
-<MechInterpVisual slide="rd-map" />
+<MechInterpVisual slide="rd-path" />
 
 </MdxPage>
 
@@ -69,77 +77,109 @@ export const lessonMetadata = {
 
 <MdxPage page={3}>
 
-## Vì sao là 768 số
-
-<MechInterpVisual slide="rd-768" />
-
-</MdxPage>
-
-<MdxPage page={4}>
-
 ## Thêm thông tin vị trí
 
 <MechInterpVisual slide="rd-position" />
 
 </MdxPage>
 
+<MdxPage page={4}>
+
+## Residual stream
+
+<MechInterpVisual slide="rd-stream" />
+
+</MdxPage>
+
 <MdxPage page={5}>
 
-## 12 lớp, mỗi lớp hai khối
+## Mỗi lớp có hai khối
 
-<MechInterpVisual slide="rd-layers" />
+<MechInterpVisual slide="rd-blocks" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Attention và MLP làm gì
+## Chữ nào cũng có đường riêng
 
-<MechInterpVisual slide="rd-two-blocks" />
+<MechInterpVisual slide="rd-map" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Kích thước không đổi qua các lớp
+## Thông tin nằm ở chữ khác
 
-<MechInterpVisual slide="rd-shape" />
+<MechInterpVisual slide="rd-other-word" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Từ vector ra logit
+## Chỉ Attention nhìn sang chữ khác
 
-<MechInterpVisual slide="rd-logit" />
+<MechInterpVisual slide="rd-lanes" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Từ logit ra xác suất
+## Mỗi head có ba ma trận
 
-<MechInterpVisual slide="rd-softmax" />
+<MechInterpVisual slide="why-weights-head" />
 
 </MdxPage>
 
 <MdxPage page={10}>
 
-## Token nào cũng có dự đoán
+## Thêm ma trận thứ tư
 
-<MechInterpVisual slide="rd-every" />
+<MechInterpVisual slide="why-weights-wo" />
 
 </MdxPage>
 
 <MdxPage page={11}>
 
-## Đã biết và chưa biết
+## Một lớp có 12 head
 
-<MechInterpVisual slide="rd-known" />
+<MechInterpVisual slide="why-layer-heads" />
 
 </MdxPage>
 
 <MdxPage page={12}>
+
+## Xếp 12 head chồng lên nhau
+
+<MechInterpVisual slide="rd-heads" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## 144 attention head
+
+<MechInterpVisual slide="rd-144" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Head nào nhìn vào "Window"
+
+<MechInterpVisual slide="rd-pick" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="rd-inside" />
+
+</MdxPage>
+
+<MdxPage page={16}>
 
 ## Nguồn
 

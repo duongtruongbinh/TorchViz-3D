@@ -4,245 +4,156 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Bên trong một attention head',
   headings: [
-    'Thông tin nằm ở token khác',
-    'Bốn token để tính tay',
-    'Bảng sẽ điền trong bài này',
-    'Query, thứ đang tìm',
-    'Key, thứ để được tìm thấy',
+    'Phóng to head 7.10',
+    'Query của chữ "Oliver"',
+    'Key của từng chữ',
     'Điểm chú ý',
     'Từ điểm ra mức chú ý',
-    'Value, thứ được gửi đi',
-    'Key và value khác nhau ở đâu',
-    'Nhân value với mức chú ý',
-    'Cộng bốn hàng lại',
-    'Đổi về đúng 3 số',
-    'Ghi vào token đang đọc',
-    'Bảng đã điền xong',
-    'Bỏ việc 1 thì không biết nhìn ai',
-    'Bỏ việc 2 thì nhìn mà không mang về',
-    'Không nhìn được token đứng sau',
-    'Cùng bảng đó với số thật',
-    'Head của GPT-2 khác ở đâu',
-    '12 head chạy cùng lúc',
-    'Cách gọi tên một head',
+    'Value của từng chữ',
+    'Trộn value theo mức chú ý',
+    'Chỉ còn hai chữ "Window"',
+    'Từ 64 số về 768 số',
+    'Cộng vào residual stream',
+    'Trọn một head',
+    'Output sai, head vẫn nhìn đúng',
     'Đã biết và chưa biết',
     'Nguồn',
   ],
   keywords: [
-    'Attention',
+    'Attention head',
     'Query',
     'Key',
     'Value',
     'Softmax',
+    'Residual stream',
   ],
   conceptIds: [
-    'mi-ah-question',
-    'mi-ah-toy',
-    'mi-ah-board',
-    'mi-ah-query',
-    'mi-ah-key',
-    'mi-ah-score',
-    'mi-ah-softmax',
-    'mi-ah-value',
-    'mi-ah-key-value',
-    'mi-ah-mix',
-    'mi-ah-sum',
-    'mi-ah-out',
-    'mi-ah-write',
-    'mi-ah-recap',
-    'mi-ah-no-choice',
-    'mi-ah-no-carry',
-    'mi-ah-mask',
-    'mi-ah-real-board',
-    'mi-ah-real',
-    'mi-ah-twelve',
-    'mi-ah-name',
-    'mi-ah-known',
-    'mi-ah-sources',
+    'mi-hb-zoom',
+    'mi-hb-query',
+    'mi-hb-key',
+    'mi-hb-score',
+    'mi-hb-look',
+    'mi-hb-value',
+    'mi-hb-mix',
+    'mi-hb-only',
+    'mi-hb-out',
+    'mi-hb-add',
+    'mi-hb-whole',
+    'mi-hb-wrong',
+    'mi-hb-known',
+    'mi-hb-sources',
   ],
-  pageCount: 23,
+  pageCount: 14,
 };
 
 <MdxPage page={0}>
 
-## Thông tin nằm ở token khác
+## Phóng to head 7.10
 
-<MechInterpVisual slide="ah-question" />
+<MechInterpVisual slide="hb-zoom" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Bốn token để tính tay
+## Query của chữ "Oliver"
 
-<MechInterpVisual slide="ah-toy" />
+<MechInterpVisual slide="hb-query" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Bảng sẽ điền trong bài này
+## Key của từng chữ
 
-<MechInterpVisual slide="ah-board" />
+<MechInterpVisual slide="hb-key" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Query, thứ đang tìm
+## Điểm chú ý
 
-<MechInterpVisual slide="ah-query" />
+<MechInterpVisual slide="hb-score" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Key, thứ để được tìm thấy
+## Từ điểm ra mức chú ý
 
-<MechInterpVisual slide="ah-key" />
+<MechInterpVisual slide="hb-look" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Điểm chú ý
+## Value của từng chữ
 
-<MechInterpVisual slide="ah-score" />
+<MechInterpVisual slide="hb-value" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Từ điểm ra mức chú ý
+## Trộn value theo mức chú ý
 
-<MechInterpVisual slide="ah-softmax" />
+<MechInterpVisual slide="hb-mix" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Value, thứ được gửi đi
+## Chỉ còn hai chữ "Window"
 
-<MechInterpVisual slide="ah-value" />
+<MechInterpVisual slide="hb-only" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Key và value khác nhau ở đâu
+## Từ 64 số về 768 số
 
-<MechInterpVisual slide="ah-key-value" />
+<MechInterpVisual slide="hb-out" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Nhân value với mức chú ý
+## Cộng vào residual stream
 
-<MechInterpVisual slide="ah-mix" />
+<MechInterpVisual slide="hb-add" />
 
 </MdxPage>
 
 <MdxPage page={10}>
 
-## Cộng bốn hàng lại
+## Trọn một head
 
-<MechInterpVisual slide="ah-sum" />
+<MechInterpVisual slide="hb-whole" />
 
 </MdxPage>
 
 <MdxPage page={11}>
 
-## Đổi về đúng 3 số
+## Output sai, head vẫn nhìn đúng
 
-<MechInterpVisual slide="ah-out" />
+<MechInterpVisual slide="hb-wrong" />
 
 </MdxPage>
 
 <MdxPage page={12}>
 
-## Ghi vào token đang đọc
+## Đã biết và chưa biết
 
-<MechInterpVisual slide="ah-write" />
+<MechInterpVisual slide="hb-known" />
 
 </MdxPage>
 
 <MdxPage page={13}>
 
-## Bảng đã điền xong
-
-<MechInterpVisual slide="ah-recap" />
-
-</MdxPage>
-
-<MdxPage page={14}>
-
-## Bỏ việc 1 thì không biết nhìn ai
-
-<MechInterpVisual slide="ah-no-choice" />
-
-</MdxPage>
-
-<MdxPage page={15}>
-
-## Bỏ việc 2 thì nhìn mà không mang về
-
-<MechInterpVisual slide="ah-no-carry" />
-
-</MdxPage>
-
-<MdxPage page={16}>
-
-## Không nhìn được token đứng sau
-
-<MechInterpVisual slide="ah-mask" />
-
-</MdxPage>
-
-<MdxPage page={17}>
-
-## Cùng bảng đó với số thật
-
-<MechInterpVisual slide="ah-real-board" />
-
-</MdxPage>
-
-<MdxPage page={18}>
-
-## Head của GPT-2 khác ở đâu
-
-<MechInterpVisual slide="ah-real" />
-
-</MdxPage>
-
-<MdxPage page={19}>
-
-## 12 head chạy cùng lúc
-
-<MechInterpVisual slide="ah-twelve" />
-
-</MdxPage>
-
-<MdxPage page={20}>
-
-## Cách gọi tên một head
-
-<MechInterpVisual slide="ah-name" />
-
-</MdxPage>
-
-<MdxPage page={21}>
-
-## Đã biết và chưa biết
-
-<MechInterpVisual slide="ah-known" />
-
-</MdxPage>
-
-<MdxPage page={22}>
-
 ## Nguồn
 
-<MechInterpVisual slide="ah-sources" />
+<MechInterpVisual slide="hb-sources" />
 
 </MdxPage>

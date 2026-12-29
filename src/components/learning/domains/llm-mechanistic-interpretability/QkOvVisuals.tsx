@@ -1,5 +1,5 @@
 // Chapter 2, last part: reading a head from its weights. QK (2.6) is where it looks, OV (2.7) is what it brings back.
-// Every number without the note "chỉ để minh họa" was measured on GPT-2 small (lab 2.8) or is cited. The toy head is the one of lesson 1.3.
+// Every number without the note "chỉ để minh họa" was measured on GPT-2 small (lab 2.8) or is cited. The toy head is the one of lesson 1.4.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, heat, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 import { NAMES, TOY_SCORES, TOY_WRITES } from './HeadVisuals';
 import { Hot, ILLUSTRATIVE, Known, Look, Mat, NamedVec, Note, num, SentenceRow, TableNote } from './shared';
@@ -78,7 +78,7 @@ const SamePairFig = () => {
           </g>
         );
       })}
-      <Note y={250}>{ILLUSTRATIVE}, lấy từ bài 1.3</Note>
+      <Note y={250}>{ILLUSTRATIVE}, lấy từ bài 1.4</Note>
     </Fig>
   );
 };
@@ -212,7 +212,7 @@ const QK_SLIDES = {
 
 // ── 2.7 OV circuit ──
 
-/** From the word looked at to what the head writes, numbers of lesson 1.3. */
+/** From the word looked at to what the head writes, numbers of lesson 1.4. */
 const PathFig = () => (
   <Fig h={210} label="Vector của Window (0, 1, 0) nhân W_V ra value (0, 2), nhân W_O ra phần ghi (0, 2, 0)">
     <NamedVec x={16} y={70} v={['0', '1', '0']} names={NAMES} pitch={72} />
