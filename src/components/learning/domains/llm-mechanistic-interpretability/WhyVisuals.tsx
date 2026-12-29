@@ -565,7 +565,7 @@ export const WHY_SLIDES = {
     </RunFig>
   )),
   'why-seen': slide(<>GPT-2 đoán từ tiếp theo là <B>"Window"</B>, đúng cái họ đã nhắc.</>, <SeenFig />),
-  'why-odd': slide(<>Điều lạ là cái tên này do ta bịa ra, và từ "Window" hiếm khi được dùng làm family name.<br />Vậy GPT-2 <B>biết cái họ này từ đâu</B>?</>, null),
+  'why-odd': slide(<>Điều lạ là cái tên này do ta bịa ra, và từ "Window" hiếm khi được dùng làm family name.<span className="mt-6 block">Vậy GPT-2 <B>biết cái họ này từ đâu</B>?</span></>, null),
   'why-from-weights': slide(<>Khả năng thứ nhất là cái tên đã <B>nằm sẵn trong trọng số</B>, vì GPT-2 từng gặp nó khi train.</>, <SourceFig on={0} />),
   'why-weights-test': slide(<>Nếu vậy, chỉ cần thấy <B>"Oliver"</B> là nó đoán được "Window".</>, <WeightsOnlyFig />),
   'why-from-prompt': slide(<>Khả năng thứ hai là GPT-2 lấy cái tên <B>từ prompt vừa đọc</B>. Nếu vậy, khi ta bỏ hai câu nhắc tên, nó không còn chỗ nào để lấy và sẽ không đoán ra "Window" nữa.</>, <SourceFig on={1} />),
