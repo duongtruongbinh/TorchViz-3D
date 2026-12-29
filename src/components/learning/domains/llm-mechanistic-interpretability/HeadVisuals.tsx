@@ -146,10 +146,10 @@ export const HEAD_SLIDES = {
     <Stack p={EMMA} tones={EMMA_TONES} rules={settle(TWO_RULES, 1)} look={MEASURED_EMMA} first="0.03" note={MEASURED} label="Khi chữ cuối là Emma, head 7.10 nhìn Smith 0.96 và showed 0.00" />
   )),
   'ah-runs': slide(<>Ba lần đo đều theo một quy tắc. Head 7.10 tìm chỗ chữ cuối từng xuất hiện trong prompt, rồi nhìn <B>chữ đứng ngay sau nó</B>.</>, <RunsFig />),
-  'ah-known': slide(<>Vậy là câu hỏi cuối bài 1.3 đã có câu trả lời. Nhưng head chỉ lấy được thứ <B>có sẵn trong prompt</B>, còn GPT-2 thì có thêm khối MLP.</>, (
+  'ah-known': slide(<>Head 7.10 lấy "Window" có sẵn trong prompt. Đọc xong "Window", GPT-2 đoán tiếp "went". Chữ này cũng do head mang về, hay do <B>MLP thêm vào</B>?</>, (
     <Known rows={[
       ['Head 7.10 nhìn chữ từng đứng ngay sau chữ cuối', 'Nhờ đâu nó biết "Window" từng đứng sau "Oliver" (chương 3)'],
-      ['Head lấy thông tin từ các chữ có sẵn trong prompt', 'Khối MLP có tự thêm được chữ nào không (bài 1.5)'],
+      ['Head lấy thông tin từ các chữ có sẵn trong prompt', 'Chữ "went" do head mang về hay do MLP thêm vào (bài 1.5)'],
     ]} />
   )),
   'ah-sources': slide(<>Mọi mức chú ý trong bài do khóa học đo trên <B>GPT-2 small</B>, trừ những trang có ghi là minh họa. Cách tính attention và kiểu head này lấy từ các nguồn sau.</>, <Sources items={[
