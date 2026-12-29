@@ -393,7 +393,7 @@ const HeadChooseFig = () => {
 
 /** Residual stream before layer 7 at the last "Oliver", what head 7.10 adds to it, and their sum. */
 const HeadBringFig = () => (
-  <Fig h={250} label="Head lấy thông tin từ hai chữ Window, tính ra một dãy số rồi cộng vào activation của Oliver cuối">
+  <Fig h={204} label="Head lấy thông tin từ hai chữ Window, tính ra một dãy số rồi cộng vào activation của Oliver cuối">
     <SentenceRow y={2} fade tones={{ 3: 'blue', 10: 'blue', 15: 'gray' }} />
     {[3, 10].map((k) => <path key={k} d={`M ${tokenX(k)} 38 V 56 H 450`} fill="none" stroke={DEEP_BLUE} strokeWidth={3} strokeLinejoin="round" />)}
     <path d={`M ${tokenX(15)} 38 V 84`} stroke={SHUT} strokeWidth={2} />
@@ -407,8 +407,19 @@ const HeadBringFig = () => (
     ))}
     <T x={294} y={144} size={24}>+</T>
     <T x={608} y={144} size={24}>=</T>
-    <T x={450} y={196} size={17} color={DEEP_BLUE}>hai từ được đẩy mạnh nhất là "window" và "Window"</T>
-    <Note y={240}>Đo ở lớp 7, mỗi dãy có 768 số. Đẩy nghĩa là làm tăng điểm của từ đó khi GPT-2 đoán</Note>
+    <Note y={194}>Đo ở lớp 7, mỗi dãy có 768 số</Note>
+  </Fig>
+);
+
+/** What the vector written by head 7.10 adds to the final score of a few words, through the last layer norm, minus the mean over the vocabulary. */
+const HeadPushFig = () => (
+  <Fig h={262} label="Phần head cộng vào làm điểm của Window tăng 1.02, windows 0.95, window 0.95, Bridge 0.25, school 0.11">
+    <T x={134} y={98} size={16}>phần head cộng vào</T>
+    <Vec x={10} y={110} v={['0.25', '0.33', '−0.08', '…']} pitch={60} tone="blue" />
+    <Arrow pts={[[270, 131], [350, 131]]} color={DEEP_BLUE} width={3.4} />
+    <T x={640} y={16} color={MUTED}>điểm tăng thêm khi GPT-2 đoán từ tiếp theo</T>
+    <Bars x={370} y={32} labelW={110} w={300} h={30} gap={10} full={1.02} best={0} tone="gray" bestTone="blue" fmt={(v) => `+${v.toFixed(2)}`} items={[['Window', 1.02], ['windows', 0.95], ['window', 0.95], ['Bridge', 0.25], ['school', 0.11]]} />
+    <Note y={256}>Từ điển của GPT-2 tính "Window" và "window" là hai từ riêng. So với mức tăng trung bình của mọi từ</Note>
   </Fig>
 );
 
@@ -515,10 +526,11 @@ export const WHY_SLIDES = {
   'why-activation': slide(<>Trọng số được học khi train rồi giữ nguyên. Mỗi prompt lại khiến GPT-2 tính ra những số mới, gọi là <B>activation</B>.</>, <ActivationFig />),
   'why-heads': slide(<>Activation do nhiều bộ phận trong GPT-2 tính ra. <B>Attention head</B> là một loại bộ phận như vậy, nó chọn xem nên nhìn lại chữ nào trong prompt.</>, <HeadsFig />),
   'why-head-zoom': slide(<>Phóng to ô xanh ra, ta thấy một head gồm <B>bốn ma trận trọng số</B>. Hai ma trận đầu giúp nó chọn chữ để nhìn, hai ma trận sau mang thông tin từ chữ đó về.</>, <HeadZoomFig />),
-  'why-head-qkv': slide(<>GPT-2 đang đọc tới chữ "Oliver" đứng cuối prompt. Vector của chữ này được nhân với ba ma trận đầu, ra ba vector gọi là <B>query, key và value</B>.</>, <HeadQkvFig />),
-  'why-head-choose': slide(<>Lấy query của chữ "Oliver" đang đọc <B>nhân với key của từng chữ</B> trong prompt, ta được điểm chú ý. Càng hợp thì điểm càng cao, và cao nhất là hai chữ "Window".</>, <HeadChooseFig />),
-  'why-head-bring': slide(<>Head lấy value của hai chữ "Window", nhân với ma trận cuối rồi <B>cộng vào activation</B> của chữ "Oliver" đang đọc. Chữ này giờ mang thêm thông tin về "Window".</>, <HeadBringFig />),
-  'why-look': slide(<>Điểm càng cao thì chữ đó được chú ý càng nhiều. Khi đọc chữ "Oliver" đứng cuối prompt, head này dành gần hết chú ý cho <B>hai chữ "Window"</B>.</>, <LookFig lines={OLIVER_TWICE} looks={[[1, '0.80'], [0, '0.16']]} note="Số là phần chú ý dành cho chữ đó, cộng cả prompt thì bằng 1" />),
+  'why-head-qkv': slide(<>GPT-2 đang đọc chữ "Oliver" đứng cuối prompt. Nhân vector của chữ này với ba ma trận đầu, ta được <B>query, key và value</B>.</>, <HeadQkvFig />),
+  'why-head-choose': slide(<>Lấy query của chữ "Oliver" đang đọc <B>nhân với key của từng chữ</B>, ta được điểm chú ý. Hai chữ "Window" hợp nhất nên có điểm cao nhất.</>, <HeadChooseFig />),
+  'why-head-bring': slide(<>Head lấy value của hai chữ "Window", nhân với ma trận cuối rồi <B>cộng vào activation</B> của chữ "Oliver" đang đọc.</>, <HeadBringFig />),
+  'why-head-push': slide(<>Phần vừa cộng vào làm tăng điểm của từ nào khi GPT-2 đoán? Trong cả từ điển, <B>"Window" được tăng nhiều nhất</B>, đúng cái họ cần tìm.</>, <HeadPushFig />),
+  'why-look': slide(<>Điểm càng cao thì được chú ý càng nhiều. Khi đọc chữ "Oliver" này, head dành gần hết chú ý cho <B>hai chữ "Window"</B> ở phía trước.</>, <LookFig lines={OLIVER_TWICE} looks={[[1, '0.80'], [0, '0.16']]} note="Số là phần chú ý dành cho chữ đó, cộng cả prompt thì bằng 1" />),
   'why-look-wrong': slide(<>Ở prompt mà GPT-2 đoán nhầm thành "Bridge", head này <B>vẫn nhìn đúng chữ "Window"</B>. Nếu chỉ xem output thì ta không biết được điều đó.</>, <LookFig lines={OLIVER_FIRST} looks={[[0, '0.90']]} out="Bridge" />),
   'why-off': slide(<>Ngoài head vừa xem, GPT-2 còn bốn head cũng nhìn chữ đứng sau "Oliver" ở phía trước. Khi ta tắt cả năm, xác suất của "Window" <B>giảm từ 48.5% xuống 2.5%</B>.</>, <OffFig />),
   'why-name': slide(<>Đọc các con số bên trong để tìm ra từng bước mô hình làm, rồi kiểm lại xem có đúng không. Việc đó gọi là <B>Mechanistic Interpretability</B>.</>, <NameFig />),
