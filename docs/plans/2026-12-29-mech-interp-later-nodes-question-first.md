@@ -1,0 +1,208 @@
+---
+title: "Sửa các bài từ 1.4 trở đi theo cách trình bày của bài 1.2 và 1.3"
+status: executing
+created: 2026-12-29
+updated: 2026-12-29
+author: Claude Code
+task: "Người dùng thấy bài 1.2 và 1.3 bản mới rất dễ hiểu và muốn sửa các node sau theo đúng cách đó."
+supersedes: [docs/plans/2026-12-29-mech-interp-nodes-1-to-3-reflow.md]
+---
+
+# Goal
+
+- Mỗi bài từ 1.4 trở đi mở bằng một câu hỏi do bài trước để lại, và trả lời được câu đó trong bài, bằng số thật khi đo được.
+- Người học thấy đường đi trước khi tính, và biết mỗi kết quả có thể có nghĩa gì trước khi thấy kết quả.
+- Bài sau không tính lại thứ bài trước đã tính.
+
+# Lineage
+
+- Tiếp nối [plan viết lại flow bài 1.1 đến 1.3](2026-12-29-mech-interp-nodes-1-to-3-reflow.md). Bài 1.1 đến 1.3 giữ nguyên, trừ trang cuối của 1.3 nếu câu nối sang 1.4 cần khớp lại.
+- [Plan viết lại khóa](2026-12-28-mech-interp-clarity-rewrite.md) vẫn còn hiệu lực về quy tắc viết trang, và về việc viết lại, đổi chỗ chương 5 với 6 (đã duyệt, chưa làm). Việc đó giờ làm theo khuôn dưới đây.
+
+# Khuôn của một bài
+
+1. **Câu hỏi.** Nhắc điều đã biết, nêu điều còn thiếu. Câu hỏi phải cụ thể, có thể trả lời bằng một con số hoặc một cái tên.
+2. **Đường đi.** Một hình có các bước đánh số. Chỗ đã biết ghi số thật, chỗ chưa biết ghi `??`.
+3. **Trường hợp tốt nhất, trường hợp xấu nhất.** Mỗi trường hợp một trang, nói kết quả đó có nghĩa gì. Số ở đây là số minh họa và có ghi rõ.
+4. **Tính từng bước** trên một hình neo.
+5. **Đúng hình ở mục 2, đã điền số.**
+6. **Trả lời.** Nói kết quả rơi vào trường hợp nào.
+7. **Điều còn chưa biết**, cũng là câu hỏi mở đầu bài sau.
+
+Bài không có phép đo thì bỏ mục 3, không bịa hai trường hợp cho đủ khuôn. Lab giữ mục 1, 2, 5, 6, mỗi ô code điền một chỗ `??`.
+
+Các quy tắc cũ giữ nguyên: một ý mỗi trang, input và output viết tiếng Anh, vector của token phải thấy token đó trong prompt, gọi tên bảng rõ ràng, nhắc lại chỉ dùng một trang.
+
+# Hiện trạng chương 1
+
+| Bài | Vướng ở đâu |
+|---|---|
+| 1.4 | Mở bằng "không số nào có tên", không nối với ba quy tắc ở cuối 1.3. Trang 6 đến 8 lặp lại value, mang về, cộng vào của 1.3 |
+| 1.5 | Hỏi "went" từ đâu ra ở trang 1, tới trang 18 mới trả lời. Không có đường đi, không có hai trường hợp. Trang 20, 21 lạc khỏi câu hỏi |
+| 1.6 | Trừu tượng, không nối với tích vô hướng đã gặp ở query và key, ở neuron, ở unembedding |
+| 1.7 | Hỏi lớp 4 gửi thông tin cho lớp 7 bằng cách nào nhưng chỉ trả lời bằng số minh họa |
+| 1.8 | Dạy lại unembedding và phép tính 1.02 của 1.3. Câu hỏi "khối nào đẩy" chìm giữa các trang đó |
+| 1.9 | Nhiều định nghĩa liền nhau. Circuit 4.11 và 7.10 tới giữa bài mới có |
+| 1.10 | Không cho thấy ô code nào trả lời câu hỏi nào |
+
+# Chuỗi câu hỏi của chương 1
+
+| Bài | Câu hỏi mở đầu | Trả lời trong bài |
+|---|---|---|
+| 1.4 | Quy tắc chọn chữ của một head nằm ở đâu trong phép tính | Trong W_Q và W_K. Chỉ đổi W_Q thì head tí hon chuyển từ nhìn "Window" sang nhìn "went" |
+| 1.5 | Head chỉ mang về thứ đã có ở chữ khác. Vậy "went" có do MLP thêm vào không, và bao nhiêu | MLP góp 6.2 trong 14.0 điểm |
+| 1.6 | Tích vô hướng xuất hiện ở query với key, ở neuron, ở unembedding. Nó đo điều gì | Đo đi được bao xa theo một hướng. Phần head 7.10 ghi lệch gần vuông góc với hàng "Window" (cosine 0.13) mà vẫn gần nhất trong 50 257 hàng |
+| 1.7 | Head 4.11 ghi vào vector của "Window" ở lớp 4. Tới lớp 7, sau nhiều khối khác cộng vào, phần đó còn không | Còn. Theo hướng 4.11 đã ghi, số đo không giảm mà tăng từ 42.4 lên 52.0 |
+| 1.8 | Head 7.10 góp 1.02. Vậy khối nào góp nhiều nhất cho "Window" | Không khối nào làm một mình. Bốn khối Attention lớp 7, 9, 10, 11 góp 12.0 trong 15.5 |
+| 1.9 | Biết khối nào góp bao nhiêu thì đã hiểu cách GPT-2 tìm ra "Window" chưa | Chưa. Còn phải biết vector chứa gì (feature) và các khối nối với nhau ra sao (circuit) |
+| 1.10 | Tự lấy các số trên từ GPT-2 được không | Lab điền lại các ô `??` của 1.8 |
+
+Số ở cột phải đã đo thử trên GPT-2 small ngày 2026-12-29 bằng `~/.cache/mi-course-scratch/mi/later.py`. Khi viết sẽ đo lại độc lập một lần nữa.
+
+Hai chỗ phải nói đúng mức:
+
+- **1.7.** Theo hướng của 4.11, vector đã có sẵn 34.2 trước lớp 4, và các token khác cũng có mức gần như vậy. Bài chỉ kết luận phần ghi không bị xóa. Head 7.10 có dùng nó hay không vẫn để chương 3 và 4.
+- **1.8.** Đây là đóng góp trực tiếp. Khối ở lớp đầu góp gần 0 không có nghĩa là vô dụng.
+
+# Trang của từng bài
+
+## 1.4 Quy tắc của một head, 13 trang
+
+1. Ba quy tắc của trang trước đều ra "Window". Quy tắc nằm ở đâu
+2. Bảng thật của head 7.10, số nào cũng có nhưng không số nào có tên
+3. Thay bằng ba số có tên
+4. Đường đi trên bảng trống, ba bước, ô chưa tính ghi `??`
+5. Query của "Oliver"
+6. Key của "Window"
+7. Khớp thì điểm cao, "Window" nhận 0.85
+8. **Mới.** Đổi mỗi W_Q, query thành "tôi đang tìm một động từ"
+9. **Mới.** Cùng bảng, mức chú ý chuyển sang "went". Trả lời câu hỏi đầu bài
+10. Key để được tìm thấy, value để mang về. Gộp ba trang cũ thành một
+11. Bỏ việc chọn, hoặc bỏ việc mang về, thì mất "Window". Gộp hai trang
+12. Không nhìn được chữ đứng sau
+13. Còn chưa biết quy tắc thật của 7.10 (bài 2.2), và "went" từ đâu ra. Nguồn gộp vào ghi chú hoặc một trang riêng nếu chật
+
+## 1.5 Khối MLP, khoảng 20 trang
+
+1. "went" không cần mang về từ chữ nào khác, vậy từ đâu ra
+2. MLP đứng ở đâu
+3. **Mới.** Đường đi: output là tổng, embedding −0.1, Attention 7.9, MLP `??`
+4. **Mới.** Tốt nhất: MLP góp phần lớn, "went" chủ yếu do nó
+5. **Mới.** Xấu nhất: MLP góp gần 0, chỉ cần đọc Attention là đủ
+6. đến 14. Bảng bốn neuron như hiện nay, bỏ trang trùng
+15. Bảng thật có 3 072 hàng, kèm GELU trong ghi chú
+16. Bốn neuron thật ở lớp 10
+17. **Đúng hình trang 3, đã điền 6.2.** Rơi vào giữa hai trường hợp
+18. So với attention head
+19. Còn chưa biết neuron tìm gì, và tích vô hướng đo điều gì
+20. Nguồn
+
+Bỏ trang "Bao nhiêu neuron bật" và "Trọng số nằm ở đâu nhiều nhất".
+
+## 1.6 Hướng và tích vô hướng, khoảng 14 trang
+
+1. **Mới.** Ba chỗ đã gặp tích vô hướng, đặt cạnh nhau. Nó đo điều gì
+2. **Mới.** Đường đi: một vector, một hướng, số đo `??`
+3. đến 7. Vector là một điểm, độ dài, hướng, quãng đường
+8. Cùng hướng, ngược hướng, vuông góc. Đây là hai trường hợp và điểm giữa
+9. đến 11. Cất hai số vào một vector, đọc lại, bị lẫn
+12. **Mới.** Số thật: phần head 7.10 ghi và hàng "Window", độ dài 1.92 và 3.64, cosine 0.13, ra 0.92
+13. **Mới.** 0.13 có nhỏ không. Phân nửa số hàng dưới 0, 99% dưới 0.05, "Window" cao nhất
+14. Còn chưa biết: nhiều khối cùng ghi vào một vector thì có lẫn không
+
+## 1.7 Residual stream, khoảng 13 trang
+
+1. Head 4.11 ghi ở lớp 4, tới lớp 7 còn không
+2. Phần cộng vào vẫn nằm trên residual stream
+3. **Mới.** Đường đi: số đo sau head 4.11 là 42.4, trước lớp 7 là `??`
+4. **Mới.** Tốt nhất: không khối nào xóa
+5. **Mới.** Xấu nhất: có khối ghi ngược lại, còn gần 0
+6. đến 9. Ghi, khối khác ghi thêm, bị lẫn, xóa cũng là cộng, bằng ba số
+10. **Đúng hình trang 3, đã điền 52.0**, kèm từng lớp cộng bao nhiêu
+11. Còn đó không có nghĩa là được dùng
+12. Activation lấy từ đâu
+13. Còn chưa biết khối nào góp nhiều nhất cho output
+
+Trang "Vì sao khối nào cũng ghi 768 số" gộp vào trang 2.
+
+## 1.8 Chia công cho từng khối, khoảng 14 trang
+
+1. Head 7.10 góp 1.02. Còn 24 phần khác thì sao
+2. Nhắc lại một trang: vector cuối, unembedding, logit, softmax
+3. Đường đi: 25 phần, phần nào cũng `??`
+4. **Mới.** Tốt nhất: một khối góp gần hết, chỉ cần mở khối đó
+5. **Mới.** Xấu nhất: 25 phần góp đều nhau, không biết bắt đầu từ đâu
+6. đến 8. Chia logit cho từng phần, Layer Norm, so với trung bình
+9. **Đúng hình trang 3, đã điền số**
+10. Bốn khối Attention góp 12.0 trong 15.5
+11. Trong một khối có head đẩy lên và head kéo xuống
+12. Đóng góp gián tiếp
+13. Còn chưa biết vì sao chúng góp như vậy
+14. Nguồn
+
+Bỏ bốn trang dạy lại unembedding và phép tính 1.02.
+
+## 1.9 Feature và circuit, khoảng 12 trang
+
+1. Đã có danh sách khối. Vì sao vẫn chưa hiểu
+2. **Mới.** Đường đi: 4.11, "Window", 7.10. Mũi tên đã đo ghi số (1.00, 0.96, +1.02), chỗ nối và nội dung vector ghi `??`
+3. đến 6. Vector chứa gì: feature, mỗi số một feature, mỗi feature một hướng, đo một feature
+7. đến 9. Nối ra sao: circuit, 4.11 ghi, 7.10 đọc
+10. Đúng hình trang 2, chỗ nào đã có tên, chỗ nào vẫn là giả thuyết
+11. Hai giả thuyết của ngành
+12. Còn chưa biết, và nguồn
+
+## 1.10 Lab, 12 trang
+
+- Trang đầu dùng hình `??` của 1.8. Trang nhận xét cuối dùng hình đã điền.
+- Sửa câu dẫn để mỗi ô nói đang điền chỗ nào. Code giữ nguyên nếu không cần đổi. Ô nào đổi thì chạy lại cả lab và so output.
+
+# Các chương sau
+
+Đầu mỗi phase, tôi đọc lại từng bài của chương đó và ghi bảng câu hỏi cùng danh sách trang vào plan này trước khi viết. Khuôn áp dụng như chương 1.
+
+| Chương | Câu hỏi nối từ chương trước |
+|---|---|
+| 2 | Head 7.10 chọn chữ theo quy tắc nào trong ba quy tắc, và 143 head kia tìm gì |
+| 3 | Head 7.10 có thật sự đọc phần head 4.11 ghi không |
+| 4 | Bỏ hoặc thay một khối thì output đổi bao nhiêu |
+| 5 Probing và Steering, 6 Superposition và SAE | Hướng của một feature tìm bằng cách nào, và vì sao một neuron bật vì nhiều thứ |
+| 7 và 8 | Nối các feature thành đường đi của cả câu trả lời được tới đâu, và khi nào kết quả đó sai |
+
+# Phases
+
+0. Commit phần 1.2, 1.3, 1.8 đang chờ trong thư mục làm việc.
+1. **Chương 1, bài 1.4 đến 1.10, rồi dừng để người dùng xem.**
+2. Chương 2 và 3.
+3. Chương 4.
+4. Chương 5 và 6, gồm cả việc đổi chỗ.
+5. Chương 7 và 8.
+
+Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên `feat/llm-mechanistic-interpretability`, chỉ add file theo tên. Không push.
+
+# Files (phase 1)
+
+- `src/components/learning/domains/llm-mechanistic-interpretability/`: `HeadVisuals.tsx` (1.4), `BlockVisuals.tsx` (1.5), `VectorVisuals.tsx` (1.6), `StreamMap.tsx`, `ReadingVisuals.tsx`, `FoundationsVisuals.tsx`, `LabVisuals.tsx`, `shared.tsx`.
+- Hình đường đi và hình hai trường hợp của 1.3 được tách phần dùng chung nếu bài khác cần đúng dạng đó.
+- `src/content/learning/llm-mechanistic-interpretability/1.4` đến `1.10`, `wiki/log.md`, plan này.
+- Không đụng tới `src/content/learning/deep-learning/0.1-why-deep-learning.vi.mdx`.
+- Slide và hình không còn bài nào dùng thì xóa.
+
+# Verification
+
+- Đo lại mọi số mới bằng một script viết riêng, so với số đã ghi.
+- Kiểm trong từng bài: câu hỏi ở trang đầu có trang trả lời, hình đã điền trùng khung với hình `??`, không trang nào nói "chưa biết" về thứ đã tính.
+- Biome, `tsc`, `npm test`, `vite build`.
+- Chụp mọi trang ở 1280×900: không tràn chữ, không cuộn, mũi tên không đâm vào ô.
+- Một người đọc mới (subagent) đọc 1.2 đến 1.10 liền mạch và chỉ ra chỗ vướng.
+
+# Out of scope
+
+- Bài 1.1 đến 1.3, ngoài câu nối.
+- Bản tiếng Anh.
+- Thêm mô hình mới hoặc lab mới.
+
+# Execution log
+
+- 2026-12-29: Đọc lại 1.4 đến 1.10, đo thử số cho 1.6, 1.7, 1.8. Viết plan, chờ duyệt.
+- 2026-12-29: Người dùng duyệt plan ("ok"). Bắt đầu phase 0 và phase 1.

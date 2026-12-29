@@ -13,11 +13,16 @@ export const lessonMetadata = {
     'Chữ nào cũng có đường riêng',
     'Thông tin nằm ở chữ khác',
     'Chỉ Attention nhìn sang chữ khác',
+    'Bộ phận đầu tiên ta tìm được',
     'Mỗi head có ba ma trận',
     'Thêm ma trận thứ tư',
     'Một lớp có 12 head',
     'Xếp 12 head chồng lên nhau',
     '144 attention head',
+    'Điểm chú ý của một chữ',
+    'Điểm chú ý của cả 16 chữ',
+    'Đổi điểm thành mức chú ý',
+    'Đo mức chú ý của một head',
     'Head nào nhìn vào "Window"',
     'Đã biết và chưa biết',
     'Nguồn',
@@ -39,16 +44,21 @@ export const lessonMetadata = {
     'mi-rd-map',
     'mi-rd-other-word',
     'mi-rd-lanes',
+    'mi-rd-first-step',
     'mi-why-weights-head',
     'mi-why-weights-wo',
     'mi-why-layer-heads',
     'mi-rd-heads',
     'mi-rd-144',
+    'mi-rd-score-one',
+    'mi-rd-score-all',
+    'mi-rd-softmax',
+    'mi-rd-measure',
     'mi-rd-pick',
     'mi-rd-inside',
     'mi-rd-sources',
   ],
-  pageCount: 17,
+  pageCount: 22,
 };
 
 <MdxPage page={0}>
@@ -125,13 +135,21 @@ export const lessonMetadata = {
 
 <MdxPage page={9}>
 
+## Bộ phận đầu tiên ta tìm được
+
+<MechInterpVisual slide="rd-first-step" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
 ## Mỗi head có ba ma trận
 
 <MechInterpVisual slide="why-weights-head" />
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={11}>
 
 ## Thêm ma trận thứ tư
 
@@ -139,7 +157,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={12}>
 
 ## Một lớp có 12 head
 
@@ -147,7 +165,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={13}>
 
 ## Xếp 12 head chồng lên nhau
 
@@ -155,7 +173,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={13}>
+<MdxPage page={14}>
 
 ## 144 attention head
 
@@ -163,7 +181,39 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={14}>
+<MdxPage page={15}>
+
+## Điểm chú ý của một chữ
+
+<MechInterpVisual slide="rd-score-one" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Điểm chú ý của cả 16 chữ
+
+<MechInterpVisual slide="rd-score-all" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Đổi điểm thành mức chú ý
+
+<MechInterpVisual slide="rd-softmax" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Đo mức chú ý của một head
+
+<MechInterpVisual slide="rd-measure" />
+
+</MdxPage>
+
+<MdxPage page={19}>
 
 ## Head nào nhìn vào "Window"
 
@@ -171,7 +221,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={15}>
+<MdxPage page={20}>
 
 ## Đã biết và chưa biết
 
@@ -179,7 +229,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={16}>
+<MdxPage page={21}>
 
 ## Nguồn
 

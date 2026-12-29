@@ -96,6 +96,31 @@ export function StreamMap({ mode = 'heads', lit, shade, pick, only }: { mode?: M
   );
 }
 
+const SUM_PARTS = [[96, 104, 'embedding'], [240, 134, '143 head khác'], [414, 126, 'head 7.10'], [580, 90, '12 MLP'], [710, 90, 'output']] as const;
+/** The output written as a sum under the map, with a wedge from the cell of head 7.10 to its part. `values` go below the names, in the same order. */
+export const OutputSum = ({ values = ['', '', '?', '', ''] }: { values?: readonly string[] }) => {
+  const y = MAP_H + 10;
+  const [cellX, cellY] = [layerX(7), headY(10)];
+  const [headX, headW] = SUM_PARTS[2];
+  return (
+    <g>
+      <path d={`M ${cellX - 3} ${cellY + 13} L ${headX} ${y} H ${headX + headW} L ${cellX + 31} ${cellY + 13} Z`} fill={DEEP_BLUE} opacity={0.12} />
+      {SUM_PARTS.map(([x, w, t], i) => {
+        const [lit, value] = [i === 2, values[i]];
+        const h = value ? 60 : 44;
+        return (
+          <g key={t}>
+            {i > 0 && <T x={(SUM_PARTS[i - 1][0] + SUM_PARTS[i - 1][1] + x) / 2} y={y + 37} size={22} color={MUTED}>{i === SUM_PARTS.length - 1 ? '=' : '+'}</T>}
+            <rect x={x} y={y + 30 - h / 2} width={w} height={h} rx={12} fill={i === 4 ? TONES.gray.fill : '#FFFFFF'} stroke={lit ? DEEP_BLUE : i === 4 ? TONES.gray.stroke : '#CBD5E1'} strokeWidth={lit ? 2.4 : 1.8} />
+            <T x={x + w / 2} y={value ? y + 23 : y + 35} size={15} weight={lit ? 800 : 600} color={lit ? DEEP_BLUE : undefined}>{t}</T>
+            {value && <T x={x + w / 2} y={y + 48} size={lit ? 21 : 18} weight={800} color={lit ? DEEP_BLUE : MUTED}>{value}</T>}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
 /** One layer of the map, enlarged. `heads` opens the Attention block into its 12 heads. */
 export const LayerZoomFig = ({ heads }: { heads?: boolean }) => (
   <Fig h={404} label={heads ? 'Mở khối Attention của một lớp ra 12 head xếp chồng. Cả 12 head đọc residual stream, 12 kết quả được cộng trở lại, rồi tới MLP' : 'Một lớp gồm khối Attention đọc residual stream rồi cộng trở lại, sau đó khối MLP đọc rồi cộng trở lại'}>

@@ -33,23 +33,19 @@ export const FIVE_WORDS: readonly HeadWord[] = [HEAD_WORDS[3], HEAD_WORDS[4], HE
 export const MAT_X: Readonly<Record<MatKey, number>> = { Q: 234, K: 364, V: 536, O: 666 };
 export const BOX_H = 124;
 
-/** `on` lists the lit matrices, all of them when left out. `blank` hides what is inside. */
-export const HeadBox = ({ y, on, blank }: { y: number; on?: readonly MatKey[]; blank?: boolean }) => (
+/** `on` lists the lit matrices, all of them when left out. */
+export const HeadBox = ({ y, on }: { y: number; on?: readonly MatKey[] }) => (
   <g transform={`translate(0 ${y})`}>
     <rect x={150} y={0} width={600} height={BOX_H} rx={16} fill="#FFFFFF" stroke={DEEP_BLUE} strokeWidth={2.4} />
-    {blank ? <T x={450} y={BOX_H / 2 + 12} size={34} color={DEEP_BLUE}>?</T> : (
-      <g>
-        <path d={`M 450 14 V ${BOX_H - 14}`} stroke="#E2E8F0" strokeWidth={1.6} />
-        {(['Q', 'K', 'V', 'O'] as const).map((k, i) => (
-          <g key={k} opacity={on && !on.includes(k) ? 0.25 : 1}>
-            {Array.from({ length: 15 }, (_, c) => <rect key={c} x={MAT_X[k] - 53 + (c % 5) * 22} y={10 + Math.floor(c / 5) * 18} width={18} height={15} rx={3.5} fill={(c * 7 + i * 5) % 4 ? '#E3EAF2' : '#C9D5E3'} />)}
-            <T x={MAT_X[k]} y={84} size={18}><Mat k={k} /></T>
-          </g>
-        ))}
-        {([[299, 'chọn chữ để nhìn', ['Q', 'K']], [601, 'mang thông tin về', ['V', 'O']]] as const).map(([x, t, ks]) => (
-          <T key={t} x={x} y={112} size={15} weight={800} color={TONES.blue.text} op={on && !on.some((k) => (ks as readonly MatKey[]).includes(k)) ? 0.25 : 1}>{t}</T>
-        ))}
+    <path d={`M 450 14 V ${BOX_H - 14}`} stroke="#E2E8F0" strokeWidth={1.6} />
+    {(['Q', 'K', 'V', 'O'] as const).map((k, i) => (
+      <g key={k} opacity={on && !on.includes(k) ? 0.25 : 1}>
+        {Array.from({ length: 15 }, (_, c) => <rect key={c} x={MAT_X[k] - 53 + (c % 5) * 22} y={10 + Math.floor(c / 5) * 18} width={18} height={15} rx={3.5} fill={(c * 7 + i * 5) % 4 ? '#E3EAF2' : '#C9D5E3'} />)}
+        <T x={MAT_X[k]} y={84} size={18}><Mat k={k} /></T>
       </g>
-    )}
+    ))}
+    {([[299, 'chọn chữ để nhìn', ['Q', 'K']], [601, 'mang thông tin về', ['V', 'O']]] as const).map(([x, t, ks]) => (
+      <T key={t} x={x} y={112} size={15} weight={800} color={TONES.blue.text} op={on && !on.some((k) => (ks as readonly MatKey[]).includes(k)) ? 0.25 : 1}>{t}</T>
+    ))}
   </g>
 );

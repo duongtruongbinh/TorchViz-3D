@@ -1,10 +1,10 @@
 // Chapter 1, the way in and the way out: how a sentence becomes vectors (1.2) and how the last vector becomes an answer (1.7).
 // Numbers without the note "chỉ để minh họa" were measured on GPT-2 small with the running sentence.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 import { GptMap } from './GptMap';
-import { BOX_H, HeadBox } from './HeadBox';
+import { HEAD_710, HEAD_WORDS } from './HeadBox';
 import { ILLUSTRATIVE, Known, Note, num, SentenceRow, TableNote, tokenX } from './shared';
-import { headY, LayerZoomFig, layerX, MAP_H, STREAM_Y, StreamMap } from './StreamMap';
+import { headY, LayerZoomFig, layerX, MAP_H, OutputSum, STREAM_Y, StreamMap } from './StreamMap';
 
 // ── 1.2 GPT-2 đọc một câu như thế nào ──
 
@@ -134,8 +134,10 @@ const CrossingFig = () => (
     <g>
       <rect x={CROSS_X - 80} y={64} width={160} height={176} rx={13} fill={TONES.green.fill} stroke={TONES.green.stroke} strokeWidth={1.8} />
       <T x={CROSS_X} y={54} size={16} weight={800} color={TONES.green.text}>Attention</T>
-      <T x={600} y={54} size={16} weight={800} color={TONES.orange.text}>MLP</T>
-      {LANES.map(([, y]) => <rect key={y} x={520} y={y - 24} width={160} height={48} rx={11} fill={TONES.orange.fill} stroke={TONES.orange.stroke} strokeWidth={1.8} />)}
+      <g opacity={0.35}>
+        <T x={600} y={54} size={16} weight={800} color={TONES.orange.text}>MLP</T>
+        {LANES.map(([, y]) => <rect key={y} x={520} y={y - 24} width={160} height={48} rx={11} fill={TONES.orange.fill} stroke={TONES.orange.stroke} strokeWidth={1.8} />)}
+      </g>
     </g>
   )}>
     <Arrow pts={[[CROSS_X, 153], [CROSS_X, 209]]} color={TONES.green.text} width={5} />
@@ -154,6 +156,125 @@ const OverLanes = ({ children }: { children: React.ReactNode }) => (
 const OPEN_DY = 62;
 const PICK = { x: layerX(7), y: headY(10) } as const;
 
+/** Query of the last "Oliver" times key of each of the 16 words in head 7.10, divided by 8. Measured. */
+const PICK_SCORES = [2.55, -0.68, -1.49, 4.14, -2.49, -4.13, -2.88, -1.69, -1.49, -2.83, 5.74, -1.28, -2.2, -2.46, -2.36, -2.39] as const;
+
+/** One score of head 7.10, from the numbers of the query and of one key. */
+const OneScoreFig = () => {
+  const { key } = HEAD_WORDS[10];
+  const { query } = HEAD_710;
+  const x = tokenX(10) - 144;
+  const right = tokenX(LAST);
+  const value = (t: string) => Number(t.replace('−', '-'));
+  const products = key.map((k, i) => num(value(k) * value(query[i]), 2));
+  return (
+    <Fig h={358} label='Key của chữ "Window" nhân từng cặp với query của chữ "Oliver" cuối, cộng 64 tích lại rồi chia cho 8, ra điểm 5.74'>
+      <SentenceRow y={2} tones={{ 10: 'green', [LAST]: 'gray' }} fade />
+      <Down x={tokenX(10)} y1={38} y2={67} color={TONES.green.stroke} />
+      <Arrow pts={[[right, 38], [right, 164], [x + 296, 164]]} width={2} />
+      {([['key của "Window"', 'chữ này có gì', 87, TONES.pink.text], ['query của "Oliver"', 'chữ này đang tìm gì', 159, TONES.amber.text]] as const).map(([t, sub, y, color]) => (
+        <g key={t}>
+          <T x={x - 18} y={y} anchor="end" size={16} weight={800} color={color}>{t}</T>
+          <T x={x - 18} y={y + 19} anchor="end" size={13.5} color={MUTED}>{sub}</T>
+        </g>
+      ))}
+      <Vec x={x} y={70} v={[...key, '…']} pitch={72} tone="pink" />
+      <T x={tokenX(10)} y={134} size={24}>×</T>
+      <Vec x={x} y={146} v={query} pitch={72} tone="amber" />
+      <T x={tokenX(10)} y={210} size={24}>=</T>
+      <T x={x - 18} y={246} anchor="end" size={15} color={MUTED}>nhân từng cặp số</T>
+      <Vec x={x} y={222} v={[...products, '…']} pitch={72} tone="gray" />
+      <Down x={tokenX(10)} y1={264} y2={304} />
+      <T x={tokenX(10) + 16} y={288} anchor="start" size={15} color={MUTED}>cộng 64 số, chia cho 8</T>
+      <T x={tokenX(10)} y={336} size={28} weight={800} color={DEEP_BLUE}>5.74</T>
+      <T x={x - 18} y={333} anchor="end" size={16} weight={800} color={DEEP_BLUE}>điểm chú ý</T>
+    </Fig>
+  );
+};
+
+/** The score of every word, over the place of that word in the prompt. */
+const AllScoresFig = () => {
+  const base = 164;
+  return (
+    <Fig h={256} label='Điểm chú ý của 16 chữ. Hai chữ "Window" được 4.14 và 5.74, "My" được 2.55, mọi chữ khác đều dưới 0'>
+      <SentenceRow y={2} tones={{ ...WINDOWS, [LAST]: 'gray' }} fade />
+      <path d={`M ${tokenX(0) - 20} ${base} H ${tokenX(LAST) + 34}`} stroke="#94A3B8" strokeWidth={1.6} />
+      {PICK_SCORES.map((v, i) => {
+        const lit = i in WINDOWS;
+        const h = Math.abs(v) * 15;
+        return (
+          <g key={tokenX(i)}>
+            <rect x={tokenX(i) - 14} y={v > 0 ? base - h : base} width={28} height={h} rx={4} fill={lit ? TONES.green.stroke : '#CBD5E1'} />
+            <T x={tokenX(i)} y={v > 0 ? base - h - 8 : base + h + 17} size={lit ? 18 : 13} weight={lit ? 800 : 500} color={lit ? TONES.green.text : MUTED}>{num(v, v > 0 ? 2 : 1)}</T>
+          </g>
+        );
+      })}
+    </Fig>
+  );
+};
+
+/** Softmax of those scores. The 13 words below 0 share one column. */
+const SoftmaxFig = () => {
+  const cols = [
+    { x: 322, t: 'My', tone: 'gray', v: ['2.55', '12.8', '0.03'] },
+    { x: 462, t: 'Window', sub: 'lần 1', tone: 'green', v: ['4.14', '62.8', '0.16'] },
+    { x: 602, t: 'Window', sub: 'lần 2', tone: 'green', v: ['5.74', '311.1', '0.80'] },
+    { x: 756, t: '13 chữ còn lại', tone: 'gray', v: ['đều dưới 0', 'tổng 2.0', 'tổng 0.01'] },
+  ] as const;
+  const rows = [['điểm chú ý', 134], ['e mũ điểm', 194], ['mức chú ý', 254]] as const;
+  return (
+    <Fig h={280} label='Softmax. e mũ điểm của "My" là 12.8, của hai chữ "Window" là 62.8 và 311.1, của 13 chữ còn lại cộng lại là 2.0. Chia cho tổng 388.7 được 0.03, 0.16, 0.80 và 0.01'>
+      <SentenceRow y={2} tones={{ ...WINDOWS, 0: 'gray' }} fade />
+      {rows.map(([t, y], r) => <T key={t} x={236} y={y} anchor="end" size={16} weight={r === 2 ? 800 : 500} color={r === 2 ? DEEP_BLUE : MUTED}>{t}</T>)}
+      <T x={236} y={273} anchor="end" size={13.5} color={MUTED}>chia cho tổng 388.7</T>
+      {cols.map((c) => (
+        <g key={c.x}>
+          <Box x={c.x - 60} y={58} w={120} h={44} t={c.t} sub={'sub' in c ? c.sub : undefined} size={15} tone={c.tone} />
+          {c.v.map((v, r) => (
+            <g key={v}>
+              {r > 0 && <Down x={c.x} y1={rows[r - 1][1] + 10} y2={rows[r][1] - 22} />}
+              {r === 2 && <rect x={c.x - 48} y={rows[r][1] - 21} width={96} height={30} rx={8} fill={c.tone === 'green' ? TONES.green.fill : TONES.gray.fill} />}
+              <T x={c.x} y={rows[r][1]} size={r === 2 ? 19 : 17} weight={c.tone === 'green' ? 800 : 500} color={c.tone === 'green' ? TONES.green.text : MUTED}>{v}</T>
+            </g>
+          ))}
+        </g>
+      ))}
+    </Fig>
+  );
+};
+
+/** Attention head 7.10 gives each word of the prompt, read from the last "Oliver". Measured. Words left out get 0.001 or less. */
+const PICK_LOOKS: Readonly<Record<number, number>> = { 0: 0.03, 3: 0.16, 10: 0.8 };
+
+/** One head's attention over the prompt, and the sum that shades its cell on the next page. */
+const MeasureFig = () => {
+  const base = 206;
+  const [first, second] = [tokenX(3), tokenX(10)];
+  const mid = (first + second) / 2;
+  return (
+    <Fig h={326} label='Mức chú ý head 10 của lớp 7 dành cho từng chữ. "Window" đầu nhận 0.16, "Window" sau nhận 0.80, "My" nhận 0.03, các chữ khác gần bằng 0. Hai chữ "Window" cộng lại được 0.96'>
+      <SentenceRow y={2} tones={{ ...WINDOWS, [LAST]: 'gray' }} fade />
+      <path d={`M ${tokenX(0) - 20} ${base} H ${tokenX(LAST) + 34}`} stroke="#CBD5E1" strokeWidth={1.6} />
+      {Array.from({ length: LAST + 1 }, (_, i) => {
+        const v = PICK_LOOKS[i] ?? 0;
+        const lit = i in WINDOWS;
+        const h = Math.max(v * 150, 2);
+        return (
+          <g key={tokenX(i)}>
+            <rect x={tokenX(i) - 14} y={base - h} width={28} height={h} rx={Math.min(4, h / 2)} fill={lit ? TONES.green.stroke : '#94A3B8'} />
+            {v > 0 && <T x={tokenX(i)} y={base - h - 8} size={lit ? 18 : 14} weight={lit ? 800 : 500} color={lit ? TONES.green.text : MUTED}>{v.toFixed(2)}</T>}
+          </g>
+        );
+      })}
+      <T x={(tokenX(11) + tokenX(LAST)) / 2} y={base - 14} size={14} color={MUTED}>các chữ khác gần bằng 0</T>
+      <path d={`M ${first} ${base + 8} V ${base + 26} H ${second} V ${base + 8}`} fill="none" stroke={TONES.green.stroke} strokeWidth={2.4} />
+      <Down x={mid} y1={base + 26} y2={base + 46} color={TONES.green.stroke} />
+      <T x={mid} y={base + 74} size={23} weight={800} color={DEEP_BLUE}>0.16 + 0.80 = 0.96</T>
+      <T x={mid} y={base + 102} size={15} color={MUTED}>head này nhìn vào "Window"</T>
+    </Fig>
+  );
+};
+
 const PickFig = () => (
   <PathFig h={OPEN_DY + MAP_H} dy={OPEN_DY} map={{ shade: true, pick: true }} tones={WINDOWS} label='144 head tô theo mức nhìn vào hai chữ "Window". Đậm nhất là head 10 của lớp 7, với mức chú ý 0.96'>
     <path d={`M ${PICK.x + 31} ${PICK.y + 5} H ${PICK.x + 41} V 11`} fill="none" stroke={DEEP_BLUE} strokeWidth={1.8} />
@@ -165,10 +286,10 @@ const PickFig = () => (
   </PathFig>
 );
 
-const InsideFig = () => (
-  <PathFig h={OPEN_DY + MAP_H + BOX_H + 8} dy={OPEN_DY} map={{ shade: true, pick: true, only: [7] }} label="Ô head 7.10 kéo ra một hộp còn trống, bên trong là dấu hỏi">
-    <path d={`M ${PICK.x - 3} ${PICK.y + 13} L 160 ${MAP_H + 4} H 740 L ${PICK.x + 31} ${PICK.y + 13} Z`} fill={DEEP_BLUE} opacity={0.12} />
-    <HeadBox y={MAP_H + 4} blank />
+/** The output as a sum, with the part of head 7.10 still unknown. Lesson 1.3 fills it in. */
+const ContributeFig = () => (
+  <PathFig h={OPEN_DY + MAP_H + 80} dy={OPEN_DY} map={{ shade: true, pick: true, only: [7] }} label="Output bằng embedding cộng 143 head khác, cộng head 7.10, cộng 12 MLP. Phần của head 7.10 còn là dấu hỏi">
+    <OutputSum />
   </PathFig>
 );
 
@@ -186,10 +307,15 @@ const READING_SLIDES = {
   'rd-map': slide(<>Không chỉ chữ cuối, chữ nào cũng có <B>một residual stream riêng</B> qua đủ 12 lớp. Cuối đường nào, GPT-2 cũng đoán chữ kế tiếp.</>, <OverLanes><GptMap end="đoán chữ" /></OverLanes>),
   'rd-other-word': slide(<>Lúc đầu, vector của chữ "Oliver" cuối chỉ nói về chính nó. Muốn đoán "Window", nó phải <B>nhận thông tin từ đường của chữ khác</B>.</>, <OverLanes><OtherWordFig /></OverLanes>),
   'rd-lanes': slide(<>Trong hai khối, chỉ <B>Attention</B> mang được thông tin từ đường này sang đường khác. MLP tính tiếp trên vector của riêng từng chữ.</>, <OverLanes><CrossingFig /></OverLanes>),
+  'rd-first-step': slide(<>Vậy ta đã tìm được <B>bộ phận đầu tiên</B> giúp GPT-2 đoán "Window". Đó là Attention, nơi thông tin được chuyển từ chữ "Window" sang chữ "Oliver" cuối.</>, null),
   'rd-heads': slide(<>Xếp 12 head của một lớp chồng lên nhau thành <B>một cột</B>. Cả 12 cùng đọc residual stream, rồi 12 kết quả được cộng trở lại.</>, <LayerZoomFig heads />),
   'rd-144': slide(<>Lặp lại cột đó cho 12 lớp, ta có cả con đường của chữ "Oliver" với <B>144 attention head</B>. Mỗi head tự chọn nhìn lại chữ nào trong prompt.</>, <PathFig h={OPEN_DY + MAP_H} dy={OPEN_DY} map={{}} fade={false} label="Con đường của chữ Oliver cuối với 12 lớp đã mở, mỗi lớp 12 head và một MLP" />),
-  'rd-pick': slide(<>Tô đậm những head nhìn nhiều vào hai chữ "Window". Đậm nhất là head 10 của lớp 7, gọi tắt là <B>head 7.10</B>, cả lớp và head đều đếm từ 0.</>, <PickFig />),
-  'rd-inside': slide(<>Ta đã biết chữ "Oliver" qua những đâu, và head 7.10 nhìn vào "Window". Còn <B>bên trong ô này tính gì</B> thì chưa biết.</>, <InsideFig />),
+  'rd-score-one': slide(<>Lấy thử head 10 của lớp 7. Nó nhân query của chữ "Oliver" với key của chữ "Window", ra <B>điểm chú ý</B> cho biết hai chữ hợp nhau tới đâu.</>, <OneScoreFig />),
+  'rd-score-all': slide(<>Query của "Oliver" lần lượt nhân với key của cả 16 chữ, nên mỗi chữ có một điểm. Hai chữ "Window" có <B>điểm cao nhất</B>.</>, <AllScoresFig />),
+  'rd-softmax': slide(<>Softmax lấy e mũ điểm để số nào cũng dương, rồi chia cho tổng. Ta được <B>mức chú ý</B>, cả prompt cộng lại bằng 1.</>, <SoftmaxFig />),
+  'rd-measure': slide(<>Cộng mức chú ý của hai chữ "Window", ta biết head này <B>nhìn vào "Window"</B> bao nhiêu. GPT-2 tự tính các số này mỗi lần chạy, ta chỉ ghi lại.</>, <MeasureFig />),
+  'rd-pick': slide(<>Cộng như vậy cho cả 144 head, tổng càng lớn thì ô càng đậm. Đậm nhất là head 10 của lớp 7, gọi tắt là <B>head 7.10</B>, cả lớp và head đều đếm từ 0.</>, <PickFig />),
+  'rd-inside': slide(<>Output là tổng của embedding, mọi head và mọi MLP. Head 7.10 nhìn vào "Window", nhưng nó <B>góp bao nhiêu</B> vào tổng đó thì chưa biết.</>, <ContributeFig />),
   'rd-sources': slide(<>Các số ở câu "Oliver Window" được đo trên GPT-2 small. Cấu tạo của mô hình lấy từ các nguồn sau.</>, <Sources items={[
     ['Radford và cộng sự, 2019', 'Language Models are Unsupervised Multitask Learners, bài giới thiệu GPT-2'],
     ['Vaswani và cộng sự, 2017', 'Attention Is All You Need, bài giới thiệu Transformer'],
@@ -395,10 +521,10 @@ const HeadShare = () => (
 );
 
 const HeadAskFig = () => (
-  <Fig h={196} label="Vector cuối là tổng của nhiều phần, trong đó có phần của head 7.10. Chưa biết phần này cộng bao nhiêu vào logit của Window">
+  <Fig h={196} label="Vector cuối là tổng của nhiều phần, trong đó có phần của head 7.10. Phần này thêm 1.02 cho logit của Window">
     <HeadShare />
     <Arrow pts={[[276, 62], [276, 104]]} color={DEEP_BLUE} width={3} />
-    <Box x={156} y={108} w={240} h={56} t={'logit của "Window" thêm ?'} tone="blue" size={16} />
+    <Box x={136} y={108} w={280} h={56} t={'logit của "Window" thêm 1.02'} tone="blue" size={16} />
   </Fig>
 );
 
@@ -431,16 +557,6 @@ const ScoreStepsFig = () => (
 );
 
 /** What the vector written by head 7.10 adds to the final score of a few words, through the last layer norm, minus the mean over the vocabulary. */
-const HeadPushFig = () => (
-  <Fig h={350} label="Output là tổng của nhiều phần. Riêng head 7.10 cộng thêm cho logit của Window 1.02, windows 0.95, window 0.95, Bridge 0.25, school 0.11">
-    <HeadShare />
-    <Arrow pts={[[276, 62], [276, 90]]} color={DEEP_BLUE} width={3} />
-    <T x={450} y={112} size={16} weight={800} color={DEEP_BLUE}>phần riêng head này cộng vào logit của từng token</T>
-    <Bars x={250} y={126} labelW={110} w={340} h={30} gap={9} full={1.02} best={0} tone="gray" bestTone="blue" fmt={(v) => `+${v.toFixed(2)}`} items={[['Window', 1.02], ['windows', 0.95], ['window', 0.95], ['Bridge', 0.25], ['school', 0.11]]} />
-    <Note y={342}>Đây chưa phải xác suất. Số được so với mức tăng trung bình của mọi token</Note>
-  </Fig>
-);
-
 /** Every part of the final score of "Window" at the last "Oliver", each bar starting where the one above it ends. */
 const HeadTotalFig = () => {
   const px = (v: number) => 260 + v * 29;
@@ -485,7 +601,7 @@ const IndirectFig = () => (
 
 const LOGIT_SLIDES = {
   'lo-question': slide(<>Sau lớp 11, token "Oliver" cuối có một vector 768 số. Vector đó thành <B>50 257 logit</B> bằng cách nào, và khối nào đã làm "Window" cao nhất?</>, <GptMap on={['unembedding']} />),
-  'lo-table': slide(<>GPT-2 giữ một bảng có 50 257 hàng, mỗi token trong từ điển một hàng 768 số. Hàng của một token là <B>hướng</B> của token đó. Bảng này gọi là unembedding.</>, <UnembedFig />),
+  'lo-table': slide(<>Bảng unembedding đã gặp ở bài 1.3 có 50 257 hàng, mỗi token trong từ điển một hàng 768 số. Hàng của một token là <B>hướng</B> của token đó.</>, <UnembedFig />),
   'lo-dot': slide(<>Logit của một token là <B>tích vô hướng</B> giữa vector cuối và hàng của token đó. Vector cuối đi càng xa theo hướng của hàng này thì logit càng cao.</>, <LogitDotFig />),
   'lo-soft': slide(<>Đưa ba logit này qua softmax, ta được <B>xác suất</B> của từng token. Token có logit cao nhất cũng có xác suất cao nhất.</>, (
     <div>
@@ -504,9 +620,8 @@ const LOGIT_SLIDES = {
   'lo-relative': slide(<>Logit của "Window" là −29.67, nhìn riêng thì không biết cao hay thấp. So với <B>trung bình của cả từ điển</B>, nó cao hơn 15.98. Từ đây ta chia con số 15.98.</>, <RelativeFig />),
   'rc-score': slide(<>Chia 15.98 cho bốn nhóm, phần lớn đến từ <B>12 khối Attention</B>.</>, <ScoreFig />),
   'rc-credit': slide(<>Chia tiếp cho từng khối. Cột đi lên là khối đó đẩy "Window" lên, cột đi xuống là kéo xuống. Attention ở <B>lớp 7, 9, 10 và 11</B> đẩy nhiều nhất.</>, <CreditFig />),
-  'lo-head-ask': slide(<>Cột Attention lớp 7 gộp cả 12 head. Trong đó head 7.10 nhìn vào "Window", nhưng nhìn chưa chắc đã giúp, nên ta đo <B>riêng phần của nó</B>.</>, <HeadAskFig />),
-  'lo-head-score': slide(<>Ta lấy vector head 7.10 cộng vào rồi làm đúng các bước vừa học. Logit nó thêm cho "Window" <B>cao hơn trung bình 1.02</B>.</>, <ScoreStepsFig />),
-  'lo-head-push': slide(<>Làm tương tự với mọi token trong từ điển. "Window" được head 7.10 <B>tăng nhiều nhất</B>, vậy head này đúng là có giúp.</>, <HeadPushFig />),
+  'lo-head-ask': slide(<>Cột Attention lớp 7 gộp cả 12 head. Bài 1.3 cho biết riêng head 7.10 góp 1.02 cho "Window", giờ ta xem <B>con số đó từ đâu ra</B>.</>, <HeadAskFig />),
+  'lo-head-score': slide(<>Ta lấy vector head 7.10 cộng vào rồi làm đúng các bước vừa học. Logit nó thêm cho "Window" là 0.92, <B>cao hơn trung bình 1.02</B>.</>, <ScoreStepsFig />),
   'lo-head-total': slide(<>GPT-2 không chọn nghe head nào mà <B>cộng tất cả lại</B>. Ở prompt này, phần đẩy "Window" lên lớn hơn nhiều so với phần kéo xuống.</>, <HeadTotalFig />),
   'lo-indirect': slide(<>Lớp 0 đến 5 gần như không đẩy "Window", nhưng chưa thể nói chúng vô ích. Chúng có thể ghi thông tin cho lớp sau dùng, tức là đóng góp <B>gián tiếp</B>.</>, <IndirectFig />),
   'lo-known': slide(<>Ta đã biết khối nào đẩy "Window" lên, và riêng head 7.10 góp bao nhiêu. Còn <B>143 head khác</B> thì chưa xem kỹ.</>, (

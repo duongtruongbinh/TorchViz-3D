@@ -178,6 +178,13 @@ Ba subagent đọc độc lập: một đóng vai người học xem ảnh chụ
 - `ah-question` và `rc-lanes` được vẽ lại thành `rd-other-word` và `rd-lanes`, cùng hình với trang 7 của 1.2.
 - Hàng "tắt năm head ngẫu nhiên" không cần chuyển, vì bài 4.1 đã có.
 
+# Sửa sau khi xong, theo góp ý của người dùng
+
+- 1.2 từ 17 lên 22 trang. Thêm trang chốt "Bộ phận đầu tiên ta tìm được" (`rd-first-step`, chỉ có chữ) sau trang về Attention. Thêm bốn trang trước "Head nào nhìn vào Window" để tính mức chú ý của head 7.10: `rd-score-one`, `rd-score-all`, `rd-softmax`, `rd-measure`.
+- 1.3 từ 14 lên 21 trang. Thêm trang "Shape của bốn ma trận" (`hb-shape`) sau trang 1, rồi trang "Cách kiểm tra một head" (`hb-plan`) nêu ba bước trước khi tính. Hình có vector cột ở từng chỗ trên đường, ô chưa tính ghi `??`, và `hb-route` dùng lại hình đó với các ô đã điền. Hai trang `hb-best` và `hb-worst` nêu hai kết quả có thể xảy ra, `hb-push` cho biết head 7.10 rơi vào trường hợp tốt. "Điểm chú ý" và "Từ điểm ra mức chú ý" gộp thành một trang nhắc lại (`hb-look`), vì phép tính đã làm ở 1.2.
+- Trang cuối của 1.2 (`rd-inside`) không hỏi "bên trong ô tính gì" nữa mà hỏi head 7.10 góp bao nhiêu vào output, vì output là tổng của embedding, mọi head và mọi MLP. 1.3 mở đầu bằng câu hỏi đó và trả lời bằng bốn trang `hb-route` (nhắc lại đường từ input tới output), `hb-gain`, `hb-push` (cùng một hình bảng unembedding), `hb-share`: 1.02 trong 15.98 điểm. 1.8 còn 17 trang, bỏ `lo-head-push` vì đã chuyển sang 1.3, chỉ giải thích từng bước tính ra 1.02.
+- `hb-known` ở cuối 1.3 bỏ hai bảng 64 số. Trang này giờ hỏi head 7.10 chọn "Window" theo quy tắc nào, và đưa ba quy tắc cùng khớp với prompt. 1.4 dựng một head tính tay theo quy tắc "tìm một cái họ", 2.2 đo ra quy tắc thật là chữ đứng ngay sau "Oliver".
+
 # Kết quả kiểm
 
 - Mỗi trang của 1.1 đến 1.5, 1.7, 1.8 được mở ở 1280 × 900 và đo tự động: không chữ đè, không chữ tràn hình, nút nằm trong màn hình.

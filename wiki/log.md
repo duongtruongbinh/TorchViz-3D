@@ -8,7 +8,10 @@ no `type` frontmatter required.)
   head 7.10, 1.3 opens that head with measured numbers, and the new 1.4 works a small head out by
   hand. Old 1.4 to 1.9 became 1.5 to 1.10. The score head 7.10 adds to "Window" moved to 1.8. Two
   shared figures were added, `StreamMap.tsx` and `HeadBox.tsx`; the old stream figure, where
-  Attention and MLP shared one plus node, is gone. Record:
+  Attention and MLP shared one plus node, is gone. Lesson 1.2 later took over the attention score
+  and softmax of head 7.10, and 1.3 only recalls them on one page. Lesson 1.3 also
+  answers how much the head adds to "Window" (1.02 of 15.98); 1.8 keeps the steps behind that number.
+  Record:
   [docs/plans/2026-12-29-mech-interp-nodes-1-to-3-reflow.md](../docs/plans/2026-12-29-mech-interp-nodes-1-to-3-reflow.md).
 - **2026-12-29 — Transformer Multi-Head lesson reworked per head.** The lesson keeps the three-word
   encoder figure on almost every page, puts the W_Q, W_K, W_V of the three heads side by side, lights

@@ -1,9 +1,9 @@
 // Lesson 1.3: what happens inside head 7.10, one step per page. The box of `HeadBox` stays in place and only the lit matrix changes.
 // Every number was measured on GPT-2 small at the last "Oliver" of the prompt drawn in `SentenceRow`.
-import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Grid, MUTED, Plus, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 import { BOX_H, FIVE_WORDS, HEAD_710, HeadBox, MAT_X, type MatKey } from './HeadBox';
-import { Note, SentenceRow, tokenX } from './shared';
-import { headY, layerX, MAP_H, STREAM_Y, StreamMap } from './StreamMap';
+import { ILLUSTRATIVE, Mat, Note, num, SentenceRow, tokenX } from './shared';
+import { headY, layerX, MAP_H, OutputSum, STREAM_Y, StreamMap } from './StreamMap';
 
 const WIRE = '#64748B';
 const BOX_Y = 116;
@@ -28,7 +28,8 @@ const Wire = ({ words, x, y = IN_Y, color = WIRE }: { words: readonly number[]; 
 /** One bracket around the whole prompt, since the last "Oliver" also looks at itself. */
 const ALL = [0, OLIVER] as const;
 
-const ENTER = [IN_Y + 44, BOX_Y + 8] as const;
+/** Arrows stop short of the box on the way in, and start clear of it on the way out. */
+const ENTER = [IN_Y + 42, BOX_Y - 3] as const;
 const LEAVE = [BOX_END + 2, OUT_Y - 2] as const;
 const VEC_W = 4 * 56 + 8;
 /** A vector centred on `x` with its name on one side. */
@@ -68,6 +69,38 @@ const ZoomFig = () => {
       <T x={172} y={59} anchor="end" size={13.5} color={MUTED}>12 lớp, 12 head mỗi lớp</T>
       <path d={`M ${x - 17} ${cell + 4} L 160 ${BOX_Y} H 740 L ${x + 17} ${cell + 4} Z`} fill={DEEP_BLUE} opacity={0.12} />
       <Head />
+    </Fig>
+  );
+};
+
+/** The joined matrices of layer 7, 768 by 768 each, and the twelfth of each that belongs to head 7.10: 64 columns, or 64 rows in W_O. */
+const ShapeFig = () => {
+  const [side, strip] = [108, 9];
+  const [topY, boxY] = [28, 192];
+  return (
+    <Fig h={394} label="Ở lớp 7, W Q, W K, W V và W O gộp của 12 head đều có shape 768 × 768. Phần của head 7.10 là 64 cột của W Q, W K, W V, shape 768 × 64, và 64 hàng của W O, shape 64 × 768">
+      <T x={136} y={topY + 48} anchor="end" size={16} weight={800}>cả lớp 7</T>
+      <T x={136} y={topY + 68} anchor="end" size={13.5} color={MUTED}>12 head gộp lại</T>
+      <T x={136} y={boxY + 76} anchor="end" size={16} weight={800} color={DEEP_BLUE}>head 7.10</T>
+      <T x={136} y={boxY + 96} anchor="end" size={13.5} color={MUTED}>một phần 12</T>
+      <rect x={150} y={boxY} width={600} height={172} rx={16} fill="#FFFFFF" stroke={DEEP_BLUE} strokeWidth={2.4} />
+      <path d={`M 450 ${boxY + 14} V ${boxY + 158}`} stroke="#E2E8F0" strokeWidth={1.6} />
+      {(['Q', 'K', 'V', 'O'] as const).map((k) => {
+        const [x, rows] = [MAT_X[k] - side / 2, k === 'O'];
+        return (
+          <g key={k}>
+            <T x={MAT_X[k]} y={18} size={18}><Mat k={k} /></T>
+            {Array.from({ length: 12 }, (_, h) => (
+              <rect key={h} x={rows ? x : x + h * strip + 0.75} y={rows ? topY + h * strip + 0.75 : topY} width={rows ? side : strip - 1.5} height={rows ? strip - 1.5 : side} rx={2} fill={h === 10 ? DEEP_BLUE : '#D5DEE9'} />
+            ))}
+            <T x={MAT_X[k]} y={topY + side + 20} size={15} color={MUTED}>768 × 768</T>
+            <Down x={MAT_X[k]} y1={topY + side + 28} y2={boxY - 3} color={DEEP_BLUE} />
+            <rect x={rows ? x : MAT_X[k] - strip / 2} y={rows ? boxY + 14 + (side - strip) / 2 : boxY + 14} width={rows ? side : strip} height={rows ? strip : side} rx={2} fill={DEEP_BLUE} />
+            <T x={MAT_X[k]} y={boxY + 150} size={17} weight={800} color={DEEP_BLUE}>{rows ? '64 × 768' : '768 × 64'}</T>
+          </g>
+        );
+      })}
+      <Note y={388}>12 head × 64 = 768</Note>
     </Fig>
   );
 };
@@ -124,50 +157,47 @@ const ColumnsFig = ({ what, mix, only }: { what: 'key' | 'value'; mix?: boolean;
   );
 };
 
-/** Query against the five keys. `soft` goes on from the scores to the attention. */
-const ScoreFig = ({ soft }: { soft?: boolean }) => {
-  const base = 338;
+/** Recap of lesson 1.2 under the box: the query and the keys that just came out give the scores, then the attention. */
+const LookFig = () => {
+  const { Q, K } = MAT_X;
+  const [amber, pink] = [TONES.amber.stroke, TONES.pink.stroke];
+  const mid = (Q + K) / 2;
   return (
-    <Fig h={soft ? 470 : 396} label={`Query của Oliver cuối nhân với key của năm chữ. ${FIVE_WORDS.map((w) => `${w.t} được ${soft ? w.att : w.score}`).join(', ')}`}>
-      <SentenceRow y={2} fade tones={{ [OLIVER]: 'gray' }} />
-      <Wire words={[OLIVER]} x={colX(2)} />
-      <NamedVec x={colX(2)} y={IN_Y} v={HEAD_710.query} tone="amber" t={'query của "Oliver"'} />
-      <path d={`M ${colX(2)} ${IN_Y + 44} V 110 M ${colX(0)} 122 V 110 H ${colX(4)} V 122 M ${colX(1)} 110 V 122 M ${colX(2)} 110 V 122 M ${colX(3)} 110 V 122`} fill="none" stroke={TONES.amber.stroke} strokeWidth={2.4} />
-      {FIVE_WORDS.map((w, i) => (
-        <g key={w.at}>
-          <T x={colX(i)} y={140} size={23}>×</T>
-          <WordColumn i={i} y={146} what="key" />
+    <Fig h={476} label={`Query của Oliver cuối nhân với key của từng chữ ra điểm chú ý, rồi qua softmax ra mức chú ý. ${FIVE_WORDS.map((w) => `${w.t} được điểm ${w.score}, mức ${w.att}`).join(', ')}`}>
+      <SentenceRow y={2} tones={{ ...WINDOWS, [OLIVER]: 'gray' }} />
+      <path d={`M ${tokenX(OLIVER) + 10} 38 V 64 H ${Q} V 100`} fill="none" stroke={amber} strokeWidth={2.2} strokeLinejoin="round" />
+      {/* the white stroke lets the wire of the other words pass over the wire of "Oliver" */}
+      <path d={`M ${K} 56 V 72`} stroke="#FFFFFF" strokeWidth={10} />
+      <path d={`M ${tokenX(0)} 38 V 46 H ${tokenX(OLIVER) - 10} V 38 M ${K} 46 V 100`} fill="none" stroke={WIRE} strokeWidth={2} strokeLinejoin="round" />
+      <Head on={['Q', 'K']} />
+      <Down x={Q} y1={99} y2={ENTER[1]} color={amber} />
+      <Down x={K} y1={99} y2={ENTER[1]} color={WIRE} />
+      {([[Q, 'query', 'amber'], [K, 'key', 'pink']] as const).map(([x, t, tone]) => (
+        <g key={t}>
+          <Down x={x} y1={LEAVE[0]} y2={LEAVE[1]} color={TONES[tone].stroke} />
+          <Box x={x - 46} y={OUT_Y} w={92} h={32} rx={10} t={t} tone={tone} size={15.5} />
         </g>
       ))}
-      <Side y={192}>key của năm chữ</Side>
-      <Side y={286}>điểm chú ý</Side>
-      <path d={`M ${colX(0) - 38} ${base} H ${colX(4) + 38}`} stroke="#CBD5E1" strokeWidth={1.6} />
+      <T x={mid} y={OUT_Y + 25} size={24}>×</T>
+      <path d={`M ${Q} ${OUT_Y + 32} V 308 H ${mid}`} fill="none" stroke={amber} strokeWidth={2.2} strokeLinejoin="round" />
+      <path d={`M ${K} ${OUT_Y + 32} V 308 H ${mid}`} fill="none" stroke={pink} strokeWidth={2.2} strokeLinejoin="round" />
+      <path d={`M ${mid} 308 V 320 M ${colX(0)} 330 V 320 H ${colX(4)} V 330 ${[1, 2, 3].map((i) => `M ${colX(i)} 320 V 330`).join(' ')}`} fill="none" stroke={WIRE} strokeWidth={2} strokeLinejoin="round" />
+      <Side y={386}>điểm chú ý</Side>
+      <Side y={459}>mức chú ý</Side>
+      <Box x={colX(0) - 38} y={396} w={colX(4) - colX(0) + 76} h={26} rx={9} t="softmax" size={14.5} />
       {FIVE_WORDS.map((w, i) => {
-        const v = Number(w.score.replace('−', '-'));
-        const color = isWindow(i) ? DEEP_BLUE : '#94A3B8';
+        const color = isWindow(i) ? DEEP_BLUE : MUTED;
         return (
           <g key={w.at}>
-            <T x={colX(i)} y={286} size={17} weight={800} color={isWindow(i) ? DEEP_BLUE : MUTED}>{`= ${w.score}`}</T>
-            <rect x={colX(i) - 20} y={v > 0 ? base - v * 7 : base} width={40} height={Math.abs(v) * 7} rx={4} fill={color} opacity={0.75} />
+            <T x={colX(i)} y={346} size={15.5} weight={800} color={color}>{w.t}</T>
+            {w.nth && <T x={colX(i)} y={361} size={13} color={MUTED}>{w.nth}</T>}
+            <T x={colX(i)} y={387} size={17} weight={800} color={color}>{w.score}</T>
+            <Down x={colX(i)} y1={423} y2={438} color={WIRE} />
+            <rect x={colX(i) - 38} y={440} width={76} height={30} rx={8} fill={DEEP_BLUE} opacity={0.06 + Number(w.att) * 0.94} />
+            <T x={colX(i)} y={461} size={17} weight={800} color={w.att === '0.80' ? '#FFFFFF' : color}>{w.att}</T>
           </g>
         );
       })}
-      {!soft && <Note x={colX(2)} y={388}>Nhân từng cặp số, cộng lại rồi chia cho 8, căn bậc hai của 64</Note>}
-      {soft && (
-        <g>
-          <Box x={colX(0) - 38} y={364} w={colX(4) - colX(0) + 76} h={28} rx={9} t="softmax" size={14.5} />
-          <Side y={427}>mức chú ý</Side>
-          {FIVE_WORDS.map((w, i) => (
-            <g key={w.at}>
-              <Down x={colX(i)} y1={393} y2={407} color={WIRE} />
-              <rect x={colX(i) - 38} y={408} width={76} height={30} rx={8} fill={DEEP_BLUE} opacity={0.06 + Number(w.att) * 0.94} />
-              <T x={colX(i)} y={429} size={17} weight={800} color={w.att === '0.80' ? '#FFFFFF' : isWindow(i) ? DEEP_BLUE : MUTED}>{w.att}</T>
-            </g>
-          ))}
-          <path d={`M ${colX(0)} 441 V 449 H ${colX(3)} V 441`} fill="none" stroke={DEEP_BLUE} strokeWidth={2} />
-          <T x={colX(1.5)} y={466} size={16} weight={800} color={DEEP_BLUE}>hai chữ "Window": 0.96</T>
-        </g>
-      )}
     </Fig>
   );
 };
@@ -232,6 +262,178 @@ const WholeFig = () => {
   );
 };
 
+const UNKNOWN = ['??', '??', '??', '??'] as const;
+
+/**
+ * The whole way of the last "Oliver" on one line, with only head 7.10 opened. The column vectors below stand where they occur.
+ * `done` fills in what the pages before it worked out, the rest stays "??".
+ */
+const RouteFig = ({ done }: { done?: boolean }) => {
+  const [y, top] = [214, 272];
+  const [from, to] = [tokenX(3), tokenX(10)];
+  const head = { x: 360, y: 102, w: 140, h: 52 };
+  const mid = head.x + head.w / 2;
+  const [before, readX, addX, after] = [366, 396, 462, 558];
+  const bottom = top + 4 * 25;
+  const columns: ReadonlyArray<readonly [number, string, readonly string[], ToneName]> = [
+    [150, 'sau embedding', ['−0.05', '−0.07', '0.32', '…'], 'pink'],
+    [before, 'trước head', HEAD_710.before, 'gray'],
+    [addX, '1. head viết ra', done ? HEAD_710.out : UNKNOWN, 'blue'],
+    [after, 'sau head', done ? HEAD_710.after : UNKNOWN, 'gray'],
+    [834, '3. điểm thêm', UNKNOWN, 'blue'],
+  ];
+  return (
+    <Fig h={420} label={`Chữ "Oliver" qua embedding và các lớp 0 đến 6. Ở lớp 7, head 7.10 nhìn vào "Window" rồi cộng phần nó viết ra vào vector. Riêng phần đó được nhân với bảng unembedding để ra điểm thêm cho từng chữ. ${done ? 'Chỉ điểm thêm là chưa biết' : 'Phần head viết ra, vector sau head và điểm thêm còn chưa biết'}`}>
+      <SentenceRow y={2} fade tones={{ ...WINDOWS, [OLIVER]: 'gray' }} />
+      <Arrow pts={[[tokenX(OLIVER), 38], [tokenX(OLIVER), 50], [40, 50], [40, y - 24]]} width={2} />
+      {/* the white strokes let the wires of "Window" pass over the wire of "Oliver" */}
+      <path d={`M ${from} 44 V 56 M ${to} 44 V 56`} stroke="#FFFFFF" strokeWidth={10} />
+      <path d={`M ${from} 38 V 68 H ${mid} M ${to} 38 V 68 H ${mid}`} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} strokeLinejoin="round" />
+      <Down x={mid} y1={68} y2={head.y - 3} color={DEEP_BLUE} width={2.4} />
+      <T x={mid + 12} y={88} anchor="start" size={14} weight={800} color={DEEP_BLUE}>nhìn 0.96</T>
+      <path d={`M 76 ${y} H 830`} stroke="#94A3B8" strokeWidth={5} />
+      <path d={`M 150 ${y + 24} V ${top - 22} M ${before} ${y} V ${top - 22} M ${addX} ${y + 12} V ${top - 22} M ${after} ${y} V ${top - 22}`} stroke={WIRE} strokeWidth={1.8} strokeDasharray="4 4" />
+      <Box x={4} y={y - 21} w={72} h={42} rx={11} t="Oliver" tone="gray" />
+      <Box x={94} y={y - 24} w={112} h={48} t="Embedding" tone="pink" size={15} />
+      {([[226, 102, 'lớp 0 đến 6'], [586, 104, 'lớp 8 đến 11']] as const).map(([x, w, t]) => (
+        <g key={t}>
+          <rect x={x} y={y - 21} width={w} height={42} rx={11} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.8} />
+          <T x={x + w / 2} y={y + 5} size={14.5} color={MUTED}>{t}</T>
+        </g>
+      ))}
+      <Box x={head.x} y={head.y} w={head.w} h={head.h} t="head 7.10" tone="blue" size={18} strong />
+      <Arrow pts={[[readX, y - 4], [readX, head.y + head.h + 3]]} color="#94A3B8" width={2.4} />
+      <Arrow pts={[[addX, head.y + head.h + 2], [addX, y - 15]]} color={DEEP_BLUE} width={3} />
+      <Plus x={addX} y={y} />
+      <Box x={702} y={y - 24} w={118} h={48} t="Unembedding" tone="violet" size={15} />
+      <Box x={828} y={y - 21} w={68} h={42} rx={11} t="Window" tone="gray" size={14} />
+      {columns.map(([x, name, v, tone]) => {
+        const lit = tone === 'blue';
+        return (
+          <g key={name}>
+            <T x={x} y={top - 8} size={13.5} weight={lit ? 800 : 600} color={lit ? DEEP_BLUE : MUTED}>{name}</T>
+            {v.map((t, r) => {
+              const unknown = t === '??';
+              return (
+                <g key={top + r}>
+                  <rect x={x - 35} y={top + r * 25} width={70} height={22} rx={6} fill={unknown ? '#FFFFFF' : TONES[tone].fill} stroke={unknown ? (lit ? DEEP_BLUE : '#94A3B8') : 'none'} strokeWidth={1.4} strokeDasharray="4 3" />
+                  <T x={x} y={top + 16 + r * 25} size={14} weight={lit ? 800 : 600} color={unknown && !lit ? MUTED : TONES[tone].text}>{t}</T>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+      <T x={(before + addX) / 2} y={top + 56} size={20}>+</T>
+      <T x={(addX + after) / 2} y={top + 56} size={20}>=</T>
+      {['Window', 'Bridge', 'school', '…'].map((t, r) => <T key={t} x={790} y={top + 16 + r * 25} anchor="end" size={14} weight={r ? 600 : 800} color={r ? MUTED : DEEP_BLUE}>{t}</T>)}
+      <Arrow pts={[[addX, bottom + 1], [addX, bottom + 20], [834, bottom + 20], [834, bottom + 1]]} color={DEEP_BLUE} width={2.4} />
+      <T x={(addX + 834) / 2} y={bottom + 41} size={15} weight={800} color={DEEP_BLUE}>2. nhân riêng phần này với bảng unembedding</T>
+    </Fig>
+  );
+};
+
+/** Two ways the check could turn out, before the head is worked out. The numbers are made up. */
+const CASES = {
+  best: { tone: 'green', scores: [['Window', 3], ['Bridge', 0.5], ['school', 0.2], ['went', -0.4]], verdict: 'head 7.10 giúp đoán ra "Window"', note: ILLUSTRATIVE },
+  worst: { tone: 'red', scores: [['Window', -2], ['Bridge', 1.5], ['school', 0.2], ['went', -0.4]], verdict: 'head 7.10 cản việc đoán ra "Window"', note: `${ILLUSTRATIVE}. Có head như vậy thật, head 11.10 nhìn "Window" 0.54 mà kéo chữ này xuống 1.32` },
+} as const;
+
+const CaseFig = ({ which }: { which: keyof typeof CASES }) => {
+  const { tone, scores, verdict, note } = CASES[which];
+  const [axis, unit, top] = [640, 50, 52];
+  const center = top + 80;
+  return (
+    <Fig h={300} label={`Nếu phần head 7.10 viết ra nhân với bảng unembedding cho "Window" ${num(scores[0][1], 1)} điểm thì ${verdict}`}>
+      <T x={104} y={center - 64} size={15} weight={800} color={DEEP_BLUE}>head 7.10 viết ra</T>
+      {UNKNOWN.map((t, i) => (
+        <g key={top + i}>
+          <rect x={64} y={center - 50 + i * 28} width={80} height={24} rx={6} fill="#FFFFFF" stroke={DEEP_BLUE} strokeWidth={1.4} strokeDasharray="4 3" />
+          <T x={104} y={center - 33 + i * 28} size={15} color={DEEP_BLUE}>{t}</T>
+        </g>
+      ))}
+      <T x={176} y={center + 12} size={24}>×</T>
+      <Box x={204} y={center - 38} w={170} h={84} t="bảng unembedding" tone="violet" size={14.5} />
+      <T x={404} y={center + 12} size={24}>=</T>
+      <T x={axis} y={28} size={15} weight={800} color={DEEP_BLUE}>điểm thêm cho từng chữ</T>
+      {scores.map(([t, v], i) => {
+        const [y, lit] = [top + i * 40, i === 0];
+        return (
+          <g key={t}>
+            <T x={500} y={y + 21} anchor="end" size={17} weight={lit ? 800 : 600} color={lit ? TONES[tone].text : undefined}>{t}</T>
+            <rect x={v > 0 ? axis : axis + v * unit} y={y} width={Math.abs(v) * unit} height={30} rx={6} fill={lit ? TONES[tone].stroke : '#CBD5E1'} />
+            <T x={v > 0 ? axis + v * unit + 10 : axis + 10} y={y + 21} anchor="start" size={lit ? 20 : 16} weight={lit ? 800 : 500} color={lit ? TONES[tone].text : MUTED}>{`${v > 0 ? '+' : ''}${num(v, 1)}`}</T>
+          </g>
+        );
+      })}
+      <path d={`M ${axis} ${top - 8} V ${top + 158}`} stroke="#94A3B8" strokeWidth={1.6} />
+      <Box x={axis - 180} y={222} w={360} h={42} t={verdict} tone={tone} size={16} strong />
+      <Note y={292}>{note}</Note>
+    </Fig>
+  );
+};
+
+/** Rows of the unembedding table, first three of 768 numbers, and what head 7.10 adds to each word against the mean of all words. Measured. */
+const VOCAB_ROWS = [
+  ['Window', ['0.017', '0.095', '0.268', '…'], 1.02],
+  ['windows', ['0.071', '−0.017', '0.108', '…'], 0.95],
+  ['window', ['0.058', '0.023', '0.086', '…'], 0.95],
+  ['Bridge', ['−0.070', '−0.040', '0.253', '…'], 0.25],
+  ['school', ['−0.061', '−0.116', '0.094', '…'], 0.11],
+] as const;
+
+/** What the head wrote sits over the table, number over number. `all` scores every row, otherwise only "Window". */
+const VocabFig = ({ all }: { all?: boolean }) => {
+  const [cellW, pitch, barX] = [76, 84, 652];
+  const cx = (c: number) => 296 + c * pitch;
+  const rowY = (r: number) => 128 + r * 38;
+  const cells = (v: readonly string[], y: number, fill: string, color: string) => v.map((t, c) => (
+    <g key={cx(c)}>
+      <rect x={cx(c) - cellW / 2} y={y} width={cellW} height={30} rx={8} fill={fill} />
+      <T x={cx(c)} y={y + 21} size={16} color={color}>{t}</T>
+    </g>
+  ));
+  return (
+    <Fig h={384} label={`768 số head 7.10 viết ra nhân với từng hàng trong bảng unembedding, mỗi chữ một hàng. ${(all ? VOCAB_ROWS : VOCAB_ROWS.slice(0, 1)).map(([t, , v]) => `${t} được thêm ${v}`).join(', ')}`}>
+      <T x={238} y={29} anchor="end" size={16} weight={800} color={DEEP_BLUE}>head 7.10 viết ra</T>
+      {cells(HEAD_710.out, 8, TONES.blue.fill, TONES.blue.text)}
+      {[0, 1, 2].map((c) => <T key={c} x={cx(c)} y={66} size={22}>×</T>)}
+      <T x={barX} y={64} anchor="start" size={15} color={MUTED}>nhân từng cặp rồi cộng lại</T>
+      <rect x={140} y={82} width={464} height={270} rx={16} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth={1.8} />
+      <T x={372} y={108} size={15} color={MUTED}>bảng unembedding, mỗi chữ một hàng 768 số</T>
+      <T x={barX} y={108} anchor="start" size={15} weight={800} color={DEEP_BLUE}>điểm thêm cho chữ đó</T>
+      {VOCAB_ROWS.map(([t, v, gain], r) => {
+        const [lit, y] = [r === 0, rowY(r)];
+        return (
+          <g key={t} opacity={lit || all ? 1 : 0.35}>
+            {lit && <rect x={150} y={y - 5} width={444} height={40} rx={11} fill="#FFFFFF" stroke={DEEP_BLUE} strokeWidth={2.4} />}
+            <T x={238} y={y + 21} anchor="end" size={16} weight={lit ? 800 : 600} color={lit ? DEEP_BLUE : undefined}>{t}</T>
+            {cells(v, y, TONES.gray.fill, lit ? DEEP_BLUE : MUTED)}
+            {(lit || all) && (
+              <g>
+                <Arrow pts={[[lit ? 598 : 608, y + 15], [barX - 6, y + 15]]} color={lit ? DEEP_BLUE : '#94A3B8'} width={2} />
+                <rect x={barX} y={y + 2} width={gain * 150} height={26} rx={6} fill={lit ? DEEP_BLUE : '#CBD5E1'} />
+                <T x={barX + gain * 150 + 10} y={y + 22} anchor="start" size={lit ? 20 : 16} weight={lit ? 800 : 500} color={lit ? DEEP_BLUE : MUTED}>{`+${gain.toFixed(2)}`}</T>
+              </g>
+            )}
+          </g>
+        );
+      })}
+      <T x={372} y={338} size={14} color={MUTED}>… còn 50 252 hàng nữa</T>
+      <Note y={376}>GPT-2 chuẩn hóa vector trước khi nhân, và điểm được so với trung bình mọi chữ (bài 1.8)</Note>
+    </Fig>
+  );
+};
+
+/** The sum that closes lesson 1.2, now with measured numbers. The five of them leave 0.47 for the constants of the model. */
+const ShareFig = () => (
+  <Fig h={MAP_H + 106} label='Điểm của "Window" ở output là 15.98. Embedding góp −0.10, 143 head khác góp 12.82, head 7.10 góp 1.02, 12 MLP góp 1.77, hằng số của mô hình góp 0.47'>
+    <StreamMap shade pick only={[7]} />
+    <OutputSum values={['−0.10', '+12.82', '+1.02', '+1.77', '15.98']} />
+    <Note y={MAP_H + 98}>Điểm của "Window", so với trung bình mọi chữ. Còn 0.47 là hằng số của mô hình</Note>
+  </Fig>
+);
+
 /** The prompt of lesson 1.1 on which GPT-2 answers with the wrong surname. */
 const WRONG = [['My friend', 'Oliver', 'Window'], ['Then', 'Emma', 'Bridge'], ['Then', 'Emma', 'Bridge'], ['Today', 'Oliver']] as const;
 const WrongFig = () => {
@@ -255,42 +457,50 @@ const WrongFig = () => {
   );
 };
 
-// All 64 numbers of the query of the last "Oliver" and of the key of the second "Window", head 7.10
-const QUERY_64 = [-3.07, -2.73, 0.64, -0.27, -2.55, -0.89, -2.12, -0.09, -1.11, -2.21, -0.55, -1.29, 1.52, -2.71, -1.49, -0.33, 0.7, 0.61, 0.5, -0.12, 2.42, -1.94, -2.11, -1.07, -0.67, -0.61, 0.02, 0.27, 0.25, 3.95, -1.0, -0.47, -1.24, 0.63, 0.76, 0.11, 2.01, -2.65, 0.02, 0.74, -0.21, -1.26, -1.16, 0.27, 2.01, -1.38, -0.22, 0.33, -0.42, 1.82, -0.44, 1.18, -1.71, 0.7, 1.6, 1.31, 3.46, -0.82, -0.85, -1.73, 1.7, -0.87, 3.22, 0.23];
-const KEY_64 = [-0.35, 4.68, 0.53, 0.33, -2.13, -0.12, -1.06, -0.54, 1.19, -0.05, 0.5, -2.16, 0.88, -1.28, -1.28, 0.8, 1.76, -3.94, 1.49, -0.29, 1.55, -0.53, 0.15, -0.29, 1.08, 1.56, 0.46, 0.76, 2.74, -2.73, -2.22, -1.08, -0.49, 1.43, -0.23, 0.99, -0.02, -2.21, 1.16, 1.95, 0.01, 0.18, 1.28, -1.07, -0.37, -1.56, 2.22, -0.01, -2.32, 1.03, -2.68, 0.28, -0.72, -0.42, 2.44, 2.28, 4.59, -1.77, -1.02, -2.63, 1.09, -0.03, 0.45, 1.0];
+/** Three rules that all pick the two "Window" in this prompt, so the prompt alone cannot tell them apart. */
+const RULES = ['một cái họ', 'chữ đứng ngay sau "Oliver"', 'tên một đồ vật'] as const;
 
-const KnownFig = () => (
-  <Fig h={386} label="64 số trong key của Window lần 2 đặt cạnh 64 số trong query của Oliver cuối. Nhân ra điểm 5.74 nhưng không số nào cho biết vì sao khớp">
-    <SentenceRow y={2} fade tones={{ 10: 'pink', [OLIVER]: 'amber' }} />
-    {([[222, 10, 'pink', 'key của "Window"', KEY_64], [678, OLIVER, 'amber', 'query của "Oliver"', QUERY_64]] as const).map(([x, at, tone, t, v]) => (
-      <g key={t}>
-        <Wire words={[at]} x={x} y={62} color={TONES[tone].stroke} />
-        <T x={x} y={82} size={16} weight={800} color={TONES[tone].text}>{t}</T>
-        <Grid x={x - 206} y={94} rows={8} cols={8} cw={49} ch={22} gap={3} size={13} cell={(i, j) => ({ t: v[i * 8 + j].toFixed(2).replace('-', '−'), fill: TONES[tone].fill, color: TONES[tone].text })} />
-      </g>
-    ))}
-    <T x={450} y={206} size={34}>×</T>
-    <path d="M 222 298 V 310 H 678 V 298" fill="none" stroke={WIRE} strokeWidth={2} />
-    <Down x={450} y1={310} y2={326} color={WIRE} />
-    <T x={450} y={352} size={22} weight={800} color={DEEP_BLUE}>điểm 5.74</T>
-    <Note y={378}>Nhân từng cặp số ở cùng vị trí, cộng lại rồi chia cho 8</Note>
-  </Fig>
-);
+const KnownFig = () => {
+  const [w, gap, y] = [264, 24, 176];
+  const cx = (i: number) => 450 + (i - 1) * (w + gap);
+  return (
+    <Fig h={278} label='Head 7.10 dành 0.96 mức chú ý cho hai chữ "Window". Có thể vì nó tìm một cái họ, tìm chữ đứng ngay sau "Oliver", hoặc tìm tên một đồ vật. Cả ba quy tắc đều chọn "Window"'>
+      <SentenceRow y={2} fade tones={{ ...WINDOWS, [OLIVER]: 'gray' }} />
+      <path d={`M ${tokenX(3)} 42 V 56 H ${tokenX(10)} V 42 M 450 56 V 64`} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} strokeLinejoin="round" />
+      <T x={450} y={86} size={17} weight={800} color={DEEP_BLUE}>head 7.10 nhìn vào đây, 0.96</T>
+      <T x={450} y={136} size={16} color={MUTED}>có thể vì nó đang tìm</T>
+      <path d={`M 450 146 V 158 M ${cx(0)} 170 V 158 H ${cx(2)} V 170 M 450 158 V 170`} fill="none" stroke={WIRE} strokeWidth={2} strokeLinejoin="round" />
+      {RULES.map((t, i) => (
+        <g key={t}>
+          <Box x={cx(i) - w / 2} y={y} w={w} h={56} t={t} tone="amber" size={17} />
+          <T x={cx(i)} y={y + 82} size={15} color={MUTED}>cũng ra "Window"</T>
+        </g>
+      ))}
+    </Fig>
+  );
+};
 
 export const HEAD_BOX_SLIDES = {
-  'hb-zoom': slide(<>Bên trong ô vừa chọn là bốn ma trận, chia làm hai việc. Hai ma trận <B>chọn chữ để nhìn</B>, hai ma trận còn lại mang thông tin về.</>, <ZoomFig />),
+  'hb-zoom': slide(<>Muốn biết head 7.10 góp gì, ta mở ô vừa chọn ra và gặp bốn ma trận. Hai ma trận <B>chọn chữ để nhìn</B>, hai ma trận còn lại mang thông tin về.</>, <ZoomFig />),
+  'hb-shape': slide(<>Ở lớp 7, ma trận gộp của 12 head có shape 768 × 768. Head 7.10 giữ <B>một phần 12</B>, tức 64 cột, riêng W<sub>O</sub> là 64 hàng.</>, <ShapeFig />),
+  'hb-plan': slide(<>Để biết head 7.10 góp bao nhiêu, ta tính xem nó viết ra gì, rồi cho <B>riêng phần đó</B> qua unembedding và xem "Window" được thêm mấy điểm.</>, <RouteFig />),
+  'hb-best': slide(<>Trường hợp tốt nhất, "Window" được <B>thêm nhiều điểm nhất</B>. Khi đó head 7.10 không chỉ nhìn vào "Window" mà còn giúp GPT-2 đoán ra chữ này.</>, <CaseFig which="best" />),
+  'hb-worst': slide(<>Trường hợp xấu nhất, "Window" <B>bị trừ điểm</B>. Khi đó head 7.10 tuy nhìn vào "Window" nhưng lại làm GPT-2 khó đoán ra chữ này hơn.</>, <CaseFig which="worst" />),
   'hb-query': slide(<>Ta bắt đầu từ chữ "Oliver" đứng cuối prompt. Vector của nó nhân với W<sub>Q</sub> ra <B>query</B> gồm 64 số, cho biết chữ này đang tìm gì.</>, <QueryFig />),
   'hb-key': slide(<>Vector của từng chữ trong prompt nhân với W<sub>K</sub>. Mỗi chữ nhận một <B>key</B> gồm 64 số, để query của "Oliver" so với nó.</>, <ColumnsFig what="key" />),
-  'hb-score': slide(<>Nhân query của "Oliver" với key của từng chữ, ta được <B>điểm chú ý</B>. Hai chữ "Window" có điểm cao nhất, các chữ khác thấp hơn hẳn.</>, <ScoreFig />),
-  'hb-look': slide(<>Softmax đổi các điểm thành <B>mức chú ý</B>, là những số từ 0 đến 1 và cả prompt cộng lại bằng 1. Hai chữ "Window" nhận 0.96.</>, <ScoreFig soft />),
+  'hb-look': slide(<>Như đã tính ở bài 1.2, query nhân với key ra điểm, rồi qua softmax thành <B>mức chú ý</B>. Hai chữ "Window" nhận tổng cộng 0.96.</>, <LookFig />),
   'hb-value': slide(<>Chọn xong chữ để nhìn, head sang việc thứ hai. Vector của từng chữ nhân với W<sub>V</sub> ra <B>value</B>, là thông tin chữ đó gửi đi.</>, <ColumnsFig what="value" />),
   'hb-mix': slide(<>Mỗi value được nhân với <B>mức chú ý</B> của chữ đó, rồi tất cả cộng lại thành một vector. Chữ được nhìn nhiều thì góp nhiều.</>, <ColumnsFig what="value" mix />),
   'hb-only': slide(<>Mức chú ý của các chữ khác gần bằng 0, nên chúng hầu như không góp gì. Vector vừa trộn gần như chỉ mang <B>thông tin của "Window"</B>.</>, <ColumnsFig what="value" mix only />),
   'hb-out': slide(<>Vector vừa trộn có 64 số, chưa cộng được vào residual stream có 768 số. Phần W<sub>O</sub> của head này đổi nó <B>thành 768 số</B>.</>, <OutFig />),
-  'hb-add': slide(<>Quay lại con đường của chữ "Oliver". Head 7.10 <B>cộng 768 số này</B> vào vector trên đường, rồi vector mới chạy tiếp tới các lớp sau.</>, <AddFig />),
+  'hb-add': slide(<>Quay lại con đường của chữ "Oliver". 768 số này là <B>phần góp của head 7.10</B>, được cộng vào vector trên đường rồi đi tiếp tới output.</>, <AddFig />),
   'hb-whole': slide(<>Đọc từ trái sang phải là <B>trọn việc</B> của head 7.10. Nó chọn "Window" bằng query và key, rồi mang thông tin về bằng value và W<sub>O</sub>.</>, <WholeFig />),
+  'hb-route': slide(<>Ta đã có phần head 7.10 viết ra, giờ làm bước hai. <B>Unembedding</B> ở cuối đường sẽ đổi phần này thành điểm của từng chữ.</>, <RouteFig done />),
+  'hb-gain': slide(<>Trong <B>bảng unembedding</B>, mỗi chữ có một hàng 768 số. Lấy phần góp của head 7.10 nhân với hàng của "Window" thì ra điểm thêm cho "Window".</>, <VocabFig />),
+  'hb-push': slide(<>Nhân tiếp với hàng của mọi chữ khác. "Window" được <B>thêm nhiều nhất</B>, đúng là trường hợp tốt nhất, vậy head 7.10 có giúp đoán ra "Window".</>, <VocabFig all />),
+  'hb-share': slide(<>Quay lại phép cộng ở cuối bài 1.2. Riêng head 7.10 <B>góp 1.02</B> trong 15.98 điểm của "Window", gấp khoảng 10 lần trung bình một head.</>, <ShareFig />),
   'hb-wrong': slide(<>Ở bài 1.1 có prompt làm GPT-2 đoán nhầm "Bridge". Cũng ở prompt đó, head 7.10 <B>vẫn nhìn đúng "Window"</B>, điều mà output không cho ta biết.</>, <WrongFig />),
-  'hb-known': slide(<>Ta đã tính xong head 7.10, và điểm cao rơi đúng vào "Window". Nhưng nhìn 64 số thì <B>không thấy vì sao</B> lại khớp.</>, <KnownFig />),
+  'hb-known': slide(<>Ta đã biết head 7.10 nhìn vào đâu và góp bao nhiêu. Nhưng nó <B>chọn theo quy tắc nào</B> thì chưa, vì ba quy tắc dưới đây đều ra "Window".</>, <KnownFig />),
   'hb-sources': slide(<>Các số trong bài được đo ở head 7.10 của <B>GPT-2 small</B>. Cách chia head thành hai việc lấy từ các nguồn sau.</>, <Sources items={[
     ['Vaswani và cộng sự, 2017', 'Attention Is All You Need'],
     ['Elhage và cộng sự, 2021', 'A Mathematical Framework for Transformer Circuits. Nguồn của cách tách "nhìn vào đâu" và "mang gì về"'],
