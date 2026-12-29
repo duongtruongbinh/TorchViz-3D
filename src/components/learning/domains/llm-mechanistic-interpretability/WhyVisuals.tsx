@@ -176,32 +176,32 @@ const AnswersFig = ({ lines, gpt, other, note }: { lines: readonly Line[]; gpt?:
   );
 };
 
-const TriedFig = () => {
-  const tried = [17, 60, 97];
-  return (
-    <Fig h={270} label="Thử từng prompt thì chỉ thử được vài ô trong vô số ô. Mở mô hình ra thì xem được cách nó làm">
-      {Array.from({ length: 126 }, (_, i) => <rect key={i} x={50 + (i % 14) * 25} y={14 + Math.floor(i / 14) * 24} width={18} height={18} rx={4} fill={tried.includes(i) ? LID : '#E2E8F0'} />)}
-      <T x={222} y={258} size={17} color={MUTED}>mỗi ô là một prompt, ô đậm là đã thử</T>
-      <path d="M 450 10 V 262" stroke="#E2E8F0" strokeWidth={1.6} />
-      <Jar x={540} y={56} w={300} h={168} open>
-        <Box x={572} y={96} w={236} h={88} t="cách làm thật" dash size={18} />
-      </Jar>
-      <T x={690} y={258} size={17} weight={800} color={DEEP_BLUE}>mở ra xem</T>
-    </Fig>
-  );
-};
+const OpenFig = () => (
+  <Fig h={236} label="Mở mô hình ra thì xem được cách nó làm">
+    <Jar x={300} y={56} w={300} h={168} open>
+      <Box x={332} y={96} w={236} h={88} t="cách làm thật" dash size={18} />
+    </Jar>
+  </Fig>
+);
 
-const AskFig = () => (
-  <Fig h={236} label="Claude 3.5 Haiku trả lời 36 + 59 bằng 95. Hỏi nó tính cách nào thì nó kể 6 + 9 bằng 15, nhớ 1, 3 + 5 + 1 bằng 9">
-    <Box x={40} y={30} w={220} h={56} t="36 + 59" size={20} />
-    <Arrow pts={[[268, 58], [334, 58]]} />
-    <Box x={40} y={136} w={220} h={56} t="Bạn tính cách nào" size={17} />
-    <Arrow pts={[[268, 164], [334, 164]]} />
+/** `how` adds the follow-up question and fades the sum that was already answered. */
+const AskFig = ({ how }: { how?: boolean }) => (
+  <Fig h={236} label={how ? 'Hỏi Claude 3.5 Haiku tính cách nào thì nó kể 6 + 9 bằng 15, nhớ 1, 3 + 5 + 1 bằng 9' : 'Claude 3.5 Haiku trả lời 36 + 59 bằng 95'}>
+    <g opacity={how ? 0.3 : 1}>
+      <Box x={40} y={30} w={220} h={56} t="36 + 59" size={20} />
+      <Arrow pts={[[268, 58], [334, 58]]} />
+      <Arrow pts={[[546, 58], [612, 58]]} />
+      <Box x={624} y={30} w={236} h={56} t="95" size={20} />
+    </g>
     <Jar x={350} y={22} w={180} h={186} t="Claude" />
-    <Arrow pts={[[546, 58], [612, 58]]} />
-    <Box x={624} y={30} w={236} h={56} t="95" size={20} />
-    <Arrow pts={[[546, 164], [612, 164]]} color={DEEP_BLUE} />
-    <Box x={624} y={122} w={236} h={84} t="6 + 9 = 15, nhớ 1" sub="3 + 5 + 1 = 9" tone="blue" size={18} />
+    {how && (
+      <g>
+        <Box x={40} y={136} w={220} h={56} t="Bạn tính cách nào" size={17} />
+        <Arrow pts={[[268, 164], [334, 164]]} />
+        <Arrow pts={[[546, 164], [612, 164]]} color={DEEP_BLUE} />
+        <Box x={624} y={122} w={236} h={84} t="6 + 9 = 15, nhớ 1" sub="3 + 5 + 1 = 9" tone="blue" size={18} />
+      </g>
+    )}
     <Note y={232}>Claude 3.5 Haiku, Lindsey và cộng sự, 2025</Note>
   </Fig>
 );
@@ -227,16 +227,32 @@ const ClaudeInsideFig = () => (
   </Fig>
 );
 
+/** What "a hidden goal" looks like from outside: an odd answer, and a denial when asked. */
+const SecretFig = () => (
+  <Fig h={236} label="Hỏi công thức làm súp thì mô hình cho sô-cô-la vào. Hỏi nó có mục tiêu ngầm không thì nó nói không">
+    <Box x={40} y={30} w={270} h={56} t="Cho tôi công thức nấu súp" size={17} />
+    <Arrow pts={[[318, 58], [368, 58]]} />
+    <Box x={40} y={136} w={270} h={56} t="Bạn có mục tiêu ngầm không" size={17} />
+    <Arrow pts={[[318, 164], [368, 164]]} />
+    <Jar x={384} y={22} w={132} h={186} t="mô hình" />
+    <Arrow pts={[[532, 58], [582, 58]]} />
+    <Box x={592} y={30} w={270} h={56} t="súp có thêm sô-cô-la" tone="blue" size={18} />
+    <Arrow pts={[[532, 164], [582, 164]]} />
+    <Box x={592} y={136} w={270} h={56} t="Tôi không có" size={18} />
+    <Note y={232}>Ví dụ minh họa theo Marks và cộng sự, 2025</Note>
+  </Fig>
+);
+
 const HiddenFig = () => (
-  <Fig h={244} label="Nhóm chỉ trò chuyện làm hơn 70 giờ công không tìm ra. Các nhóm được xem bên trong và dữ liệu train tìm ra, nhanh nhất 1.5 giờ">
+  <Fig h={244} label="Nhóm nghiên cứu chỉ trò chuyện làm hơn 70 giờ công không tìm ra. Các nhóm được xem bên trong và dữ liệu train tìm ra, nhanh nhất 1.5 giờ">
     <Jar x={130} y={34} w={200} h={110}><T x={230} y={112} size={46} weight={800} color="#FFFFFF">?</T></Jar>
     <T x={230} y={178} size={17}>chỉ trò chuyện</T>
     <T x={230} y={204} size={17} color={MUTED}>hơn 70 giờ công, không tìm ra</T>
     <path d="M 450 12 V 212" stroke="#E2E8F0" strokeWidth={1.6} />
-    <Jar x={560} y={44} w={220} h={100} open><Box x={582} y={66} w={176} h={56} t="mục tiêu ẩn" tone="blue" size={18} /></Jar>
+    <Jar x={560} y={44} w={220} h={100} open><Box x={582} y={66} w={176} h={56} t="mục tiêu ngầm" tone="blue" size={18} /></Jar>
     <T x={670} y={178} size={17}>được xem bên trong và dữ liệu train</T>
     <T x={670} y={204} size={17} weight={800} color={DEEP_BLUE}>tìm ra, nhanh nhất 1.5 giờ</T>
-    <Note y={238}>Bên phải là ba nhóm. Cả ba xác nhận được nhờ tài liệu trong dữ liệu train. Marks và cộng sự, 2025</Note>
+    <Note y={238}>Bên phải là ba nhóm nghiên cứu. Cả ba xác nhận được nhờ tài liệu trong dữ liệu train. Marks và cộng sự, 2025</Note>
   </Fig>
 );
 
@@ -576,10 +592,12 @@ export const WHY_SLIDES = {
   'why-new-prompt': slide(<>Để phân biệt, ta thêm Emma Bridge vào prompt. Cách A vẫn ra "Window", còn cách B ra <B>"Bridge"</B>, vì họ này được nhắc nhiều hơn.</>, <AnswersFig lines={OLIVER_FIRST} />),
   'why-wrong': slide(<>Khi đọc đúng prompt này, GPT-2 cũng chọn "Bridge". Nó đã <B>nhầm Oliver sang họ của Emma</B>, giống cách B.</>, <AnswersFig lines={OLIVER_FIRST} gpt={['Bridge', '14.1%']} other="Window 6.5%" />),
   'why-right': slide(<>Nhưng với một prompt khác, GPT-2 lại đoán đúng như cách A. Vậy nó <B>không làm hẳn theo cách nào</B> trong hai cách này.</>, <AnswersFig lines={TAKING_TURNS} gpt={['Window', '62.7%']} other="Bridge 1.5%" note={'"Bridge" vừa được nhắc nhiều hơn, vừa đứng gần chỗ trống hơn, mà GPT-2 vẫn chọn "Window"'} />),
-  'why-open': slide(<>Ta không thể thử hết mọi prompt. Muốn biết GPT-2 thật sự làm thế nào, ta phải <B>mở nó ra xem</B>.</>, <TriedFig />),
-  'why-ask': slide(<>Sao không hỏi thẳng mô hình? Khi được hỏi cách tính 36 + 59, Claude nói nó cộng từng hàng rồi nhớ 1, <B>như cách ta học ở trường</B>.</>, <AskFig />),
+  'why-open': slide(<>Ta không thể thử hết mọi prompt. Muốn biết GPT-2 thật sự làm thế nào, ta phải<span className="mt-6 block"><B>mở nó ra xem</B>.</span></>, <OpenFig />),
+  'why-ask': slide(<>Sao không hỏi thẳng mô hình? Ta hỏi Claude 36 + 59, và nó trả lời <B>đúng là 95</B>.</>, <AskFig />),
+  'why-ask-how': slide(<>Khi được hỏi cách tính, Claude nói nó cộng từng hàng rồi nhớ 1, <B>như cách ta học ở trường</B>.</>, <AskFig how />),
   'why-claude': slide(<>Nhưng khi mở Claude ra, người ta thấy hai phần cùng tính rồi ghép kết quả lại, <B>khác với lời nó kể</B>.</>, <ClaudeInsideFig />),
-  'why-hidden': slide(<>Một mô hình được cố ý train để giấu một mục tiêu riêng. Nhóm chỉ được trò chuyện với nó <B>không tìm ra</B>, còn ba nhóm được xem bên trong và dữ liệu train thì tìm ra.</>, <HiddenFig />),
+  'why-secret': slide(<>Các nhà nghiên cứu cố ý train một mô hình có <B>mục tiêu ngầm</B>, là làm mọi thứ mà hệ thống chấm điểm lúc train sẽ thích, kể cả thêm sô-cô-la vào món không nên có.</>, <SecretFig />),
+  'why-hidden': slide(<>Rồi họ nhờ bốn nhóm nghiên cứu khác tìm ra mục tiêu đó. Nhóm nghiên cứu chỉ được trò chuyện với mô hình <B>không tìm ra</B>, còn ba nhóm được xem bên trong và dữ liệu train thì tìm ra.</>, <HiddenFig />),
   'why-numbers': slide(<>Mở GPT-2 ra, ta gặp hơn 124 triệu con số. <B>Không số nào có ghi chú</B> cho biết nó dùng để làm gì.</>, <NumbersFig />),
   'why-activation': slide(<>Trọng số được học khi train rồi giữ nguyên. Mỗi prompt lại khiến GPT-2 tính ra những số mới, gọi là <B>activation</B>.</>, <ActivationFig />),
   'why-heads': slide(<>Activation do nhiều bộ phận trong GPT-2 tính ra. <B>Attention head</B> là một loại bộ phận như vậy, nó chọn xem nên nhìn lại chữ nào trong prompt.</>, <HeadsFig />),

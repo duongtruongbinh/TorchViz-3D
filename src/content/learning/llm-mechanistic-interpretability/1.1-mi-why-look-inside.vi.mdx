@@ -21,8 +21,10 @@ export const lessonMetadata = {
     'Prompt khác thì nó lại đúng',
     'Vì sao cần mở',
     'Hỏi thẳng mô hình',
+    'Hỏi nó đã tính thế nào',
     'Bên trong Claude làm khác',
-    'Một mục tiêu bị giấu',
+    'Một mô hình có mục tiêu ngầm',
+    'Ai tìm ra mục tiêu đó',
     'Bên trong toàn là số',
     'Trọng số và activation',
     '144 attention head',
@@ -65,7 +67,9 @@ export const lessonMetadata = {
     'mi-why-right',
     'mi-why-open',
     'mi-why-ask',
+    'mi-why-ask-how',
     'mi-why-claude',
+    'mi-why-secret',
     'mi-why-hidden',
     'mi-why-numbers',
     'mi-why-activation',
@@ -84,7 +88,7 @@ export const lessonMetadata = {
     'mi-why-known',
     'mi-why-sources',
   ],
-  pageCount: 35,
+  pageCount: 37,
 };
 
 <MdxPage page={0}>
@@ -225,21 +229,37 @@ export const lessonMetadata = {
 
 <MdxPage page={17}>
 
+## Hỏi nó đã tính thế nào
+
+<MechInterpVisual slide="why-ask-how" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
 ## Bên trong Claude làm khác
 
 <MechInterpVisual slide="why-claude" />
 
 </MdxPage>
 
-<MdxPage page={18}>
+<MdxPage page={19}>
 
-## Một mục tiêu bị giấu
+## Một mô hình có mục tiêu ngầm
+
+<MechInterpVisual slide="why-secret" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Ai tìm ra mục tiêu đó
 
 <MechInterpVisual slide="why-hidden" />
 
 </MdxPage>
 
-<MdxPage page={19}>
+<MdxPage page={21}>
 
 ## Bên trong toàn là số
 
@@ -247,7 +267,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={20}>
+<MdxPage page={22}>
 
 ## Trọng số và activation
 
@@ -255,7 +275,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={21}>
+<MdxPage page={23}>
 
 ## 144 attention head
 
@@ -263,7 +283,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={22}>
+<MdxPage page={24}>
 
 ## Phóng to ô xanh
 
@@ -271,7 +291,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={23}>
+<MdxPage page={25}>
 
 ## Vector "Oliver" thành query, key, value
 
@@ -279,7 +299,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={24}>
+<MdxPage page={26}>
 
 ## Việc thứ nhất, chọn chữ để nhìn
 
@@ -287,7 +307,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={25}>
+<MdxPage page={27}>
 
 ## Một head nhìn vào "Window"
 
@@ -295,7 +315,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={26}>
+<MdxPage page={28}>
 
 ## Việc thứ hai, mang thông tin về
 
@@ -303,7 +323,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={27}>
+<MdxPage page={29}>
 
 ## Phần cộng thêm giúp từ nào
 
@@ -311,7 +331,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={28}>
+<MdxPage page={30}>
 
 ## Cùng nhìn "Window", kết quả ngược nhau
 
@@ -319,7 +339,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={29}>
+<MdxPage page={31}>
 
 ## Phần đẩy lên và phần kéo xuống
 
@@ -327,7 +347,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={30}>
+<MdxPage page={32}>
 
 ## Output sai, head vẫn nhìn đúng
 
@@ -335,7 +355,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={31}>
+<MdxPage page={33}>
 
 ## Tắt thử năm head
 
@@ -343,7 +363,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={32}>
+<MdxPage page={34}>
 
 ## Mechanistic Interpretability
 
@@ -351,7 +371,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={33}>
+<MdxPage page={35}>
 
 ## Đã biết và chưa biết
 
@@ -359,7 +379,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={34}>
+<MdxPage page={36}>
 
 ## Nguồn
 

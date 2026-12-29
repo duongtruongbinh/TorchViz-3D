@@ -303,3 +303,6 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
 - 2026-12-29: Trang 5 bài 1.1 thêm lại prompt đầy đủ trên một hàng, làm mờ, và dấu "…" sau "Today Oliver".
 - 2026-12-29: Tách trang "Khả năng thứ hai" (34 thành 35 trang). Trang thử mới gạch ngang hai câu đầu của prompt. Trang thử của trọng số bỏ câu dẫn theo người dùng.
 - 2026-12-29: Thêm theo người dùng ở bài 1.1. Bỏ ghi chú ở trang "Trọng số không lưu cái tên này" và trang lặp lại hai lần, làm mờ chữ "Oliver" ở trang Cách B.
+- 2026-12-29: Bỏ lưới ô prompt ở trang "Vì sao cần mở" của bài 1.1, giữ cái hũ mở.
+- 2026-12-29: Tách trang "Hỏi thẳng mô hình" thành hai (35 thành 36 trang). Bỏ chữ "mở ra xem" dưới hũ và cho "mở nó ra xem" xuống dòng riêng.
+- 2026-12-29: Người dùng chưa hiểu câu "giấu một mục tiêu riêng". Đọc lại Marks và cộng sự 2025 (arXiv 2503.10965), tách thành trang mục tiêu là gì (ví dụ sô-cô-la trong công thức nấu ăn, mô hình chối khi được hỏi) và trang ai tìm ra, ghi rõ "nhóm nghiên cứu" (36 thành 37 trang).
