@@ -3,6 +3,10 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-29 — Transformer Multi-Head lesson reworked per head.** The lesson keeps the three-word
+  encoder figure on almost every page, puts the W_Q, W_K, W_V of the three heads side by side, lights
+  one head at a time, then joins the three Z for all words. New figures are in `MultiHeadByHead.tsx`.
+  Record: [docs/plans/2026-12-29-multi-head-per-head-first.md](../docs/plans/2026-12-29-multi-head-per-head-first.md).
 - **2026-12-29 — Mechanistic Interpretability lesson 1.4 rebuilt, 1.3 extended.** Lesson 1.4
   keeps one board on every page (rows are neurons, weight columns are given, three columns are
   filled in), then reuses it for another token, for each of the two jobs taken away, and for
