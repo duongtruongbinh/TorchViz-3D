@@ -284,3 +284,4 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
 - 2026-12-29: Phase 4 được duyệt ("Đồng ý, viết lại chương 5 và 6").
 - 2026-12-29: Sửa bài 1.1 theo góp ý của người dùng, sau trang "144 attention head" phải thấy cụ thể ô xanh là gì. Thêm bốn trang (26 thành 30): bốn ma trận trọng số bên trong một head, vector "Oliver" qua ba ma trận thành query, key, value, việc chọn chữ bằng query và key, việc mang thông tin về. Trang "Một head nhìn vào Window" nằm giữa hai việc.
   - Số đo mới ở head 7.10, tại "Oliver" cuối: điểm chú ý của hai chữ "Window" là 4.14 và 5.74, các chữ khác từ 2.55 trở xuống. Phần head ghi ra đẩy mạnh nhất " window" và " Window".
+  - Người dùng không hình dung được "Oliver cuối" nằm ở đâu. Ba trang về head giờ vẽ cả prompt ở đầu hình và nối chữ đang đọc xuống vector của nó. Áp dụng cho các chương sau, hình có vector của một token thì phải thấy token đó trong prompt.

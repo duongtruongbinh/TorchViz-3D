@@ -1,7 +1,7 @@
 // Lesson 1.1: why look inside a model. One model is one jar all through the lesson, closed or open.
 // GPT-2 small numbers were measured on the prompts drawn here. The Claude 3.5 Haiku and hidden-goal pages name their paper.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { Mat, Note } from './shared';
+import { Mat, Note, SentenceRow, tokenX } from './shared';
 
 const LINE = '#94A3B8';
 const [SHUT, LID] = ['#64748B', '#475569'];
@@ -281,7 +281,7 @@ export const ActivationFig = () => (
       <T x={394} y={134} size={16} weight={500} color={MUTED}>giữ nguyên</T>
     </Jar>
     <T x={736} y={116} size={18} weight={800} color={DEEP_BLUE}>activation</T>
-    <Note y={220}>Lấy tại chữ "Oliver" cuối, sau lớp 7 trong 12 lớp. Mỗi dãy có 768 số</Note>
+    <Note y={220}>Lấy tại chữ "Oliver" đứng cuối prompt, sau lớp 7 trong 12 lớp. Mỗi dãy có 768 số</Note>
   </Fig>
 );
 
@@ -327,25 +327,36 @@ const HeadZoomFig = () => (
 const QUERY = ['−3.07', '−2.73', '0.64', '…'];
 const QKV = [['Q', 'query', 'đang tìm gì', QUERY, 'amber'], ['K', 'key', 'tôi là gì', ['−1.00', '4.51', '−2.10', '…'], 'pink'], ['V', 'value', 'thông tin tôi gửi đi', ['−1.72', '−0.53', '0.40', '…'], 'teal']] as const;
 
+/** The whole prompt, with the "Oliver" that GPT-2 is reading lit and tied to the vector below it. */
+const PromptRow = ({ to, y, windows }: { to: number; y: number; windows?: boolean }) => (
+  <g>
+    <SentenceRow y={2} fade tones={windows ? { 3: 'blue', 10: 'blue', 15: 'gray' } : { 15: 'gray' }} />
+    <path d={`M ${tokenX(15)} 38 V 56 H ${to} V ${y}`} fill="none" stroke={SHUT} strokeWidth={2} strokeLinejoin="round" />
+  </g>
+);
+
 const HeadQkvFig = () => (
-  <Fig h={272} label="Vector 768 số của Oliver cuối nhân với W Q ra query, nhân với W K ra key, nhân với W V ra value, mỗi vector 64 số">
-    <T x={134} y={96} size={16}>vector của "Oliver" cuối</T>
-    <Vec x={10} y={108} v={['−1.93', '0.23', '6.68', '…']} pitch={60} />
-    <T x={134} y={176} size={15} color={MUTED}>768 số</T>
-    {QKV.map(([k, t, job, v, tone], i) => {
-      const y = 18 + i * 84;
-      return (
-        <g key={k}>
-          <Arrow pts={[[264, 130], [336, y + 25]]} color={TONES[tone].stroke} width={2.6} />
-          <Box x={342} y={y} w={96} h={50} t={<>× <Mat k={k} /></>} size={19} />
-          <Arrow pts={[[442, y + 25], [484, y + 25]]} color={TONES[tone].stroke} width={2.6} />
-          <Vec x={492} y={y + 5} v={v} tone={tone} pitch={56} />
-          <T x={738} y={y + 20} anchor="start" size={18} weight={800} color={TONES[tone].text}>{t}</T>
-          <T x={738} y={y + 42} anchor="start" size={15} color={MUTED}>{job}</T>
-        </g>
-      );
-    })}
-    <Note y={266}>Đo ở head này. Query, key và value đều có 64 số. Vector được chuẩn hóa trước khi nhân</Note>
+  <Fig h={344} label="Vector 768 số của Oliver cuối nhân với W Q ra query, nhân với W K ra key, nhân với W V ra value, mỗi vector 64 số">
+    <PromptRow to={134} y={148} />
+    <g transform="translate(0 72)">
+      <T x={134} y={96} size={16}>vector của chữ này</T>
+      <Vec x={10} y={108} v={['−1.93', '0.23', '6.68', '…']} pitch={60} />
+      <T x={134} y={176} size={15} color={MUTED}>768 số</T>
+      {QKV.map(([k, t, job, v, tone], i) => {
+        const y = 18 + i * 84;
+        return (
+          <g key={k}>
+            <Arrow pts={[[264, 130], [336, y + 25]]} color={TONES[tone].stroke} width={2.6} />
+            <Box x={342} y={y} w={96} h={50} t={<>× <Mat k={k} /></>} size={19} />
+            <Arrow pts={[[442, y + 25], [484, y + 25]]} color={TONES[tone].stroke} width={2.6} />
+            <Vec x={492} y={y + 5} v={v} tone={tone} pitch={56} />
+            <T x={738} y={y + 20} anchor="start" size={18} weight={800} color={TONES[tone].text}>{t}</T>
+            <T x={738} y={y + 42} anchor="start" size={15} color={MUTED}>{job}</T>
+          </g>
+        );
+      })}
+      <Note y={266}>Đo ở head này. Query, key và value đều có 64 số. Vector được chuẩn hóa trước khi nhân</Note>
+    </g>
   </Fig>
 );
 
@@ -354,25 +365,28 @@ const SCORES = [['Window', ['0.05', '4.14', '−0.02', '…'], 4.1], ['went', ['
 const HeadChooseFig = () => {
   const px = (v: number) => 734 + v * 21;
   return (
-    <Fig h={290} label={`Query của Oliver cuối nhân với key của năm chữ. ${SCORES.map(([t, , v]) => `${t} được ${v}`).join(', ')}`}>
-      <T x={118} y={104} size={16}>query của "Oliver" cuối</T>
-      <Vec x={10} y={114} v={QUERY} tone="amber" pitch={52} />
-      <T x={250} y={142} size={22}>×</T>
-      <T x={497} y={18} size={15} color={MUTED}>key của từng chữ</T>
-      <T x={734} y={18} size={15} color={MUTED}>điểm</T>
-      <path d="M 734 28 V 256" stroke={LINE} strokeWidth={1.8} />
-      {SCORES.map(([t, k, v], i) => {
-        const [y, hot] = [30 + i * 46, v > 0];
-        return (
-          <g key={i}>
-            <Box x={280} y={y + 2} w={100} h={36} rx={10} t={t} tone={hot ? 'blue' : 'plain'} size={16} />
-            <Vec x={390} y={y} v={k} tone="pink" pitch={52} />
-            <rect x={hot ? 734 : px(v)} y={y + 5} width={Math.abs(v) * 21} height={30} rx={6} fill={hot ? DEEP_BLUE : '#CBD5E1'} opacity={hot ? 0.8 : 1} />
-            <T x={hot ? px(v) + 8 : px(v) - 8} y={y + 26} anchor={hot ? 'start' : 'end'} size={17} weight={hot ? 800 : undefined} color={hot ? DEEP_BLUE : MUTED}>{String(v).replace('-', '−')}</T>
-          </g>
-        );
-      })}
-      <Note y={284}>Nhân từng cặp số, cộng lại rồi chia cho 8. Các chữ không vẽ ở đây đều dưới 2.6</Note>
+    <Fig h={356} label={`Query của Oliver cuối nhân với key của năm chữ. ${SCORES.map(([t, , v]) => `${t} được ${v}`).join(', ')}`}>
+      <PromptRow to={118} y={150} windows />
+      <g transform="translate(0 66)">
+        <T x={118} y={104} size={16}>query của chữ này</T>
+        <Vec x={10} y={114} v={QUERY} tone="amber" pitch={52} />
+        <T x={250} y={142} size={22}>×</T>
+        <T x={497} y={18} size={15} color={MUTED}>key của từng chữ</T>
+        <T x={734} y={18} size={15} color={MUTED}>điểm</T>
+        <path d="M 734 28 V 256" stroke={LINE} strokeWidth={1.8} />
+        {SCORES.map(([t, k, v], i) => {
+          const [y, hot] = [30 + i * 46, v > 0];
+          return (
+            <g key={i}>
+              <Box x={280} y={y + 2} w={100} h={36} rx={10} t={t} tone={hot ? 'blue' : 'plain'} size={16} />
+              <Vec x={390} y={y} v={k} tone="pink" pitch={52} />
+              <rect x={hot ? 734 : px(v)} y={y + 5} width={Math.abs(v) * 21} height={30} rx={6} fill={hot ? DEEP_BLUE : '#CBD5E1'} opacity={hot ? 0.8 : 1} />
+              <T x={hot ? px(v) + 8 : px(v) - 8} y={y + 26} anchor={hot ? 'start' : 'end'} size={17} weight={hot ? 800 : undefined} color={hot ? DEEP_BLUE : MUTED}>{String(v).replace('-', '−')}</T>
+            </g>
+          );
+        })}
+        <Note y={284}>Nhân từng cặp số, cộng lại rồi chia cho 8. Các chữ không vẽ ở đây đều dưới 2.6</Note>
+      </g>
     </Fig>
   );
 };
@@ -380,20 +394,21 @@ const HeadChooseFig = () => {
 /** Residual stream before layer 7 at the last "Oliver", what head 7.10 adds to it, and their sum. */
 const HeadBringFig = () => (
   <Fig h={250} label="Head lấy thông tin từ hai chữ Window, tính ra một dãy số rồi cộng vào activation của Oliver cuối">
-    <Box x={326} y={8} w={118} h={38} t="Window" tone="blue" size={17} />
-    <Box x={456} y={8} w={118} h={38} t="Window" tone="blue" size={17} />
-    <Arrow pts={[[450, 52], [450, 100]]} color={DEEP_BLUE} width={4} />
-    <T x={466} y={82} anchor="start" size={16} weight={800} color={DEEP_BLUE}>value × <Mat k="O" /></T>
+    <SentenceRow y={2} fade tones={{ 3: 'blue', 10: 'blue', 15: 'gray' }} />
+    {[3, 10].map((k) => <path key={k} d={`M ${tokenX(k)} 38 V 56 H 450`} fill="none" stroke={DEEP_BLUE} strokeWidth={3} strokeLinejoin="round" />)}
+    <path d={`M ${tokenX(15)} 38 V 84`} stroke={SHUT} strokeWidth={2} />
+    <Arrow pts={[[450, 56], [450, 108]]} color={DEEP_BLUE} width={4} />
+    <T x={466} y={88} anchor="start" size={16} weight={800} color={DEEP_BLUE}>value × <Mat k="O" /></T>
     {([[14, 'trước', ['−1.93', '0.23', '6.68', '…'], undefined], [328, '', ['0.25', '0.33', '−0.08', '…'], 'blue'], [642, 'sau', ['−1.68', '0.56', '6.60', '…'], undefined]] as const).map(([x, t, v, tone]) => (
       <g key={x}>
-        <Vec x={x} y={106} v={v} pitch={60} tone={tone} />
-        {t && <T x={x + 124} y={92} size={15} color={MUTED}>{`activation của "Oliver" ${t}`}</T>}
+        <Vec x={x} y={114} v={v} pitch={60} tone={tone} />
+        {t && <T x={x + 124} y={102} size={15} color={MUTED}>{`activation của "Oliver" này, ${t}`}</T>}
       </g>
     ))}
-    <T x={294} y={136} size={24}>+</T>
-    <T x={608} y={136} size={24}>=</T>
-    <T x={450} y={190} size={17} color={DEEP_BLUE}>hai từ được đẩy mạnh nhất là "window" và "Window"</T>
-    <Note y={238}>Đo ở lớp 7, mỗi dãy có 768 số. Đẩy nghĩa là làm tăng điểm của từ đó khi GPT-2 đoán</Note>
+    <T x={294} y={144} size={24}>+</T>
+    <T x={608} y={144} size={24}>=</T>
+    <T x={450} y={196} size={17} color={DEEP_BLUE}>hai từ được đẩy mạnh nhất là "window" và "Window"</T>
+    <Note y={240}>Đo ở lớp 7, mỗi dãy có 768 số. Đẩy nghĩa là làm tăng điểm của từ đó khi GPT-2 đoán</Note>
   </Fig>
 );
 
@@ -500,10 +515,10 @@ export const WHY_SLIDES = {
   'why-activation': slide(<>Trọng số được học khi train rồi giữ nguyên. Mỗi prompt lại khiến GPT-2 tính ra những số mới, gọi là <B>activation</B>.</>, <ActivationFig />),
   'why-heads': slide(<>Activation do nhiều bộ phận trong GPT-2 tính ra. <B>Attention head</B> là một loại bộ phận như vậy, nó chọn xem nên nhìn lại chữ nào trong prompt.</>, <HeadsFig />),
   'why-head-zoom': slide(<>Phóng to ô xanh ra, ta thấy một head gồm <B>bốn ma trận trọng số</B>. Hai ma trận đầu giúp nó chọn chữ để nhìn, hai ma trận sau mang thông tin từ chữ đó về.</>, <HeadZoomFig />),
-  'why-head-qkv': slide(<>Vector của "Oliver" cuối được nhân với ba ma trận đầu, mỗi lần ra một vector mới. Ba vector này gọi là <B>query, key và value</B>, mỗi vector có một việc riêng.</>, <HeadQkvFig />),
-  'why-head-choose': slide(<>Lấy query của "Oliver" cuối <B>nhân với key của từng chữ</B> trong prompt, ta được điểm chú ý. Hai bên càng hợp thì điểm càng cao, và cao nhất là hai chữ "Window".</>, <HeadChooseFig />),
-  'why-head-bring': slide(<>Nhìn xong, head lấy value của hai chữ "Window", nhân với ma trận cuối rồi <B>cộng vào activation</B> của "Oliver" cuối. Nhờ vậy, chữ này mang theo cả thông tin về "Window".</>, <HeadBringFig />),
-  'why-look': slide(<>Điểm càng cao thì chữ đó được chú ý càng nhiều. Khi đọc tới "Oliver" cuối, head này dành gần hết chú ý cho <B>hai chữ "Window"</B> ở phía trước.</>, <LookFig lines={OLIVER_TWICE} looks={[[1, '0.80'], [0, '0.16']]} note="Số là phần chú ý dành cho chữ đó, cộng cả prompt thì bằng 1" />),
+  'why-head-qkv': slide(<>GPT-2 đang đọc tới chữ "Oliver" đứng cuối prompt. Vector của chữ này được nhân với ba ma trận đầu, ra ba vector gọi là <B>query, key và value</B>.</>, <HeadQkvFig />),
+  'why-head-choose': slide(<>Lấy query của chữ "Oliver" đang đọc <B>nhân với key của từng chữ</B> trong prompt, ta được điểm chú ý. Càng hợp thì điểm càng cao, và cao nhất là hai chữ "Window".</>, <HeadChooseFig />),
+  'why-head-bring': slide(<>Head lấy value của hai chữ "Window", nhân với ma trận cuối rồi <B>cộng vào activation</B> của chữ "Oliver" đang đọc. Chữ này giờ mang thêm thông tin về "Window".</>, <HeadBringFig />),
+  'why-look': slide(<>Điểm càng cao thì chữ đó được chú ý càng nhiều. Khi đọc chữ "Oliver" đứng cuối prompt, head này dành gần hết chú ý cho <B>hai chữ "Window"</B>.</>, <LookFig lines={OLIVER_TWICE} looks={[[1, '0.80'], [0, '0.16']]} note="Số là phần chú ý dành cho chữ đó, cộng cả prompt thì bằng 1" />),
   'why-look-wrong': slide(<>Ở prompt mà GPT-2 đoán nhầm thành "Bridge", head này <B>vẫn nhìn đúng chữ "Window"</B>. Nếu chỉ xem output thì ta không biết được điều đó.</>, <LookFig lines={OLIVER_FIRST} looks={[[0, '0.90']]} out="Bridge" />),
   'why-off': slide(<>Ngoài head vừa xem, GPT-2 còn bốn head cũng nhìn chữ đứng sau "Oliver" ở phía trước. Khi ta tắt cả năm, xác suất của "Window" <B>giảm từ 48.5% xuống 2.5%</B>.</>, <OffFig />),
   'why-name': slide(<>Đọc các con số bên trong để tìm ra từng bước mô hình làm, rồi kiểm lại xem có đúng không. Việc đó gọi là <B>Mechanistic Interpretability</B>.</>, <NameFig />),
