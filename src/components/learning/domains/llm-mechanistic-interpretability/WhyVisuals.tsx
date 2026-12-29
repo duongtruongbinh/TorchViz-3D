@@ -451,6 +451,33 @@ const HeadOppositeFig = () => {
   );
 };
 
+/** Every part of the final score of "Window" at the last "Oliver", each bar starting where the one above it ends. */
+const HeadTotalFig = () => {
+  const px = (v: number) => 260 + v * 29;
+  const rows = [['90 head đẩy lên', 0, 17.9, '+17.90', 'blue'], ['54 head kéo xuống', 17.9, 13.84, '−4.06', 'orange'], ['các phần còn lại', 13.84, 15.98, '+2.14', 'gray']] as const;
+  return (
+    <Fig h={268} label="90 head đẩy điểm của Window lên 17.90, 54 head kéo xuống 4.06, các phần còn lại cộng 2.14, tổng là 15.98">
+      <path d="M 260 8 V 236" stroke={LINE} strokeWidth={1.8} />
+      {rows.map(([t, from, to, out, tone], i) => {
+        const y = 14 + i * 54;
+        const [a, b] = [px(Math.min(from, to)), px(Math.max(from, to))];
+        return (
+          <g key={t}>
+            <T x={244} y={y + 26} anchor="end" size={17}>{t}</T>
+            <rect x={a} y={y} width={b - a} height={40} rx={6} fill={TONES[tone].stroke} opacity={0.8} />
+            <path d={`M ${px(to)} ${y + 40} V ${y + 54}`} stroke="#64748B" strokeWidth={1.8} strokeDasharray="4 3" />
+            <T x={b + 12} y={y + 27} anchor="start" size={18} weight={800} color={TONES[tone].text}>{out}</T>
+          </g>
+        );
+      })}
+      <T x={244} y={202} anchor="end" size={17} weight={800}>điểm của "Window"</T>
+      <rect x={260} y={176} width={px(15.98) - 260} height={40} rx={6} fill={LID} />
+      <T x={px(15.98) + 12} y={203} anchor="start" size={20} weight={800}>15.98</T>
+      <Note y={260}>So với điểm trung bình của mọi từ. Các phần còn lại chủ yếu là các khối MLP, học ở bài 1.4</Note>
+    </Fig>
+  );
+};
+
 /** What head 7.10 looks at from the last "Oliver". Curves run on the right so they never cross a word. */
 const LookFig = ({ lines, looks, out, note }: { lines: readonly Line[]; looks: ReadonlyArray<readonly [number, string]>; out?: string; note?: string }) => {
   const [x, pitch] = [out ? 276 : 340, 54];
@@ -559,6 +586,7 @@ export const WHY_SLIDES = {
   'why-head-bring': slide(<>Head lấy value của hai chữ "Window", nhân với ma trận cuối rồi <B>cộng vào activation</B> của chữ "Oliver" đang đọc.</>, <HeadBringFig />),
   'why-head-push': slide(<>Nhìn vào "Window" chưa chắc đã giúp "Window", nên ta kiểm lại. Với head này thì đúng là có, trong cả từ điển <B>"Window" được tăng điểm nhiều nhất</B>.</>, <HeadPushFig />),
   'why-head-opposite': slide(<>Cũng nhìn vào "Window", nhưng một head khác ở lớp 11 lại <B>kéo điểm của "Window" xuống</B>. Vì vậy, thấy head nhìn đâu thôi thì chưa đủ để biết nó làm gì.</>, <HeadOppositeFig />),
+  'why-head-total': slide(<>GPT-2 không chọn nghe head nào. Nó <B>cộng tất cả lại</B>, và ở prompt này phần đẩy lên lớn hơn nhiều so với phần kéo xuống.</>, <HeadTotalFig />),
   'why-look': slide(<>Điểm càng cao thì được chú ý càng nhiều. Khi đọc chữ "Oliver" này, head dành gần hết chú ý cho <B>hai chữ "Window"</B> ở phía trước.</>, <LookFig lines={OLIVER_TWICE} looks={[[1, '0.80'], [0, '0.16']]} note="Số là phần chú ý dành cho chữ đó, cộng cả prompt thì bằng 1" />),
   'why-look-wrong': slide(<>Ở prompt mà GPT-2 đoán nhầm thành "Bridge", head ở lớp 7 <B>vẫn nhìn đúng chữ "Window"</B>. Nếu chỉ xem output thì ta không biết được điều đó.</>, <LookFig lines={OLIVER_FIRST} looks={[[0, '0.90']]} out="Bridge" />),
   'why-off': slide(<>Ngoài head vừa xem, GPT-2 còn bốn head cũng nhìn chữ đứng sau "Oliver" ở phía trước. Khi ta tắt cả năm, xác suất của "Window" <B>giảm từ 48.5% xuống 2.5%</B>.</>, <OffFig />),

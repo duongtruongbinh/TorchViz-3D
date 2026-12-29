@@ -287,3 +287,4 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
   - Người dùng không hình dung được "Oliver cuối" nằm ở đâu. Ba trang về head giờ vẽ cả prompt ở đầu hình và nối chữ đang đọc xuống vector của nó. Áp dụng cho các chương sau, hình có vector của một token thì phải thấy token đó trong prompt.
   - Người dùng nhầm hai từ "window" và "Window" của từ điển với hai chữ "Window" trong prompt. Tách thành trang riêng (31 trang). Bản đầu xếp sai thứ tự vì bỏ qua Layer Norm cuối, đã đo lại.
   - Người dùng hỏi trang này chỉ kiểm lại điều hiển nhiên phải không. Thêm ví dụ ngược (32 trang): head 11.10 cũng nhìn "Window" nhiều nhất (0.39) nhưng làm điểm " Window" giảm 1.32, hạng 50 256 trên 50 257.
+  - Người dùng hỏi có lấy cả head kéo xuống không. Thêm trang cộng cả hai phía (33 trang): 90 head đẩy lên 17.90, 54 head kéo xuống 4.06, phần còn lại 2.14 (MLP 1.77), tổng 15.98, khớp điểm GPT-2 tính ra.
