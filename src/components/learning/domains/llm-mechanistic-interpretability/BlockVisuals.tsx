@@ -542,9 +542,9 @@ export const MLP_SLIDES = {
       ['Số lượng ở mỗi lớp', '12', '3 072'],
     ]} />
   )),
-  'ml-known': slide(<>Head đo query với key, neuron đo vector với vector để đọc. Chỗ nào cũng dùng <B>tích vô hướng</B>, nhưng ta chưa rõ con số đó nói lên điều gì.</>, (
+  'ml-known': slide(<>Cùng neuron 2287, cùng trọng số, mà "went" đọc ra 3.72 còn "ate" ra −1.45. Vậy vector của "went" <B>có gì</B> mà vector của "ate" không có?</>, (
     <Known rows={[
-      ['Mọi thứ đều đi qua tích vô hướng', 'Tích vô hướng đo điều gì (bài 1.6)'],
+      ['Neuron nhân vector của một chữ với vector để đọc, ra một số', 'Số đó nói gì về vector của chữ (bài 1.6)'],
       ['Neuron 2287 bật ở động từ chỉ di chuyển', 'Neuron nào cũng bật vì một thứ rõ như vậy không (chương Superposition)'],
       ['MLP góp 10.73 trong 11.97 điểm của "to"', 'MLP có lưu các sự kiện như tên thủ đô không (chương 4)'],
     ]} />

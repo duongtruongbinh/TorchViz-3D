@@ -1,324 +1,285 @@
-// Chapter 1, vectors: directions and dot products on a plane (1.6), then the residual stream, where every block adds its part (1.7).
+// Chapter 1, vectors: what a neuron's reading vector measures and why one vector can hold several facts (1.6), then the residual stream, where every block adds its part (1.7).
 import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { ILLUSTRATIVE, Known, Note, num, Plane, Ray, SENTENCE, SentenceRow, TableNote, tokenX } from './shared';
+import { Hot, ILLUSTRATIVE, Known, Note, num, Plane, Ray, SENTENCE, SentenceRow, sentenceParts, TableNote, tokenX } from './shared';
 import { addX, MAP_H, STREAM_Y, StreamMap } from './StreamMap';
 
-// ── 1.6 Hướng và tích vô hướng ──
+// ── 1.6 Đọc thông tin trong một vector ──
 
 type P2 = readonly [number, number];
 const dot = (a: P2, b: P2) => a[0] * b[0] + a[1] * b[1];
-const pair = (v: P2, d = 1) => `(${num(v[0], v[0] % 1 ? d : 0)}, ${num(v[1], v[1] % 1 ? d : 0)})`;
-/** The two unit directions of the lesson. They are perpendicular. */
-const A: P2 = [0.6, 0.8];
-const C: P2 = [0.8, -0.6];
+const pair = (v: P2) => `(${v.map((a) => num(a, a % 1 ? 1 : 0)).join(', ')})`;
+const LAYER_10 = 'Đo trên GPT-2 small, lớp 10, prompt "My friend Oliver Window" và chữ cuối';
 
-/** The three dot products the earlier lessons worked out. Measured. */
-const THREE = [
-  ['query của "Oliver"', ['−3.07', '−2.73', '0.64', '…'], 'amber', 'key của "Window"', ['−0.35', '4.68', '0.53', '…'], 'pink', '5.74', 'điểm chú ý, bài 1.2'],
-  ['neuron 2287', ['0.00', '−0.36', '−0.19', '…'], 'orange', 'vector của "went"', ['−0.36', '−0.27', '0.16', '…'], 'gray', '3.72', 'số tính ra, bài 1.5'],
-  ['head 7.10 viết ra', ['0.020', '0.027', '−0.009', '…'], 'green', 'hàng "Window"', ['0.017', '0.095', '0.268', '…'], 'violet', '0.92', 'điểm thêm, bài 1.3'],
-] as const;
-const ThreeFig = () => (
-  <Fig h={320} label="Ba chỗ đã dùng tích vô hướng. Query nhân key ra 5.74, vector để đọc của neuron nhân vector ra 3.72, phần head 7.10 viết ra nhân hàng Window ra 0.92">
-    {THREE.map(([a, va, ta, b, vb, tb, out, name], i) => {
-      const y = 28 + i * 86;
+/** One neuron, two last words, two answers. The question of the lesson. */
+const AskFig = () => (
+  <Fig h={250} label="Cùng neuron 2287. Chữ cuối là went thì đọc ra 3.72 và bật, chữ cuối là ate thì đọc ra trừ 1.45 và tắt">
+    {([['went', '3.72', 'bật', 'orange', 0], ['ate', '−1.45', 'tắt', 'gray', 1]] as const).map(([w, v, state, tone, i]) => {
+      const row = sentenceParts([...SENTENCE.slice(0, 4), w]);
+      const y = 34 + i * 122;
       return (
-        <g key={a}>
-          <T x={144} y={y - 10} size={14.5} color={TONES[ta].text}>{a}</T>
-          <Vec x={20} y={y} v={va} tone={ta} pitch={60} />
-          <T x={292} y={y + 28} size={22}>·</T>
-          <T x={438} y={y - 10} size={14.5} color={TONES[tb].text}>{b}</T>
-          <Vec x={314} y={y} v={vb} tone={tb} pitch={60} />
-          <T x={586} y={y + 28} size={22}>=</T>
-          <Box x={608} y={y - 1} w={92} h={44} t={out} tone="blue" size={19} />
-          <T x={716} y={y + 27} size={15} anchor="start" color={MUTED}>{name}</T>
+        <g key={w}>
+          <g transform="translate(-296 0)"><row.SentenceRow y={y} tones={{ 4: tone }} /></g>
+          <Arrow pts={[[312, y + 17], [366, y + 17], [366, 112 + i * 26], [398, 112 + i * 26]]} width={2.4} />
+          <Arrow pts={[[574, 112 + i * 26], [616, 112 + i * 26], [616, y + 17], [660, y + 17]]} width={2.4} />
+          <Box x={666} y={y - 6} w={104} h={46} t={v} tone={tone} size={20} strong />
+          <T x={786} y={y + 23} size={17} weight={800} anchor="start" color={TONES[tone].text}>{state}</T>
         </g>
       );
     })}
-    <Note y={290}>Đo trên GPT-2 small. Điểm chú ý đã chia cho 8, neuron đã cộng hằng số −0.13</Note>
-    <Note y={312}>Phần head 7.10 viết ra đã qua chuẩn hóa. Trừ đi trung bình mọi chữ là −0.10 thì 0.92 thành 1.02 như ở bài 1.3</Note>
+    <Box x={404} y={88} w={166} h={74} t="neuron 2287" sub="cùng vector để đọc" tone="amber" size={17} strong />
+    <Note y={242}>{LAYER_10}</Note>
   </Fig>
 );
 
-/** The way of the lesson: a pair that can be drawn, then the real pair of 768 numbers. `done` fills in what the second pair is made of. */
-const SplitDotFig = ({ done }: { done?: boolean }) => {
-  const parts = [['độ dài phần head ghi', done ? '1.92' : '??'], ['độ dài hàng "Window"', done ? '3.64' : '??'], ['hai hướng khớp nhau', done ? '0.132' : '??']] as const;
-  const ask = (x: number, y: number, w: number, v: string) => (
-    <g key={x}>
-      <rect x={x} y={y} width={w} height={46} rx={12} fill={v === '??' ? '#FFFFFF' : TONES.blue.fill} stroke={DEEP_BLUE} strokeWidth={1.8} strokeDasharray={v === '??' ? '5 4' : undefined} />
-      <T x={x + w / 2} y={y + 31} size={20} weight={800} color={DEEP_BLUE}>{v}</T>
-    </g>
-  );
-  return (
-    <Fig h={316} label={`Bước 1 làm trên hai số, vẽ được. Bước 2 làm trên 768 số của head 7.10, 0.92 bằng tích của ba số${done ? ' 1.92, 3.64 và 0.132' : ' chưa biết'}`}>
-      <g opacity={done ? 0.45 : 1}>
-        <T x={20} y={20} size={16} weight={800} anchor="start">1. Hai số, vẽ được</T>
-        <Vec x={150} y={40} v={['3', '1']} pitch={56} />
-        <T x={292} y={68} size={22}>·</T>
-        <Vec x={314} y={40} v={['0.6', '0.8']} tone="green" pitch={56} />
-        <T x={458} y={68} size={22}>=</T>
-        {ask(480, 38, 90, done ? '2.6' : '??')}
-        <T x={586} y={67} size={15} anchor="start" color={MUTED}>{done ? 'đi được 2.6 bước theo hướng đó' : 'đo điều gì trên hình'}</T>
-      </g>
-      <path d="M 20 112 H 880" stroke="#E2E8F0" strokeWidth={2} />
-      <T x={20} y={140} size={16} weight={800} anchor="start">2. Vector thật, 768 số</T>
-      <T x={144} y={170} size={14.5} color={TONES.green.text}>head 7.10 viết ra</T>
-      <Vec x={20} y={180} v={THREE[2][1]} tone="green" pitch={60} />
-      <T x={292} y={208} size={22}>·</T>
-      <T x={438} y={170} size={14.5} color={TONES.violet.text}>hàng "Window"</T>
-      <Vec x={314} y={180} v={THREE[2][4]} tone="violet" pitch={60} />
-      <T x={586} y={208} size={22}>=</T>
-      <Box x={608} y={178} w={92} h={46} t="0.92" tone="gray" size={19} />
-      <T x={86} y={266} size={18} weight={800} anchor="end">0.92 =</T>
-      {parts.map(([t, v], i) => (
-        <g key={t}>
-          {i > 0 && <T x={98 + i * 250 - 40} y={268} size={20}>×</T>}
-          {ask(100 + i * 250, 238, 180, v)}
-          <T x={190 + i * 250} y={304} size={14.5} color={MUTED}>{t}</T>
-        </g>
-      ))}
-    </Fig>
-  );
-};
+// The plane every small example of the lesson is drawn on. It never moves.
+const [O, U]: readonly [P2, number] = [[230, 184], 60];
+const at = (v: P2): P2 => [O[0] + v[0] * U, O[1] - v[1] * U];
+/** What the neuron reads with in the small example, an arrow of length 1. */
+const READER: P2 = [0.6, 0.8];
+const SMALL = {
+  went: { v: [3, 1], label: [3.15, 1.0], anchor: 'start' },
+  ate: { v: [-2, -1], label: [-2.12, -1.0], anchor: 'end' },
+  table: { v: [-2, 1.5], label: [-2.0, 1.75], anchor: 'middle' },
+} as const satisfies Record<string, { v: P2; label: P2; anchor: 'start' | 'middle' | 'end' }>;
+type Word = keyof typeof SMALL;
 
-/** Cosine between what head 7.10 wrote and each of the 50 257 rows, bins of 0.01 from −0.12 to 0.12. Measured. */
-const COSINES = [2, 7, 33, 101, 275, 748, 1739, 3391, 5563, 7609, 8611, 7998, 6198, 4015, 2227, 1073, 395, 180, 59, 18, 5, 5, 0, 1] as const;
-const CosineFig = () => {
-  const px = (v: number) => 450 + v * 2600;
-  const base = 208;
-  return (
-    <Fig h={286} label="Phân bố cosine của 50 257 hàng. Phần lớn nằm từ trừ 0.05 tới 0.05, hàng Window nằm ngoài cùng bên phải ở 0.132">
-      {COSINES.map((n, i) => {
-        const h = n ? Math.max(1.5, n / 48) : 0;
-        return <rect key={px(i)} x={px(-0.12 + i * 0.01) + 1} y={base - h} width={24} height={h} rx={2} fill="#AAB8CA" />;
-      })}
-      <path d={`M ${px(-0.145)} ${base} H ${px(0.155)}`} stroke="#94A3B8" strokeWidth={1.8} />
-      {[-0.1, -0.05, 0, 0.05, 0.1].map((v) => <T key={v} x={px(v)} y={base + 22} size={14} weight={500} color={MUTED}>{num(v, v ? 2 : 0)}</T>)}
-      <T x={px(0)} y={base + 46} size={15} color={MUTED}>vuông góc</T>
-      <path d={`M ${px(0.132)} 128 V ${base}`} stroke={DEEP_BLUE} strokeWidth={3} />
-      <circle cx={px(0.132)} cy={base} r={6.5} fill={DEEP_BLUE} />
-      <T x={px(0.132)} y={96} size={17} weight={800} color={DEEP_BLUE}>"Window"</T>
-      <T x={px(0.132)} y={118} size={17} weight={800} color={DEEP_BLUE}>0.132</T>
-      <T x={20} y={62} size={15.5} anchor="start">50 257 hàng của bảng unembedding</T>
-      <Note y={278}>Trục ngang là cosine giữa phần head 7.10 viết ra và từng hàng. Đo trên GPT-2 small</Note>
-    </Fig>
-  );
-};
-
-const PointFig = () => {
-  const o: P2 = [270, 220];
-  return (
-    <Fig h={270} label="Vector (3, 2) là điểm nằm ở 3 bước ngang và 2 bước dọc, vẽ bằng mũi tên từ gốc">
-      <Plane o={o} u={62} xs={[-1, 4]} ys={[0, 3]} />
-      <path d={`M ${o[0] + 186} ${o[1]} V ${o[1] - 124} H ${o[0]}`} fill="none" stroke="#94A3B8" strokeWidth={1.8} strokeDasharray="5 5" />
-      <Ray o={o} v={[3, 2]} u={62} tone="blue" label="(3, 2)" at={[3.45, 2.1]} />
-      <T x={620} y={110} size={16} anchor="start">Số thứ nhất, 3 bước ngang</T>
-      <T x={620} y={142} size={16} anchor="start">Số thứ hai, 2 bước dọc</T>
-    </Fig>
-  );
-};
-
-const LengthFig = () => {
-  const o: P2 = [230, 236];
-  return (
-    <Fig h={280} label="Vector (3, 4) có độ dài 5, là cạnh huyền của tam giác vuông cạnh 3 và 4">
-      <Plane o={o} u={48} xs={[0, 4]} ys={[0, 4]} />
-      <path d={`M ${o[0] + 144} ${o[1]} V ${o[1] - 192}`} fill="none" stroke="#94A3B8" strokeWidth={2} strokeDasharray="5 5" />
-      <Ray o={o} v={[3, 4]} u={48} tone="blue" label="dài 5" at={[0.9, 2.5]} />
-      <T x={o[0] + 158} y={o[1] - 92} size={16} anchor="start">4</T>
-      <T x={o[0] + 72} y={o[1] - 10} size={16}>3</T>
-      <T x={540} y={112} size={18} anchor="start">độ dài = √(3×3 + 4×4)</T>
-      <T x={601} y={146} size={18} anchor="start">= √25 = 5</T>
-    </Fig>
-  );
-};
-
-const DirectionFig = () => {
-  const o: P2 = [250, 170];
-  return (
-    <Fig h={280} label="Ba hướng (1, 0), (0,6, 0,8) và (0,8, trừ 0,6) đều là mũi tên dài 1, đầu mũi tên nằm trên một đường tròn">
-      <circle cx={o[0]} cy={o[1]} r={110} fill="none" stroke="#CBD5E1" strokeWidth={1.8} strokeDasharray="5 5" />
-      <Plane o={o} u={110} xs={[-1.1, 1.3]} ys={[-0.9, 1.2]} ticks={false} />
-      <Ray o={o} v={[1, 0]} u={110} tone="gray" />
-      <T x={o[0] + 122} y={o[1] - 10} size={16} anchor="start">(1, 0)</T>
-      <Ray o={o} v={A} u={110} tone="blue" label="(0.6, 0.8)" at={[0.98, 0.92]} />
-      <Ray o={o} v={C} u={110} tone="gray" />
-      <T x={o[0] + 98} y={o[1] + 86} size={16} anchor="start">(0.8, −0.6)</T>
-      <T x={560} y={110} size={17} anchor="start">0.6×0.6 + 0.8×0.8 = 1</T>
-      <T x={560} y={142} size={17} anchor="start">nên độ dài bằng 1</T>
-    </Fig>
-  );
-};
-
-/** Vector `x`, a direction `d`, and how far `x` reaches along it. */
-const Shadow = ({ o, u, x, d, tone = 'green' }: { o: P2; u: number; x: P2; d: P2; tone?: ToneName }) => {
-  const s = dot(x, d);
-  const foot: P2 = [o[0] + s * d[0] * u, o[1] - s * d[1] * u];
+/** How far `v` gets along `d`: the dashed line meets the direction at a right angle, the thick line is the distance. */
+const Reach = ({ v, d, tone }: { v: P2; d: P2; tone: ToneName }) => {
+  const [a, f] = [at(v), at([dot(v, d) * d[0], dot(v, d) * d[1]])];
   return (
     <g>
-      <path d={`M ${o[0] - d[0] * 400} ${o[1] + d[1] * 400} L ${o[0] + d[0] * 400} ${o[1] - d[1] * 400}`} stroke={TONES[tone].stroke} strokeWidth={1.4} strokeDasharray="3 6" opacity={0.7} />
-      <path d={`M ${o[0] + x[0] * u} ${o[1] - x[1] * u} L ${foot[0]} ${foot[1]}`} stroke="#64748B" strokeWidth={1.8} strokeDasharray="5 5" />
-      <path d={`M ${o[0]} ${o[1]} L ${foot[0]} ${foot[1]}`} stroke={TONES[tone].stroke} strokeWidth={9} strokeLinecap="round" opacity={0.75} />
+      <path d={`M ${a[0]} ${a[1]} L ${f[0]} ${f[1]}`} stroke="#64748B" strokeWidth={1.8} strokeDasharray="5 5" />
+      <path d={`M ${O[0]} ${O[1]} L ${f[0]} ${f[1]}`} stroke={TONES[tone].stroke} strokeWidth={10} strokeLinecap="round" opacity={0.6} />
+    </g>
+  );
+};
+/** The line a reader measures along, and its arrow. */
+const Reader = ({ d, tone, from, to }: { d: P2; tone: ToneName; from: number; to: number }) => {
+  const [a, b] = [at([d[0] * from, d[1] * from]), at([d[0] * to, d[1] * to])];
+  return (
+    <g>
+      <path d={`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`} stroke={TONES[tone].stroke} strokeWidth={1.8} strokeDasharray="3 6" />
+      <Ray o={O} v={d} u={U} tone={tone} width={4.4} />
     </g>
   );
 };
 
-/** Keeps the long guide lines of a figure inside its plane. */
-const Clip = ({ id, w, h, children }: { id: string; w: number; h: number; children: React.ReactNode }) => (
-  <g>
-    <clipPath id={id}><rect x={20} y={4} width={w} height={h} /></clipPath>
-    <g clipPath={`url(#${id})`}>{children}</g>
-  </g>
-);
-
-const DotFig = ({ uid }: { uid: string }) => {
-  const o: P2 = [150, 236];
-  return (
-    <Fig h={286} label="Vector (3, 1) chiếu lên hướng (0,6, 0,8) đi được 2,6 bước">
-      <Clip id={`${uid}-dot`} w={420} h={262}><Shadow o={o} u={68} x={[3, 1]} d={A} /></Clip>
-      <Plane o={o} u={68} xs={[-0.6, 3.6]} ys={[0, 3]} />
-      <Ray o={o} v={[3, 1]} u={68} tone="gray" label="(3, 1)" at={[3.42, 1.16]} />
-      <T x={o[0] + 60} y={o[1] - 142} size={18} weight={800} color={TONES.green.text} anchor="end">2.6</T>
-      <T x={o[0] + 178} y={o[1] - 212} size={15.5} color={TONES.green.text} anchor="start">hướng (0.6, 0.8)</T>
-      <T x={530} y={108} size={17} anchor="start">(3, 1) · (0.6, 0.8)</T>
-      <T x={530} y={142} size={17} anchor="start">= 3×0.6 + 1×0.8</T>
-      <T x={530} y={176} size={17} anchor="start">= 1.8 + 0.8 = <tspan fontWeight={800} fill={TONES.green.text}>2.6</tspan></T>
-      <Note x={530 + 110} y={226}>Đường đứt vuông góc với hướng, hạ từ đầu mũi tên</Note>
-    </Fig>
-  );
-};
-
-const SignFig = ({ uid }: { uid: string }) => {
-  const o: P2 = [450, 176];
-  const vs = [[[3, 1], 'cùng phía', [3.3, 1.35], 'start'], [[-2, 1.5], 'vuông góc', [-2.2, 1.7], 'end'], [[-2, -1], 'ngược phía', [-2.3, -1.2], 'end']] as const;
-  return (
-    <Fig h={296} label="Ba vector so với hướng (0,6, 0,8). Vector cùng phía ra 2,6, vector vuông góc ra 0, vector ngược phía ra trừ 2">
-      <Clip id={`${uid}-sign`} w={860} h={290}>{vs.map(([v]) => <Shadow key={v[0] + v[1]} o={o} u={62} x={v} d={A} />)}</Clip>
-      <Ray o={o} v={[1.5, 2]} u={62} tone="green" width={2.4} />
-      <T x={o[0] + 126} y={o[1] - 146} size={15.5} color={TONES.green.text} anchor="start">hướng (0.6, 0.8)</T>
-      {vs.map(([v, t, at, anchor]) => (
-        <g key={t}>
-          <Ray o={o} v={v} u={62} tone="gray" />
-          <T x={o[0] + at[0] * 62} y={o[1] - at[1] * 62} size={16} anchor={anchor}>{`${pair(v)}, ${t}`}</T>
-          <T x={o[0] + at[0] * 62} y={o[1] - at[1] * 62 + 24} size={18} weight={800} color={TONES.green.text} anchor={anchor}>{num(dot(v, A), Math.abs(dot(v, A) % 1) > 1e-9 ? 1 : 0)}</T>
-        </g>
-      ))}
-    </Fig>
-  );
-};
-
-const OrthoFig = ({ uid }: { uid: string }) => {
-  const o: P2 = [170, 158];
-  const xs: readonly P2[] = [0, 1, 2, 3].map((k) => [2 * A[0] + k * C[0], 2 * A[1] + k * C[1]]);
-  return (
-    <Fig h={300} label="Bốn điểm cùng đi 2 bước theo hướng thứ nhất và đi 0, 1, 2, 3 bước theo hướng thứ hai. Đo theo hướng thứ nhất thì điểm nào cũng ra 2">
-      <Clip id={`${uid}-ortho`} w={470} h={290}>
-        <path d={`M ${o[0] - 400 * A[0]} ${o[1] + 400 * A[1]} L ${o[0] + 400 * A[0]} ${o[1] - 400 * A[1]}`} stroke={TONES.green.stroke} strokeWidth={1.4} strokeDasharray="3 6" />
-        <path d={`M ${o[0] + xs[0][0] * 66} ${o[1] - xs[0][1] * 66} L ${o[0] + xs[3][0] * 66} ${o[1] - xs[3][1] * 66}`} stroke="#64748B" strokeWidth={1.8} strokeDasharray="5 5" />
-      </Clip>
-      <path d={`M ${o[0]} ${o[1]} L ${o[0] + 2 * A[0] * 66} ${o[1] - 2 * A[1] * 66}`} stroke={TONES.green.stroke} strokeWidth={9} strokeLinecap="round" opacity={0.45} />
-      <Ray o={o} v={A} u={66} tone="green" />
-      <T x={o[0] + 34} y={o[1] - 86} size={18} weight={800} color={TONES.green.text} anchor="end">2</T>
-      <T x={o[0] + 114} y={o[1] - 122} size={15} color={TONES.green.text} anchor="start">hướng thứ nhất (0.6, 0.8)</T>
-      <path d={`M ${o[0]} ${o[1]} L ${o[0] + 3 * C[0] * 66} ${o[1] - 3 * C[1] * 66}`} stroke={TONES.orange.stroke} strokeWidth={1.4} strokeDasharray="3 6" />
-      <Ray o={o} v={C} u={66} tone="orange" />
-      <T x={o[0] + 130} y={o[1] + 74} size={15} anchor="start" color={TONES.orange.text}>hướng thứ hai (0.8, −0.6)</T>
-      {xs.map((x, k) => <circle key={k} cx={o[0] + x[0] * 66} cy={o[1] - x[1] * 66} r={7} fill="#475569" />)}
-      <Table2 x={556} y={44} />
-      <T x={706} y={240} size={16}>0.6×0.8 + 0.8×(−0.6) = 0</T>
-    </Fig>
-  );
-};
-const Table2 = ({ x, y }: { x: number; y: number }) => (
-  <g>
-    <T x={x + 60} y={y} size={14.5} weight={500} color={MUTED}>đi theo hướng thứ hai</T>
-    <T x={x + 242} y={y} size={14.5} weight={500} color={MUTED}>đo theo hướng thứ nhất</T>
-    {[0, 1, 2, 3].map((k) => (
-      <g key={k}>
-        <T x={x + 60} y={y + 38 + k * 36} size={17}>{k}</T>
-        <T x={x + 242} y={y + 38 + k * 36} size={17} weight={800} color={TONES.green.text}>2</T>
+/** The plane with some words, the reader once it is known, and the word the page works on. The right side does the sum. */
+const PlaneFig = ({ words, on, reader, children, label, note = ILLUSTRATIVE }: { words: readonly Word[]; on?: Word; reader?: boolean; label: string; note?: string; children?: React.ReactNode }) => (
+  <Fig h={334} label={label}>
+    {on && <Reach v={SMALL[on].v} d={READER} tone="amber" />}
+    <Plane o={O} u={U} xs={[-2.7, 3.5]} ys={[-1.9, 2.4]} />
+    {reader && <Reader d={READER} tone="amber" from={-2.3} to={2.9} />}
+    {reader && <T x={at([1.86, 2.3])[0]} y={at([1.86, 2.3])[1]} size={15} anchor="start" color={TONES.amber.text}>vector để đọc</T>}
+    {words.map((w) => (
+      <g key={w} opacity={on && w !== on ? 0.4 : 1}>
+        <Ray o={O} v={SMALL[w].v} u={U} tone={w === on ? 'blue' : 'gray'} />
+        <T x={at(SMALL[w].label)[0]} y={at(SMALL[w].label)[1] + 5} size={16} weight={w === on ? 800 : undefined} anchor={SMALL[w].anchor} color={w === on ? DEEP_BLUE : undefined}>{`"${w}"`}</T>
       </g>
     ))}
-  </g>
+    {children}
+    <Note y={327}>{note}</Note>
+  </Fig>
 );
-
-const SUM: P2 = [2 * A[0] + 3 * C[0], 2 * A[1] + 3 * C[1]];
-
-const AddFig = () => {
-  const o: P2 = [110, 170];
-  const u = 78;
+/** Product of one word with the reader, written out, and what it says. */
+const Sum = ({ w, says, tone }: { w: Word; says: string; tone: ToneName }) => {
+  const { v } = SMALL[w];
+  const b = (a: number) => (a < 0 ? `(${num(a, a % 1 ? 1 : 0)})` : num(a, a % 1 ? 1 : 0));
   return (
-    <Fig h={286} label="Đi 2 bước theo hướng thứ nhất rồi 3 bước theo hướng thứ hai thì tới điểm (3,6, trừ 0,2)">
-      <Plane o={o} u={u} xs={[0, 4]} ys={[-1, 1.8]} />
-      <Ray o={o} v={[2 * A[0], 2 * A[1]]} u={u} tone="green" />
-      <T x={o[0] + 58} y={o[1] - 44} size={16} weight={800} color={TONES.green.text} anchor="start">2 bước</T>
-      <Arrow pts={[[o[0] + 1.2 * u, o[1] - 1.6 * u], [o[0] + SUM[0] * u, o[1] - SUM[1] * u]]} color={TONES.orange.stroke} width={4} />
-      <T x={o[0] + 2.55 * u} y={o[1] - 0.95 * u} size={16} weight={800} color={TONES.orange.text} anchor="start">3 bước</T>
-      <circle cx={o[0] + SUM[0] * u} cy={o[1] - SUM[1] * u} r={8} fill={DEEP_BLUE} />
-      <T x={o[0] + SUM[0] * u + 16} y={o[1] + 48} size={17} weight={800} color={DEEP_BLUE} anchor="start">(3.6, −0.2)</T>
-      <T x={560} y={66} size={16.5} anchor="start" color={TONES.green.text}>2 × (0.6, 0.8) = (1.2, 1.6)</T>
-      <T x={560} y={98} size={16.5} anchor="start" color={TONES.orange.text}>3 × (0.8, −0.6) = (2.4, −1.8)</T>
-      <path d="M 560 114 H 830" stroke="#94A3B8" strokeWidth={1.8} />
-      <T x={560} y={142} size={16.5} anchor="start">cộng lại = <tspan fontWeight={800} fill={DEEP_BLUE}>(3.6, −0.2)</tspan></T>
-    </Fig>
+    <g>
+      <T x={540} y={74} size={17} anchor="start">{`"${w}" · vector để đọc`}</T>
+      <T x={540} y={112} size={17} anchor="start">{`= ${pair(v)} · ${pair(READER)}`}</T>
+      <T x={540} y={150} size={17} anchor="start">{`= ${b(v[0])}×0.6 + ${b(v[1])}×0.8`}</T>
+      <T x={540} y={194} size={17} anchor="start">=</T>
+      <Box x={562} y={168} w={84} h={42} t={num(dot(v, READER), 1).replace('−0.0', '0.0')} tone={tone} size={20} strong />
+      <T x={540} y={246} size={17} anchor="start" weight={800} color={TONES[tone].text}>{says}</T>
+    </g>
   );
 };
 
-/** Reads one stored vector along the two directions. `rows` carry the direction, the products and the result. */
-const ReadOut = ({ v, rows, note }: { v: string; note: string; rows: ReadonlyArray<{ t: string; tone: ToneName; d: string; sum: string; out: string; put: string; bad?: boolean }> }) => (
-  <Fig h={228} label={`Vector ${v}. ${rows.map((r) => `Đo theo ${r.t} ra ${r.out}`).join('. ')}`}>
-    <Box x={24} y={76} w={150} h={52} t={v} tone="blue" size={18} />
-    {rows.map((r, i) => (
-      <g key={r.t}>
-        <Arrow pts={[[180, 102], [232, 102], [232, 52 + i * 100], [262, 52 + i * 100]]} color={TONES[r.tone].stroke} width={2.6} />
-        <T x={272} y={46 + i * 100} size={15.5} anchor="start" color={TONES[r.tone].text}>{`${r.t} ${r.d}`}</T>
-        <T x={272} y={72 + i * 100} size={16.5} anchor="start">{r.sum}</T>
-        <Box x={612} y={28 + i * 100} w={88} h={48} t={r.out} tone={r.bad ? 'red' : r.tone} size={20} />
-        <T x={716} y={57 + i * 100} size={15.5} anchor="start" color={r.bad ? TONES.red.text : MUTED}>{r.put}</T>
+const RouteFig = () => (
+  <Fig h={250} label="Bước 1, thử với vector hai số, vẽ được trên mặt phẳng. Bước 2, quay lại vector 768 số của went và ate">
+    {([[10, '1. Thử với vector hai số', 'vẽ được lên giấy', ['3', '1'], ['0.6', '0.8']], [470, '2. Quay lại vector thật', '768 số, không vẽ được', ['−0.36', '−0.27', '…'], ['0.00', '−0.36', '…']]] as const).map(([x, t, sub, a, b], i) => (
+      <g key={t}>
+        <rect x={x} y={8} width={420} height={228} rx={18} fill={i ? '#FFFFFF' : TONES.blue.fill} stroke={i ? '#CBD5E1' : DEEP_BLUE} strokeWidth={i ? 1.8 : 2.4} />
+        <T x={x + 24} y={42} size={18} weight={800} anchor="start">{t}</T>
+        <T x={x + 24} y={66} size={15} weight={500} anchor="start" color={MUTED}>{sub}</T>
+        <T x={x + 150} y={110} size={15} anchor="end">"went"</T>
+        <Vec x={x + 164} y={86} v={a} pitch={i ? 60 : 56} />
+        <T x={x + 150} y={162} size={15} anchor="end" color={TONES.amber.text}>vector để đọc</T>
+        <Vec x={x + 164} y={138} v={b} tone="amber" pitch={i ? 60 : 56} />
+        <T x={x + 24} y={216} size={16} weight={800} anchor="start" color={DEEP_BLUE}>{i ? 'vì sao 3.72 và −1.45 ??' : 'dương, âm là gì trên hình ??'}</T>
       </g>
     ))}
-    <Note y={220}>{note}</Note>
+    <Arrow pts={[[434, 122], [466, 122]]} width={3} />
   </Fig>
 );
 
+/** Number each neuron reads, before GELU: 2287 first, 653 second. Measured. */
+const READS = {
+  went: [3.72, 0.86], go: [2.79, -0.49], walked: [2.52, 0.75], walk: [1.27, -1.1],
+  ate: [-1.45, 0.8], eat: [-1.42, -0.54], slept: [-0.98, 0.84], sleep: [-1.45, -0.86], table: [-0.74, -1.47],
+} as const satisfies Record<string, P2>;
+
+/** Real words on the line that neuron 2287 reads along. */
+const LineFig = () => {
+  const px = (v: number) => 340 + v * 118;
+  const y = 134;
+  return (
+    <Fig h={268} label="Vị trí thật của các chữ trên hướng của neuron 2287. went 3.72, walked 2.52 ở bên dương. ate −1.45, slept −0.98, table −0.74 ở bên âm">
+      <rect x={px(0)} y={52} width={px(4.2) - px(0)} height={128} rx={14} fill={TONES.orange.fill} opacity={0.6} />
+      <T x={px(2.1)} y={40} size={16} weight={800} color={TONES.orange.text}>neuron bật</T>
+      <T x={px(-1.2)} y={40} size={16} color={MUTED}>neuron tắt</T>
+      <Arrow pts={[[px(-2.4), y], [px(4.4), y]]} color={TONES.amber.stroke} width={5} />
+      <path d={`M ${px(0)} ${y - 14} v 28`} stroke="#475569" strokeWidth={2.4} />
+      <T x={px(0) - 10} y={y + 28} size={15} color={MUTED}>0</T>
+      {([['went', 1], ['walked', 1], ['ate', 1], ['slept', 0], ['table', 1]] as const).map(([w, up]) => {
+        const [v] = READS[w];
+        return (
+          <g key={w}>
+            <circle cx={px(v)} cy={y} r={8} fill={v > 0 ? TONES.orange.stroke : '#64748B'} stroke="#FFFFFF" strokeWidth={2} />
+            <T x={px(v)} y={up ? y - 40 : y + 32} size={16.5} weight={800} color={v > 0 ? TONES.orange.text : undefined}>{w}</T>
+            <T x={px(v)} y={up ? y - 20 : y + 52} size={15} color={MUTED}>{num(v, 2)}</T>
+          </g>
+        );
+      })}
+      <T x={px(4.2)} y={206} size={15.5} anchor="end" color={TONES.amber.text}>hướng của neuron 2287</T>
+      <Note y={238}>{LAYER_10}</Note>
+      <Note y={260}>Số đọc ra bằng quãng đường nhân với 3.93, độ dài của vector để đọc, rồi trừ hằng số 0.13</Note>
+    </Fig>
+  );
+};
+
+/** The vector of a word read by two neurons. */
+const TwoReadersFig = () => (
+  <Fig h={312} label="Neuron 2287 đọc went ra 3.72 và go ra 2.79, đều bật. Neuron 653 đọc went ra 0.86, bật, và đọc go ra −0.49, tắt">
+    {([[430, 'neuron 2287', 'đọc "di chuyển"', 'amber'], [690, 'neuron 653', 'đọc "quá khứ"', 'violet']] as const).map(([x, t, sub, tone]) => <Box key={t} x={x - 100} y={6} w={200} h={62} t={t} sub={sub} tone={tone} size={17} strong />)}
+    {(['went', 'go'] as const).map((w, i) => {
+      const y = 96 + i * 102;
+      return (
+        <g key={w}>
+          <rect x={70} y={y - 10} width={750} height={90} rx={16} fill="none" stroke="#CBD5E1" strokeWidth={1.6} />
+          <Box x={134} y={y} w={104} h={48} t={w} tone="gray" size={18} />
+          <T x={186} y={y + 68} size={14.5} weight={500} color={MUTED}>một vector, 768 số</T>
+          {READS[w].map((v, k) => {
+            const [x, tone] = [[430, 690][k], v > 0 ? (['amber', 'violet'] as const)[k] : 'gray'] as const;
+            return (
+              <g key={x}>
+                <Box x={x - 52} y={y} w={104} h={48} t={num(v, 2)} tone={tone} size={20} />
+                <T x={x} y={y + 68} size={15} weight={800} color={TONES[tone].text}>{v > 0 ? 'bật' : 'tắt'}</T>
+              </g>
+            );
+          })}
+        </g>
+      );
+    })}
+    <Note y={304}>Đo trên GPT-2 small, lớp 10. Thử 20 cặp động từ, neuron 653 tách đúng 18 cặp</Note>
+  </Fig>
+);
+
+/** "go" is movement but not past. What the past reader makes of it depends on the angle between the two readers. */
+const AngleFig = ({ deg, out, says, tone, note, label, real }: { deg: number; out: string; says: string; tone: ToneName; note: string; label: string; real?: boolean }) => {
+  const a = (deg * Math.PI) / 180;
+  const d: P2 = [Math.cos(a), Math.sin(a)];
+  const arc = [0.62, 0.62 * d[0], 0.62 * d[1]];
+  const tip = at([d[0] * 2.8, d[1] * 2.75]);
+  return (
+    <Fig h={334} label={label}>
+      {!real && <Reach v={[3, 0]} d={d} tone="violet" />}
+      <Arrow pts={[at([-2.7, 0]), at([3.6, 0])]} width={1.6} />
+      <Reader d={[1, 0]} tone="amber" from={-2.6} to={3.4} />
+      <Reader d={d} tone="violet" from={-1.6} to={2.4} />
+      <path d={`M ${at([arc[0], 0]).join(' ')} A ${arc[0] * U} ${arc[0] * U} 0 0 0 ${at([arc[1], arc[2]]).join(' ')}`} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} />
+      <T x={at([0.95 * Math.cos(a / 2), 0])[0] + 14} y={at([0, 0.95 * Math.sin(a / 2)])[1] + 2} size={16} weight={800} anchor="start" color={DEEP_BLUE}>{`${deg}°`}</T>
+      <circle cx={at([3, 0])[0]} cy={O[1]} r={8} fill={DEEP_BLUE} />
+      <T x={at([3, 0])[0] + 6} y={O[1] - 14} size={17} weight={800} anchor="start" color={DEEP_BLUE}>"go"</T>
+      <T x={at([3.5, 0])[0]} y={O[1] + 30} size={15} anchor="end" color={TONES.amber.text}>hướng "di chuyển"</T>
+      <T x={tip[0] + 12} y={tip[1] + 6} size={15} anchor="start" color={TONES.violet.text}>hướng "quá khứ"</T>
+      <T x={560} y={92} size={16} anchor="start">Neuron "quá khứ" đọc "go"</T>
+      <Box x={560} y={108} w={110} h={48} t={out} tone={tone} size={21} strong />
+      <T x={560} y={196} size={17} anchor="start" weight={800} color={TONES[tone].text}>{says}</T>
+      <Note y={327}>{note}</Note>
+    </Fig>
+  );
+};
+
+/** Nine real words placed by what the two neurons read from them. */
+const MapFig = () => {
+  const [px, py] = [(v: number) => 400 + v * 104, (v: number) => 162 - v * 92];
+  const side: Partial<Record<keyof typeof READS, readonly [number, number, 'start' | 'middle' | 'end']>> = { ate: [-12, 5, 'end'], slept: [12, 5, 'start'] };
+  return (
+    <Fig h={352} label="Chín chữ thật đặt theo hai neuron. Bên phải là di chuyển, phía trên là quá khứ. went, walked ở góc phải trên, go, walk ở góc phải dưới, ate, slept ở góc trái trên, eat, sleep, table ở góc trái dưới">
+      {([[px(2.2), 30, 'di chuyển, quá khứ'], [px(2.2), 308, 'di chuyển, không quá khứ'], [px(-2.1), 30, 'không di chuyển, quá khứ'], [px(-2.1), 308, 'không có cả hai']] as const).map(([x, y, t]) => <T key={t} x={x} y={y} size={14.5} weight={500} color={MUTED}>{t}</T>)}
+      <Arrow pts={[[px(-3.6), py(0)], [px(4.5), py(0)]]} color={TONES.amber.stroke} width={3.4} />
+      <Arrow pts={[[px(0), py(-1.62)], [px(0), py(1.7)]]} color={TONES.violet.stroke} width={3.4} />
+      <T x={px(4.5)} y={py(0) + 24} size={15} anchor="end" color={TONES.amber.text}>neuron 2287</T>
+      <T x={px(0) + 12} y={py(1.6) + 2} size={15} anchor="start" color={TONES.violet.text}>neuron 653</T>
+      {(Object.keys(READS) as (keyof typeof READS)[]).map((w) => {
+        const [x, y] = [px(READS[w][0]), py(READS[w][1])];
+        const lit = w === 'went';
+        const [dx, dy, anchor] = side[w] ?? [12, 5, 'start'];
+        return (
+          <g key={w}>
+            <circle cx={x} cy={y} r={lit ? 9 : 7} fill={lit ? DEEP_BLUE : '#64748B'} />
+            <T x={x + dx} y={y + dy} size={lit ? 18 : 16} weight={lit ? 800 : undefined} anchor={anchor} color={lit ? DEEP_BLUE : undefined}>{w}</T>
+          </g>
+        );
+      })}
+      <Note y={344}>{LAYER_10}. Vị trí là số đọc ra của hai neuron</Note>
+    </Fig>
+  );
+};
+
 const VECTOR_SLIDES = {
-  'dr-three': slide(<>Ta đã gặp tích vô hướng ở ba chỗ, và lần nào cũng ra một con số để GPT-2 dùng tiếp. Con số đó <B>đo điều gì</B>?</>, <ThreeFig />),
-  'dr-plan': slide(<>768 số thì không vẽ được. Ta xem trước với <B>hai số</B> để thấy nó đo điều gì trên hình, rồi quay lại tách con số 0.92 của head 7.10.</>, <SplitDotFig />),
-  'dr-point': slide(<>Vector có hai số là <B>một điểm trên mặt phẳng</B>. Ta vẽ nó bằng mũi tên từ gốc tới điểm đó.</>, <PointFig />),
-  'dr-length': slide(<><B>Độ dài</B> của vector là độ dài mũi tên. Theo định lý Pythagoras, lấy tổng các bình phương rồi lấy căn.</>, <LengthFig />),
-  'dr-direction': slide(<>Một <B>hướng</B> chỉ cho biết đi về phía nào, không cho biết đi bao xa. Vì vậy ta luôn vẽ hướng bằng mũi tên dài đúng 1.</>, <DirectionFig />),
-  'dr-dot': slide(<>Tích vô hướng nhân từng cặp số rồi cộng lại. Khi một bên là hướng dài 1, kết quả cho biết vector kia <B>đi được bao xa theo hướng đó</B>.</>, (uid) => <DotFig uid={uid} />),
-  'dr-sign': slide(<>Cùng phía với hướng thì ra số dương, ngược phía thì ra số âm. Ở giữa là vuông góc, vector <B>không đi chút nào</B> theo hướng đó nên ra 0.</>, (uid) => <SignFig uid={uid} />),
-  'dr-ortho': slide(<>Hai hướng có tích vô hướng bằng 0 gọi là <B>vuông góc</B>. Đi thêm theo hướng thứ hai bao xa thì số đo theo hướng thứ nhất vẫn là 2.</>, (uid) => <OrthoFig uid={uid} />),
-  'dr-add': slide(<>Cất hai con số vào chung một vector, 2 theo hướng thứ nhất và 3 theo hướng thứ hai. Nhìn vào <B>(3.6, −0.2)</B> thì không còn thấy 2 và 3.</>, <AddFig />),
-  'dr-read': slide(<>Nhưng lấy tích vô hướng với từng hướng thì <B>đọc lại được đúng 2 và 3</B>. Hai số không lẫn vào nhau vì hai hướng vuông góc.</>, (
-    <ReadOut v="(3.6, −0.2)" note="Residual stream ở bài 1.7 dùng đúng cách này để nhiều khối ghi chung một vector" rows={[
-      { t: 'hướng thứ nhất', tone: 'green', d: '(0.6, 0.8)', sum: '3.6×0.6 + (−0.2)×0.8 = 2.16 − 0.16', out: '2', put: 'đã cất 2' },
-      { t: 'hướng thứ hai', tone: 'orange', d: '(0.8, −0.6)', sum: '3.6×0.8 + (−0.2)×(−0.6) = 2.88 + 0.12', out: '3', put: 'đã cất 3' },
+  'dr-ask': slide(<>Ở bài 1.5, neuron 2287 bật với "went" và tắt với "ate", dù vector để đọc không đổi. Vậy vector của "went" <B>có gì</B> mà "ate" không có?</>, <AskFig />),
+  'dr-plan': slide(<>Vector 768 số thì không vẽ ra được. Ta thử trước với <B>vector hai số</B> để thấy số dương và số âm là gì trên hình, rồi quay lại số thật.</>, <RouteFig />),
+  'dr-point': slide(<>Vector hai số vẽ được thành <B>một mũi tên</B>. Số đầu là bước ngang, số sau là bước dọc. "went" là (3, 1), còn "ate" là (−2, −1).</>, (
+    <PlaneFig words={['went', 'ate']} label="went là mũi tên tới điểm (3, 1), ate là mũi tên tới điểm (−2, −1)">
+      <T x={540} y={112} size={17} anchor="start">"went" = (3, 1)</T>
+      <T x={540} y={138} size={15} weight={500} anchor="start" color={MUTED}>3 bước sang phải, 1 bước lên</T>
+      <T x={540} y={186} size={17} anchor="start">"ate" = (−2, −1)</T>
+      <T x={540} y={212} size={15} weight={500} anchor="start" color={MUTED}>2 bước sang trái, 1 bước xuống</T>
+    </PlaneFig>
+  )),
+  'dr-reader': slide(<>Vector để đọc của neuron cũng là hai số, nên cũng là một mũi tên. Mũi tên này chỉ ra <B>hướng</B> mà neuron quan tâm.</>, (
+    <PlaneFig words={['went', 'ate']} reader label="Thêm vector để đọc (0.6, 0.8) vào hình, là một mũi tên dài 1 chỉ lên phía trên bên phải">
+      <T x={540} y={132} size={17} anchor="start" color={TONES.amber.text}>vector để đọc = (0.6, 0.8)</T>
+      <T x={540} y={164} size={15} weight={500} anchor="start" color={MUTED}>đường chấm kéo dài hướng này về hai phía</T>
+    </PlaneFig>
+  )),
+  'dr-went': slide(<>Tích vô hướng của "went" với vector để đọc là 2.6. Trên hình, đó là quãng đường "went" <B>đi được theo hướng của neuron</B>, đoạn tô đậm.</>, (
+    <PlaneFig words={['went', 'ate']} reader on="went" label="went nhân vector để đọc ra 2.6, bằng quãng đường went đi theo hướng của neuron" note={`Đường đứt vuông góc với hướng của neuron. ${ILLUSTRATIVE}`}><Sum w="went" says="đi cùng phía, neuron bật" tone="orange" /></PlaneFig>
+  )),
+  'dr-ate': slide(<>Với "ate" thì được −2.0. Chữ này <B>đi về phía ngược lại</B> so với hướng của neuron, nên kết quả là số âm và neuron tắt.</>, (
+    <PlaneFig words={['went', 'ate']} reader on="ate" label="ate nhân vector để đọc ra −2.0, đi ngược hướng của neuron" note={`Đường đứt vuông góc với hướng của neuron. ${ILLUSTRATIVE}`}><Sum w="ate" says="đi ngược phía, neuron tắt" tone="gray" /></PlaneFig>
+  )),
+  'dr-zero': slide(<>Còn một trường hợp ở giữa. "table" đi khá xa nhưng <B>vuông góc</B> với hướng của neuron, nên theo hướng này nó đi được 0 bước.</>, (
+    <PlaneFig words={['went', 'ate', 'table']} reader on="table" label="table là (−2, 1.5), vuông góc với vector để đọc, nhân ra 0" note={`Hai mũi tên tạo thành góc 90 độ. ${ILLUSTRATIVE}`}><Sum w="table" says="vuông góc, neuron không thấy gì" tone="gray" /></PlaneFig>
+  )),
+  'dr-line': slide(<>Số thật cũng vậy. "went" và "walked" đi xa theo hướng của neuron 2287, "ate" thì ngược lại. Thứ "went" có mà "ate" không có là <B>sự di chuyển</B>.</>, <LineFig />),
+  'dr-two': slide(<>Nhưng "went" còn là một chữ ở <B>thì quá khứ</B>. Neuron 653 đọc điều này từ chính vector đó. Hai thông tin nằm chung, sao không lẫn vào nhau?</>, <TwoReadersFig />),
+  'dr-apart': slide(<>Trường hợp tốt nhất, hai hướng <B>vuông góc</B>. "go" đi xa theo hướng "di chuyển" nhưng không đi bước nào theo hướng "quá khứ", nên không bị đọc nhầm.</>, (
+    <AngleFig deg={90} out="0.0" says="không đọc nhầm" tone="green" note={ILLUSTRATIVE} label="Hai hướng vuông góc 90 độ. go đi 3 bước theo hướng di chuyển, 0 bước theo hướng quá khứ" />
+  )),
+  'dr-mixed': slide(<>Trường hợp xấu nhất, hai hướng <B>gần trùng nhau</B>. Cứ đi xa theo hướng "di chuyển" là cũng đi xa theo hướng "quá khứ", nên "go" bị đọc nhầm.</>, (
+    <AngleFig deg={30} out="2.6" says={'đọc nhầm "go" là quá khứ'} tone="red" note={ILLUSTRATIVE} label="Hai hướng chỉ lệch nhau 30 độ. go đi 3 bước theo hướng di chuyển và 2.6 bước theo hướng quá khứ" />
+  )),
+  'dr-angle': slide(<>Đo hai vector để đọc của neuron 2287 và 653 thì góc giữa chúng là <B>88.6 độ</B>. Đây là trường hợp tốt, và "go" thật không bị đọc nhầm.</>, (
+    <AngleFig deg={88.6} real out="−0.49" says="tắt, không đọc nhầm" tone="green" note={'Đo trên GPT-2 small, lớp 10. Hình chỉ đúng về góc, vì vector thật có 768 số'} label="Hai hướng thật tạo thành góc 88.6 độ. Neuron 653 đọc go ra −0.49, tắt" />
+  )),
+  'dr-map': slide(<>Đặt các chữ thật theo hai neuron này thì chúng chia về bốn góc. Vector của "went" chứa <B>cả hai thông tin</B>, mỗi neuron đọc một.</>, <MapFig />),
+  'dr-same': slide(<>Attention head ở các bài trước cũng đo như vậy. Phép nhân nào cũng hỏi một vector <B>đi bao xa theo một hướng</B>, chỉ khác là hướng của ai.</>, (
+    <Table size={16} head={['Theo hướng của', 'đo vector nào', 'được', 'để làm gì']} rows={[
+      ['vector để đọc của neuron 2287', 'vector của "went"', <Hot key="a">3.72</Hot>, 'bật hay tắt (bài 1.5)'],
+      ['query của "Oliver"', 'key của "Window"', <Hot key="b">5.74</Hot>, 'nhìn chữ nào (bài 1.2)'],
+      ['hàng "Window" của bảng unembedding', 'phần head 7.10 viết ra', <Hot key="c">1.02</Hot>, 'thêm điểm cho "Window" (bài 1.3)'],
     ]} />
   )),
-  'dr-mixed': slide(<>Hai hướng không vuông góc thì số đo <B>bị lẫn</B>. Cất 2 theo hướng (1, 0) và 3 theo hướng (0.6, 0.8), khi đọc lại không còn ra 2 và 3.</>, (
-    <ReadOut v="(3.8, 2.4)" note="2×(1, 0) + 3×(0.6, 0.8) = (3.8, 2.4). Hai hướng này có tích vô hướng 0.6, nên mỗi bên lẫn một phần của bên kia" rows={[
-      { t: 'hướng', tone: 'green', d: '(1, 0)', sum: '3.8×1 + 2.4×0', out: '3.8', put: 'đã cất 2, lẫn 3 × 0.6', bad: true },
-      { t: 'hướng', tone: 'orange', d: '(0.6, 0.8)', sum: '3.8×0.6 + 2.4×0.8 = 2.28 + 1.92', out: '4.2', put: 'đã cất 3, lẫn 2 × 0.6', bad: true },
-    ]} />
-  )),
-  'dr-long': slide(<>Trong GPT-2, cả hai bên thường không dài đúng 1. Chia kết quả cho hai độ dài thì còn lại <B>cosine</B>, chỉ cho biết hai hướng khớp nhau tới đâu.</>, (
-    <div>
-      <Table size={16} head={['Đo (3, 1) theo', 'Kết quả', 'Chia cho hai độ dài', 'Cosine']} rows={[
-        ['(0.6, 0.8)', '2.6', '2.6 / (3.16 × 1)', '0.82'],
-        ['(1.2, 1.6), cùng hướng nhưng dài gấp đôi', '5.2', '5.2 / (3.16 × 2)', '0.82'],
-      ]} />
-      <TableNote>Cosine bằng 1 là cùng hướng, 0 là vuông góc, −1 là ngược hướng</TableNote>
-    </div>
-  )),
-  'dr-real': slide(<>Quay lại head 7.10. Với 768 số, phép tính y hệt. Hai hướng chỉ khớp nhau <B>0.132</B>, tức là gần như vuông góc, nghe có vẻ rất ít.</>, <SplitDotFig done />),
-  'dr-rank': slide(<>So với mọi hàng khác thì 0.132 lại là <B>cao nhất</B>. Trong 768 chiều, hai hướng bất kỳ thường gần vuông góc, 99% số hàng có cosine dưới 0.05.</>, <CosineFig />),
-  'dr-known': slide(<>Tích vô hướng đo một vector <B>đi bao xa theo một hướng</B>. Nhờ vậy nhiều thông tin nằm chung một vector vẫn đọc riêng được, miễn là các hướng gần vuông góc.</>, (
+  'dr-known': slide(<>Một vector chứa nhiều thông tin, mỗi thông tin nằm theo <B>một hướng</B>. Nhưng khối nào cũng ghi thêm vào vector đó, vậy thông tin cũ có bị mất không?</>, (
     <Known rows={[
-      ['Đo theo một hướng là lấy tích vô hướng với hướng đó', 'Một khối ghi thông tin vào, nhiều khối khác ghi tiếp, thông tin đó còn không (bài 1.7)'],
-      ['Hướng không vuông góc thì bị lẫn', 'Mô hình có chịu bị lẫn để cất được nhiều hơn không (chương Superposition)'],
-      ['Phần head 7.10 ghi khớp với hàng "Window" nhất', 'Hướng nào ứng với "là tên người", "là động từ" (chương Probing và Steering)'],
+      ['Tích vô hướng cho biết vector đi bao xa theo một hướng', 'Head 4.11 ghi vào "Window" ở lớp 4, tới lớp 7 còn đọc được không (bài 1.7)'],
+      ['Hai hướng gần vuông góc thì đọc riêng được', 'Số thông tin nhiều hơn 768 thì xếp hướng thế nào (chương Superposition)'],
+      ['Neuron 2287 đọc "di chuyển", neuron 653 đọc "quá khứ"', 'Muốn tìm hướng của một thông tin bất kỳ thì làm sao (chương Probing và Steering)'],
     ]} />
   )),
 };

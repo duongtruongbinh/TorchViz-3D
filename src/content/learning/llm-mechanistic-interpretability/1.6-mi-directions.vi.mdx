@@ -2,22 +2,22 @@ export const lessonMetadata = {
   domainId: 'llm-mechanistic-interpretability',
   id: 'mi-directions',
   locale: 'vi',
-  title: 'Hướng và tích vô hướng',
+  title: 'Đọc thông tin trong một vector',
   headings: [
-    'Ba chỗ dùng tích vô hướng',
+    'Cùng một neuron, hai kết quả',
     'Cách trả lời',
-    'Vector là một điểm',
-    'Độ dài',
-    'Hướng',
-    'Tích vô hướng đo quãng đường',
-    'Dương, âm và bằng 0',
-    'Vuông góc',
-    'Cất hai số vào một vector',
-    'Đọc lại từng số',
-    'Không vuông góc thì bị lẫn',
-    'Cosine',
-    'Tách con số 0.92',
-    '0.132 có nhỏ không',
+    'Vẽ vector thành mũi tên',
+    'Vẽ vector để đọc',
+    'Neuron đọc "went"',
+    'Neuron đọc "ate"',
+    'Trường hợp vuông góc',
+    'Các chữ thật trên hướng của neuron 2287',
+    'Neuron 653 đọc cùng vector đó',
+    'Nếu hai hướng vuông góc',
+    'Nếu hai hướng gần trùng nhau',
+    'Góc đo được',
+    'Bản đồ của hai neuron',
+    'Attention head cũng đo như vậy',
     'Đã biết và chưa biết',
   ],
   keywords: [
@@ -27,20 +27,20 @@ export const lessonMetadata = {
     'Vuông góc',
   ],
   conceptIds: [
-    'mi-dr-three',
+    'mi-dr-ask',
     'mi-dr-plan',
     'mi-dr-point',
-    'mi-dr-length',
-    'mi-dr-direction',
-    'mi-dr-dot',
-    'mi-dr-sign',
-    'mi-dr-ortho',
-    'mi-dr-add',
-    'mi-dr-read',
+    'mi-dr-reader',
+    'mi-dr-went',
+    'mi-dr-ate',
+    'mi-dr-zero',
+    'mi-dr-line',
+    'mi-dr-two',
+    'mi-dr-apart',
     'mi-dr-mixed',
-    'mi-dr-long',
-    'mi-dr-real',
-    'mi-dr-rank',
+    'mi-dr-angle',
+    'mi-dr-map',
+    'mi-dr-same',
     'mi-dr-known',
   ],
   pageCount: 15,
@@ -48,9 +48,9 @@ export const lessonMetadata = {
 
 <MdxPage page={0}>
 
-## Ba chỗ dùng tích vô hướng
+## Cùng một neuron, hai kết quả
 
-<MechInterpVisual slide="dr-three" />
+<MechInterpVisual slide="dr-ask" />
 
 </MdxPage>
 
@@ -64,7 +64,7 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
-## Vector là một điểm
+## Vẽ vector thành mũi tên
 
 <MechInterpVisual slide="dr-point" />
 
@@ -72,63 +72,63 @@ export const lessonMetadata = {
 
 <MdxPage page={3}>
 
-## Độ dài
+## Vẽ vector để đọc
 
-<MechInterpVisual slide="dr-length" />
+<MechInterpVisual slide="dr-reader" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Hướng
+## Neuron đọc "went"
 
-<MechInterpVisual slide="dr-direction" />
+<MechInterpVisual slide="dr-went" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Tích vô hướng đo quãng đường
+## Neuron đọc "ate"
 
-<MechInterpVisual slide="dr-dot" />
+<MechInterpVisual slide="dr-ate" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Dương, âm và bằng 0
+## Trường hợp vuông góc
 
-<MechInterpVisual slide="dr-sign" />
+<MechInterpVisual slide="dr-zero" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Vuông góc
+## Các chữ thật trên hướng của neuron 2287
 
-<MechInterpVisual slide="dr-ortho" />
+<MechInterpVisual slide="dr-line" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Cất hai số vào một vector
+## Neuron 653 đọc cùng vector đó
 
-<MechInterpVisual slide="dr-add" />
+<MechInterpVisual slide="dr-two" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Đọc lại từng số
+## Nếu hai hướng vuông góc
 
-<MechInterpVisual slide="dr-read" />
+<MechInterpVisual slide="dr-apart" />
 
 </MdxPage>
 
 <MdxPage page={10}>
 
-## Không vuông góc thì bị lẫn
+## Nếu hai hướng gần trùng nhau
 
 <MechInterpVisual slide="dr-mixed" />
 
@@ -136,25 +136,25 @@ export const lessonMetadata = {
 
 <MdxPage page={11}>
 
-## Cosine
+## Góc đo được
 
-<MechInterpVisual slide="dr-long" />
+<MechInterpVisual slide="dr-angle" />
 
 </MdxPage>
 
 <MdxPage page={12}>
 
-## Tách con số 0.92
+## Bản đồ của hai neuron
 
-<MechInterpVisual slide="dr-real" />
+<MechInterpVisual slide="dr-map" />
 
 </MdxPage>
 
 <MdxPage page={13}>
 
-## 0.132 có nhỏ không
+## Attention head cũng đo như vậy
 
-<MechInterpVisual slide="dr-rank" />
+<MechInterpVisual slide="dr-same" />
 
 </MdxPage>
 

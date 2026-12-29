@@ -81,7 +81,7 @@ const chapters: LearningTocTrackSeed[] = [
       lesson('mi-attention-head', 'Inside One Attention Head', 'Bên trong một attention head'),
       lesson('mi-head-by-hand', 'Which Rule Head 7.10 Follows', 'Head 7.10 theo quy tắc nào'),
       lesson('mi-mlp-block', 'Inside the MLP Block', 'Bên trong khối MLP'),
-      lesson('mi-directions', 'Directions and Dot Products', 'Hướng và tích vô hướng'),
+      lesson('mi-directions', 'Reading What a Vector Holds', 'Đọc thông tin trong một vector'),
       lesson('mi-residual-stream', 'The Residual Stream Is a Shared Channel', 'Residual stream là kênh chung'),
       lesson('mi-logits-and-credit', 'From a Vector to an Answer', 'Từ vector ra câu trả lời'),
       lesson('mi-features-and-circuits', 'Features and Circuits', 'Feature và circuit'),
