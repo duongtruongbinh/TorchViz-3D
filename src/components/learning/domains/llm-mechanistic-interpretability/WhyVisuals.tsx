@@ -333,6 +333,31 @@ const StreamFig = () => (
   </Fig>
 );
 
+/** The whole vector goes into the multiplication. Only the result is cut into one piece per head. */
+const SplitFig = () => (
+  <Fig h={330} label="Vector 768 số của chữ Oliver nhân nguyên vẹn với ma trận 768 nhân 768, được query 768 số, rồi mới cắt thành 12 phần, mỗi head một phần 64 số">
+    <T x={75} y={20} size={15}>vector "Oliver"</T>
+    <rect x={45} y={34} width={60} height={250} rx={12} fill={TONES.blue.fill} stroke={TONES.blue.stroke} strokeWidth={2.2} />
+    <T x={75} y={164} size={15} color={DEEP_BLUE}>768 số</T>
+    <Arrow pts={[[113, 159], [207, 159]]} width={3} />
+    <Box x={215} y={99} w={200} h={120} t={<>ma trận <Mat k="Q" /></>} sub="768 × 768" size={18} />
+    <Arrow pts={[[423, 159], [517, 159]]} width={3} />
+    <T x={565} y={20} size={15}>query, 768 số</T>
+    {Array.from({ length: 12 }, (_, h) => {
+      const y = 34 + h * 21;
+      const hot = h === 10;
+      return (
+        <g key={h}>
+          <rect x={525} y={y} width={80} height={17} rx={5} fill={hot ? DEEP_BLUE : TONES.gray.fill} stroke={hot ? DEEP_BLUE : TONES.gray.stroke} strokeWidth={1.2} />
+          <T x={565} y={y + 13} size={11.5} color={hot ? '#FFFFFF' : MUTED}>64 số</T>
+          <T x={618} y={y + 13} size={13.5} anchor="start" weight={hot ? 800 : 500} color={hot ? DEEP_BLUE : MUTED}>{`head ${h}`}</T>
+        </g>
+      );
+    })}
+    <Note y={322}>Ma trận này là 12 ma trận 768 × 64 của từng head ghép cạnh nhau. Key và value cũng vậy</Note>
+  </Fig>
+);
+
 /** 12 layers by 12 heads, one square each. */
 function Heads({ x, y, s, on = [] }: { x: number; y: number; s: number; on?: ReadonlyArray<readonly [number, number]> }) {
   const hot = (l: number, h: number) => on.some(([a, b]) => a === l && b === h);
@@ -635,6 +660,7 @@ export const WHY_SLIDES = {
   'why-heads': slide(<>Activation do nhiều bộ phận trong GPT-2 tính ra. <B>Attention head</B> là một loại bộ phận như vậy, nó chọn xem nên nhìn lại chữ nào trong prompt.</>, <HeadsFig />),
   'why-head-zoom': slide(<>Phóng to ô xanh ra, ta thấy một head gồm <B>bốn ma trận trọng số</B>. Hai ma trận đầu giúp nó chọn chữ để nhìn, hai ma trận sau mang thông tin từ chữ đó về.</>, <HeadZoomFig />),
   'why-head-qkv': slide(<>GPT-2 đang đọc chữ "Oliver" đứng cuối prompt. Nhân vector của chữ này với ba ma trận đầu, ta được <B>query, key và value</B>.</>, <HeadQkvFig />),
+  'why-head-split': slide(<>Cả 12 head của lớp 7 đều đọc <B>nguyên vector 768 số</B>. Chỉ sau khi nhân ma trận, kết quả mới được chia cho các head, mỗi head 64 số.</>, <SplitFig />),
   'why-head-choose': slide(<>Lấy query của chữ "Oliver" đang đọc <B>nhân với key của từng chữ</B>, ta được điểm chú ý. Hai chữ "Window" hợp nhất nên có điểm cao nhất.</>, <HeadChooseFig />),
   'why-head-bring': slide(<>Head lấy value của hai chữ "Window", nhân với ma trận cuối rồi <B>cộng vào activation</B> của chữ "Oliver" đang đọc.</>, <HeadBringFig />),
   'why-head-push': slide(<>Nhìn vào "Window" chưa chắc đã giúp "Window", nên ta kiểm lại. Với head này thì đúng là có, trong cả từ điển <B>"Window" được tăng điểm nhiều nhất</B>.</>, <HeadPushFig />),

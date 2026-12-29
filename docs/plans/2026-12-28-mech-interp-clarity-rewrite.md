@@ -309,3 +309,4 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
 - 2026-12-29: Thêm trang chỉ có câu "Vậy mở bằng cách nào?" trước trang "Bên trong toàn là số" (37 thành 38 trang).
 - 2026-12-29: Trang "Trọng số và activation" vẽ lại theo flow residual stream, bốn vector cột 768 số sau Embedding, lớp 0, lớp 7 và lớp 11, cùng chỉ lên chữ activation. Hình hai prompt vẫn dùng ở chương 2.
 - 2026-12-29: Trang activation đặt các vector nằm giữa đường residual stream, các nhánh chỉ lên "activation" chuyển xuống dưới.
+- 2026-12-29: Người dùng hỏi vector 768 số có bị chia cho các head không. Thêm trang sau trang query, key, value: nhân nguyên vector rồi mới cắt kết quả thành 12 phần 64 số (38 thành 39 trang).
