@@ -27,7 +27,7 @@ const TAKING_TURNS: readonly Line[] = [['My friend', 'Emma', 'Bridge', 'went to 
 const NAME_X = 84;
 const SUR_X = 168;
 /** A prompt with one sentence per line, so that the open slot stands right below the surnames. `tone` colours a surname. */
-function Prompt({ x, y, lines, pitch = 46, tone, after = true, slot = true }: { x: number; y: number; lines: readonly Line[]; pitch?: number; tone?: (row: number) => ToneName; after?: boolean; slot?: boolean }) {
+function Prompt({ x, y, lines, pitch = 46, tone, after = true, slot = true, nameOp }: { x: number; y: number; lines: readonly Line[]; pitch?: number; tone?: (row: number) => ToneName; after?: boolean; slot?: boolean; /** Fades the first names when the page is not about them. */ nameOp?: number }) {
   return (
     <g>
       {lines.map(([before, name, surname, end], i) => {
@@ -35,7 +35,7 @@ function Prompt({ x, y, lines, pitch = 46, tone, after = true, slot = true }: { 
         return (
           <g key={i}>
             <T x={x + NAME_X - 10} y={yy + 22} anchor="end" size={16} weight={500} color={MUTED}>{before}</T>
-            <Box x={x + NAME_X} y={yy} w={76} h={34} rx={10} t={name} tone={name === 'Emma' ? 'plain' : 'gray'} size={16} />
+            <Box x={x + NAME_X} y={yy} w={76} h={34} rx={10} t={name} tone={name === 'Emma' ? 'plain' : 'gray'} size={16} op={nameOp} />
             {surname ? <Box x={x + SUR_X} y={yy} w={82} h={34} rx={10} t={surname} tone={tone?.(i) ?? 'plain'} size={16} /> : slot && <Box x={x + SUR_X} y={yy} w={82} h={34} rx={10} t="?" dash size={16} />}
             {after && <T x={x + SUR_X + 92} y={yy + 22} anchor="start" size={16} weight={500} color={MUTED}>{end}</T>}
           </g>
@@ -64,9 +64,9 @@ const SeenFig = () => (
   </Fig>
 );
 
-/** Where the name could come from. `on` lights one of the two and adds what we should then see without the first two sentences. */
+/** Where the name could come from. `on` lights one of the two. */
 const SourceFig = ({ on }: { on: 0 | 1 }) => (
-  <Fig h={on ? 316 : 226} label={on ? 'Nếu cái tên đến từ prompt thì prompt chỉ có Today Oliver sẽ không ra Window' : 'Cái tên nằm sẵn trong trọng số đã học khi train'}>
+  <Fig h={226} label={`Cái tên đến từ ${on ? 'prompt vừa đọc' : 'trọng số đã học khi train'}`}>
     {([['trọng số', 'học từ trước, khi train', 14], ['prompt', 'vừa mới đọc', 132]] as const).map(([t, sub, y], i) => (
       <g key={t} opacity={on === i ? 1 : 0.3}>
         <Box x={70} y={y} w={330} h={76} t={t} sub={sub} tone={on === i ? 'blue' : 'gray'} size={19} />
@@ -74,24 +74,18 @@ const SourceFig = ({ on }: { on: 0 | 1 }) => (
       </g>
     ))}
     <Box x={610} y={74} w={210} h={74} t="Window" size={22} />
-    {on === 1 && (
-      <g>
-        <path d="M 70 232 H 820" stroke="#E2E8F0" strokeWidth={1.6} />
-        <T x={70} y={283} anchor="start" size={17}>Nếu đúng, chỉ còn</T>
-        <Box x={246} y={254} w={154} h={46} t="Today Oliver" size={18} />
-        <Arrow pts={[[412, 277], [596, 277]]} width={3} />
-        <Box x={610} y={254} w={210} h={46} t="không ra Window" tone="blue" size={18} />
-      </g>
-    )}
   </Fig>
 );
 
-const WeightsOnlyFig = () => (
-  <Fig h={92} label="Nếu cái tên nằm trong trọng số thì prompt chỉ có Today Oliver vẫn ra Window">
-    <T x={70} y={52} anchor="start" size={17}>Nếu đúng, chỉ còn</T>
-    <Box x={246} y={23} w={154} h={46} t="Today Oliver" size={18} />
-    <Arrow pts={[[412, 46], [596, 46]]} width={3} />
-    <Box x={610} y={23} w={210} h={46} t="vẫn ra Window" tone="blue" size={18} />
+/** What each possibility predicts once the two naming sentences are gone. The prompt stays in one row, so the reader sees what was taken away. */
+const TestFig = ({ on }: { on: 0 | 1 }) => (
+  <Fig h={132} label={`Bỏ hai câu đầu, prompt chỉ có Today Oliver. Nếu cái tên ${on ? 'lấy từ prompt thì không ra Window' : 'nằm trong trọng số thì vẫn ra Window'}`}>
+    <SentenceRow y={8} tones={{ 14: 'gray', 15: 'gray' }} fade />
+    {on === 1 && ([[0, 7], [8, 13]] as const).map(([from, to]) => <path key={from} d={`M ${tokenX(from) - 14} 25 H ${tokenX(to) + 8}`} stroke={DARK_INK} strokeWidth={2.2} />)}
+    <T x={70} y={103} anchor="start" size={17}>Nếu đúng, chỉ còn</T>
+    <Box x={246} y={74} w={174} h={46} t="Today Oliver …" size={18} />
+    <Arrow pts={[[432, 97], [596, 97]]} width={3} />
+    <Box x={610} y={74} w={210} h={46} t={on ? 'không ra Window' : 'vẫn ra Window'} tone="blue" size={18} />
   </Fig>
 );
 
@@ -99,7 +93,7 @@ const REPEATS = [['gần 0%', 0], ['0.4%', 0.004], ['48.5%', 0.485]] as const;
 const RepeatFig = () => {
   const tops = [6, 62, 152];
   return (
-    <Fig h={286} label="Prompt không nhắc tên thì Window gần 0%. Nhắc một lần thì 0.4%. Nhắc hai lần thì 48.5%">
+    <Fig h={266} label="Prompt không nhắc tên thì Window gần 0%. Nhắc một lần thì 0.4%. Nhắc hai lần thì 48.5%">
       {REPEATS.map(([t, v], k) => {
         const y = tops[k];
         const h = k * 38 + 34;
@@ -113,7 +107,6 @@ const RepeatFig = () => {
           </g>
         );
       })}
-      <Note y={280}>Thanh là xác suất của "Window". Cả ba lần đều dùng cùng một bộ trọng số</Note>
     </Fig>
   );
 };
@@ -144,7 +137,7 @@ const WayFig = ({ way }: { way: 'A' | 'B' }) => {
   const a = way === 'A';
   return (
     <Fig h={204} label={a ? 'Cách A tìm lại Oliver ở câu trước rồi lấy chữ ngay sau là Window' : 'Cách B đếm các họ trong prompt, Window có 2 lần, rồi lấy họ nhiều nhất'}>
-      <Prompt x={6} y={16} lines={OLIVER_TWICE} pitch={58} tone={(i) => (!a || i === 1 ? 'blue' : 'plain')} />
+      <Prompt x={6} y={16} lines={OLIVER_TWICE} pitch={58} tone={(i) => (!a || i === 1 ? 'blue' : 'plain')} nameOp={a ? undefined : 0.25} />
       {a && <Arrow pts={[[128, 130], [128, 111]]} color={DEEP_BLUE} width={3.2} />}
       <path d="M 440 10 V 188" stroke="#E2E8F0" strokeWidth={1.6} />
       <T x={550} y={58} size={16}>{a ? 'tìm lại "Oliver"' : 'đếm từng họ'}</T>
@@ -567,10 +560,11 @@ export const WHY_SLIDES = {
   'why-seen': slide(<>GPT-2 đoán từ tiếp theo là <B>"Window"</B>, đúng cái họ đã nhắc.</>, <SeenFig />),
   'why-odd': slide(<>Điều lạ là cái tên này do ta bịa ra, và từ "Window" hiếm khi được dùng làm family name.<span className="mt-6 block">Vậy GPT-2 <B>biết cái họ này từ đâu</B>?</span></>, null),
   'why-from-weights': slide(<>Khả năng thứ nhất là cái tên đã <B>nằm sẵn trong trọng số</B>, vì GPT-2 từng gặp nó khi train.</>, <SourceFig on={0} />),
-  'why-weights-test': slide(<>Nếu vậy, chỉ cần thấy <B>"Oliver"</B> là nó đoán được "Window".</>, <WeightsOnlyFig />),
-  'why-from-prompt': slide(<>Khả năng thứ hai là GPT-2 lấy cái tên <B>từ prompt vừa đọc</B>. Nếu vậy, khi ta bỏ hai câu nhắc tên, nó không còn chỗ nào để lấy và sẽ không đoán ra "Window" nữa.</>, <SourceFig on={1} />),
+  'why-weights-test': slide(null, <TestFig on={0} />),
+  'why-from-prompt': slide(<>Khả năng thứ hai là GPT-2 lấy cái tên <B>từ prompt vừa đọc</B>.</>, <SourceFig on={1} />),
+  'why-prompt-test': slide(<>Nếu vậy, khi ta bỏ hai câu nhắc tên, nó không còn chỗ nào để lấy và sẽ <B>không đoán ra "Window"</B> nữa.</>, <TestFig on={1} />),
   'why-memory': slide(<>Ta thử bỏ hai câu đầu, chỉ để lại "Today Oliver". GPT-2 đoán "Stone", còn "Window" tụt xuống hạng 24 297. Vậy trọng số <B>không lưu cái tên này</B>.</>, (
-    <RunFig lines={OLIVER_TWICE.slice(2)} label="Prompt chỉ còn Today Oliver. GPT-2 đoán Stone 12.2%, còn Window đứng hạng 24 297" note="GPT-2 xếp hạng 50 257 từ và mẩu chữ. Hạng 1 là được chấm cao nhất">
+    <RunFig lines={OLIVER_TWICE.slice(2)} label="Prompt chỉ còn Today Oliver. GPT-2 đoán Stone 12.2%, còn Window đứng hạng 24 297">
       <Box x={692} y={16} w={190} h={62} t="Stone" sub="hạng 1" size={19} />
       <Box x={692} y={92} w={190} h={62} t="Window" sub="hạng 24 297" tone="blue" size={19} />
     </RunFig>

@@ -300,3 +300,6 @@ Trong lúc làm, mục lục luôn khớp với bài đang có, nên khóa dùng
   - Chưa có người đọc mới đọc thử hai bài này.
 - 2026-12-29: Bỏ dòng dịch prompt sang tiếng Việt ở trang mở đầu bài 1.1 theo yêu cầu của người dùng.
 - 2026-12-29: Sửa đầu bài 1.1 theo người dùng (33 thành 34 trang). Bỏ vài câu ở trang 1 và 2, đổi câu về từ "Window", cho câu hỏi xuống dòng riêng, bỏ hình trang 3, tách ý "chỉ cần thấy Oliver" thành một trang riêng.
+- 2026-12-29: Trang 5 bài 1.1 thêm lại prompt đầy đủ trên một hàng, làm mờ, và dấu "…" sau "Today Oliver".
+- 2026-12-29: Tách trang "Khả năng thứ hai" (34 thành 35 trang). Trang thử mới gạch ngang hai câu đầu của prompt. Trang thử của trọng số bỏ câu dẫn theo người dùng.
+- 2026-12-29: Thêm theo người dùng ở bài 1.1. Bỏ ghi chú ở trang "Trọng số không lưu cái tên này" và trang lặp lại hai lần, làm mờ chữ "Oliver" ở trang Cách B.
