@@ -1,5 +1,5 @@
-// First and last page of the labs of chapters 2 to 6. Numbers are the printed outputs of those labs.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, slide, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+// Pages of the labs of chapters 2 to 6. Numbers are the printed outputs of those labs.
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, percent, slide, T, Table, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
 import { BASE, HeadsMap } from './AblationVisuals';
 import { WholeFig } from './IoiCheckVisuals';
 import { KIND_TONE } from './ContextVisuals';
@@ -9,7 +9,7 @@ import { HeadsNetFig, PathsFig } from './ComposeVisuals';
 import { CHAIN, colX, LookArc, ModelsFig, NoteRow, OLIVER, WriteArrow } from './NoteRow';
 import { GridMap } from './PatchingVisuals';
 import { SaeFig } from './SaeVisuals';
-import { Hot, ILLUSTRATIVE, Note, Ray, TableNote } from './shared';
+import { Hot, ILLUSTRATIVE, Note, Ray, NotedTable, TableNote } from './shared';
 
 const Intro = ({ rows, children }: { rows: readonly [string, string, string]; children?: React.ReactNode }) => (
   <div className="space-y-5">
@@ -54,18 +54,19 @@ const LensEndFig = () => (
   </Fig>
 );
 
+const NOTE_EDITS = [['không sửa gì', 0.99], ['đổi ghi chú của 4.11', 0.95], ['đổi ghi chú của cả năm head', 0.34]] as const;
 /** Both groups of heads and what editing the notes did. `known` counts the results already filled in. */
 const NotesFig = ({ known }: { known: 1 | 3 }) => (
   <div className="space-y-6">
     <HeadsNetFig proven />
     <Fig h={known === 3 ? 168 : 146} label={known === 3 ? 'Tỉ lệ đoán đúng token kế tiếp. Không sửa gì 0.99, đổi ghi chú của 4.11 0.95, đổi cả năm head ghi 0.34' : 'Tỉ lệ đoán đúng token kế tiếp. Không sửa gì 0.99, hai lần sửa chưa đo'}>
-      {[['không sửa gì', 0.99], ['đổi ghi chú của 4.11', 0.95], ['đổi ghi chú của cả năm head', 0.34]].slice(known).map(([t], i) => (
+      {NOTE_EDITS.slice(known).map(([t], i) => (
         <g key={t}>
           <T x={330} y={23 + (known + i) * 38} anchor="end" weight={600}>{t}</T>
           <Box x={340} y={4 + (known + i) * 38} w={56} h={28} rx={8} t="??" dash size={16} />
         </g>
       ))}
-      <Bars x={90} y={4} labelW={250} w={420} h={28} gap={10} best={known === 3 ? 2 : undefined} tone="blue" bestTone="red" items={([['không sửa gì', 0.99], ['đổi ghi chú của 4.11', 0.95], ['đổi ghi chú của cả năm head', 0.34]] as const).slice(0, known)} />
+      <Bars x={90} y={4} labelW={250} w={420} h={28} gap={10} best={known === 3 ? 2 : undefined} tone="blue" bestTone="red" items={NOTE_EDITS.slice(0, known)} />
       <Note y={138}>Thanh là tỉ lệ đoán đúng token kế tiếp trên chuỗi lặp lại</Note>
       {known === 3 && <Note y={160}>Ở câu Oliver, đổi chỗ ghi chú của cả năm head làm "Window" từ 48.5% còn 0.2%</Note>}
     </Fig>
@@ -269,14 +270,11 @@ const ASK = <span className="inline-block rounded-lg border-2 border-dashed bord
 
 /** The table lab 4.12 fills in: 1 has the estimates of the heads, 2 also their real copies, 3 the whole vector. */
 const EstimateTable = ({ known }: { known: 0 | 1 | 2 | 3 }) => (
-  <div>
-    <Table size={16.5} head={['Chép gì', 'Ước lượng', 'Chép thật']} rows={[
-      ['Head 8.10', known > 0 ? '0.24' : ASK, known > 1 ? '0.24' : ASK],
-      ['Head 10.7', known > 0 ? '−0.25' : ASK, known > 1 ? '−0.30' : ASK],
-      ['Cả vector của tên nhắc lần hai, trước lớp 0', known > 2 ? <Hot key="w" tone="orange">0.04</Hot> : ASK, known > 2 ? '1.00' : ASK],
-    ]} />
-    <TableNote>Mức khôi phục trên 8 câu của lab này</TableNote>
-  </div>
+  <NotedTable note="Mức khôi phục trên 8 câu của lab này" size={16.5} head={['Chép gì', 'Ước lượng', 'Chép thật']} rows={[
+    ['Head 8.10', known > 0 ? '0.24' : ASK, known > 1 ? '0.24' : ASK],
+    ['Head 10.7', known > 0 ? '−0.25' : ASK, known > 1 ? '−0.30' : ASK],
+    ['Cả vector của tên nhắc lần hai, trước lớp 0', known > 2 ? <Hot key="w" tone="orange">0.04</Hot> : ASK, known > 2 ? '1.00' : ASK],
+  ]} />
 );
 
 /** Scores of lab 6.7 before layer 6: harmful sentences average 1, harmless ones −1, and 0 is the border. */
@@ -353,7 +351,7 @@ export const LAB_SLIDES = {
   )),
   'lab-ablation-end': slide(<>Kết quả của việc tắt head phụ thuộc vào <B>điền gì vào</B> và <B>so với gì</B>. Thiếu một trong hai, ta dễ rút ra kết luận sai.</>, (
     <Fig h={250} label="Xác suất Window. Không tắt 48.5%. Điền trung bình, tắt 7.10 còn 46.0%, tắt năm induction head còn 2.5%. Điền số 0, tắt năm head lên 97.5%. Năm head ngẫu nhiên ở giữa 41%">
-      <Bars x={40} y={6} labelW={320} w={440} h={32} gap={12} best={2} tone="gray" bestTone="blue" fmt={(v) => `${(v * 100).toFixed(1)}%`} items={[['Không tắt', 0.485], ['Tắt 7.10', 0.46], ['Tắt 5 induction head', 0.025], ['Tắt 5 head ngẫu nhiên (ở giữa)', 0.411], ['Tắt 5 induction head, điền số 0', 0.975]]} />
+      <Bars x={40} y={6} labelW={320} w={440} h={32} gap={12} best={2} tone="gray" bestTone="blue" fmt={(v) => percent(v, 1)} items={[['Không tắt', 0.485], ['Tắt 7.10', 0.46], ['Tắt 5 induction head', 0.025], ['Tắt 5 head ngẫu nhiên (ở giữa)', 0.411], ['Tắt 5 induction head, điền số 0', 0.975]]} />
       <Note y={244}>Ba dòng ở giữa điền output trung bình của 4 câu bình thường</Note>
     </Fig>
   )),
@@ -400,7 +398,7 @@ export const LAB_SLIDES = {
   )),
   'lab-probe-end': slide(<>Vector của GPT-2 có chứa cảm xúc của câu. Lab này <B>chưa cho biết</B> GPT-2 có dùng nó khi viết hay không, bài steering sẽ thử.</>, (
     <Fig h={216} label="Tỉ lệ đúng trên câu mới. Đoán bừa 52%, xáo nhãn lớp 7 53%, GPT-2 ngẫu nhiên lớp 7 53%, đã train ở embedding 69%, đã train ở lớp 7 81%">
-      <Bars x={60} y={6} labelW={260} w={440} h={30} gap={10} full={1} best={[3, 4]} tone="gray" bestTone="blue" fmt={(v) => `${Math.round(v * 100)}%`} items={[['Đoán bừa', 0.52], ['Xáo nhãn, lớp 7', 0.53], ['GPT-2 ngẫu nhiên, lớp 7', 0.53], ['GPT-2 đã train, embedding', 0.69], ['GPT-2 đã train, lớp 7', 0.81]]} />
+      <Bars x={60} y={6} labelW={260} w={440} h={30} gap={10} full={1} best={[3, 4]} tone="gray" bestTone="blue" fmt={percent} items={[['Đoán bừa', 0.52], ['Xáo nhãn, lớp 7', 0.53], ['GPT-2 ngẫu nhiên, lớp 7', 0.53], ['GPT-2 đã train, embedding', 0.69], ['GPT-2 đã train, lớp 7', 0.81]]} />
     </Fig>
   )),
   'lab-steer': slide(<>Ta tìm hướng cảm xúc của Qwen2.5 từ sáu cặp câu, đẩy mô hình về phía chê và xem khi nào câu <B>bắt đầu hỏng</B>.</>, (

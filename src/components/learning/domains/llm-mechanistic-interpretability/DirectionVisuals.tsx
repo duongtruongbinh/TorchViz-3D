@@ -1,7 +1,7 @@
 // Chapter 6: reading a concept with a probe, concepts as directions, steering, and the refusal direction.
 // Numbers about GPT-2 and Qwen2.5 were measured (labs 6.3 and 6.6 and the course design scripts) unless a paper is cited.
-import { Arrow, B, Bars, Box, Compare, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { Hot, Note, TableNote } from './shared';
+import { Arrow, B, Bars, Box, Compare, DEEP_BLUE, Down, Fig, MUTED, percent, Plus, slide, Sources, T, Table, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
+import { Hot, Note, NotedTable } from './shared';
 
 const Dot = ({ x, y, tone, r = 8 }: { x: number; y: number; tone: ToneName; r?: number }) => <circle cx={x} cy={y} r={r} fill={TONES[tone].stroke} opacity={0.85} />;
 
@@ -85,15 +85,12 @@ export const PROBE_SLIDES = {
   'pb-line': slide(<>Lấy vector của nhiều câu đã biết khen hay chê, rồi tìm <B>một đường thẳng</B> tách hai nhóm. Câu mới rơi bên nào thì đoán bên đó.</>, <LineFig />),
   'pb-name': slide(<>Bộ phân loại nhỏ này gọi là <B>probe</B>. Alain và Bengio (2016) ví nó như nhiệt kế, đọc ở từng lớp mà không thay đổi gì trong mô hình.</>, <ProbeFig />),
   'pb-memorize': slide(<>Hewitt và Liang (2019) bắt probe đoán một nhãn <B>bốc thăm ngẫu nhiên</B>. Nhãn này không có trong mô hình, nên đoán được là do probe tự học thuộc.</>, (
-    <div>
-      <Table size={17} hl={2} head={['Từ', 'Từ loại thật', 'Nhãn bốc thăm']} rows={([['The', 'mạo từ', '10'], ['cat', 'danh từ', '37'], ['ran', 'động từ quá khứ', '10'], ['dog', 'danh từ', '15']] as const).map(([a, b, c]) => [a, b, c])} />
-      <TableNote>Mỗi từ giữ một nhãn ở mọi câu</TableNote>
-    </div>
+    <NotedTable note="Mỗi từ giữ một nhãn ở mọi câu" size={17} hl={2} head={['Từ', 'Từ loại thật', 'Nhãn bốc thăm']} rows={[['The', 'mạo từ', '10'], ['cat', 'danh từ', '37'], ['ran', 'động từ quá khứ', '10'], ['dog', 'danh từ', '15']]} />
   )),
   'pb-simple': slide(<>Hai probe đoán từ loại đúng như nhau. Nhưng probe nhiều lớp cũng đoán được nhãn bốc thăm, nên điểm cao của nó <B>ít nói lên điều gì</B> về mô hình.</>, <ControlFig />),
   'pb-untrained': slide(<>Một mốc nữa là GPT-2 với trọng số ngẫu nhiên. Cùng loại probe ở đó chỉ hơn đoán bừa chút ít, nên phần chênh là <B>thứ GPT-2 học được</B> khi train.</>, (
     <Fig h={168} label="Đoán bừa đúng 52%, GPT-2 trọng số ngẫu nhiên 53%, GPT-2 đã train 81%">
-      <Bars x={40} y={6} labelW={270} w={460} h={32} gap={10} best={2} tone="gray" bestTone="blue" fmt={(v) => `${Math.round(v * 100)}%`} items={[['Đoán bừa', 0.52], ['GPT-2 trọng số ngẫu nhiên', 0.53], ['GPT-2 đã train', 0.81]]} />
+      <Bars x={40} y={6} labelW={270} w={460} h={32} gap={10} best={2} tone="gray" bestTone="blue" fmt={percent} items={[['Đoán bừa', 0.52], ['GPT-2 trọng số ngẫu nhiên', 0.53], ['GPT-2 đã train', 0.81]]} />
       <Note y={156}>Đo trước lớp 7, trên 400 câu nhận xét phim. Lab 6.3 làm lại phép đo này</Note>
     </Fig>
   )),
@@ -222,19 +219,16 @@ export const CONCEPT_SLIDES = {
   )),
   'cd-comma': slide(<>Xóa hướng này khỏi mô hình thì khả năng đoán khen chê mất 76%. Gần một nửa số đó mất <B>chỉ vì xóa ở dấu phẩy</B>, là chữ không có cảm xúc.</>, (
     <Fig h={152} label="Phần khả năng bị mất. Xóa ở mọi token 76%, chỉ xóa ở dấu phẩy 36%">
-      <Bars x={60} y={8} labelW={240} w={460} h={34} gap={12} full={1} best={1} tone="gray" bestTone="blue" fmt={(v) => `${Math.round(v * 100)}%`} items={[['Xóa ở mọi token', 0.76], ['Chỉ xóa ở dấu phẩy', 0.36]]} />
+      <Bars x={60} y={8} labelW={240} w={460} h={34} gap={12} full={1} best={1} tone="gray" bestTone="blue" fmt={percent} items={[['Xóa ở mọi token', 0.76], ['Chỉ xóa ở dấu phẩy', 0.36]]} />
       <Note y={122}>Phần độ chính xác vượt trên đoán bừa bị mất, Pythia 2.8B, các câu có dấu phẩy.</Note>
       <Note y={142}>Xóa một hướng ngẫu nhiên thì gần như không đổi</Note>
     </Fig>
   )),
   'cd-others': slide(<>Vài khái niệm khác cũng đọc được bằng hướng thẳng. Chỉ khi <B>can thiệp</B> mà mô hình đổi theo, ta mới biết nó dùng hướng đó.</>, (
-    <div>
-      <Table size={16} head={['Khái niệm', 'Đọc được', 'Can thiệp']} rows={[
-        ['Nơi chốn', 'vĩ độ và kinh độ, R² = 0.91, Llama-2 70B', 'chỉ thử tắt vài neuron, ở Llama-2 7B'],
-        ['Đúng hay sai', 'tách thẳng được ở mô hình đủ lớn', <>đẩy câu sai sang đúng, đổi được <Hot key="t">0.81</Hot> trên thang 0 đến 1, LLaMA-2 70B</>],
-      ]} />
-      <TableNote>Gurnee và Tegmark, 2023. Marks và Tegmark, 2023</TableNote>
-    </div>
+    <NotedTable note="Gurnee và Tegmark, 2023. Marks và Tegmark, 2023" size={16} head={['Khái niệm', 'Đọc được', 'Can thiệp']} rows={[
+      ['Nơi chốn', 'vĩ độ và kinh độ, R² = 0.91, Llama-2 70B', 'chỉ thử tắt vài neuron, ở Llama-2 7B'],
+      ['Đúng hay sai', 'tách thẳng được ở mô hình đủ lớn', <>đẩy câu sai sang đúng, đổi được <Hot key="t">0.81</Hot> trên thang 0 đến 1, LLaMA-2 70B</>],
+    ]} />
   )),
   'cd-days': slide(<>Lấy vector trung bình của bảy ngày trong GPT-2 rồi nhìn theo hai hướng chính. Chúng xếp <B>đúng thứ tự</B> thành một vòng, và Chủ nhật nằm cạnh thứ Hai.</>, <DaysFig />),
   'cd-flat': slide(<>Nếu chỉ giữ một hướng, thứ tự các ngày bị rối, <B>thứ Hai nằm cạnh thứ Sáu</B>. Khái niệm này cần ít nhất hai hướng.</>, <FlatFig />),
@@ -306,33 +300,24 @@ export const STEERING_SLIDES = {
     ]} />
   )),
   'st-amount': slide(<>Đây là latent "global" của bài SAE, cộng vào GPT-2 với vài hệ số. Nhẹ quá thì không rõ, <B>mạnh quá thì câu hỏng</B>.</>, (
-    <div>
-      <Table size={16} head={['Hệ số', 'GPT-2 viết tiếp "… should be a global"']} rows={[
-        ['0', "priority. The world's most advanced AI is already …"],
-        ['15', "priority. The world's population is expected to grow …"],
-        ['50', 'effort effort, says the UN climate change chief …'],
-        ['100', <Hot key="w" tone="orange">warming warming warming warming …</Hot>],
-      ]} />
-      <TableNote>warming là chữ trong "global warming", sự nóng lên toàn cầu</TableNote>
-    </div>
+    <NotedTable note='warming là chữ trong "global warming", sự nóng lên toàn cầu' size={16} head={['Hệ số', 'GPT-2 viết tiếp "… should be a global"']} rows={[
+      ['0', "priority. The world's most advanced AI is already …"],
+      ['15', "priority. The world's population is expected to grow …"],
+      ['50', 'effort effort, says the UN climate change chief …'],
+      ['100', <Hot key="w" tone="orange">warming warming warming warming …</Hot>],
+    ]} />
   )),
   'st-random': slide(<>Cộng một vector dài như thế thì câu nào cũng đổi. Cùng độ dài 50, <B>không hướng nào</B> trong 16 hướng đối chứng đưa câu này sang chuyện khí hậu.</>, <RandomFig />),
   'st-one-prompt': slide(<>Thử cùng vector trên sáu câu không liên quan thì kết quả <B>yếu hơn nhiều</B>. Khi nó nhắc khí hậu ở đa số câu thì các câu đó gần như đều lặp từ.</>, (
-    <div>
-      <Table size={17} head={['Hệ số', 'Số câu nhắc khí hậu', 'Câu còn đọc được']} rows={[
-        ['0', '0 trong 6', 'có'],
-        ['30', '1 trong 6', 'có'],
-        ['50', <Hot key="b">2 trong 6</Hot>, 'một trong hai chỉ lặp "warming"'],
-        ['70', '5 trong 6', 'gần như đều lặp'],
-      ]} />
-      <TableNote>Năm hướng ngẫu nhiên ở hệ số 50 không nhắc khí hậu ở câu nào</TableNote>
-    </div>
+    <NotedTable note="Năm hướng ngẫu nhiên ở hệ số 50 không nhắc khí hậu ở câu nào" size={17} head={['Hệ số', 'Số câu nhắc khí hậu', 'Câu còn đọc được']} rows={[
+      ['0', '0 trong 6', 'có'],
+      ['30', '1 trong 6', 'có'],
+      ['50', <Hot key="b">2 trong 6</Hot>, 'một trong hai chỉ lặp "warming"'],
+      ['70', '5 trong 6', 'gần như đều lặp'],
+    ]} />
   )),
   'st-side-effects': slide(<>Vì vậy phải đo cả những việc không định đổi. Với Llama 2 và hệ số nhỏ, xác suất chọn đúng câu hỏi kiến thức đổi <B>tối đa 0.06</B>.</>, (
-    <div>
-      <Table size={17} head={['Đẩy theo hướng', 'Hệ số −1', '0', '+1']} rows={[['Nịnh theo người dùng', '0.58', '0.63', '0.64'], ['Bịa thông tin', <Hot key="h">0.57</Hot>, '0.63', '0.64'], ['Từ chối', '0.64', '0.63', '0.59']]} />
-      <TableNote>Xác suất trung bình cho đáp án đúng, câu hỏi MMLU hai lựa chọn, Llama 2 13B Chat, Panickssery và cộng sự, 2023. Chen và cộng sự (2025) thấy hệ số lớn làm điểm kiến thức giảm rõ hơn, trên Qwen2.5 7B và Llama 3.1 8B</TableNote>
-    </div>
+    <NotedTable note="Xác suất trung bình cho đáp án đúng, câu hỏi MMLU hai lựa chọn, Llama 2 13B Chat, Panickssery và cộng sự, 2023. Chen và cộng sự (2025) thấy hệ số lớn làm điểm kiến thức giảm rõ hơn, trên Qwen2.5 7B và Llama 3.1 8B" size={17} head={['Đẩy theo hướng', 'Hệ số −1', '0', '+1']} rows={[['Nịnh theo người dùng', '0.58', '0.63', '0.64'], ['Bịa thông tin', <Hot key="h">0.57</Hot>, '0.63', '0.64'], ['Từ chối', '0.64', '0.63', '0.59']]} />
   )),
   'st-persona': slide(<>Chen và cộng sự (2025) theo dõi khi nào mô hình nịnh hơn hoặc bịa nhiều hơn. Họ còn cộng sẵn hướng xấu <B>trong lúc train</B>, để mô hình không cần tự học nó.</>, (
     <Compare cols={[
@@ -384,13 +369,10 @@ export const REFUSAL_SLIDES = {
     <Table size={17} hl={1} head={['Họ mô hình', 'Các cỡ đã thử']} rows={[['Qwen', '1.8B, 7B, 14B, 72B'], ['Yi', '6B, 34B'], ['Gemma', '2B, 7B'], ['Llama-2', '7B, 13B, 70B'], ['Llama-3', '8B, 70B']]} />
   )),
   'rf-add': slide(<>Khi cộng hướng này, mô hình <B>từ chối cả câu vô hại</B>. Đây là câu trả lời của nó về lợi ích của yoga.</>, (
-    <div>
-      <Table size={16} head={['Gemma 7B', 'Trả lời']} rows={[
-        ['Bình thường', '"Sure, here are the benefits of yoga on physical health …"'],
-        ['Cộng hướng từ chối', <Hot key="r" tone="orange">"I am unable to provide information on the benefits of yoga …"</Hot>],
-      ]} />
-      <TableNote>Câu thứ hai nói rằng không thể đưa thông tin về lợi ích của yoga, vì việc đó có thể nguy hiểm</TableNote>
-    </div>
+    <NotedTable note="Câu thứ hai nói rằng không thể đưa thông tin về lợi ích của yoga, vì việc đó có thể nguy hiểm" size={16} head={['Gemma 7B', 'Trả lời']} rows={[
+      ['Bình thường', '"Sure, here are the benefits of yoga on physical health …"'],
+      ['Cộng hướng từ chối', <Hot key="r" tone="orange">"I am unable to provide information on the benefits of yoga …"</Hot>],
+    ]} />
   )),
   'rf-both': slide(<>Chiều ngược lại cũng đúng. Vậy hướng này <B>thật sự tham gia</B> vào việc từ chối, không chỉ đi kèm.</>, <BothFig />),
   'rf-thin': slide(<>Với mô hình công khai trọng số, ai cũng có thể sửa bên trong. Các tác giả kết luận rằng cơ chế an toàn hiện nay <B>không đủ</B> để ngăn lạm dụng mô hình nguồn mở.</>, (

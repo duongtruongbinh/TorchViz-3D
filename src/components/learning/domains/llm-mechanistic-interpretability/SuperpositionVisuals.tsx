@@ -1,9 +1,8 @@
 // Chapter 5, lessons 5.1 and 5.2: neurons with many meanings, and packing more features than dimensions.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, Plot, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
-import { Hot, ILLUSTRATIVE, Note, Ray, TableNote } from './shared';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, percent, Plot, slide, Sources, T, Table, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Hot, ILLUSTRATIVE, Note, num, Ray, NotedTable } from './shared';
 
-const bell = (mid: number, sd: number, top = 1) => (v: number) => top * Math.exp(-0.5 * ((v - mid) / sd) ** 2);
-const minus = (v: number, digits = 2) => v.toFixed(digits).replace('-', '−');
+const bell = (mid: number, sd: number) => (v: number) => Math.exp(-0.5 * ((v - mid) / sd) ** 2);
 
 // ── 5.1 Một neuron mang nhiều nghĩa ──
 
@@ -12,7 +11,7 @@ const FrenchFig = () => (
     <Plot x={130} y={40} w={640} h={160} xs={[-5, 5]} ys={[0, 1.1]} curves={[{ f: bell(-1.5, 0.8), color: '#94A3B8' }, { f: bell(3.3, 0.7), color: DEEP_BLUE, width: 3.6 }]} />
     <T x={354} y={34} size={16} color={MUTED}>không phải tiếng Pháp</T>
     <T x={661} y={34} size={17} weight={800} color={DEEP_BLUE}>tiếng Pháp</T>
-    {[-4, -2, 0, 2, 4].map((v) => <T key={v} x={130 + (v + 5) * 64} y={220} size={14} weight={600} color={MUTED}>{minus(v, 0)}</T>)}
+    {[-4, -2, 0, 2, 4].map((v) => <T key={v} x={130 + (v + 5) * 64} y={220} size={14} weight={600} color={MUTED}>{num(v, 0)}</T>)}
     <T x={770} y={242} anchor="end" size={14} weight={600} color={MUTED}>giá trị của neuron</T>
     <Note y={266}>Phác lại hình 1a của Gurnee và cộng sự, 2023, vị trí hai đỉnh đọc bằng mắt</Note>
   </Fig>
@@ -97,12 +96,9 @@ const SlantFig = () => {
 export const NEURON_SLIDES = {
   'nm-french': slide(<>Mỗi con số ở giữa khối MLP gọi là một <B>neuron</B>. Có neuron rất dễ đọc, như neuron này hầu như chỉ lên cao khi gặp chữ tiếng Pháp.</>, <FrenchFig />),
   'nm-six': slide(<>Neuron này thì khác. Nó bật ở sáu cụm từ <B>không liên quan</B> gì tới nhau.</>, (
-    <div>
-      <Table size={16} hl={2} head={['Token', 'Đứng sau', 'Giá trị của neuron', 'Khi đứng sau từ khác']} rows={([
-        ['gate', 'research', 3.2, -0.1], ['factors', 'prime', 2.9, 0.6], ['ograms', 'nan', 2.7, -0.2], ['District', 'United States', 2.5, -0.1], ['vard', 'Har', 2.3, 0.3], ['vision', 'Euro', 2.3, -0.2],
-      ] as const).map(([a, b, v, u]) => [a, b, v, <span key="u" className="text-[#64748B]">{minus(u, 1)}</span>])} />
-      <TableNote>Giá trị đọc gần đúng từ hình 1b của Gurnee và cộng sự, 2023, lấy trước hàm kích hoạt</TableNote>
-    </div>
+    <NotedTable note="Giá trị đọc gần đúng từ hình 1b của Gurnee và cộng sự, 2023, lấy trước hàm kích hoạt" size={16} hl={2} head={['Token', 'Đứng sau', 'Giá trị của neuron', 'Khi đứng sau từ khác']} rows={([
+      ['gate', 'research', 3.2, -0.1], ['factors', 'prime', 2.9, 0.6], ['ograms', 'nan', 2.7, -0.2], ['District', 'United States', 2.5, -0.1], ['vard', 'Har', 2.3, 0.3], ['vision', 'Euro', 2.3, -0.2],
+    ] as const).map(([a, b, v, u]) => [a, b, v, <span key="u" className="text-[#64748B]">{num(u, 1)}</span>])} />
   )),
   'nm-poly': slide(<>Neuron như vậy gọi là <B>polysemantic</B>, nghĩa là một neuron nhiều nghĩa. Thấy nó bằng 2.5, ta không biết điều nào vừa xảy ra.</>, <PolyFig />),
   'nm-top': slide(<>Người ta hay đặt tên cho neuron theo những câu làm nó bật mạnh nhất. Làm vậy với neuron này thì sáu cụm từ kia <B>bị bỏ sót</B>.</>, <TopFig />),
@@ -134,7 +130,7 @@ export const NEURON_SLIDES = {
 const AxisFig = () => (
   <Fig h={226} label="Bốn từ man, woman, king, queen. Hàng giới tính là −1, 1, −1, 1. Hàng hoàng gia là 0, 0, 1, 1">
     <Grid x={250} y={34} rows={2} cols={4} cw={108} ch={48} gap={8} size={18} rowLabels={['trục giới tính', 'trục hoàng gia']} colLabels={['man', 'woman', 'king', 'queen']}
-      cell={(i, j) => { const v = i ? (j > 1 ? 1 : 0) : (j % 2 ? 1 : -1); return { t: minus(v, 0), fill: v ? TONES.gray.fill : '#F8FAFC', color: v ? DARK_INK : '#94A3B8', ring: v ? '#94A3B8' : undefined }; }} />
+      cell={(i, j) => { const v = i ? (j > 1 ? 1 : 0) : (j % 2 ? 1 : -1); return { t: num(v, 0), fill: v ? TONES.gray.fill : '#F8FAFC', color: v ? DARK_INK : '#94A3B8', ring: v ? '#94A3B8' : undefined }; }} />
     <rect x={250} y={150} width={456} height={34} rx={9} fill="none" stroke="#CBD5E1" strokeWidth={1.8} strokeDasharray="6 5" />
     <T x={478} y={173} color={MUTED}>… tới trục 768</T>
     <Note y={216}>{ILLUSTRATIVE}</Note>
@@ -180,7 +176,7 @@ const FiveFig = () => {
           <g key={i}>
             <T x={480} y={y + 22} size={17} weight={800}>{`f${i + 1}`}</T>
             <rect x={v > 0 ? 660 : 660 - w} y={y} width={w} height={32} rx={8} fill={TONES[tone].stroke} opacity={0.78} />
-            <T x={v > 0 ? 670 + w : 670} y={y + 22} anchor="start" size={16} weight={800} color={TONES[tone].text}>{minus(v)}</T>
+            <T x={v > 0 ? 670 + w : 670} y={y + 22} anchor="start" size={16} weight={800} color={TONES[tone].text}>{num(v, 2)}</T>
           </g>
         );
       })}
@@ -198,7 +194,7 @@ const FilterFig = ({ rows, on, wrong, label, children }: { rows: readonly Row[];
       const v = rows[i][1][j];
       const last = i === 2 && v > 0;
       const tone = last ? (j === wrong ? TONES.orange : TONES.blue) : null;
-      return { t: v === 0 ? '0' : minus(v), fill: tone?.fill ?? '#F8FAFC', color: tone?.text ?? (i === 2 ? '#94A3B8' : DARK_INK), ring: tone?.stroke };
+      return { t: v === 0 ? '0' : num(v, 2), fill: tone?.fill ?? '#F8FAFC', color: tone?.text ?? (i === 2 ? '#94A3B8' : DARK_INK), ring: tone?.stroke };
     }} />
     {children}
   </Fig>
@@ -219,40 +215,28 @@ export const SUPERPOSITION_SLIDES = {
   'sp-sparse': slide(<>Lỗi chỉ xảy ra khi nhiều feature bật cùng lúc. Mỗi feature càng hiếm khi bật thì <B>càng ít đụng nhau</B>.</>, (
     <Fig h={190} label="Khả năng có ít nhất hai trong năm feature cùng bật. Mỗi feature bật 50% số lần thì 81%, 20% thì 26%, 5% thì 2%">
       <T x={450} y={16} color={MUTED}>khả năng có ít nhất hai trong năm feature cùng bật</T>
-      <Bars x={60} y={34} labelW={230} w={440} h={30} gap={10} best={2} tone="orange" bestTone="blue" fmt={(v) => `${Math.round(v * 100)}%`} items={[['mỗi feature bật 50%', 0.8125], ['mỗi feature bật 20%', 0.2627], ['mỗi feature bật 5%', 0.0226]]} />
+      <Bars x={60} y={34} labelW={230} w={440} h={30} gap={10} best={2} tone="orange" bestTone="blue" fmt={percent} items={[['mỗi feature bật 50%', 0.8125], ['mỗi feature bật 20%', 0.2627], ['mỗi feature bật 5%', 0.0226]]} />
       <Note y={180}>Một trang web hiếm khi vừa tả bãi biển vừa có mã HTML</Note>
     </Fig>
   )),
   'sp-many': slide(<>Càng nhiều chiều, các hướng càng dễ gần vuông góc. Chọn ngẫu nhiên 24 576 hướng trong 768 chiều, bóng của hướng này lên hướng kia trung bình <B>chỉ 0.03</B>.</>, (
-    <div>
-      <Table size={17} head={['Số chiều', 'Số hướng', 'Bóng trung bình', 'Bóng lớn nhất']} rows={[['2', '1 000', '0.64', '1.00'], ['30', '1 000', '0.15', '0.73'], ['100', '1 000', '0.08', '0.45'], ['768', '24 576', <Hot key="m">0.03</Hot>, '0.21']]} />
-      <TableNote>Các hướng dài 1, chọn ngẫu nhiên. Bóng tính theo độ lớn, bỏ dấu</TableNote>
-    </div>
+    <NotedTable note="Các hướng dài 1, chọn ngẫu nhiên. Bóng tính theo độ lớn, bỏ dấu" size={17} head={['Số chiều', 'Số hướng', 'Bóng trung bình', 'Bóng lớn nhất']} rows={[['2', '1 000', '0.64', '1.00'], ['30', '1 000', '0.15', '0.73'], ['100', '1 000', '0.08', '0.45'], ['768', '24 576', <Hot key="m">0.03</Hot>, '0.21']]} />
   )),
   'sp-still': slide(<>Bật vài feature trong 24 576 thì đọc lại đúng. Bật hàng trăm thì những nhiễu nhỏ <B>cộng dồn</B> thành báo nhầm.</>, (
-    <div>
-      <Table size={17} head={['Số feature bật', 'Đọc đúng', 'Báo nhầm']} rows={[['5', '5', '0'], ['10', '10', '0.1'], ['100', '91', <Hot key="a" tone="orange">1 993</Hot>], ['1 000', '671', <Hot key="b" tone="orange">7 785</Hot>]]} />
-      <TableNote>Đọc bằng tích vô hướng với hướng ngẫu nhiên, trên 0.5 thì coi là bật. Trung bình 20 lần thử</TableNote>
-    </div>
+    <NotedTable note="Đọc bằng tích vô hướng với hướng ngẫu nhiên, trên 0.5 thì coi là bật. Trung bình 20 lần thử" size={17} head={['Số feature bật', 'Đọc đúng', 'Báo nhầm']} rows={[['5', '5', '0'], ['10', '10', '0.1'], ['100', '91', <Hot key="a" tone="orange">1 993</Hot>], ['1 000', '671', <Hot key="b" tone="orange">7 785</Hot>]]} />
   )),
   'sp-name': slide(<>Cách xếp nhiều feature hơn số chiều như vậy gọi là superposition. Mô hình nhỏ có làm thật, còn với mô hình lớn thì <B>vẫn là giả thuyết</B>.</>, (
-    <div>
-      <Table size={16} head={['Điều', 'Mức chắc chắn']} rows={[
-        ['Mô hình nhỏ tự xếp như vậy khi dữ liệu thưa', 'đã thấy, lab sau làm lại'],
-        ['Có neuron nhiều nghĩa trong mô hình ngôn ngữ', 'đã thấy, bài 5.1'],
-        ['Mô hình lớn xếp feature theo cách này', <Hot key="l" tone="orange">giả thuyết</Hot>],
-      ]} />
-      <TableNote>Elhage và cộng sự (2022) cũng viết rằng chưa rõ kết quả trên mô hình nhỏ mở rộng được tới đâu</TableNote>
-    </div>
+    <NotedTable note="Elhage và cộng sự (2022) cũng viết rằng chưa rõ kết quả trên mô hình nhỏ mở rộng được tới đâu" size={16} head={['Điều', 'Mức chắc chắn']} rows={[
+      ['Mô hình nhỏ tự xếp như vậy khi dữ liệu thưa', 'đã thấy, lab sau làm lại'],
+      ['Có neuron nhiều nghĩa trong mô hình ngôn ngữ', 'đã thấy, bài 5.1'],
+      ['Mô hình lớn xếp feature theo cách này', <Hot key="l" tone="orange">giả thuyết</Hot>],
+    ]} />
   )),
   'sp-other-view': slide(<>Từ này có hai nghĩa. Cammarata (2026) phản đối nghĩa thứ hai, và cho rằng neuron của mô hình hiện nay <B>phần lớn đã dễ đọc</B>.</>, (
-    <div>
-      <Table size={16} head={['Superposition theo nghĩa', 'Ý kiến của Cammarata']} rows={[
-        ['Nhiều feature hơn số chiều', 'để sang một bên, không nói là sai'],
-        ['Nhồi những thứ không liên quan vào một neuron', <>hiếm gặp, trong Qwen3-32B khoảng <Hot key="q">90%</Hot> neuron có một việc chính</>],
-      ]} />
-      <TableNote>Đây là giả thuyết làm việc, tác giả tự nhận chắc khoảng 85%. Con số 90% là ước lượng sơ bộ, tính riêng phía dương và phía âm của mỗi neuron, và thay đổi theo ngưỡng</TableNote>
-    </div>
+    <NotedTable note="Đây là giả thuyết làm việc, tác giả tự nhận chắc khoảng 85%. Con số 90% là ước lượng sơ bộ, tính riêng phía dương và phía âm của mỗi neuron, và thay đổi theo ngưỡng" size={16} head={['Superposition theo nghĩa', 'Ý kiến của Cammarata']} rows={[
+      ['Nhiều feature hơn số chiều', 'để sang một bên, không nói là sai'],
+      ['Nhồi những thứ không liên quan vào một neuron', <>hiếm gặp, trong Qwen3-32B khoảng <Hot key="q">90%</Hot> neuron có một việc chính</>],
+    ]} />
   )),
   'sp-sources': slide(<>Các số về nhiễu và về 768 chiều được <B>tính bằng code</B> với hướng ngẫu nhiên. Mô hình đã train có thể xếp tốt hơn.</>, (
     <Sources items={[

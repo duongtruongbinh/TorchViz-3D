@@ -4,17 +4,16 @@ import { B, DARK_INK, DEEP_BLUE, SA_ROLE, SA_WORD_COLORS, SA_WORDS, saSub, SaVec
 import { Down, Grid, MUTED, Plus, slide, T, TONES, type ToneName } from './kit';
 import { ENC_HEADS, ENC_HEADS_W, ENC_R, ENC_WO, ENC_X, ENC_ZP, showRows, showWeights } from './transformerNumbers';
 
-const first = (m: ReadonlyArray<ReadonlyArray<number>>, digits = 2) => showRows(m.map((r) => [...r]), digits)[0];
-const X = first(ENC_X);
 const TONE: ReadonlyArray<ToneName> = ['green', 'pink', 'sky'];
 const SUP = ['¹', '²', '³'] as const;
 const PARTS = ['q', 'k', 'v'] as const;
-const HEADS = ENC_HEADS.map((h) => ({ q: showRows(h.q), k: showRows(h.k), v: showRows(h.v), z: showRows(h.z)[0], attn: showRows([h.attn[0]])[0] }));
+const XS = showRows(ENC_X);
+const Z_BY_HEAD = ENC_HEADS.map((h) => showRows(h.z));
 const MATS = ENC_HEADS_W.map((w) => ({ q: showWeights(w.q), k: showWeights(w.k), v: showWeights(w.v) }));
 
 /** A weight or value matrix in the colour of its head. */
-const Mat = ({ x, y, m, k, cw = 46, ch = 28, rows }: { x: number; y: number; m: ReadonlyArray<ReadonlyArray<string>>; k: number; cw?: number; ch?: number; rows?: ReadonlyArray<string> }) => (
-  <Grid x={x} y={y} rows={m.length} cols={m[0].length} cw={cw} ch={ch} gap={3} size={cw < 40 ? 12.5 : 14} rowLabels={rows} cell={(i, j) => ({ t: m[i][j], fill: TONES[TONE[k]].fill, color: TONES[TONE[k]].text })} />
+const Mat = ({ x, y, m, k }: { x: number; y: number; m: ReadonlyArray<ReadonlyArray<string>>; k: number }) => (
+  <Grid x={x} y={y} rows={m.length} cols={m[0].length} cw={33} ch={26} gap={3} size={12.5} cell={(i, j) => ({ t: m[i][j], fill: TONES[TONE[k]].fill, color: TONES[TONE[k]].text })} />
 );
 
 // ───────── three heads on the X of "Je" ─────────
@@ -34,7 +33,7 @@ function JeFlow({ h, sub, label, children }: { h: number; sub: string; label: st
   return (
     <svg viewBox={`-165 0 1165 ${h}`} className="w-full max-w-6xl mx-auto h-auto" role="img" aria-label={label}>
       <Side y={29} text="X" sub='của "Je"' color={DEEP_BLUE} />
-      <SaVec x={288} y={8} values={X} word={0} pitch={54} />
+      <SaVec x={288} y={8} values={XS[0]} word={0} pitch={54} />
       <Down x={400} y1={52} y2={71} />
       <rect x={40} y={74} width={720} height={222} rx={18} fill="#FAFDFA" stroke="#3FA34D" strokeWidth={2.2} />
       <T x={400} y={100} size={15} weight={800} color="#2F7D3A">Self-Attention</T>
@@ -54,7 +53,7 @@ const ThreeBody = () => (
           {[0, 1, 2].map((k) => (
             <g key={k}>
               <T x={gx + k * 73 + 34} y={156} size={13} weight={800} color={TONES[TONE[k]].text}>{`head ${k + 1}`}</T>
-              <Mat x={gx + k * 73} y={164} m={MATS[k][r]} k={k} cw={33} ch={26} />
+              <Mat x={gx + k * 73} y={164} m={MATS[k][r]} k={k} />
             </g>
           ))}
           <T x={gx + 107} y={292} size={12.5} weight={500} color={MUTED}>4 × 6</T>
@@ -65,7 +64,7 @@ const ThreeBody = () => (
       <g key={k}>
         <Down x={AT[k]} y1={299} y2={331} />
         <T x={AT[k] + 12} y={320} anchor="start" size={15} weight={800} color={TONES[TONE[k]].text}>{`Z${SUP[k]}`}</T>
-        <SaVec x={AT[k] - 58} y={334} values={HEADS[k].z} word={0} pitch={54} tone={TONES[TONE[k]]} />
+        <SaVec x={AT[k] - 58} y={334} values={Z_BY_HEAD[k][0]} word={0} pitch={54} tone={TONES[TONE[k]]} />
       </g>
     ))}
     <Side y={355} text="Z" sub="mỗi head 2 số" color={DEEP_BLUE} />
@@ -80,8 +79,6 @@ export const PER_HEAD_SLIDES = {
 
 // ───────── joining the heads, for all three words ─────────
 
-const Z_BY_HEAD = ENC_HEADS.map((h) => showRows(h.z));
-const XS = showRows(ENC_X);
 const ZPS = showRows(ENC_ZP);
 const RS = showRows(ENC_R);
 

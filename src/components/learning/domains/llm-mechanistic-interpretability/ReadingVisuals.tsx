@@ -1,7 +1,7 @@
 // Chapter 1, the way in and the way out: how a sentence becomes vectors (1.2) and which blocks made that answer (1.8).
 // Numbers without the note "chỉ để minh họa" were measured on GPT-2 small with the running sentence.
 import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { GptMap } from './GptMap';
+import { GptMap, TOKENS as LANES } from './GptMap';
 import { HEAD_710, HEAD_WORDS } from './HeadBox';
 import { ShareFig } from './HeadBoxVisuals';
 import { ILLUSTRATIVE, Known, Note, num, SentenceRow, tokenX } from './shared';
@@ -102,7 +102,6 @@ const PositionFig = () => (
 
 // Three of the sixteen words, drawn where `GptMap` puts them, so that the pages after the map only change what is on the streams
 const LANE_WORDS = { 9: 'gray', 10: 'gray', [LAST]: 'gray' } as const;
-const LANES = [['Oliver', 92], ['Window', 152], ['Oliver', 212]] as const;
 /** Where the information crosses from the stream of "Window" to the one of the last "Oliver". */
 const CROSS_X = 354;
 

@@ -1,8 +1,8 @@
 // Lesson 4.8: switching off the groups of the IOI circuit, then keeping only the circuit.
 // Numbers without a cited paper were measured on the 32 sentences of lab 4.9.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
 import { MapBody } from './IoiVisuals';
-import { Hot, Known, Note, num, TableNote } from './shared';
+import { Hot, Known, Note, num, NotedTable } from './shared';
 
 type Result = readonly [diff: number, right: string];
 const OFF = ['Không tắt', 'Tắt nhóm tìm tên lặp', 'Tắt nhóm loại tên', 'Tắt nhóm nói tên'] as const;
@@ -170,7 +170,7 @@ const BackupPushFig = () => (
           <Arrow pts={[[px(a) + 9, y], [px(b) - 11, y]]} color={DEEP_BLUE} width={4} />
           <circle cx={px(a)} cy={y} r={8} fill="#94A3B8" />
           <circle cx={px(b)} cy={y} r={9} fill={DEEP_BLUE} />
-          <T x={px(a) + (i === 2 ? 22 : -2)} y={y - 15} size={15} weight={600} color={MUTED}>{a.toFixed(2).replace('-', '−')}</T>
+          <T x={px(a) + (i === 2 ? 22 : -2)} y={y - 15} size={15} weight={600} color={MUTED}>{num(a, 2)}</T>
           <T x={886} y={y + 6} anchor="end" size={17} weight={800} color={DEEP_BLUE}>{more}</T>
           <T x={px(b) + 18} y={y + 6} anchor="start" size={17} weight={800} color={DEEP_BLUE}>{b.toFixed(2)}</T>
         </g>
@@ -246,14 +246,11 @@ export const IOI_CHECK_SLIDES = {
   'iv-backup': slide(<>Nguồn bù thứ hai là tám head bình thường đẩy yếu hoặc hơi kéo xuống. Khi ba Name Mover bị tắt, chúng đẩy mạnh hơn hẳn, nên được gọi là <B>Backup Name Mover</B>.</>, <BackupPushFig />),
   'iv-ledger': slide(<>Giờ điền được chỗ trống. Head 10.7 thôi kéo nên được lại 1.18, tám head dự phòng đẩy thêm 1.28, bù <B>phần lớn</B> chỗ ba Name Mover để lại.</>, <LedgerFig filled />),
   'iv-lesson': slide(<>Nếu tám head này đang bù, tắt thêm chúng thì phải hỏng hơn, và hiệu logit xuống 1.09 thật. Vậy tắt một nhóm mà ít hỏng <B>chưa chứng tỏ</B> nhóm đó vô ích.</>, (
-    <div>
-      <Table size={17} head={['Tắt', 'Hiệu logit', 'Chọn đúng']} rows={[
-        ['Không tắt', '2.66', '100%'],
-        ['3 Name Mover', '2.18', '94%'],
-        ['3 Name Mover và 8 head dự phòng', <Hot key="b">1.09</Hot>, <Hot key="c">81%</Hot>],
-      ]} />
-      <TableNote>Vẫn còn 1.09, phần lớn nhờ head 10.7 thôi kéo xuống</TableNote>
-    </div>
+    <NotedTable note="Vẫn còn 1.09, phần lớn nhờ head 10.7 thôi kéo xuống" size={17} head={['Tắt', 'Hiệu logit', 'Chọn đúng']} rows={[
+      ['Không tắt', '2.66', '100%'],
+      ['3 Name Mover', '2.18', '94%'],
+      ['3 Name Mover và 8 head dự phòng', <Hot key="b">1.09</Hot>, <Hot key="c">81%</Hot>],
+    ]} />
   )),
   'iv-whole': slide(<>Wang và cộng sự thêm hai Previous Token Head, nên circuit có <B>26 trong 144 head</B>. Nếu chừng đó đã đủ, chỉ giữ chúng thì hiệu logit phải gần 2.66.</>, <WholeFig />),
   'iv-faithful': slide(<>Tắt mọi head khác thì hiệu logit còn 2.08, bằng 78% của 2.66. Tỉ lệ này gọi là <B>faithfulness</B>, cho biết circuit làm lại được bao nhiêu phần việc.</>, <FaithFig />),

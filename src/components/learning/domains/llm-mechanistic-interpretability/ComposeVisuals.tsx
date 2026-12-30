@@ -1,6 +1,7 @@
 // Lesson 3.2: the three ways one head can use what an earlier head wrote, then the same note inside GPT-2.
 // Every number was measured on GPT-2 small, or on the small models of lab 3.5.
 import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { INDUCTION_HEADS } from './causalData';
 import { CHAIN, colX, LookArc, NoteRow, QueryLines, RoleName, ValueLine, WriteArrow } from './NoteRow';
 import { Mat, Note } from './shared';
 
@@ -164,12 +165,11 @@ const GapFig = ({ split }: { split?: boolean }) => (
 );
 
 const WRITERS = ['1.0', '2.2', '3.3', '3.7', '4.11'];
-const FINDERS = ['5.1', '5.5', '6.9', '7.2', '7.10'];
 
 /** The two groups of heads found by reading the weights, with the attention the writers pay to the previous token (lab 3.4). */
 export const HeadsNetFig = ({ proven = false }: { proven?: boolean }) => (
   <Fig h={proven ? 214 : 244} label="Năm head ghi được từ trước là gì, với mức chú ý dành cho từ đứng trước: 1.0 là 0.20, 2.2 là 0.48, 3.3 là 0.30, 3.7 là 0.53, 4.11 là 0.99. Năm induction head là 5.1, 5.5, 6.9, 7.2, 7.10">
-    {([[WRITERS, 14, 'ghi được "từ trước là gì"'], [FINDERS, 162, 'tìm ghi chú đó rồi chép']] as const).map(([heads, y, t], k) => (
+    {([[WRITERS, 14, 'ghi được "từ trước là gì"'], [INDUCTION_HEADS, 162, 'tìm ghi chú đó rồi chép']] as const).map(([heads, y, t], k) => (
       <g key={t}>
         <T x={300} y={y + 29} anchor="end" size={16}>{t}</T>
         {heads.map((h, i) => <Box key={h} x={326 + i * 108} y={y} w={94} h={46} t={h} tone={!k && h === '4.11' ? 'blue' : 'plain'} size={18} />)}

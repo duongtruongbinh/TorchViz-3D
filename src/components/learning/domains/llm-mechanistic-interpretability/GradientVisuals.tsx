@@ -1,9 +1,9 @@
 // Lesson 4.11: estimating a patch from a gradient, and where the estimate breaks.
 // Measured on the 32 sentences of lab 4.9; lab 4.12 repeats the comparison on 8 sentences.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Formula, MUTED, slide, Sources, T, Table, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Formula, MUTED, slide, Sources, T, TONES } from '../deep-learning/transformer/kit';
 import { ATTRIBUTION } from './causalData';
 import { IOI, JOHN2, SUBJECT } from './IoiVisuals';
-import { Dots, Hot, LayerLines, Note, TableNote } from './shared';
+import { Dots, Hot, LayerLines, Note, NotedTable } from './shared';
 
 /** The two sentences, and the copy from the original into the swapped one. `whole` copies the vector of the repeated name. */
 const TwoPrompts = ({ whole }: { whole?: boolean }) => (
@@ -125,14 +125,11 @@ const OnceFig = () => (
 
 /** Three of the 64 numbers of head 8.10 at the last token of the Mary and John sentence. */
 const ProductTable = () => (
-  <div>
-    <Table size={16} head={['Output của 8.10', 'số thứ 41', 'số thứ 35', 'số thứ 49', '…', 'cộng 64 tích']} rows={[
-      ['Chênh, câu gốc trừ câu đảo vai', '−1.31', '−0.77', '−0.81', '…', ''],
-      ['Gradient', '−0.075', '−0.101', '−0.080', '…', ''],
-      ['Tích', <Hot key="a">0.10</Hot>, <Hot key="b">0.08</Hot>, <Hot key="c">0.06</Hot>, '…', <Hot key="d">0.99</Hot>],
-    ]} />
-    <TableNote>Đo ở token cuối của riêng câu "Mary" và "John". Hiệu logit của câu gốc và câu đảo vai cách nhau 3.80, lấy 0.99 chia 3.80 được 0.26, còn chép thật được 0.29</TableNote>
-  </div>
+  <NotedTable note='Đo ở token cuối của riêng câu "Mary" và "John". Hiệu logit của câu gốc và câu đảo vai cách nhau 3.80, lấy 0.99 chia 3.80 được 0.26, còn chép thật được 0.29' size={16} head={['Output của 8.10', 'số thứ 41', 'số thứ 35', 'số thứ 49', '…', 'cộng 64 tích']} rows={[
+    ['Chênh, câu gốc trừ câu đảo vai', '−1.31', '−0.77', '−0.81', '…', ''],
+    ['Gradient', '−0.075', '−0.101', '−0.080', '…', ''],
+    ['Tích', <Hot key="a">0.10</Hot>, <Hot key="b">0.08</Hot>, <Hot key="c">0.06</Hot>, '…', <Hot key="d">0.99</Hot>],
+  ]} />
 );
 
 const AgreeFig = ({ ask }: { ask?: boolean }) => {
@@ -270,14 +267,11 @@ export const ATTRIBUTION_SLIDES = {
   'gp-fail': slide(<>Ước lượng ra <B>−0.04</B>, như thể chép chỗ này chẳng đổi gì. Các lớp sau cũng đoán quá thấp, tới lớp 6 đo thật vẫn gần 1 mà ước lượng cao nhất chỉ 0.41.</>, <FailFig />),
   'gp-why': slide(<>Đi dần từ "Mary" tới "John" thì 20% đầu gần như chưa đổi gì, tới <B>quãng giữa</B> mới nhảy vọt. Gradient chỉ thấy đoạn đầu, nên đoán gần 0.</>, <JumpFig />),
   'gp-use': slide(<>Vì vậy người ta thường dùng hai bước. Ước lượng để <B>lọc nhanh</B> mọi chỗ, rồi chép thật ở những chỗ nổi bật để kiểm lại.</>, (
-    <div>
-      <Table size={17} head={['', 'Ước lượng', 'Chép thật']} rows={[
-      ['Số lần chạy', 'hai lần xuôi, một lần ngược', 'mỗi chỗ một lần'],
-      ['Độ tin cậy', 'có thể sai khi thay đổi lớn', 'đúng với cặp câu đang xét'],
-      ['Dùng để', <Hot key="a">lọc 32 000 chỗ còn vài chục</Hot>, <Hot key="b">kiểm lại vài chục chỗ đó</Hot>],
-    ]} />
-      <TableNote>Chỗ bị ước lượng thấp, như tên nhắc lần hai ở lớp 0, thì bước lọc sẽ bỏ sót</TableNote>
-    </div>
+    <NotedTable note="Chỗ bị ước lượng thấp, như tên nhắc lần hai ở lớp 0, thì bước lọc sẽ bỏ sót" size={17} head={['', 'Ước lượng', 'Chép thật']} rows={[
+    ['Số lần chạy', 'hai lần xuôi, một lần ngược', 'mỗi chỗ một lần'],
+    ['Độ tin cậy', 'có thể sai khi thay đổi lớn', 'đúng với cặp câu đang xét'],
+    ['Dùng để', <Hot key="a">lọc 32 000 chỗ còn vài chục</Hot>, <Hot key="b">kiểm lại vài chục chỗ đó</Hot>],
+  ]} />
   )),
   'gp-syed': slide(<>Ước lượng dùng được cho cả 32 000 đường nối. Syed và cộng sự (2023) thử trên ba bài toán, và nó tìm lại circuit <B>tốt hơn hoặc ngang ACDC</B>.</>, <SyedFig />),
   'gp-sources': slide(<>Các phép so trên 144 head và trên cả vector do khóa học đo, và bạn sẽ <B>chạy lại ở lab 4.12</B>. Ý tưởng ban đầu là của nguồn thứ nhất.</>, (

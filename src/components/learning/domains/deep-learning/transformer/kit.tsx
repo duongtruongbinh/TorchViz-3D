@@ -67,8 +67,8 @@ export function Arrow({ pts, color = '#94A3B8', width = 2.2, dash, head = true, 
   );
 }
 
-export const Down = ({ x, y1, y2, color, width, dash, op }: { x: number; y1: number; y2: number; color?: string; width?: number; dash?: string; op?: number }) => (
-  <Arrow pts={[[x, y1], [x, y2]]} color={color} width={width} dash={dash} op={op} />
+export const Down = ({ x, y1, y2, color, width, dash }: { x: number; y1: number; y2: number; color?: string; width?: number; dash?: string }) => (
+  <Arrow pts={[[x, y1], [x, y2]]} color={color} width={width} dash={dash} />
 );
 
 /** Rounded box with a centred label and an optional second line. */
@@ -107,8 +107,8 @@ export function Tokens({ x, y, items, w = 84, gap = 10, h = 34, tone = 'plain', 
   );
 }
 
-export function Vec({ x, y, v, tone = 'gray', pitch = 56, size, strong, focus, dir }: { x: number; y: number; v: ReadonlyArray<string>; tone?: ToneName; pitch?: number; size?: number; strong?: boolean; focus?: readonly number[]; dir?: 'row' | 'col' }) {
-  return <SaVec x={x} y={y} values={v} word={0} tone={TONES[tone]} pitch={pitch} size={size} strong={strong} focus={focus} dir={dir} />;
+export function Vec({ x, y, v, tone = 'gray', pitch = 56, strong, focus, dir }: { x: number; y: number; v: ReadonlyArray<string>; tone?: ToneName; pitch?: number; strong?: boolean; focus?: readonly number[]; dir?: 'row' | 'col' }) {
+  return <SaVec x={x} y={y} values={v} word={0} tone={TONES[tone]} pitch={pitch} strong={strong} focus={focus} dir={dir} />;
 }
 
 /** Plus node of a residual connection. */
@@ -142,16 +142,19 @@ export function Bars({ x, y, items, w = 240, h = 30, gap = 10, labelW = 90, full
   );
 }
 
+/** Share of 1 as a percentage, the `fmt` of `Bars` when the values are probabilities. */
+export const percent = (v: number, digits = 0): string => `${(v * 100).toFixed(digits)}%`;
+
 export type Cell = { t?: React.ReactNode; fill?: string; color?: string; ring?: string; op?: number };
 
 /** Square matrix view (attention maps, masks, feature tables). */
-export function Grid({ x, y, rows, cols, cw = 62, ch = 40, gap = 5, cell, rowLabels, colLabels, size = 15, labelColor = DARK_INK }: {
-  x: number; y: number; rows: number; cols: number; cw?: number; ch?: number; gap?: number; cell: (i: number, j: number) => Cell; rowLabels?: ReadonlyArray<string>; colLabels?: ReadonlyArray<string>; size?: number; labelColor?: string;
+export function Grid({ x, y, rows, cols, cw = 62, ch = 40, gap = 5, cell, rowLabels, colLabels, size = 15 }: {
+  x: number; y: number; rows: number; cols: number; cw?: number; ch?: number; gap?: number; cell: (i: number, j: number) => Cell; rowLabels?: ReadonlyArray<string>; colLabels?: ReadonlyArray<string>; size?: number;
 }) {
   return (
     <g>
-      {colLabels?.map((t, j) => <T key={`c${j}`} x={x + j * (cw + gap) + cw / 2} y={y - 10} size={14} color={labelColor}>{t}</T>)}
-      {rowLabels?.map((t, i) => <T key={`r${i}`} x={x - 10} y={y + i * (ch + gap) + ch / 2 + 5} size={14} anchor="end" color={labelColor}>{t}</T>)}
+      {colLabels?.map((t, j) => <T key={`c${j}`} x={x + j * (cw + gap) + cw / 2} y={y - 10} size={14}>{t}</T>)}
+      {rowLabels?.map((t, i) => <T key={`r${i}`} x={x - 10} y={y + i * (ch + gap) + ch / 2 + 5} size={14} anchor="end">{t}</T>)}
       {Array.from({ length: rows }).map((_, i) => Array.from({ length: cols }).map((__, j) => {
         const c = cell(i, j);
         return (

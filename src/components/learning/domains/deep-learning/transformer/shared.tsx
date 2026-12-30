@@ -204,13 +204,6 @@ export const saSub = (base: string, sub: string, color?: string) => (
 
 export const MH_PE_TONE: SaTone = { fill: '#EAF1FB', stroke: '#9DB8E0', text: DEEP_BLUE };
 
-export const ED_ORANGE: SaTone = { fill: '#FDEBD3', stroke: '#F0A04B', text: '#B45309' };
-
-export const ED_NEUTRAL: SaTone = { fill: '#F1F5F9', stroke: '#94A3B8', text: '#334155' };
-
-
-export const ED_BLUE: SaTone = { fill: '#EAF1FB', stroke: DEEP_BLUE, text: DEEP_BLUE };
-
 export const edRole = (k: SaRole): SaTone => ({ fill: SA_ROLE[k].fill, stroke: SA_ROLE[k].color, text: SA_ROLE[k].color });
 
 export function EdMarker({ id, color = '#94A3B8' }: { id: string; color?: string }) {

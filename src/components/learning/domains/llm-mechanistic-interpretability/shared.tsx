@@ -1,39 +1,40 @@
 // Pieces used by the figures of every chapter: the running sentence, attention arcs above or below it, small notes.
 // The sentence every lesson of the course comes back to. "Oliver Window" is a made-up name.
-import { Arrow, Box, DEEP_BLUE, MUTED, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, Box, MUTED, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
 
 export const SENTENCE = ['My', 'friend', 'Oliver', 'Window', 'went', 'to', 'school', '.', 'Then', 'Oliver', 'Window', 'went', 'home', '.', 'Today', 'Oliver'] as const;
 
 const GAP = 4;
-const width = (t: string) => t.length * 7.7 + (t.match(/[Wmw]/g)?.length ?? 0) * 3.4 + 14;
+/** Width of a token box, from the letters in it. */
+export const tokenWidth = (t: string): number => t.length * 7.7 + (t.match(/[Wmw]/g)?.length ?? 0) * 3.4 + 14;
 
 type RowProps = { y: number; tones?: Readonly<Record<number, ToneName>>; fade?: boolean; swap?: Readonly<Record<number, string>> };
-type LookProps = { from: number; to: number; y: number; h: number; w: number; label?: string; tone?: ToneName; below?: boolean; plain?: boolean };
+type LookProps = { from: number; to: number; y: number; h: number; w: number; label?: string; tone?: ToneName; below?: boolean };
 
 /** Token positions, token row and attention arcs of one sentence, centred on a 900-wide figure. */
 export function sentenceParts(words: readonly string[]) {
-  const lefts = words.map((_, i) => words.slice(0, i).reduce((x, t) => x + width(t) + GAP, 0));
-  const start = (900 - lefts[lefts.length - 1] - width(words[words.length - 1])) / 2;
+  const lefts = words.map((_, i) => words.slice(0, i).reduce((x, t) => x + tokenWidth(t) + GAP, 0));
+  const start = (900 - lefts[lefts.length - 1] - tokenWidth(words[words.length - 1])) / 2;
 
   /** Centre of token `i`. */
-  const tokenX = (i: number): number => start + lefts[i] + width(words[i]) / 2;
+  const tokenX = (i: number): number => start + lefts[i] + tokenWidth(words[i]) / 2;
 
   /** `swap` shows other words at some positions (a corrupted copy of the sentence) without moving anything. */
   const SentenceRow = ({ y, tones = {}, fade, swap = {} }: RowProps) => (
     <g>
-      {words.map((t, i) => <Box key={i} x={start + lefts[i]} y={y} w={width(t)} h={34} rx={10} t={swap[i] ?? t} size={14} tone={tones[i] ?? 'plain'} op={fade && !tones[i] ? 0.4 : 1} />)}
+      {words.map((t, i) => <Box key={i} x={start + lefts[i]} y={y} w={tokenWidth(t)} h={34} rx={10} t={swap[i] ?? t} size={14} tone={tones[i] ?? 'plain'} op={fade && !tones[i] ? 0.4 : 1} />)}
     </g>
   );
 
-  /** Arc from the reading token to the token it looks at. `plain` leaves out the arrowhead, for a reader who knows no direction of reading yet. `y` is the edge of the sentence row; `below` bends the arc downwards. */
-  const Look = ({ from, to, y, h, w, label, tone = 'green', below, plain }: LookProps) => {
+  /** Arc from the reading token to the token it looks at. `y` is the edge of the sentence row; `below` bends the arc downwards. */
+  const Look = ({ from, to, y, h, w, label, tone = 'green', below }: LookProps) => {
     const { stroke, text } = TONES[tone];
     const [a, b] = [tokenX(from), tokenX(to)];
     const s = below ? -1 : 1;
     return (
       <g>
-        <path d={`M ${a} ${y} C ${a} ${y - s * h} ${b} ${y - s * h} ${b} ${y - s * (plain ? 0 : 10)}`} fill="none" stroke={stroke} strokeWidth={w} />
-        {!plain && <Arrow pts={[[b, y - s * 14], [b, y - s]]} color={stroke} width={3} />}
+        <path d={`M ${a} ${y} C ${a} ${y - s * h} ${b} ${y - s * h} ${b} ${y - s * 10}`} fill="none" stroke={stroke} strokeWidth={w} />
+        <Arrow pts={[[b, y - s * 14], [b, y - s]]} color={stroke} width={3} />
         {label && <T x={(a + b) / 2} y={y - s * h * 0.75 + (below ? 24 : -9)} size={17} weight={800} color={text}>{label}</T>}
       </g>
     );
@@ -50,13 +51,11 @@ export const ILLUSTRATIVE = 'Số chỉ để minh họa';
 export const Note = ({ x = 450, y, children }: { x?: number; y: number; children: React.ReactNode }) => <T x={x} y={y} size={14} weight={500} color={MUTED}>{children}</T>;
 
 /** Lines over layers 0 to 11 on a 0 to 1 scale, each named at its end or start. */
-export function LayerLines({ lines, lo = 0, band, axis = 'chép trước lớp' }: { lo?: number; axis?: string; lines: ReadonlyArray<{ t: string; at: readonly [number, number]; tone: ToneName; dash?: string; v: readonly number[] }>; band?: { from: number; to: number; t: string } }) {
+export function LayerLines({ lines, lo = 0, axis = 'chép trước lớp' }: { lo?: number; axis?: string; lines: ReadonlyArray<{ t: string; at: readonly [number, number]; tone: ToneName; dash?: string; v: readonly number[] }> }) {
   const px = (l: number) => 110 + l * 62;
   const py = (v: number) => 224 - ((v - lo) / (1 - lo)) * 190;
   return (
     <g>
-      {band && <rect x={px(band.from)} y={26} width={px(band.to) - px(band.from)} height={198} fill={TONES.gray.fill} />}
-      {band && <T x={px((band.from + band.to) / 2)} y={16} size={14} weight={600} color={MUTED}>{band.t}</T>}
       <path d={`M 110 26 V 224 H ${px(11) + 20}`} fill="none" stroke="#94A3B8" strokeWidth={1.8} />
       {lo < 0 && <path d={`M 110 ${py(0)} H ${px(11) + 20}`} stroke="#CBD5E1" strokeWidth={1.4} />}
       {[0, 0.5, 1].map((v) => <T key={v} x={98} y={py(v) + 5} anchor="end" weight={600} color={MUTED}>{v}</T>)}
@@ -100,7 +99,7 @@ export function Dots({ data, px, py, named }: { data: readonly Dot[]; px: (v: nu
         const [tone, dx, dy] = named[h];
         return (
           <g key={h}>
-            <circle cx={px(a)} cy={py(b)} r={7} fill={tone === 'blue' ? DEEP_BLUE : TONES[tone].stroke} />
+            <circle cx={px(a)} cy={py(b)} r={7} fill={TONES[tone].stroke} />
             <T x={px(a) + dx} y={py(b) + dy} size={15} weight={800} anchor={dx < 0 ? 'end' : 'start'} color={TONES[tone].text}>{h}</T>
           </g>
         );
@@ -116,12 +115,15 @@ export const Hot = ({ tone = 'blue', children }: { tone?: ToneName; children: Re
 /** Small grey line under an HTML table. */
 export const TableNote = ({ children }: { children: React.ReactNode }) => <div className="mt-4 text-center text-[#64748B]" style={{ fontSize: '15px' }}>{children}</div>;
 
+/** Table with one `TableNote` under it. */
+export const NotedTable = ({ note, ...table }: React.ComponentProps<typeof Table> & { note: React.ReactNode }) => <div><Table {...table} /><TableNote>{note}</TableNote></div>;
+
 /** Arrow from the origin `o` along `v`, `u` pixels per unit, y pointing up. `at` places the label in the same units. */
-export function Ray({ o, v, u, tone, label, at, anchor = 'middle', width = 4, dash, op }: { o: readonly [number, number]; v: readonly [number, number]; u: number; tone: ToneName; label?: string; at?: readonly [number, number]; anchor?: 'start' | 'middle' | 'end'; width?: number; dash?: string; op?: number }) {
+export function Ray({ o, v, u, tone, label, at, anchor = 'middle' }: { o: readonly [number, number]; v: readonly [number, number]; u: number; tone: ToneName; label?: string; at?: readonly [number, number]; anchor?: 'start' | 'middle' | 'end' }) {
   const [lx, ly] = at ?? [v[0] * 1.12, v[1] * 1.12];
   return (
-    <g opacity={op}>
-      <Arrow pts={[o, [o[0] + v[0] * u, o[1] - v[1] * u]]} color={TONES[tone].stroke} width={width} dash={dash} />
+    <g>
+      <Arrow pts={[o, [o[0] + v[0] * u, o[1] - v[1] * u]]} color={TONES[tone].stroke} width={4} />
       {label && <T x={o[0] + lx * u} y={o[1] - ly * u} anchor={anchor} size={17} weight={800} color={TONES[tone].text}>{label}</T>}
     </g>
   );

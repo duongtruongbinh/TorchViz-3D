@@ -1,9 +1,9 @@
 // Chapter 4, lesson 4.4: copying what one head writes, in both directions.
 // Measured on GPT-2 small. Lab 4.5 prints these numbers again, except the recovery of 0.83 and the "take away" column of the last two rows.
 import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { INDUCTION_HEADS } from './causalData';
 import { Note, SentenceRow } from './shared';
 
-const FIVE = ['5.1', '5.5', '6.9', '7.2', '7.10'];
 const LATE = Array.from({ length: 36 }, (_, i) => `${9 + Math.floor(i / 12)}.${i % 12}`);
 
 /** The heads with the largest recovery when each is copied alone. Every other head stays within 0.04 of 0. */
@@ -146,10 +146,10 @@ const KeysFig = ({ both }: { both?: boolean }) => {
   );
 };
 
-const WaysFig = ({ on }: { on?: 0 | 1 }) => (
+const WaysFig = () => (
   <Fig h={250} label="Hai chiều chép. Denoising chép từ câu sạch sang câu hỏng, noising chép từ câu hỏng sang câu sạch">
-    {([[10, 'Denoising', 'green', true], [470, 'Noising', 'orange', false]] as const).map(([x, t, tone, down], i) => (
-      <g key={t} opacity={on === undefined || on === i ? 1 : 0.22}>
+    {([[10, 'Denoising', 'green', true], [470, 'Noising', 'orange', false]] as const).map(([x, t, tone, down]) => (
+      <g key={t} opacity={1}>
         <T x={x + 210} y={22} size={19} weight={800} color={DEEP_BLUE}>{t}</T>
         {([['Câu sạch', 'green', 44], ['Câu hỏng', 'orange', 178]] as const).map(([name, c, y], k) => (
           <g key={name}>
@@ -227,7 +227,7 @@ export const HEAD_PATCH_SLIDES = {
     <Board values label="Mức khôi phục khi chép riêng từng head. 10.0 được 0.13, 10.7 là −0.11, 10.11, 7.10, 10.1, 11.2 và 10.6 đều 0.06, 6.9 được 0.04, các head khác gần 0" rows={[ONE, []]} note='Ô không ghi số thì gần bằng 0. Head 10.7 kéo cái họ xuống, như 11.10 ở bài 2.7' />
   )),
   'hp-five': slide(<>Chép cả năm induction head cùng lúc được <B>0.20</B>. Năm head khác ở cùng lớp 5 đến 7 thì gần 0, vậy phần này đúng là của induction head.</>, (
-    <Board lit={FIVE} label="Chép năm induction head được 0.20, năm head khác cùng lớp được khoảng 0" rows={[ONE, GROUP, OTHER]} fresh={1} note="Dòng thứ ba là 20 lần chọn ngẫu nhiên, từ −0.02 đến 0.01" />
+    <Board lit={INDUCTION_HEADS} label="Chép năm induction head được 0.20, năm head khác cùng lớp được khoảng 0" rows={[ONE, GROUP, OTHER]} fresh={1} note="Dòng thứ ba là 20 lần chọn ngẫu nhiên, từ −0.02 đến 0.01" />
   )),
   'hp-late': slide(<>Chép 36 head ở lớp 9 đến 11 thì được <B>0.69</B>. Nhưng chúng đứng sau, nên có thể chỉ chuyển tiếp thứ mà các head trước đã ghi.</>, (
     <Board lit={LATE} label="Chép 36 head ở ba lớp cuối được 0.69" rows={[ONE, GROUP, OTHER, END]} fresh={3} />
@@ -236,12 +236,12 @@ export const HEAD_PATCH_SLIDES = {
   'hp-door': slide(<>Cửa chỉ cần một trong hai chìa thì ngược lại. Đưa lại một chìa là mở được, còn lấy đi một chìa thì <B>không thấy gì đổi</B>. Nên phải thử cả hai chiều.</>, <KeysFig />),
   'hp-ways': slide(<>Chép phần sạch vào câu hỏng gọi là <B>denoising</B>, để hỏi có nó thì đủ chưa. Chép phần hỏng vào câu sạch gọi là <B>noising</B>, để hỏi thiếu nó thì sao.</>, <WaysFig />),
   'hp-take': slide(<>Giờ ta thử noising. Câu sạch bắt đầu ở mức 1. Chép phần hỏng của năm induction head vào thì còn 0.76, tức là <B>mất 0.24</B>.</>, (
-    <Board into="clean" lit={FIVE} litTone="orange" label="Lấy phần của năm induction head đi thì câu sạch mất 0.24" rows={[ONE, GROUP]} take fresh={1} note='GPT-2 đang đọc câu "Window". Ô cam là phần lấy từ câu "Bridge"' />
+    <Board into="clean" lit={INDUCTION_HEADS} litTone="orange" label="Lấy phần của năm induction head đi thì câu sạch mất 0.24" rows={[ONE, GROUP]} take fresh={1} note='GPT-2 đang đọc câu "Window". Ô cam là phần lấy từ câu "Bridge"' />
   )),
   'hp-share': slide(<>Đưa lại thì được 0.20, lấy đi thì mất 0.24, gần bằng nhau. Năm head này không giống cửa hay két, mà chỉ <B>góp một phần</B> vào câu trả lời.</>, <GiveTakeFig />),
   'hp-rulers': slide(<>Vậy sao bài 4.1 tắt năm head này thì "Window" chỉ còn 2.5%? Xác suất so với mọi token, còn mức khôi phục <B>chỉ so với "Bridge"</B>.</>, <RulersFig />),
   'hp-many': slide(<>Vậy <B>không head nào</B> mang cái họ một mình. Năm induction head góp khoảng 0.20, còn 36 head cuối được 0.69 nhưng có thể chỉ chuyển tiếp từ head khác.</>, (
-    <Board lit={[...FIVE, ...LATE]} label="Sổ đã điền đủ. 7.10 là 0.06 và 0.09, năm induction head 0.20 và 0.24, năm head khác 0 và 0, 36 head cuối 0.69 và 0.75" rows={[ONE, GROUP, OTHER, END]} take note="Head nào báo cho head nào thì bài 4.7 sẽ lần theo, trên một câu khác" />
+    <Board lit={[...INDUCTION_HEADS, ...LATE]} label="Sổ đã điền đủ. 7.10 là 0.06 và 0.09, năm induction head 0.20 và 0.24, năm head khác 0 và 0, 36 head cuối 0.69 và 0.75" rows={[ONE, GROUP, OTHER, END]} take note="Head nào báo cho head nào thì bài 4.7 sẽ lần theo, trên một câu khác" />
   )),
   'hp-attribution-part': slide(<>Chép riêng phần head 8.10 ghi, giữ nguyên mọi phần khác.</>, <PartFig head="8.10" />),
   'hp-sources': slide(<>Ví dụ hai chìa khóa phỏng theo <B>Heimersheim và Nanda</B>. Các số trong bài đo trên GPT-2 small, và lab 4.5 chạy lại gần hết các số này.</>, (

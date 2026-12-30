@@ -1,6 +1,6 @@
 // Chapter 4, lesson 4.14: the MLP as a lookup table, and what editing it shows. Numbers of GPT-2 small were measured for this lesson, the others come from the cited papers.
 import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
-import { Hot, ILLUSTRATIVE, Known, LayerLines, Note, TableNote } from './shared';
+import { Hot, ILLUSTRATIVE, Known, LayerLines, Note, NotedTable } from './shared';
 
 // ── Sáu sự kiện, rồi GPT-2 XL ──
 
@@ -147,36 +147,27 @@ export const FACT_SLIDES = {
   'fr-neuron': slide(<>Vậy một MLP tra ra "Apple" bằng cách nào? Mỗi neuron có vector để đọc và vector để ghi (bài 1.5), token <B>càng khớp</B> thì phần ghi cộng vào càng mạnh.</>, <NeuronFig />),
   'fr-memory': slide(<>Geva và cộng sự (2020) xem cả khối MLP như một <B>bảng tra</B>. Mỗi neuron là một dòng, dòng nào khớp với prompt thì value của dòng đó được cộng vào.</>, <MemoryFig />),
   'fr-patterns': slide(<>Họ lấy ngẫu nhiên 160 key và đọc những câu làm mỗi key khớp mạnh nhất. <B>Key nào cũng có</B> ít nhất một mẫu mà người đọc nhận ra được.</>, (
-    <div>
-      <Table size={16} head={['Lớp', 'Mẫu của key', 'Một câu làm nó khớp']} rows={[
-        ['1', <B key="1">kết thúc bằng "substitutes"</B>, 'In German service, they were used as substitutes'],
-        ['6', <B key="6">quân sự, kết thúc bằng "base"</B>, 'Aircraft from all four carriers attacked the Australian base'],
-        ['13', <B key="13">kết thúc bằng một khoảng giờ</B>, 'Weekend tolls are in effect from 7:00 pm Friday until'],
-        ['16', <B key="16">chương trình TV</B>, "Time shifting viewing added 57 percent to the episode's"],
-      ]} />
-      <TableNote>Mô hình 16 lớp train trên WikiText-103. Trong bài báo, lớp đếm từ 1</TableNote>
-    </div>
+    <NotedTable note="Mô hình 16 lớp train trên WikiText-103. Trong bài báo, lớp đếm từ 1" size={16} head={['Lớp', 'Mẫu của key', 'Một câu làm nó khớp']} rows={[
+      ['1', <B key="1">kết thúc bằng "substitutes"</B>, 'In German service, they were used as substitutes'],
+      ['6', <B key="6">quân sự, kết thúc bằng "base"</B>, 'Aircraft from all four carriers attacked the Australian base'],
+      ['13', <B key="13">kết thúc bằng một khoảng giờ</B>, 'Weekend tolls are in effect from 7:00 pm Friday until'],
+      ['16', <B key="16">chương trình TV</B>, "Time shifting viewing added 57 percent to the episode's"],
+    ]} />
   )),
   'fr-edit': slide(<>Nếu MLP hoạt động gần giống bảng tra thì sửa trọng số của nó phải <B>đổi được câu trả lời</B>. Meng và cộng sự thử cho tháp Eiffel ở Rome.</>, <EditFig />),
   'fr-checks': slide(<>Cách sửa này tên là <B>ROME</B>. Để biết nó sửa đúng sự kiện hay chỉ sửa một câu chữ, cần hỏi mô hình thêm hai kiểu câu khác.</>, (
-    <div>
-      <Table size={17} head={['Hỏi thử', 'Ví dụ', 'Mong đợi']} rows={[
-        ['Câu vừa sửa', 'Tháp Eiffel nằm ở thành phố', city('Rome', 'blue')],
-        ['Cùng ý, viết khác', 'Muốn thăm tháp Eiffel thì bay tới', city('Rome', 'blue')],
-        ['Sự kiện gần đó', 'Bảo tàng Louvre nằm ở thành phố', city('Paris', 'green')],
-      ]} />
-      <TableNote>Câu ví dụ do khóa học đặt. ROME viết tắt của Rank-One Model Editing</TableNote>
-    </div>
+    <NotedTable note="Câu ví dụ do khóa học đặt. ROME viết tắt của Rank-One Model Editing" size={17} head={['Hỏi thử', 'Ví dụ', 'Mong đợi']} rows={[
+      ['Câu vừa sửa', 'Tháp Eiffel nằm ở thành phố', city('Rome', 'blue')],
+      ['Cùng ý, viết khác', 'Muốn thăm tháp Eiffel thì bay tới', city('Rome', 'blue')],
+      ['Sự kiện gần đó', 'Bảo tàng Louvre nằm ở thành phố', city('Paris', 'green')],
+    ]} />
   )),
   'fr-rome': slide(<>ROME qua được gần hết các câu hỏi thử. Đáng chú ý nhất là câu viết khác đi <B>cũng đổi theo</B>, nên thứ bị sửa không chỉ là một câu chữ.</>, (
-    <div>
-      <Table size={17} head={['Hỏi thử', 'Trước khi sửa', 'Sau khi sửa']} rows={[
-        ['Câu vừa sửa cho đáp án mới', '22.2%', '100%'],
-        ['Câu viết khác cho đáp án mới', '24.7%', <Hot key="b">96.4%</Hot>],
-        ['Sự kiện gần đó vẫn trả lời đúng', '78.1%', '75.4%'],
-      ]} />
-      <TableNote>GPT-2 XL, 7500 lần sửa. Đạt là khi đáp án mong đợi có xác suất cao hơn đáp án kia, nên trước khi sửa vẫn có 22.2% đạt</TableNote>
-    </div>
+    <NotedTable note="GPT-2 XL, 7500 lần sửa. Đạt là khi đáp án mong đợi có xác suất cao hơn đáp án kia, nên trước khi sửa vẫn có 22.2% đạt" size={17} head={['Hỏi thử', 'Trước khi sửa', 'Sau khi sửa']} rows={[
+      ['Câu vừa sửa cho đáp án mới', '22.2%', '100%'],
+      ['Câu viết khác cho đáp án mới', '24.7%', <Hot key="b">96.4%</Hot>],
+      ['Sự kiện gần đó vẫn trả lời đúng', '78.1%', '75.4%'],
+    ]} />
   )),
   'fr-hase-ask': slide(<>Sửa được rồi thì có thể nói sự kiện nằm đúng ở lớp vừa sửa chưa? Nếu đúng, lớp mà causal tracing chỉ ra phải là <B>lớp dễ sửa nhất</B>.</>, <AskEditFig />),
   'fr-hase-layers': slide(<>Hase và cộng sự (2023) dùng ROME sửa 652 sự kiện, thử lần lượt ở chín lớp của GPT-J. Lớp nào cũng <B>sửa được gần như hoàn toàn</B>, chỉ trừ lớp cuối.</>, <LayersFig />),
@@ -191,10 +182,10 @@ export const FACT_SLIDES = {
     <Table size={15.5} head={['Cách làm', 'Cho biết', 'Chưa cho biết']} rows={[
       ['Tắt head (4.1)', 'Mất head này thì câu trả lời đổi bao nhiêu', 'Head khác có bù vào không'],
       ['Activation patching (4.3)', 'Thông tin khác nhau giữa hai câu nằm ở đâu', 'Phần hai câu giống nhau'],
-      ['Cắt đường nối (4.9)', 'Khối nào gửi thẳng cho khối nào', 'Đường nối đó mang thông tin gì'],
-      ['Ước lượng bằng gradient (4.10)', 'Nên thử ở đâu trước', 'Kết quả khi thay đổi lớn'],
-      ['Causal tracing (4.12)', 'Vector nào có thứ câu trả lời cần', 'Vector đã mang sẵn đáp án chưa, phải chặn MLP mới biết'],
-      ['Sửa trọng số (4.13)', 'Sửa ở đây có đổi được câu trả lời', 'Sự kiện có nằm đúng ở đây không'],
+      ['Cắt đường nối (4.10)', 'Khối nào gửi thẳng cho khối nào', 'Đường nối đó mang thông tin gì'],
+      ['Ước lượng bằng gradient (4.11)', 'Nên thử ở đâu trước', 'Kết quả khi thay đổi lớn'],
+      ['Causal tracing (4.13)', 'Vector nào có thứ câu trả lời cần', 'Vector đã mang sẵn đáp án chưa, phải chặn MLP mới biết'],
+      ['Sửa trọng số (4.14)', 'Sửa ở đây có đổi được câu trả lời', 'Sự kiện có nằm đúng ở đây không'],
     ]} />
   )),
   'fr-known': slide(<>MLP có vai trò lớn khi mô hình nhớ một sự kiện, điều này khá chắc. Nói một sự kiện <B>nằm gọn ở một lớp</B> thì chưa có bằng chứng.</>, (

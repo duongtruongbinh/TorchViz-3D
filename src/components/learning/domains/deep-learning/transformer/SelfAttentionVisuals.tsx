@@ -1,5 +1,5 @@
 import { InlineMath } from '../../../learningMdxComponents';
-import { Down, Fig, type SlideFn, slide, T } from './kit';
+import { Down, Fig, percent, slide, type SlideFn, T } from './kit';
 import {
   PosEncSumNetworksSvg,
 } from './PositionalVisuals';
@@ -991,7 +991,7 @@ const SATURATION = [
 ];
 
 const SoftmaxSaturation = () => (
-  <Fig w={900} h={380} max="max-w-5xl" label={`Softmax của hàng Je trong ba trường hợp: ${SATURATION.map((c) => `${c.title} cho ${softmax(c.scores).map((p) => `${Math.round(p * 100)}%`).join(', ')}`).join('. ')}`}>
+  <Fig w={900} h={380} max="max-w-5xl" label={`Softmax của hàng Je trong ba trường hợp: ${SATURATION.map((c) => `${c.title} cho ${softmax(c.scores).map((p) => percent(p)).join(', ')}`).join('. ')}`}>
     {SATURATION.map(({ title, scores }, c) => {
       const x = 24 + c * 300;
       return (
@@ -1005,7 +1005,7 @@ const SoftmaxSaturation = () => (
                 <rect x={cx - 37} y={38} width={74} height={40} rx="11" fill={tone.fill} />
                 <T x={cx} y={64} size={16.5} color={tone.text}>{scores[k].toFixed(2)}</T>
                 <rect x={cx - 26} y={308 - Math.max(2, p * 148)} width={52} height={Math.max(2, p * 148)} rx={p > 0.05 ? 7 : 1} fill={tone.stroke} />
-                <T x={cx} y={300 - Math.max(2, p * 148)} size={16} color={tone.text}>{`${Math.round(p * 100)}%`}</T>
+                <T x={cx} y={300 - Math.max(2, p * 148)} size={16} color={tone.text}>{percent(p)}</T>
                 <T x={cx} y={332} size={15} color={tone.text}>{SA_WORDS[k]}</T>
               </g>
             );

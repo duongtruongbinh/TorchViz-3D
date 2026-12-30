@@ -1,5 +1,5 @@
 // Post-training and reasoning
-import { Arrow, B, Bars, Box, Chain, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, Table, TONES } from './kit';
+import { Arrow, B, Bars, Box, Chain, DEEP_BLUE, Down, Fig, MUTED, percent, Plus, slide, Sources, T, Table, TONES } from './kit';
 import { groupAdvantage, loraParams, weightGigabytes } from './researchNumbers';
 import { millions, thousands } from './tokenization';
 import { show } from './transformerNumbers';
@@ -146,7 +146,7 @@ function Grpo({ stage }: { stage: 'reward' | 'advantage' }) {
 
 const R1 = () => (
   <Fig h={214} label="Điểm AIME 2024 của R1-Zero trước và sau khi train, và của R1">
-    <Bars x={60} y={14} labelW={250} w={420} h={36} gap={16} items={[['R1-Zero lúc bắt đầu', 0.156], ['R1-Zero sau khi train', 0.779], ['DeepSeek-R1', 0.798]]} best={[1, 2]} fmt={(v) => `${(v * 100).toFixed(1)}%`} />
+    <Bars x={60} y={14} labelW={250} w={420} h={36} gap={16} items={[['R1-Zero lúc bắt đầu', 0.156], ['R1-Zero sau khi train', 0.779], ['DeepSeek-R1', 0.798]]} best={[1, 2]} fmt={(v) => percent(v, 1)} />
     <T x={450} y={196} size={14.5} weight={600} color={MUTED}>tỉ lệ giải đúng đề toán AIME 2024</T>
   </Fig>
 );

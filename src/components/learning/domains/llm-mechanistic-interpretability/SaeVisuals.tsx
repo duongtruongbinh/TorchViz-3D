@@ -1,8 +1,8 @@
 // Chapter 5, lesson 5.4: a Sparse Autoencoder rewrites the vector of "Window" as a list of named amounts.
 // Anchor: the prompt, the vector of "Window" and its list. The hand calculation shrinks the vector to two numbers and the list
 // to three rows, whose directions are (1, 0), (0, 1) and (−1, −1). Numbers about GPT-2 are printed by lab 5.6.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { Hot, ILLUSTRATIVE, Note, SentenceRow, TableNote, tokenX } from './shared';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Hot, ILLUSTRATIVE, Note, SentenceRow, NotedTable, tokenX } from './shared';
 
 const WINDOW = 3;
 
@@ -236,14 +236,11 @@ const TESTS = [
 ] as const;
 
 const TestTable = ({ known }: { known?: boolean }) => (
-  <div>
-    <Table size={17} head={['Câu', 'Chữ được đo là', '#17535, cửa sổ', '#7899, họ người']} rows={TESTS.map(([s, kind, a, b], i) => {
-      const words = s.split(/(Window|window|Bridge|Taylor)/);
-      const cell = (v: string, key: string) => (known || i === 0 ? v === '0' ? (i === 3 && key === 'b' ? <Hot key={key} tone="orange">0</Hot> : '0') : <Hot key={key}>{v}</Hot> : <Hot key={key} tone="orange">??</Hot>);
-      return [<span key="s">{words[0]}<b className="font-extrabold">{words[1]}</b>{words[2]}</span>, kind, cell(a, 'a'), cell(b, 'b')];
-    })} />
-    <TableNote>{known ? 'Đo trên GPT-2 small, in ra ở lab 5.6' : 'Nếu hai tên đúng thì "cửa sổ" chỉ bật ở hai câu đầu, còn "họ người" bật ở mọi câu trừ câu thứ hai'}</TableNote>
-  </div>
+  <NotedTable note={known ? 'Đo trên GPT-2 small, in ra ở lab 5.6' : 'Nếu hai tên đúng thì "cửa sổ" chỉ bật ở hai câu đầu, còn "họ người" bật ở mọi câu trừ câu thứ hai'} size={17} head={['Câu', 'Chữ được đo là', '#17535, cửa sổ', '#7899, họ người']} rows={TESTS.map(([s, kind, a, b], i) => {
+    const words = s.split(/(Window|window|Bridge|Taylor)/);
+    const cell = (v: string, key: string) => (known || i === 0 ? v === '0' ? (i === 3 && key === 'b' ? <Hot key={key} tone="orange">0</Hot> : '0') : <Hot key={key}>{v}</Hot> : <Hot key={key} tone="orange">??</Hot>);
+    return [<span key="s">{words[0]}<b className="font-extrabold">{words[1]}</b>{words[2]}</span>, kind, cell(a, 'a'), cell(b, 'b')];
+  })} />
 );
 
 export const SAE_SLIDES = {
@@ -256,14 +253,11 @@ export const SAE_SLIDES = {
   'sa-name': slide(<>SAE thật cũng có hai phần đó, chỉ lớn hơn nhiều. Mỗi dòng gọi là một <B>latent</B>, và một token chỉ bật vài chục trong 24 576 latent.</>, <SaeFig />),
   'sa-lists': slide(<>Nhưng vì sao chỉ vài chục? Cùng một vector (3, 1) có thể viết thành <B>hai danh sách</B>, và cả hai đều dựng lại đúng. Vậy nên tin danh sách nào?</>, <ListsFig />),
   'sa-score': slide(<>SAE chấm mỗi danh sách bằng một điểm phạt, gồm phần dựng lại bị lệch và tổng độ mạnh. Trong ba danh sách này, cái <B>vừa đúng vừa ngắn</B> bị phạt ít nhất.</>, (
-    <div>
-      <Table size={17} head={['Danh sách', 'Dựng lại', 'Độ lệch bình phương', 'Tổng độ mạnh', 'Điểm phạt']} rows={[
-        ['cửa sổ 3, họ người 1', '(3, 1)', '0', '4', <Hot key="a">0 + 0.5 × 4 = 2</Hot>],
-        ['cửa sổ 4, họ người 2, món ăn 1', '(3, 1)', '0', '7', '0 + 0.5 × 7 = 3.5'],
-        ['cửa sổ 3', '(3, 0)', '1', '3', '1 + 0.5 × 3 = 2.5'],
-      ]} />
-      <TableNote>Vector thật là (3, 1). Số 0.5 do người train chọn, gọi là λ. {ILLUSTRATIVE}</TableNote>
-    </div>
+    <NotedTable note={<>Vector thật là (3, 1). Số 0.5 do người train chọn, gọi là λ. {ILLUSTRATIVE}</>} size={17} head={['Danh sách', 'Dựng lại', 'Độ lệch bình phương', 'Tổng độ mạnh', 'Điểm phạt']} rows={[
+      ['cửa sổ 3, họ người 1', '(3, 1)', '0', '4', <Hot key="a">0 + 0.5 × 4 = 2</Hot>],
+      ['cửa sổ 4, họ người 2, món ăn 1', '(3, 1)', '0', '7', '0 + 0.5 × 7 = 3.5'],
+      ['cửa sổ 3', '(3, 0)', '1', '3', '1 + 0.5 × 3 = 2.5'],
+    ]} />
   )),
   'sa-train': slide(<>Lúc đầu mọi hướng đều chưa có nghĩa. Lặp lại vòng này với hàng triệu token, SAE <B>tự tìm ra</B> các hướng, không ai bảo nó hướng nào là "cửa sổ".</>, <TrainFig />),
   'sa-window': slide(<>Giờ cho SAE đọc vector thật của "Window". Có <B>59 latent bật</B>, và hai cái đầu mạnh hơn hẳn. Nhưng SAE chỉ cho số thứ tự, vậy chúng nói về điều gì?</>, <WindowFig />),

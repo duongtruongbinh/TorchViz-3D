@@ -22,8 +22,8 @@ const Head = ({ on }: { on?: readonly MatKey[] }) => (
 );
 
 /** Ties words of the prompt to a point below it. */
-const Wire = ({ words, x, y = IN_Y, color = WIRE }: { words: readonly number[]; x: number; y?: number; color?: string }) => (
-  <path d={`${words.map((w) => `M ${tokenX(w)} 38 V 46 H ${x}`).join(' ')} V ${y}`} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />
+const Wire = ({ words, x }: { words: readonly number[]; x: number }) => (
+  <path d={`${words.map((w) => `M ${tokenX(w)} 38 V 46 H ${x}`).join(' ')} V ${IN_Y}`} fill="none" stroke={WIRE} strokeWidth={2} strokeLinejoin="round" />
 );
 /** One bracket around the whole prompt, since the last "Oliver" also looks at itself. */
 const ALL = [0, OLIVER] as const;

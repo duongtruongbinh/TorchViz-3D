@@ -1,8 +1,8 @@
 // Chapter 2, lesson 2.4: logit lens, tuned lens, and reading the part one head writes.
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small or Qwen2.5-0.5B (lab 2.5) or is cited.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Vec } from '../deep-learning/transformer/kit';
 import { LogitDotFig, PUSH_ATTENTION } from './ReadingVisuals';
-import { Hot, ILLUSTRATIVE, Known, Note, num, TableNote } from './shared';
+import { Hot, ILLUSTRATIVE, Known, Note, num, NotedTable } from './shared';
 
 const lx = (l: number) => 70 + l * 62;
 
@@ -236,12 +236,9 @@ export const LENS_SLIDES = {
   'll-rank': slide(<>Xác suất gần 0 thì không thấy được gì đang lớn lên. Nhìn <B>thứ hạng</B> thì thấy ngay ở lớp 7, "Window" đã nhảy từ hạng 6 902 lên hạng 105.</>, <RankFig />),
   'll-drop': slide(<>Lớp 11 đẩy "is" nhiều hơn "Window", và số mà Layer Norm chia cho cũng gấp đôi so với sau lớp 10. <B>Hai logit gần nhau lại</B>, nên xác suất còn 0.49.</>, <DropFig />),
   'll-other': slide(<>Logit lens không dùng tốt cho mọi mô hình. Với Qwen2.5-0.5B, một mô hình 24 lớp, nó đọc ra <B>token không liên quan</B> cho tới gần lớp cuối.</>, (
-    <div>
-      <Table size={16} head={['Sau lớp', 'Token đứng đầu', 'Thứ hạng của "Window"']} rows={[
-        ['6', '糖尿', '127 500'], ['12', 'etcode', '87 426'], ['18', '‛', '16 083'], ['20', 'abad', '99'], [<Hot key="l">21</Hot>, <Hot key="w">Window</Hot>, <Hot key="r">1</Hot>],
-      ]} />
-      <TableNote>Đọc ra token lạ không có nghĩa là lớp đó không làm gì</TableNote>
-    </div>
+    <NotedTable note="Đọc ra token lạ không có nghĩa là lớp đó không làm gì" size={16} head={['Sau lớp', 'Token đứng đầu', 'Thứ hạng của "Window"']} rows={[
+      ['6', '糖尿', '127 500'], ['12', 'etcode', '87 426'], ['18', '‛', '16 083'], ['20', 'abad', '99'], [<Hot key="l">21</Hot>, <Hot key="w">Window</Hot>, <Hot key="r">1</Hot>],
+    ]} />
   )),
   'll-tuned': slide(<>Belrose và cộng sự (2023) sửa bằng <B>tuned lens</B>. Trước khi đọc, họ nhân vector của mỗi lớp với một ma trận riêng, được train để ra gần giống dự đoán cuối cùng.</>, <TunedFig />),
   'll-parts': slide(<>Logit lens đọc cả tổng. Ta cũng có thể đọc riêng <B>phần vừa được ghi</B>, như khi chia logit ở bài 1.8. Cách này gọi là direct logit attribution.</>, <PartsFig />),

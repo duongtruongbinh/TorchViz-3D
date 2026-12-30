@@ -10,8 +10,8 @@ export const OLIVER = ['Then', 'Oliver', 'Window', 'went', 'home', '.', 'Today',
 export const colX = (i: number): number => 162 + i * 96;
 type Marks = Readonly<Record<number, ToneName>>;
 
-const Cell = ({ i, y, h, t, tone, w = 84, dash }: { i: number; y: number; h: number; t: string; tone?: ToneName; w?: number; dash?: boolean }) => (
-  <Box x={colX(i) - w / 2} y={y} w={w} h={h} rx={9} t={t} tone={tone ?? 'plain'} dash={dash} strong={tone !== undefined && tone !== 'gray'} size={15.5} />
+const Cell = ({ i, y, h, t, tone, dash }: { i: number; y: number; h: number; t: string; tone?: ToneName; dash?: boolean }) => (
+  <Box x={colX(i) - 42} y={y} w={84} h={h} rx={9} t={t} tone={tone ?? 'plain'} dash={dash} strong={tone !== undefined && tone !== 'gray'} size={15.5} />
 );
 
 type NoteRowProps = {
@@ -53,14 +53,14 @@ export const NoteRow = ({ words = CHAIN, prompt = {}, self = {}, note = {}, writ
 );
 
 /** Where a head looks: an arc above the prompt from the word being read to the word looked at. */
-export const LookArc = ({ from, to, top, label, tone = 'green', dash, width = 4 }: { from: number; to: number; top: number; label?: string; tone?: ToneName; dash?: string; width?: number }) => {
+export const LookArc = ({ from, to, top, label, width = 4 }: { from: number; to: number; top: number; label?: string; width?: number }) => {
   const c = 110 - (110 - top) / 0.75;
   const [a, b] = [colX(from), colX(to)];
   return (
     <g>
-      <path d={`M ${a} 110 C ${a} ${c} ${b} ${c} ${b} 100`} fill="none" stroke={TONES[tone].stroke} strokeWidth={width} strokeDasharray={dash} />
-      <Arrow pts={[[b, 96], [b, 110]]} color={TONES[tone].stroke} width={width * 0.8} />
-      {label && <T x={(a + b) / 2} y={top - 9} size={17} weight={800} color={TONES[tone].text}>{label}</T>}
+      <path d={`M ${a} 110 C ${a} ${c} ${b} ${c} ${b} 100`} fill="none" stroke={TONES.green.stroke} strokeWidth={width} />
+      <Arrow pts={[[b, 96], [b, 110]]} color={TONES.green.stroke} width={width * 0.8} />
+      {label && <T x={(a + b) / 2} y={top - 9} size={17} weight={800} color={TONES.green.text}>{label}</T>}
     </g>
   );
 };
@@ -96,7 +96,7 @@ export const Levels = ({ v, hot }: { v: readonly string[]; hot?: number }) => (
 );
 
 /** Name of a row on the right, once the row has a role. */
-export const RoleName = ({ row, tone, children, at = 7 }: { row: 'self' | 'note'; tone: ToneName; children: React.ReactNode; at?: number }) => <T x={colX(at) - 40} y={row === 'self' ? 189 : 266} anchor="start" size={16} weight={800} color={TONES[tone].text}>{children}</T>;
+export const RoleName = ({ row, tone, children }: { row: 'self' | 'note'; tone: ToneName; children: React.ReactNode }) => <T x={colX(7) - 40} y={row === 'self' ? 189 : 266} anchor="start" size={16} weight={800} color={TONES[tone].text}>{children}</T>;
 
 /** The four small models of lab 3.5: is there a note, can the key read it, and how often is the next token right. */
 const MODELS = [

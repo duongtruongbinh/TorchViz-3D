@@ -1,7 +1,7 @@
 // Lesson 8.4: one small experiment from question to unknown. Do the 36 heads of layers 9 to 11 read "Window" themselves, or only pass on what earlier heads brought?
 // Anchor: the 16 tokens, one cell per token just before layer 9, the 36 heads, and a scale from the "Bridge" prompt (0) to the "Window" prompt (1).
 // Numbers: labs 4.2, 4.5 and 2.5 on GPT-2 small. The four pairs of names were measured for this lesson with the same hooks as lab 4.5.
-import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, Table, type ToneName, TONES } from '../deep-learning/transformer/kit';
 import { Hot, Note, SENTENCE, SentenceRow, tokenX } from './shared';
 
 const [FIRST, SECOND, LAST] = [3, 10, 15];
@@ -33,7 +33,7 @@ const Scale = ({ y = 100, dots = [], cases, fadeRelay }: { y?: number; dots?: re
     <T x={px(1)} y={y + 34} size={14} weight={600} color={MUTED}>1, như câu "Window"</T>
     {dots.map(([v, t, tone]) => (
       <g key={t}>
-        <circle cx={px(v)} cy={y} r={9} fill={tone === 'blue' ? DEEP_BLUE : TONES[tone].stroke} />
+        <circle cx={px(v)} cy={y} r={9} fill={TONES[tone].stroke} />
         <T x={px(v)} y={y - 24} size={15.5} weight={800} color={TONES[tone].text}>{t}</T>
       </g>
     ))}
@@ -233,7 +233,7 @@ const YoursFig = () => {
             <T x={256} y={y + 21} anchor="end" size={16} color={all ? DEEP_BLUE : undefined}>{all ? t : `head ${t}`}</T>
             {v === undefined
               ? <Box x={270} y={y} w={70} h={30} rx={8} t="??" tone="orange" dash size={16} />
-              : <g><rect x={270} y={y} width={v * 480} height={30} rx={8} fill={all ? DEEP_BLUE : '#CBD5E1'} /><T x={zx(v) + 10} y={y + 21} anchor="start" size={16} weight={800} color={all ? DEEP_BLUE : MUTED}>{`${(v * 100).toFixed(1)}%`}</T></g>}
+              : <g><rect x={270} y={y} width={v * 480} height={30} rx={8} fill={all ? DEEP_BLUE : '#CBD5E1'} /><T x={zx(v) + 10} y={y + 21} anchor="start" size={16} weight={800} color={all ? DEEP_BLUE : MUTED}>{percent(v, 1)}</T></g>}
           </g>
         );
       })}

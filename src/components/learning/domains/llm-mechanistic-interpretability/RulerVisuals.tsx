@@ -148,11 +148,11 @@ const ManyFig = ({ known }: { known?: boolean }) => (
 );
 
 /** Both rulers under the prompt. The pins say what the page is about. */
-const BothFig = ({ last, tone, dim, ask, note = MEASURED, label, children }: { last: string; tone?: ToneName; dim?: boolean; ask?: boolean; note?: string; label: string; children: React.ReactNode }) => (
+const BothFig = ({ last, tone, dim, note = MEASURED, label, children }: { last: string; tone?: ToneName; dim?: boolean; note?: string; label: string; children: React.ReactNode }) => (
   <Fig h={426} label={label}>
     <Prompt last={last} tone={tone} to={dim ? [RAIL[653]] : [RAIL[653], RAIL[2287]]} />
     <Ruler n={2287} dim={dim} />
-    <Ruler n={653} ask={ask} />
+    <Ruler n={653} />
     {children}
     <Note y={422}>{note}</Note>
   </Fig>

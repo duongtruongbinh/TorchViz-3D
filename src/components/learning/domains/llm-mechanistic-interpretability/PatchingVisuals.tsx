@@ -1,8 +1,8 @@
 // Chapter 4, lesson 4.3: copying one vector from the "Window" sentence into the "Bridge" sentence.
 // Every number was measured on GPT-2 small, and lab 4.5 prints it again.
-import { Arrow, B, Box, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, Table, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, TONES } from '../deep-learning/transformer/kit';
 import { PATCH_GRID } from './causalData';
-import { Hot, Note, SENTENCE, SentenceRow, TableNote, tokenX } from './shared';
+import { Hot, Note, SENTENCE, SentenceRow, NotedTable, tokenX } from './shared';
 
 const NAME = [3, 10];
 const LAST = 15;
@@ -30,8 +30,8 @@ const measured = (t: number, l: number): number => (t === 3 ? PATCH_GRID[l][1] :
 /** In the "Bridge" run a cell differs from the clean run at the two names, and from layer 1 on at every token after the first name. */
 const differs = (l: number, t: number): Look => ((l === 0 ? NAME.includes(t) : t >= 3) ? 'orange' : undefined);
 
-/** The same run after the clean vector of token `at` is put in before layer `from`: later cells to the right are computed again. */
-const patched = (from: number, at: number) => (l: number, t: number): Look => (l === from && t === at ? 'clean' : l > from && t >= at ? 'again' : differs(l, t));
+/** The same run after the clean vector of the second name is put in before layer 0: later cells to the right are computed again. */
+const patched = (l: number, t: number): Look => (l === 0 && t === 10 ? 'clean' : l > 0 && t >= 10 ? 'again' : differs(l, t));
 
 type Ball = { v: number; say: string; guess?: boolean };
 
@@ -98,11 +98,11 @@ export const GridMap = ({ label, look, cols = [], ask, swap = { 3: 'Bridge', 10:
   </Fig>
 );
 
-/** Label with an arrow to one cell, drawn over the empty middle of the grid. */
-const From = ({ t, l, at }: { t: string; l: number; at: number }) => (
+/** Where the copied vector comes from, drawn over the empty middle of the grid. */
+const FromClean = () => (
   <g>
-    <Box x={tokenX(at) - 262} y={cellY(l) + (l ? -26 : 14)} w={190} h={36} rx={10} t={t} tone="green" />
-    <Arrow pts={[[tokenX(at) - 68, cellY(l) + (l ? -8 : 32)], [tokenX(at) - 20, cellY(l) + 9]]} color="#4E8A4B" width={3} />
+    <Box x={tokenX(10) - 262} y={cellY(0) + 14} w={190} h={36} rx={10} t="lấy từ câu sạch" tone="green" />
+    <Arrow pts={[[tokenX(10) - 68, cellY(0) + 32], [tokenX(10) - 20, cellY(0) + 9]]} color="#4E8A4B" width={3} />
   </g>
 );
 
@@ -141,30 +141,30 @@ export const PATCHING_SLIDES = {
   'ap-pair': slide(<>Để lần theo riêng cái họ, ta thêm một câu <B>chỉ khác cái họ</B>. Câu có "Window" gọi là câu sạch, câu có "Bridge" gọi là câu hỏng.</>, <PairFig />),
   'ap-diff': slide(<>So thẳng hai lưới thì từ lớp 1, <B>mọi ô từ "Bridge" thứ nhất</B> trở đi đều khác nhau. Khác nhau chưa có nghĩa là ô đó mang cái họ tới câu trả lời.</>, <GridFig diff />),
   'ap-copy': slide(<>Vậy ta thử từng ô. GPT-2 đọc câu hỏng, tới một ô thì ta <B>chép vector của câu sạch</B> vào, rồi để nó tính tiếp. Đây là activation patching.</>, (
-    <GridMap h={356} note="Ô nét đứt là ô GPT-2 tính lại sau khi chép" look={patched(0, 10)} label="GPT-2 đọc câu có Bridge. Ô của token 10 trước lớp 0 được thay bằng vector của câu sạch, các ô sau đó được tính lại, chưa biết câu trả lời nghiêng về đâu" >
-      <From t="lấy từ câu sạch" l={0} at={10} />
+    <GridMap h={356} note="Ô nét đứt là ô GPT-2 tính lại sau khi chép" look={patched} label="GPT-2 đọc câu có Bridge. Ô của token 10 trước lớp 0 được thay bằng vector của câu sạch, các ô sau đó được tính lại, chưa biết câu trả lời nghiêng về đâu" >
+      <FromClean />
       <Lean ask />
     </GridMap>
   )),
   'ap-two': slide(<>Nếu lớp sau còn lấy cái họ từ ô này, câu trả lời phải <B>ngả về "Window"</B>. Nếu không, GPT-2 vẫn đoán "Bridge" như khi chưa chép.</>, (
-    <GridMap look={patched(0, 10)} label="Hai kết quả có thể thấy. Hoặc câu trả lời ngả về Window, hoặc vẫn ở gần Bridge">
-      <From t="lấy từ câu sạch" l={0} at={10} />
+    <GridMap look={patched} label="Hai kết quả có thể thấy. Hoặc câu trả lời ngả về Window, hoặc vẫn ở gần Bridge">
+      <FromClean />
       <Lean balls={[{ v: 0.12, say: 'không còn dùng', guess: true }, { v: 0.85, say: 'còn dùng', guess: true }]} />
     </GridMap>
   )),
   'ap-logit': slide(<>Để đo, ta lấy logit của "Window" trừ logit của "Bridge". Câu hỏng cho −13.51, câu sạch cho 7.18, nên cả <B>quãng đường</B> dài 20.69.</>, (
-    <GridMap dim h={382} look={patched(0, 10)} label="Câu hỏng ở −13.51, câu sạch ở 7.18, quãng đường dài 20.69">
+    <GridMap dim h={382} look={patched} label="Câu hỏng ở −13.51, câu sạch ở 7.18, quãng đường dài 20.69">
       <Lean ends="raw" span="quãng đường 20.69" />
     </GridMap>
   )),
   'ap-score': slide(<>Cho dễ đọc, ta gọi câu hỏng là 0 và câu sạch là 1. Một lần chép đi được mấy phần quãng đường thì đó là <B>mức khôi phục</B> của nó.</>, (
-    <GridMap look={patched(0, 10)} label="Câu hỏng là 0, câu sạch là 1, lần chép ở token 10 trước lớp 0 chưa biết được bao nhiêu">
-      <From t="lấy từ câu sạch" l={0} at={10} />
+    <GridMap look={patched} label="Câu hỏng là 0, câu sạch là 1, lần chép ở token 10 trước lớp 0 chưa biết được bao nhiêu">
+      <FromClean />
       <Lean ends="unit" ask />
     </GridMap>
   )),
   'ap-easiest': slide(<>Chép "Window" thứ hai trước lớp 0 được <B>0.69</B>. Lúc này chưa lớp nào chạy, nên việc này y như sửa thẳng chữ "Bridge" đó thành "Window".</>, (
-    <GridMap h={366} look={patched(0, 10)} swap={{ 3: 'Bridge' }} tones={{ 3: 'orange', 10: 'green' }} note='Hiệu logit từ −13.51 lên 0.67. Chưa tới mức 1 vì "Bridge" thứ nhất vẫn còn' label="Chép ô của token 10 trước lớp 0 được mức khôi phục 0.69">
+    <GridMap h={366} look={patched} swap={{ 3: 'Bridge' }} tones={{ 3: 'orange', 10: 'green' }} note='Hiệu logit từ −13.51 lên 0.67. Chưa tới mức 1 vì "Bridge" thứ nhất vẫn còn' label="Chép ô của token 10 trước lớp 0 được mức khôi phục 0.69">
       <Lean ends="unit" balls={[{ v: 0.69, say: '0.69' }]} />
     </GridMap>
   )),
@@ -187,10 +187,7 @@ export const PATCHING_SLIDES = {
     <PathFig cols={[3, 10, LAST]} label="Mức khôi phục của cả 192 ô. Chỉ ba cột có màu là hai chữ Window và chữ Oliver cuối, từ lớp 6 màu chuyển dần sang cột cuối" note='Ô không ghi số thì gần bằng 0. Vì sao cột "Window" thứ nhất tăng tới lớp 5 rồi mới giảm thì bài chưa đo' />
   )),
   'ap-prob': slide(<>Vì sao không đo bằng xác suất? Chép trước lớp 8 được 0.18, mà xác suất "Window" vẫn gần 0. Nhìn xác suất thì ta đã <B>tưởng không có gì</B> xảy ra.</>, (
-    <div>
-      <Table size={17} head={['Chạy câu hỏng', 'Trước khi chép', 'Chép trước lớp 8']} rows={[['Xác suất "Window"', '0.00007%', '0.004%'], ['Mức khôi phục', '0', <Hot key="d">0.18</Hot>]]} />
-      <TableNote>Xác suất cũng tăng nhiều lần, nhưng nhiều lần của một số gần 0 thì vẫn gần 0</TableNote>
-    </div>
+    <NotedTable note="Xác suất cũng tăng nhiều lần, nhưng nhiều lần của một số gần 0 thì vẫn gần 0" size={17} head={['Chạy câu hỏng', 'Trước khi chép', 'Chép trước lớp 8']} rows={[['Xác suất "Window"', '0.00007%', '0.004%'], ['Mức khôi phục', '0', <Hot key="d">0.18</Hot>]]} />
   )),
   'ap-limits': slide(<>Cách này chỉ thấy phần <B>khác nhau giữa hai câu</B>. Phần nào làm việc giống hệt ở cả hai câu thì chép qua lại không đổi gì, dù nó rất cần.</>, <LimitFig />),
   'ap-carrier': slide(<>Ta đã biết cái họ bắt đầu sang "Oliver" cuối ở lớp 6. Nhưng một ô gộp mọi thứ các lớp trước đã ghi, nên chưa biết <B>head nào</B> mang nó sang.</>, (

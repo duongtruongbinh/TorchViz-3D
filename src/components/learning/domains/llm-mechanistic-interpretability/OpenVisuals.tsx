@@ -1,8 +1,8 @@
 // Lesson 8.3: how far the course can explain why GPT-2 says "Window" after "Today Oliver", and what stays open.
 // Anchor: the route from the prompt to the answer, with a numbered ?? wherever something was measured but not explained.
 // All numbers are printed by labs 4.2, 4.5, 4.6 and 5.6 (GPT-2 small). The 10% for GPT-4 is from Gao et al., 2024, read through Sharkey et al., 2025.
-import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
-import { Hot, Note, sentenceParts, TableNote } from './shared';
+import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Hot, Note, sentenceParts, NotedTable } from './shared';
 
 const prompt = sentenceParts(['My', 'friend', 'Oliver', 'Window', '…', 'Oliver', 'Window', '…', 'Today', 'Oliver']);
 const [FIRST, SECOND, LAST] = [3, 6, 9];
@@ -77,7 +77,7 @@ const Meters = ({ rows, y = 120, ends }: { rows: readonly Row[]; y?: number; end
         <g key={t}>
           <T x={672} y={yy} anchor="start" size={15.5}>{t}</T>
           <rect x={672} y={yy + 10} width={150} height={26} rx={7} fill="#F1F5F9" />
-          <rect x={672} y={yy + 10} width={Math.max(3, 150 * v)} height={26} rx={v < 0.05 ? 1.5 : 7} fill={tone === 'blue' ? DEEP_BLUE : TONES[tone].stroke} />
+          <rect x={672} y={yy + 10} width={Math.max(3, 150 * v)} height={26} rx={v < 0.05 ? 1.5 : 7} fill={TONES[tone].stroke} />
           <T x={832} y={yy + 29} anchor="start" size={17} weight={800} color={TONES[tone].text}>{shown}</T>
         </g>
       );
@@ -210,25 +210,19 @@ export const OPEN_SLIDES = {
   'ow-vector': slide(<>Ngay trước lớp 7, ta viết lại vector của mọi token bằng các latent của SAE. "Window" chỉ còn <B>0.4%</B>, vậy các latent này đã bỏ sót thứ GPT-2 cần.</>, <VectorFig />),
   'ow-map': slide(<>Vậy ta kể được hai bước, bước nào cũng đã thử. Nhưng chép năm induction head mới được 0.20, và còn bốn chỗ ta đo được mà <B>chưa giải thích được</B>.</>, <MapFig />),
   'ow-field': slide(<>Không chỉ khóa học này vướng. Sharkey và cộng sự (2025) gom các <B>câu hỏi còn mở</B> của cả ngành, và ba trong bốn dấu ?? của ta có chuyện tương tự ở đó.</>, (
-    <div>
-      <Table size={16} head={['Ở câu Oliver', 'Ở các nghiên cứu khác']} rows={[
-        ['?? 2, điền số 0 hay trung bình', 'Điểm của một circuit đổi theo cách can thiệp (Miller và cộng sự, 2024)'],
-        ['?? 3, mỗi họ một khác', 'Circuit đúng ở mức trung bình, nhưng có thể sai ở từng câu (Miller và cộng sự, 2024)'],
-        ['?? 4, SAE bỏ sót', 'Cho GPT-4 chạy qua một SAE 16 triệu latent, nó đoán chữ kém hẳn, chỉ ngang mô hình được train với 10% lượng tính toán (Gao và cộng sự, 2024)'],
-      ]} />
-      <TableNote>Việc ghép với từng dấu ?? là do khóa học. Còn ?? 1 là chuyện riêng của câu Oliver</TableNote>
-    </div>
+    <NotedTable note="Việc ghép với từng dấu ?? là do khóa học. Còn ?? 1 là chuyện riêng của câu Oliver" size={16} head={['Ở câu Oliver', 'Ở các nghiên cứu khác']} rows={[
+      ['?? 2, điền số 0 hay trung bình', 'Điểm của một circuit đổi theo cách can thiệp (Miller và cộng sự, 2024)'],
+      ['?? 3, mỗi họ một khác', 'Circuit đúng ở mức trung bình, nhưng có thể sai ở từng câu (Miller và cộng sự, 2024)'],
+      ['?? 4, SAE bỏ sót', 'Cho GPT-4 chạy qua một SAE 16 triệu latent, nó đoán chữ kém hẳn, chỉ ngang mô hình được train với 10% lượng tính toán (Gao và cộng sự, 2024)'],
+    ]} />
   )),
   'ow-easy': slide(<>Câu Oliver lại còn là câu dễ, vì đáp án là <B>một token</B> có sẵn trong prompt. Với việc như viết một đoạn văn hay thì không có token nào để đo như vậy.</>, (
-    <div>
-      <Table size={16} head={['Việc của mô hình', 'Đo bằng gì']} rows={[
-        ['Nhắc lại "Oliver Window"', 'một token, có sẵn trong prompt'],
-        ['Đoán tên người nhận quà (IOI, bài 4.7)', 'logit của hai cái tên'],
-        ['Thủ phủ của bang có Dallas (bài 7.3)', 'một token, "Austin"'],
-        ['Viết một đoạn văn hay', <Hot key="o" tone="orange">không có token nào là đáp án đúng</Hot>],
-      ]} />
-      <TableNote>Chỉ chọn những câu dễ đo như vậy thì Sharkey và cộng sự gọi là streetlight interpretability,<br />giống tìm chìa khóa dưới đèn đường chỉ vì chỗ đó sáng</TableNote>
-    </div>
+    <NotedTable note={<>Chỉ chọn những câu dễ đo như vậy thì Sharkey và cộng sự gọi là streetlight interpretability,<br />giống tìm chìa khóa dưới đèn đường chỉ vì chỗ đó sáng</>} size={16} head={['Việc của mô hình', 'Đo bằng gì']} rows={[
+      ['Nhắc lại "Oliver Window"', 'một token, có sẵn trong prompt'],
+      ['Đoán tên người nhận quà (IOI, bài 4.7)', 'logit của hai cái tên'],
+      ['Thủ phủ của bang có Dallas (bài 7.3)', 'một token, "Austin"'],
+      ['Viết một đoạn văn hay', <Hot key="o" tone="orange">không có token nào là đáp án đúng</Hot>],
+    ]} />
   )),
   'ow-pick': slide(<>Trong bốn dấu ??, chỗ 36 head cuối là chỗ thử được ngay. Chúng <B>tự đọc "Window"</B> hay chỉ chuyển tiếp? Bài sau làm trọn thí nghiệm này, kể cả phần chưa biết.</>, <PickFig />),
   'ow-sources': slide(<>Sharkey và cộng sự liệt kê <B>nhiều câu hỏi mở hơn</B> bài này. Các số trên GPT-2 small do khóa học đo, in ở lab 4.2, 4.5, 4.6 và 5.6.</>, (

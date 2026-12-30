@@ -51,9 +51,9 @@ stream with 12 layers of 12 heads (1.2, 1.3, 1.7), and `HeadBox.tsx`, the four m
 `TranscoderVisuals.tsx` (7.1), `AttributionVisuals.tsx` (7.2), `TwoStepVisuals.tsx` (7.3), `RhymeVisuals.tsx` (7.4) and `SumVisuals.tsx` (7.5),
 chapter 8 is split over
 `HiddenVisuals.tsx` (8.1), `BaselineVisuals.tsx` (8.2), `OpenVisuals.tsx` (8.3) and `TrialVisuals.tsx` (8.4), and lab pages are in `LabVisuals.tsx`.
-`GptMap` is the anchor figure, one row per token. `shared.tsx` holds the "Đã biết / Chưa biết" table (`Known`),
+`GptMap` is the anchor figure, one row per token. `shared.tsx` holds the "Đã biết / Chưa biết" table (`Known`), a table with a grey note under it (`NotedTable`),
 named vectors (`NamedVec`), the plane with axes (`Plane`), the token row and attention arcs of
-any sentence (`sentenceParts`) and the per-layer and per-head plots; `causalData.ts` holds the measurements over all 144 heads and the patching grid. The drawing kit is imported from the Transformer
+any sentence (`sentenceParts`) and the per-layer and per-head plots; `causalData.ts` holds measurements that several lessons show (all 144 heads, the five induction heads, the patching grid), so import them instead of typing them again. The drawing kit is imported from the Transformer
 chapter, not copied.
 The `research-papers` domain includes the eleven-node Quantifying Memorization
 track, with nine reading lessons and two quizzes. Its `PaperExcerpt` component

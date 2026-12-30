@@ -1,12 +1,9 @@
 // Chapter 4, lesson 4.1: switching heads off. HeadsMap is the figure that stays; `ab-scatter` is only shown in lab 4.2.
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small with the sentence of chapter 1, and lab 4.2 prints it again.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, Vec } from '../deep-learning/transformer/kit';
-import { ABLATION } from './causalData';
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, TONES, Vec } from '../deep-learning/transformer/kit';
+import { ABLATION, INDUCTION_HEADS } from './causalData';
 import { Dots, ILLUSTRATIVE, NamedVec, Note, SentenceRow, tokenX } from './shared';
 
-const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
-
-const FIVE = ['5.1', '5.5', '6.9', '7.2', '7.10'] as const;
 const BUS_IN = 64;
 const BUS_OUT = 168;
 const headX = (i: number) => 190 + i * 108;
@@ -25,7 +22,7 @@ type HeadsProps = {
 
 /** The figure that stays still for the whole lesson: "Window" goes down to the heads, what they write goes to the last "Oliver", and the ledger below keeps every measurement. */
 export const HeadsMap = ({ label, rows, note, open, subs = [], off = [], others }: HeadsProps) => {
-  const boxes = open ? FIVE.map((h, i) => ({ t: h, x: headX(i), w: 94, sub: subs[i] })) : [{ t: '143 head khác', x: headX(0), w: 418, sub: undefined }, { t: '7.10', x: headX(4), w: 94, sub: 'nhìn 0.96' }];
+  const boxes = open ? INDUCTION_HEADS.map((h, i) => ({ t: h, x: headX(i), w: 94, sub: subs[i] })) : [{ t: '143 head khác', x: headX(0), w: 418, sub: undefined }, { t: '7.10', x: headX(4), w: 94, sub: 'nhìn 0.96' }];
   const end = tokenX(15);
   const silent = off.length === 5 || others === false;
   const h = 206 + rows.length * 40 + (note ? 24 : 0);
@@ -59,7 +56,7 @@ export const HeadsMap = ({ label, rows, note, open, subs = [], off = [], others 
             {v === undefined
               ? <Box x={314} y={y} w={64} h={30} rx={8} t="??" dash size={18} />
               : <rect x={314} y={y} width={w} height={30} rx={8} fill={guess ? '#FFFFFF' : last ? DEEP_BLUE : '#B6C2D2'} opacity={guess ? 1 : 0.85} stroke={guess ? DEEP_BLUE : 'none'} strokeWidth={2} strokeDasharray="6 5" />}
-            {v !== undefined && <T x={326 + w} y={y + 21} anchor="start" size={17} weight={last ? 800 : 500} color={last ? DEEP_BLUE : MUTED}>{guess ?? pct(v)}</T>}
+            {v !== undefined && <T x={326 + w} y={y + 21} anchor="start" size={17} weight={last ? 800 : 500} color={last ? DEEP_BLUE : MUTED}>{guess ?? percent(v, 1)}</T>}
           </g>
         );
       })}
@@ -127,7 +124,7 @@ const FillFig = () => (
         <T x={152} y={62 + i * 64} anchor="end" size={17} color={i === 2 ? TONES.orange.text : undefined}>{t}</T>
         <NamedVec x={166} y={36 + i * 64} v={v} names={i ? undefined : PARTS} tone={i === 2 ? 'orange' : 'gray'} pitch={118} focus={i === 2 ? [0] : undefined} />
         <rect x={466} y={40 + i * 64} width={Math.max(4, p * 330)} height={36} rx={8} fill={i === 2 ? TONES.orange.stroke : '#B6C2D2'} />
-        <T x={478 + p * 330} y={64 + i * 64} anchor="start" size={17} weight={i === 2 ? 800 : 600} color={i === 2 ? TONES.orange.text : MUTED}>{pct(p)}</T>
+        <T x={478 + p * 330} y={64 + i * 64} anchor="start" size={17} weight={i === 2 ? 800 : 600} color={i === 2 ? TONES.orange.text : MUTED}>{percent(p, 1)}</T>
       </g>
     ))}
     <Note y={242}>Hai số trong vector chỉ để minh họa. Vì sao "Window" lại tăng thì khóa học chưa giải thích được</Note>
@@ -223,10 +220,10 @@ export const ABLATION_SLIDES = {
     <HeadsMap others off={['7.10']} label="Tắt riêng 7.10 thì Window còn 46.0%" rows={[BASE, { t: 'Tắt riêng 7.10', v: 0.46 }]} />
   )),
   'ab-others': slide(<>Bốn induction head còn lại cũng nhìn "Window". Tắt riêng từng head thì "Window" vẫn còn ít nhất 32%. Vậy <B>tắt cả năm</B> cùng lúc thì sao?</>, (
-    <HeadsMap open subs={FIVE.map((h) => `${Math.round((ABLATION.find((d) => d[0] === h)?.[2] ?? 0) * 100)}%`)} label="Năm induction head. Tắt riêng từng head thì Window còn 46%, 32%, 46%, 49% và 46%. Tắt cả năm thì chưa biết" rows={[BASE, { t: 'Tắt riêng 7.10', v: 0.46 }, { t: 'Tắt cả năm' }]} note='Số trong mỗi ô là xác suất "Window" khi chỉ tắt riêng head đó' />
+    <HeadsMap open subs={INDUCTION_HEADS.map((h) => percent(ABLATION.find((d) => d[0] === h)?.[2] ?? 0))} label="Năm induction head. Tắt riêng từng head thì Window còn 46%, 32%, 46%, 49% và 46%. Tắt cả năm thì chưa biết" rows={[BASE, { t: 'Tắt riêng 7.10', v: 0.46 }, { t: 'Tắt cả năm' }]} note='Số trong mỗi ô là xác suất "Window" khi chỉ tắt riêng head đó' />
   )),
   'ab-five': slide(<>"Window" chỉ còn <B>2.5%</B>. Tắt lẻ một head thì bốn head kia vẫn mang "Window" về, nên phải tắt cả năm cùng lúc mới thấy câu trả lời hỏng.</>, (
-    <HeadsMap open off={FIVE} label="Tắt cả năm induction head thì Window còn 2.5%" rows={[BASE, { t: 'Tắt riêng 7.10', v: 0.46 }, { t: 'Tắt cả năm', v: 0.025 }]} />
+    <HeadsMap open off={INDUCTION_HEADS} label="Tắt cả năm induction head thì Window còn 2.5%" rows={[BASE, { t: 'Tắt riêng 7.10', v: 0.46 }, { t: 'Tắt cả năm', v: 0.025 }]} />
   )),
   'ab-random': slide(<>Biết đâu tắt năm head nào cũng hỏng như vậy. Ta tắt năm head ngẫu nhiên ở lớp 4 đến 8, làm 30 lần, và thấp nhất vẫn còn <B>22%</B>.</>, <RandomFig />),
   'ab-names': slide(<>Một câu thì chưa đủ. Với 16 họ khác nhau, tắt cả năm head làm xác suất trung bình từ 54% còn <B>26%</B>. "Window" là họ hỏng nặng nhất.</>, (

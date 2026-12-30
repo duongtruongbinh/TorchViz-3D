@@ -3,8 +3,8 @@
 // Numbers were measured on GPT-2 small with the transcoders of lesson 7.1. An edge is what one feature adds to the reading of a
 // later one, with attention patterns and Layer Norm scales held at their values for this prompt. Edges, replacements and
 // switch-offs were computed twice, by two scripts that share no code.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
-import { Hot, Note, sentenceParts, TableNote } from './shared';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Hot, Note, sentenceParts, NotedTable } from './shared';
 
 type Step = { layer: string; id: string; t: string; edge?: string };
 /** Bottom to top. `edge` is what the step adds to the one above it. */
@@ -20,10 +20,10 @@ const X = 356;
 type GraphProps = {
   /** Steps with their name. The others show `??`. */ known: readonly number[];
   focus?: readonly number[]; /** Strength printed in the steps, instead of the feature number. */ on?: readonly string[]; words?: readonly string[]; end?: readonly [string, string];
-  edges?: readonly number[]; people?: boolean; hide?: readonly number[]; label: string; note?: string; children?: React.ReactNode;
+  edges?: readonly number[]; people?: boolean; label: string; note?: string; children?: React.ReactNode;
 };
 const ANCHOR = ['My', 'friend', 'Oliver', 'Window', 'went'];
-const PathFig = ({ known, focus = [], on, words = ANCHOR, end = ['"to"', '45.1%'], edges = [], people, hide = [], label, note = 'Đo trên GPT-2 small. Hình chỉ giữ một đường, các feature khác đã lược bớt', children }: GraphProps) => {
+const PathFig = ({ known, focus = [], on, words = ANCHOR, end = ['"to"', '45.1%'], edges = [], people, label, note = 'Đo trên GPT-2 small. Hình chỉ giữ một đường, các feature khác đã lược bớt', children }: GraphProps) => {
   const row = sentenceParts(words);
   const last = words.length - 1;
   const shift = X - row.tokenX(last);
@@ -34,7 +34,6 @@ const PathFig = ({ known, focus = [], on, words = ANCHOR, end = ['"to"', '45.1%'
     <Fig h={438} label={label}>
       <Box x={X - 65} y={8} w={130} h={44} t={end[0]} sub={end[1]} tone={focus.includes(4) ? 'blue' : 'gray'} size={16} />
       {STEPS.map((s, i) => {
-        if (hide.includes(i)) return null;
         const open = !known.includes(i);
         const tone: ToneName = open ? 'orange' : focus.includes(i) ? 'blue' : 'gray';
         const y = top(i);
@@ -43,13 +42,13 @@ const PathFig = ({ known, focus = [], on, words = ANCHOR, end = ['"to"', '45.1%'
           <g key={s.id}>
             <T x={X + 134} y={y + 30} anchor="start" size={14} color={MUTED}>{s.layer}</T>
             <Box x={X - 122} y={y} w={244} h={48} t={open ? '??' : s.t} sub={open ? undefined : on ? `${s.id} bật ${on[i]}` : s.id} tone={dead(i) ? 'plain' : tone} dash={open || dead(i)} size={16} op={dead(i) ? 0.75 : 1} />
-            {!hide.includes(i + 1) && <Arrow pts={[[X, y - 3], [X, up]]} color={edges.includes(i) ? DEEP_BLUE : '#94A3B8'} width={edges.includes(i) ? 3.4 : 2.2} dash={open || dead(i) ? '5 5' : undefined} />}
+            <Arrow pts={[[X, y - 3], [X, up]]} color={edges.includes(i) ? DEEP_BLUE : '#94A3B8'} width={edges.includes(i) ? 3.4 : 2.2} dash={open || dead(i) ? '5 5' : undefined} />
             {s.edge && edges.includes(i) && <T x={X + 14} y={(y + up) / 2 + 5} anchor="start" size={16} weight={800} color={DEEP_BLUE}>{s.edge}</T>}
           </g>
         );
       })}
       <g transform={`translate(${shift} 0)`}><row.SentenceRow y={370} tones={tones} /></g>
-      {!hide.includes(0) && <Arrow pts={[[X, 367], [X, 348]]} />}
+      <Arrow pts={[[X, 367], [X, 348]]} />
       {people && <Arrow pts={[[(xs[0] + xs[1]) / 2, 366], [(xs[0] + xs[1]) / 2, top(1) + 24], [X - 128, top(1) + 24]]} color={DEEP_BLUE} width={3} />}
       {people && <T x={(xs[0] + xs[1]) / 2 + 12} y={top(0) + 14} anchor="start" size={14} weight={700} color={DEEP_BLUE}>attention</T>}
       {people && <T x={(xs[0] + xs[1]) / 2 + 12} y={top(1) + 16} anchor="start" size={16} weight={800} color={DEEP_BLUE}>+4.2</T>}
@@ -98,7 +97,7 @@ const EdgeTestFig = ({ done }: { done?: boolean }) => (
       return (
         <g key={t}>
           <T x={300} y={y + 28} anchor="end" size={17} weight={i === 2 ? 800 : undefined}>{t}</T>
-          {v ? <rect x={320} y={y} width={v * 30} height={44} rx={8} fill={tone === 'blue' ? DEEP_BLUE : TONES.gray.stroke} opacity={tone === 'blue' ? 0.78 : 0.4} /> : <Box x={320} y={y} w={110} h={44} t={s} tone="orange" dash size={19} />}
+          {v ? <rect x={320} y={y} width={v * 30} height={44} rx={8} fill={TONES[tone].stroke} opacity={tone === 'blue' ? 0.78 : 0.4} /> : <Box x={320} y={y} w={110} h={44} t={s} tone="orange" dash size={19} />}
           {v > 0 && <T x={332 + v * 30} y={y + 29} anchor="start" size={19} weight={800} color={tone === 'blue' ? DEEP_BLUE : DARK_INK}>{s}</T>}
         </g>
       );
@@ -150,7 +149,7 @@ const OffFig = ({ done }: { done?: boolean }) => (
           <T x={300} y={y + 28} anchor="end" size={17} weight={i === 2 ? 800 : undefined}>{t}</T>
           {open ? <Box x={320} y={y} w={110} h={42} t="??" tone="orange" dash size={19} /> : (
             <g>
-              <rect x={320} y={y} width={v * 9} height={42} rx={8} fill={tone === 'blue' ? DEEP_BLUE : TONES.gray.stroke} opacity={tone === 'blue' ? 0.78 : 0.4} />
+              <rect x={320} y={y} width={v * 9} height={42} rx={8} fill={TONES[tone].stroke} opacity={tone === 'blue' ? 0.78 : 0.4} />
               <T x={334 + v * 9} y={y + 28} anchor="start" size={19} weight={800} color={tone === 'blue' ? DEEP_BLUE : DARK_INK}>{s}</T>
             </g>
           )}
@@ -216,14 +215,11 @@ export const GRAPH_SLIDES = {
   'ag-off-ask': slide(<>Đồ thị này vẽ trên bản thay thế, nên phải thử lại trên <B>GPT-2 gốc</B>. Nếu nhóm này thật sự nâng "to" thì tắt nó, "to" phải tụt nhiều hơn khi tắt bảy feature khác.</>, <OffFig />),
   'ag-off': slide(<>"to" tụt từ 45.1% còn <B>32.8%</B>, còn tắt bảy feature khác thì gần như không đổi. Nhóm này có giúp thật, nhưng "to" vẫn còn được nâng từ những chỗ khác.</>, <OffFig done />),
   'ag-limits': slide(<>Đồ thị cho ta một đường để thử, nhưng nó <B>không nói hết</B>. Ba điều sau cần nhớ mỗi khi đọc một attribution graph.</>, (
-    <div>
-      <Table size={16} head={['Điều đồ thị không cho biết', 'Lý do']} rows={[
-        [<Hot key="a">Vì sao "went" nhìn "My"</Hot>, 'attention bị giữ nguyên, nên đồ thị chỉ ghi có nhìn'],
-        ['Error node chứa gì', 'không đọc được, mà khoảng 41% ảnh hưởng bắt đầu từ ô này chứ không từ chữ trong prompt'],
-        ['Prompt khác có đi đường này không', 'mỗi đồ thị chỉ vẽ cho một prompt'],
-      ]} />
-      <TableNote>Ameisen và cộng sự (2025) thấy đồ thị giúp họ hiểu được khoảng một phần tư số prompt đã thử</TableNote>
-    </div>
+    <NotedTable note="Ameisen và cộng sự (2025) thấy đồ thị giúp họ hiểu được khoảng một phần tư số prompt đã thử" size={16} head={['Điều đồ thị không cho biết', 'Lý do']} rows={[
+      [<Hot key="a">Vì sao "went" nhìn "My"</Hot>, 'attention bị giữ nguyên, nên đồ thị chỉ ghi có nhìn'],
+      ['Error node chứa gì', 'không đọc được, mà khoảng 41% ảnh hưởng bắt đầu từ ô này chứ không từ chữ trong prompt'],
+      ['Prompt khác có đi đường này không', 'mỗi đồ thị chỉ vẽ cho một prompt'],
+    ]} />
   )),
   'ag-next': slide(<>Claude 3.5 Haiku đoán "Austin" cho prompt này. Đồ thị của nó có đi qua <B>bang Texas</B> không, hay nhảy thẳng từ Dallas tới Austin?</>, <DallasFig />),
   'ag-sources': slide(<>Khóa học <B>tự đo</B> các số trên GPT-2 small, mỗi lớp một transcoder. Bài thứ nhất dùng loại ghi được vào nhiều lớp sau, gọi là cross-layer transcoder.</>, (

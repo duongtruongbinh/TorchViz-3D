@@ -94,7 +94,7 @@ type MapProps = {
 };
 
 /** The figure that stays still for the whole lesson. A cell is the vector of one token just before one layer. */
-const TraceMap = ({ label, look, bars, noise = true, note, h = 330, values, dim, lane, children }: MapProps) => (
+const TraceMap = ({ label, look, bars, noise = true, note, h = 336, values, dim, lane, children }: MapProps) => (
   <Fig h={h} label={label}>
     <T x={158} y={20} anchor="end" size={14} weight={600} color={MUTED}>trước lớp</T>
     {LAYERS.map((l) => <T key={l} x={cx(l)} y={20} size={14} weight={600} color={MUTED}>{l}</T>)}
@@ -239,26 +239,26 @@ export const TRACE_SLIDES = {
   'ct-inside': slide(<>Ở "Jobs", ô trước lớp 2 đậm nhất. Vector ta trả ở đó là <B>cả residual stream</B>, gồm embedding và mọi thứ lớp 0, lớp 1 đã ghi vào.</>, <InsideFig />),
   'ct-two': slide(<>Vậy vì sao "Apple" về được 46.5%? Có thể vector này đã đủ để ra "Apple", cũng có thể nó <B>chưa đủ</B> và các MLP phía sau còn phải tra tiếp.</>, <TwoFig />),
   'ct-name-only': slide(<>Trả cả "Steve" lẫn "Jobs" trước lớp 0 thì "Apple" về đủ 69.4%, dù <B>chưa MLP nào chạy</B>. Vậy hồi phục được chưa có nghĩa là đã tra xong.</>, (
-    <TraceMap label="Trả cả Steve và Jobs trước lớp 0. Apple 69.4%, trong khi 12 MLP còn chưa chạy" look={afterNoise([[0, 0], [NAME, 0]])} bars={[{ v: 69.4 }]} lane={<Lane idle tag="chưa MLP nào chạy" />} h={336} note="Hai vector này chỉ có embedding và vị trí. Trả cả hai thì phần còn lại giống hệt lần chạy sạch" />
+    <TraceMap label="Trả cả Steve và Jobs trước lớp 0. Apple 69.4%, trong khi 12 MLP còn chưa chạy" look={afterNoise([[0, 0], [NAME, 0]])} bars={[{ v: 69.4 }]} lane={<Lane idle tag="chưa MLP nào chạy" />} note="Hai vector này chỉ có embedding và vị trí. Trả cả hai thì phần còn lại giống hệt lần chạy sạch" />
   )),
   'ct-block': slide(<>Để phân biệt, ta vẫn trả "Jobs" trước lớp 2 nhưng <B>chặn MLP</B> ở chữ này từ đó trở đi, chỉ cho ghi mức trung bình như ở bài 4.1.</>, (
-    <TraceMap label="Trả Jobs trước lớp 2 và chặn các MLP ở Jobs từ lớp 2 trở đi. Apple chưa biết" look={at2} dim bars={[OPEN, { t: ['chặn', 'MLP'] }]} lane={<Lane cut={2} tag={HELD} />} h={336} note="Trung bình lấy trên tám tên khác, như Bill Gates. Attention và các token khác vẫn chạy như thường" />
+    <TraceMap label="Trả Jobs trước lớp 2 và chặn các MLP ở Jobs từ lớp 2 trở đi. Apple chưa biết" look={at2} dim bars={[OPEN, { t: ['chặn', 'MLP'] }]} lane={<Lane cut={2} tag={HELD} />} note="Trung bình lấy trên tám tên khác, như Bill Gates. Attention và các token khác vẫn chạy như thường" />
   )),
   'ct-expect': slide(<>Nếu vector đã đủ thì chặn MLP cũng không sao. Nếu chưa đủ thì không còn khối nào tra tiếp ở "Jobs", và "Apple" phải <B>tụt xuống</B>.</>, (
-    <TraceMap label="Hai dự đoán khi chặn MLP. Đã đủ thì vẫn gần 46.5%, chưa đủ thì tụt xuống" look={at2} dim bars={[{ v: 46.5, say: 'như cũ', t: ['đã đủ'], tone: 'gray', guess: true }, { v: 9, say: 'tụt', t: ['chưa đủ'], tone: 'gray', guess: true }]} lane={<Lane cut={2} tag={HELD} />} h={336} note="Cột nét đứt là điều ta chờ thấy, chưa phải số đo" />
+    <TraceMap label="Hai dự đoán khi chặn MLP. Đã đủ thì vẫn gần 46.5%, chưa đủ thì tụt xuống" look={at2} dim bars={[{ v: 46.5, say: 'như cũ', t: ['đã đủ'], tone: 'gray', guess: true }, { v: 9, say: 'tụt', t: ['chưa đủ'], tone: 'gray', guess: true }]} lane={<Lane cut={2} tag={HELD} />} note="Cột nét đứt là điều ta chờ thấy, chưa phải số đo" />
   )),
   'ct-result': slide(<>Đo được 16.9%, mất gần hai phần ba. Vậy vector trước lớp 2 <B>chưa đủ</B>, phần lớn việc tra ra "Apple" còn do các MLP phía sau làm.</>, (
-    <TraceMap label="Trả Jobs trước lớp 2. Không chặn thì Apple 46.5%, chặn MLP thì 16.9%" look={at2} dim bars={[OPEN, { v: 16.9, t: ['chặn', 'MLP'] }]} lane={<Lane cut={2} tag={HELD} />} h={336} note='Meng và cộng sự chặn mạnh hơn, bắt MLP ghi y như lúc có nhiễu. Làm theo cách đó thì "Apple" chỉ còn 0.2%' />
+    <TraceMap label="Trả Jobs trước lớp 2. Không chặn thì Apple 46.5%, chặn MLP thì 16.9%" look={at2} dim bars={[OPEN, { v: 16.9, t: ['chặn', 'MLP'] }]} lane={<Lane cut={2} tag={HELD} />} note='Meng và cộng sự chặn mạnh hơn, bắt MLP ghi y như lúc có nhiễu. Làm theo cách đó thì "Apple" chỉ còn 0.2%' />
   )),
   'ct-attention': slide(<>Biết đâu chặn khối nào thì cũng hỏng như vậy. Ta chặn Attention ở đúng những lớp đó, "Apple" vẫn lên 49.2%, nên khối cần thiết ở đây là <B>MLP</B>.</>, (
-    <TraceMap label="Trả Jobs trước lớp 2. Không chặn 46.5%, chặn MLP 16.9%, chặn Attention 49.2%" look={at2} dim bars={[OPEN, { v: 16.9, t: ['chặn', 'MLP'], tone: 'gray' }, { v: 49.2, t: ['chặn', 'Attention'] }]} lane={<Lane kind="Attention" cut={2} tag={HELD} />} h={336} note='Chỉ Attention ở "Jobs" bị chặn. Attention ở các chữ khác và mọi MLP vẫn chạy' />
+    <TraceMap label="Trả Jobs trước lớp 2. Không chặn 46.5%, chặn MLP 16.9%, chặn Attention 49.2%" look={at2} dim bars={[OPEN, { v: 16.9, t: ['chặn', 'MLP'], tone: 'gray' }, { v: 49.2, t: ['chặn', 'Attention'] }]} lane={<Lane kind="Attention" cut={2} tag={HELD} />} note='Chỉ Attention ở "Jobs" bị chặn. Attention ở các chữ khác và mọi MLP vẫn chạy' />
   )),
   'ct-later': slide(<>Trả muộn hơn, trước lớp 5, thì khác. Dù chặn MLP, "Apple" vẫn được 28.3% trong 39.4%, nên lúc này vector <B>đã mang sẵn</B> phần lớn thứ cần thiết.</>, (
-    <TraceMap label="Trả Jobs trước lớp 5. Không chặn 39.4%, chặn MLP từ lớp 5 vẫn còn 28.3%" look={at5} dim bars={[{ v: 39.4, t: ['không', 'chặn'], tone: 'gray' }, { v: 28.3, t: ['chặn', 'MLP'] }]} lane={<Lane cut={5} tag={HELD} />} h={336} note="Trả trước lớp 8 thì chặn MLP hầu như không còn ảnh hưởng, từ 10.5% xuống 9.6%" />
+    <TraceMap label="Trả Jobs trước lớp 5. Không chặn 39.4%, chặn MLP từ lớp 5 vẫn còn 28.3%" look={at5} dim bars={[{ v: 39.4, t: ['không', 'chặn'], tone: 'gray' }, { v: 28.3, t: ['chặn', 'MLP'] }]} lane={<Lane cut={5} tag={HELD} />} note="Trả trước lớp 8 thì chặn MLP hầu như không còn ảnh hưởng, từ 10.5% xuống 9.6%" />
   )),
   'ct-steps': slide(<>Vậy MLP lớp nào tra ra "Apple"? Trả "Jobs" trước lớp 2 rồi cho MLP chạy thêm từng lớp, "Apple" <B>tăng dần</B>, không lớp nào làm hết việc.</>, <StepsFig />),
   'ct-path': slide(<>Giờ ta trả lời được câu hỏi ở trang đầu. Các MLP ở "Jobs" tra ra "Apple" dần qua nhiều lớp, sau đó <B>Attention ở "of"</B> đọc "Jobs" và mang sang.</>, (
-    <TraceMap label="MLP ở Jobs từ lớp 2 tới lớp 7 tra ra Apple, Attention mang sang of ở các lớp sau, GPT-2 đoán Apple 69.4%" look={() => 'quiet'} noise={false} bars={[{ v: 69.4 }]} lane={<Lane lit={[2, 7]} tag='tra ra "Apple" dần' />} h={336} note='Giữ Attention ở "of" như lúc có nhiễu thì trả "Jobs" cũng chỉ được 0.2%. Độ đậm của ô vẽ ước chừng'>
+    <TraceMap label="MLP ở Jobs từ lớp 2 tới lớp 7 tra ra Apple, Attention mang sang of ở các lớp sau, GPT-2 đoán Apple 69.4%" look={() => 'quiet'} noise={false} bars={[{ v: 69.4 }]} lane={<Lane lit={[2, 7]} tag='tra ra "Apple" dần' />} note='Giữ Attention ở "of" như lúc có nhiễu thì trả "Jobs" cũng chỉ được 0.2%. Độ đậm của ô vẽ ước chừng'>
       {[[NAME, 3, 0.12], [NAME, 4, 0.3], [NAME, 5, 0.5], [NAME, 6, 0.7], [NAME, 7, 0.9], [NAME, 8, 1], [OF, 9, 0.4], [OF, 10, 0.7], [OF, 11, 1]].map(([i, l, v]) => (
         <rect key={`${i}-${l}`} x={cx(l) - 19} y={rowY(i)} width={38} height={30} rx={7} fill={TONES.green.stroke} opacity={0.15 + 0.75 * v} />
       ))}

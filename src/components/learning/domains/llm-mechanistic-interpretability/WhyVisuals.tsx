@@ -1,9 +1,9 @@
 // Lesson 1.1: why look inside a model. One model is one jar all through the lesson, closed or open.
 // GPT-2 small numbers were measured on the prompts drawn here. The Claude 3.5 Haiku and hidden-goal pages name their paper.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, MUTED, percent, slide, Sources, T, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
 import { SA_ROLE } from '../deep-learning/transformer/shared';
 import { ENC_HEADS_W, ENC_WO, showWeights } from '../deep-learning/transformer/transformerNumbers';
-import { Mat, Note, SentenceRow, tokenX } from './shared';
+import { Mat, Note, num, SentenceRow, tokenX } from './shared';
 
 const LINE = '#94A3B8';
 const [SHUT, LID] = ['#64748B', '#475569'];
@@ -48,20 +48,19 @@ function Prompt({ x, y, lines, pitch = 46, tone, after = true, slot = true, name
 }
 
 /** The prompt goes in, and the right side shows what came out. */
-const RunFig = ({ lines, label, note, children }: { lines: readonly Line[]; label: string; note?: string; children: React.ReactNode }) => (
-  <Fig h={note ? 210 : 170} label={label}>
+const RunFig = ({ lines, label, children }: { lines: readonly Line[]; label: string; children: React.ReactNode }) => (
+  <Fig h={170} label={label}>
     <Prompt x={lines.length > 1 ? 6 : 110} y={20 + (3 - lines.length) * 23} lines={lines} />
     <Arrow pts={[[394, 84], [446, 84]]} />
     <Jar x={462} y={26} w={150} h={122} t="GPT-2" />
     <Arrow pts={[[628, 84], [680, 84]]} />
     {children}
-    {note && <Note y={196}>{note}</Note>}
   </Fig>
 );
 
 const SeenFig = () => (
   <Fig h={254} label="Năm từ GPT-2 cho xác suất cao nhất. Window 48.5%, is 8.0%, was 6.7%, 's 3.1%, window 3.0%">
-    <Bars x={190} y={6} labelW={110} w={400} h={34} gap={11} full={0.485} best={0} fmt={(v) => `${(v * 100).toFixed(1)}%`} items={[['Window', 0.485], ['is', 0.08], ['was', 0.067], ["'s", 0.031], ['window', 0.03]]} />
+    <Bars x={190} y={6} labelW={110} w={400} h={34} gap={11} full={0.485} best={0} fmt={(v) => percent(v, 1)} items={[['Window', 0.485], ['is', 0.08], ['was', 0.067], ["'s", 0.031], ['window', 0.03]]} />
     <Note y={248}>Năm từ được GPT-2 cho xác suất cao nhất</Note>
   </Fig>
 );
@@ -271,7 +270,7 @@ const Numbers = ({ x, y, rows, cols, cw, ch }: { x: number; y: number; rows: num
     {WEIGHTS.slice(0, rows).map((r, i) => r.slice(0, cols).map((v, j) => (
       <g key={`${i}-${j}`}>
         <rect x={x + j * (cw + 6)} y={y + i * (ch + 6)} width={cw} height={ch} rx={7} fill="#E8EEF5" />
-        <T x={x + j * (cw + 6) + cw / 2} y={y + i * (ch + 6) + ch / 2 + 5} size={14}>{v.toFixed(2).replace('-', '−')}</T>
+        <T x={x + j * (cw + 6) + cw / 2} y={y + i * (ch + 6) + ch / 2 + 5} size={14}>{num(v, 2)}</T>
       </g>
     )))}
   </g>
@@ -385,13 +384,13 @@ const LayerHeadsFig = () => (
 );
 
 /** What head 7.10 looks at from the last "Oliver". Curves run on the right so they never cross a word. */
-const LookFig = ({ lines, looks, out, note }: { lines: readonly Line[]; looks: ReadonlyArray<readonly [number, string]>; out?: string; note?: string }) => {
-  const [x, pitch] = [out ? 276 : 340, 54];
+const LookFig = ({ lines, looks, note }: { lines: readonly Line[]; looks: ReadonlyArray<readonly [number, string]>; note?: string }) => {
+  const [x, pitch] = [340, 54];
   const y0 = 14;
   const last = y0 + (lines.length - 1) * pitch + 17;
   const h = Math.max(200, last + 26);
   return (
-    <Fig h={h + 26} label={`Từ Oliver cuối, attention head này nhìn vào ${looks.map(([i, v]) => `${lines[i][2]} dòng ${i + 1} với mức ${v}`).join(' và ')}${out ? `. Output lại là ${out}` : ''}`}>
+    <Fig h={h + 26} label={`Từ Oliver cuối, attention head này nhìn vào ${looks.map(([i, v]) => `${lines[i][2]} dòng ${i + 1} với mức ${v}`).join(' và ')}`}>
       <Jar x={30} y={42} w={130} h={128} open><Heads x={40} y={50} s={9.4} on={[[7, 10]]} /></Jar>
       <path d={`M ${40 + 10.8 * 9.4} ${50 + 7.4 * 9.4} H ${x - 4}`} stroke={DEEP_BLUE} strokeWidth={1.6} strokeDasharray="4 4" />
       <Prompt x={x} y={y0} lines={lines} pitch={pitch} after={false} slot={false} tone={(i) => (looks.some(([k]) => k === i) ? 'blue' : 'plain')} />
@@ -408,8 +407,6 @@ const LookFig = ({ lines, looks, out, note }: { lines: readonly Line[]; looks: R
           </g>
         );
       })}
-      {out && <Box x={700} y={last - 38} w={170} h={58} t={out} sub="output" size={19} />}
-      {out && <Arrow pts={[[610, last - 9], [690, last - 9]]} dash="5 5" />}
       {note && <Note y={h + 18}>{note}</Note>}
     </Fig>
   );

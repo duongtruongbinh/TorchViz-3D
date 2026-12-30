@@ -40,7 +40,7 @@ import { NEURON_SLIDES, SUPERPOSITION_SLIDES } from './SuperpositionVisuals';
 import { TRACE_SLIDES } from './TraceVisuals';
 import { WHY_SLIDES } from './WhyVisuals';
 
-// One table of slides per chapter
+// One table of slides per file, in lesson order
 const SLIDES = {
   ...WHY_SLIDES, ...FOUNDATION_SLIDES, ...READING_AND_LOGIT_SLIDES, ...HEAD_BOX_SLIDES, ...HEAD_SLIDES, ...MLP_SLIDES, ...RULER_SLIDES, ...STREAM_SLIDES,
   ...CONTEXT_SLIDES, ...LENS_SLIDES, ...QK_OV_SLIDES, ...INDUCTION_SLIDES, ...COMPOSITION_SLIDES, ...EVIDENCE_SLIDES, ...ABLATION_SLIDES, ...PATCHING_SLIDES, ...HEAD_PATCH_SLIDES, ...IOI_SLIDES, ...IOI_CHECK_SLIDES, ...DISCOVERY_SLIDES, ...ATTRIBUTION_SLIDES, ...TRACE_SLIDES, ...FACT_SLIDES,

@@ -1,7 +1,7 @@
 // Chapter 7, lesson 7.4: is "rabbit" chosen at the end of the line, or before the line starts?
 // Anchor: the tokens around the line break, with the groups of features that sit above it. The right column is the only part that changes shape.
 // Numbers are for Claude 3.5 Haiku, printed in the figures of Lindsey et al. 2025, "On the Biology of a Large Language Model". 0.98 is read off a bar.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
 import { Note, sentenceParts } from './shared';
 
 const line = sentenceParts(['…', 'grab', 'it', ',', '  ↵ ', 'His', 'hunger', 'was', 'like', 'a', 'starving']);
@@ -65,7 +65,6 @@ const RX = 634;
 const Side = ({ y, children, tone, size = 16, weight }: { y: number; children: React.ReactNode; tone?: ToneName; size?: number; weight?: number }) => <T x={RX} y={y} anchor="start" size={size} weight={weight} color={tone ? TONES[tone].text : DARK_INK}>{children}</T>;
 
 type Chances = ReadonlyArray<readonly [string, number]>;
-const percent = (v: number): string => `${Math.round(v * 100)}%`;
 
 /** Two groups of bars in the right column. A group without values shows `??`. */
 const Before = ({ rows, labelW = 62 }: { labelW?: number; rows: ReadonlyArray<{ t: string; v?: Chances; tone?: ToneName; best?: number | readonly number[] }> }) => (

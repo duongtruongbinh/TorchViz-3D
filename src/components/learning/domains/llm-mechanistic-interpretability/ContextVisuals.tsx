@@ -1,9 +1,9 @@
 // Chapter 2, first half: in-context learning (2.1) and what each head looks at (2.2).
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (labs 2.3 and 2.5) or is cited.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, heat, MUTED, slide, Sources, T, Table, Tokens, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, heat, MUTED, percent, slide, Sources, T, Table, Tokens, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
 import { TOY, toyLook } from './ToyHead';
 import { GptMap } from './GptMap';
-import { Hot, ILLUSTRATIVE, Known, Look, Note, num, SENTENCE, SentenceRow, TableNote, tokenX } from './shared';
+import { Hot, ILLUSTRATIVE, Known, Look, Note, num, SENTENCE, SentenceRow, NotedTable, tokenX } from './shared';
 import { ActivationFig } from './WhyVisuals';
 
 // ── 2.1 In-context learning ──
@@ -19,7 +19,7 @@ const TwoNamesFig = () => (
         <Arrow pts={[[450, 86], [450, 102], [x, 102], [x, 120]]} />
         <Box x={x - 60} y={124} w={120} h={40} t={name} tone="gray" size={17} />
         <Down x={x} y1={168} y2={192} />
-        <Bars x={x - 190} y={200} labelW={96} w={300} h={30} full={0.7} best={0} items={[[word, p]]} fmt={(v) => `${(v * 100).toFixed(1)}%`} />
+        <Bars x={x - 190} y={200} labelW={96} w={300} h={30} full={0.7} best={0} items={[[word, p]]} fmt={(v) => percent(v, 1)} />
         <T x={x - 104} y={262} anchor="end" weight={600} color={MUTED}>{other}</T>
         <T x={x - 94} y={262} anchor="start" weight={600} color={MUTED}>{q}</T>
       </g>
@@ -108,7 +108,7 @@ const ShotsFig = () => (
         <g key={t}>
           <T x={470} y={y + 24} anchor="end" size={16} weight={500}>{t}</T>
           <rect x={490} y={y} width={Math.max(3, v * 1000)} height={36} rx={8} fill={hot ? DEEP_BLUE : '#CBD5E1'} opacity={hot ? 0.8 : 1} />
-          <T x={502 + Math.max(3, v * 1000)} y={y + 25} anchor="start" size={17} weight={hot ? 800 : 600} color={hot ? DEEP_BLUE : MUTED}>{i ? `${(v * 100).toFixed(1)}%` : 'gần 0%'}</T>
+          <T x={502 + Math.max(3, v * 1000)} y={y + 25} anchor="start" size={17} weight={hot ? 800 : 600} color={hot ? DEEP_BLUE : MUTED}>{i ? percent(v, 1) : 'gần 0%'}</T>
         </g>
       );
     })}
@@ -145,7 +145,7 @@ const RecipeFig = () => (
           <Arrow pts={[[318, y + 20], [372, y + 20]]} />
           <Box x={382} y={y} w={110} h={40} t={sur} tone="blue" size={16} />
           <rect x={516} y={y + 5} width={v * 320} height={30} rx={8} fill="#CBD5E1" />
-          <T x={528 + v * 320} y={y + 26} anchor="start" size={16} color={MUTED}>{`${Math.round(v * 100)}%`}</T>
+          <T x={528 + v * 320} y={y + 26} anchor="start" size={16} color={MUTED}>{percent(v)}</T>
         </g>
       );
     })}
@@ -162,15 +162,12 @@ const IN_CONTEXT_SLIDES = {
   'icl-name': slide(<>Ở cả hai prompt, GPT-2 dùng được thông tin vừa đọc mà không đổi trọng số nào. Khả năng đó gọi là <B>in-context learning</B>.</>, <KindsFig />),
   'icl-repeat': slide(<>Để chắc GPT-2 chép chứ không nhớ sẵn, ta bốc bừa <B>50 token</B> trong từ điển rồi lặp lại đúng chuỗi đó. Chuỗi vô nghĩa này khó có trong dữ liệu train.</>, <RepeatFig />),
   'icl-loss-one': slide(<>Để biết GPT-2 bắt đầu đoán được từ đâu, ta tính loss ở từng token. Loss là <B>trừ log của xác suất</B> dành cho token đúng, đoán càng chắc thì càng gần 0.</>, (
-    <div>
-      <Table size={17} hl={1} head={['Xác suất dành cho token đúng', 'Loss', 'Nghĩa là']} rows={[
-        ['99%', '0.01', 'gần như chắc chắn'],
-        ['50%', '0.69', 'một nửa'],
-        ['1%', '4.61', 'gần như không đoán ra'],
-        ['1 / 50 257', num(EVEN, 2), 'chia đều cho mọi token trong từ điển'],
-      ]} />
-      <TableNote>Log ở đây là log tự nhiên. Ví dụ −ln(0.5) = 0.69</TableNote>
-    </div>
+    <NotedTable note="Log ở đây là log tự nhiên. Ví dụ −ln(0.5) = 0.69" size={17} hl={1} head={['Xác suất dành cho token đúng', 'Loss', 'Nghĩa là']} rows={[
+      ['99%', '0.01', 'gần như chắc chắn'],
+      ['50%', '0.69', 'một nửa'],
+      ['1%', '4.61', 'gần như không đoán ra'],
+      ['1 / 50 257', num(EVEN, 2), 'chia đều cho mọi token trong từ điển'],
+    ]} />
   )),
   'icl-loss': slide(<>Khi chuỗi bắt đầu lặp lại, loss <B>rơi xuống gần 0</B> chỉ sau vài token. Token đầu tiên của đoạn lặp thì vẫn khó, vì chưa có gì báo rằng chuỗi sắp lặp.</>, <LossFig />),
   'icl-recipe': slide(<>Cùng một bộ trọng số chép được những cái họ khác nhau. Trọng số giữ <B>cách tìm và chép</B>, còn cái họ thì nằm trong prompt.</>, <RecipeFig />),

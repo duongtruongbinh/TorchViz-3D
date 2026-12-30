@@ -1,8 +1,8 @@
 // Chapter 2, last part: reading a head from its weights. QK (2.6) is where it looks, OV (2.7) is what it brings back.
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (lab 2.8) or is cited. The toy head is in `ToyHead`.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, heat, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, heat, MUTED, percent, slide, Sources, T, Table, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
 import { NAMES, TOY_SCORES, TOY_WRITES } from './ToyHead';
-import { Hot, ILLUSTRATIVE, Known, Look, Mat, NamedVec, Note, num, SentenceRow, TableNote } from './shared';
+import { Hot, ILLUSTRATIVE, Known, Look, Mat, NamedVec, Note, num, SentenceRow, NotedTable } from './shared';
 
 const Sub = ({ k }: { k: 'Q' | 'K' | 'V' | 'O' }) => <>W<sub>{k}</sub></>;
 const signed = (v: number, max: number) => (v >= 0 ? `rgba(127, 178, 122, ${(0.08 + 0.72 * v / max).toFixed(2)})` : `rgba(220, 107, 107, ${(0.08 - 0.62 * v / max).toFixed(2)})`);
@@ -315,7 +315,7 @@ const SuppressFig = () => (
   <Fig h={282} label="Đọc sau lớp 9, love có xác suất 90.7%. Head 10.7 nhìn lại chữ love với mức chú ý 0.81. Đọc sau lớp 10, love còn 20.5%">
     <T x={450} y={22} size={17}>All's fair in <tspan fontWeight={800} fill={DEEP_BLUE}>love</tspan> and …</T>
     <T x={450} y={46} size={15} weight={500} color={MUTED}>câu thành ngữ này kết thúc bằng "war", nghĩa là trong tình yêu và chiến tranh thì gì cũng được phép</T>
-    <Bars x={90} y={66} labelW={220} w={420} h={34} gap={14} full={1} best={[0, 1]} fmt={(v) => `${(v * 100).toFixed(1)}%`} items={[['"love" sau lớp 9', 0.907], ['"love" sau lớp 10', 0.205]]} />
+    <Bars x={90} y={66} labelW={220} w={420} h={34} gap={14} full={1} best={[0, 1]} fmt={(v) => percent(v, 1)} items={[['"love" sau lớp 9', 0.907], ['"love" sau lớp 10', 0.205]]} />
     <Box x={240} y={172} w={420} h={62} t={'Head 10.7 nhìn "love" với mức 0.81'} sub={'và kéo logit của "love" xuống 2.23'} tone="red" size={16} />
     <Note y={274}>Dự đoán cuối của GPT-2 small vẫn là "love", nhưng chỉ còn 3.9%</Note>
   </Fig>
@@ -328,24 +328,18 @@ const OV_SLIDES = {
   'ov-two-out': slide(<>Phần ghi đó đẩy token nào? Lấy tích vô hướng với hàng của token trong bảng unembedding. Hai head có thể ghi <B>theo hai chiều ngược nhau</B>.</>, <TwoOutFig />),
   'ov-toy-ov': slide(<>Làm vậy với mọi token được nhìn, ta có <B>bảng OV</B>. Mỗi hàng trả lời một câu hỏi, nếu nhìn token này thì đẩy những token nào.</>, <ToyOvFig />),
   'ov-one-row': slide(<>Với head thật, một hàng có 50 257 ô. Ta chỉ xem mấy token được đẩy và bị kéo nhiều nhất khi head <B>nhìn "Window"</B>.</>, (
-    <div>
-      <Table size={16} head={['Head', 'Đẩy lên nhiều nhất', 'Kéo xuống nhiều nhất']} rows={[
-        ['7.10', <Hot key="a" tone="green">Window, windows, window</Hot>, 'iety, FK, Karma'],
-        ['11.10', 'Adin, Nil, Indust', <Hot key="b" tone="red">Window, window, windows</Hot>],
-      ]} />
-      <TableNote>Ô không tô màu là token không liên quan tới "Window"</TableNote>
-    </div>
+    <NotedTable note='Ô không tô màu là token không liên quan tới "Window"' size={16} head={['Head', 'Đẩy lên nhiều nhất', 'Kéo xuống nhiều nhất']} rows={[
+      ['7.10', <Hot key="a" tone="green">Window, windows, window</Hot>, 'iety, FK, Karma'],
+      ['11.10', 'Adin, Nil, Indust', <Hot key="b" tone="red">Window, window, windows</Hot>],
+    ]} />
   )),
   'ov-two-tables': slide(<>Thử thêm ba cái họ khác thì vẫn vậy. Head 7.10 <B>đẩy đúng token nó nhìn</B>, head 11.10 kéo đúng token nó nhìn. Câu hỏi ở đầu bài đã có câu trả lời.</>, <OvTablesFig />),
   'ov-copy-score': slide(<>Muốn so 144 head với nhau thì cần một con số. <B>Điểm chép</B> cho +1 mỗi khi head đẩy mạnh chính token nó nhìn, −1 khi kéo mạnh, rồi lấy trung bình.</>, <CopyScoreFig />),
   'ov-copy-heads': slide(<>Chấm trên 200 token, phần lớn các head nhìn "từ sau từ trùng" ở lab 2.3 có <B>điểm chép cao</B>. Có ba head làm ngược lại rõ rệt.</>, (
-    <div>
-      <Table size={16} head={['Head', 'Điểm chép', 'Kiểu nhìn đo ở lab 2.3']} rows={[
-        ['7.2', '+0.92', 'từ sau từ trùng'], ['6.9', '+0.89', 'từ sau từ trùng'], ['8.1', '+0.84', 'không kiểu nào'], ['7.10', '+0.80', 'từ sau từ trùng'], ['5.1', '+0.79', 'từ sau từ trùng'],
-        ['11.10', <Hot key="a" tone="red">−0.67</Hot>, 'không kiểu nào'], ['8.10', <Hot key="b" tone="red">−0.72</Hot>, 'nhìn token đầu'], ['10.7', <Hot key="c" tone="red">−0.75</Hot>, 'không kiểu nào'],
-      ]} />
-      <TableNote>Năm head điểm cao nhất và ba head thấp nhất. Kiểu nhìn được đo trên chuỗi ngẫu nhiên</TableNote>
-    </div>
+    <NotedTable note="Năm head điểm cao nhất và ba head thấp nhất. Kiểu nhìn được đo trên chuỗi ngẫu nhiên" size={16} head={['Head', 'Điểm chép', 'Kiểu nhìn đo ở lab 2.3']} rows={[
+      ['7.2', '+0.92', 'từ sau từ trùng'], ['6.9', '+0.89', 'từ sau từ trùng'], ['8.1', '+0.84', 'không kiểu nào'], ['7.10', '+0.80', 'từ sau từ trùng'], ['5.1', '+0.79', 'từ sau từ trùng'],
+      ['11.10', <Hot key="a" tone="red">−0.67</Hot>, 'không kiểu nào'], ['8.10', <Hot key="b" tone="red">−0.72</Hot>, 'nhìn token đầu'], ['10.7', <Hot key="c" tone="red">−0.75</Hot>, 'không kiểu nào'],
+    ]} />
   )),
   'ov-suppress': slide(<>Kéo xuống có ích khi các lớp trước định <B>lặp lại một từ vừa đọc</B>. Ở câu này, head 10.7 nhìn lại "love" và hạ nó xuống. Việc này gọi là copy suppression.</>, <SuppressFig />),
   'ov-shapes': slide(<>Viết gọn lại, bảng OV cũng là <B>một chuỗi phép nhân</B> với ma trận cố định. Lần này kết quả là 50 257 số, mỗi token trong từ điển một số.</>, (

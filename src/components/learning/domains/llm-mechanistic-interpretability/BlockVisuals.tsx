@@ -98,13 +98,17 @@ const FieldFig = () => {
   );
 };
 
+/** The two vectors that make neuron 2287. */
+const READ_VEC = ['0.00', '−0.36', '−0.19', '…'] as const;
+const WRITE_VEC = ['0.135', '0.037', '0.041', '…'] as const;
+
 /** Six of the 3 072 neurons of the MLP in layer 10: a column of the reading matrix, a row of the writing matrix, and the number each works out for "went". */
 const ROWS = [
   { n: '0', read: ['−0.05', '0.05', '0.17'], write: ['0.053', '0.204', '−0.228'], pre: '−1.03' },
   { n: '1', read: ['−0.18', '−0.29', '−0.06'], write: ['0.165', '−0.204', '0.016'], pre: '−2.09' },
   { n: '379', read: ['−0.07', '−0.13', '−0.05'], write: ['0.016', '0.081', '−0.160'], pre: '4.36' },
   { n: '900', read: ['−0.01', '0.06', '−0.36'], write: ['−0.061', '0.018', '0.141'], pre: '3.44' },
-  { n: '2287', read: ['0.00', '−0.36', '−0.19'], write: ['0.135', '0.037', '0.041'], pre: '3.72' },
+  { n: '2287', read: READ_VEC.slice(0, 3), write: WRITE_VEC.slice(0, 3), pre: '3.72' },
   { n: '3071', read: ['0.07', '0.10', '0.09'], write: ['0.180', '−0.129', '0.139'], pre: '−0.21' },
 ] as const;
 const MINE = '2287';
@@ -165,17 +169,19 @@ const PathFig = () => {
   );
 };
 
+/** One number of a matrix. */
+const numCell = (x: number, y: number, w: number, v: string, tone: ToneName) => (
+  <g key={`${x}-${y}`}>
+    <rect x={x} y={y} width={w} height={CELL_H} rx={8} fill={TONES[tone].fill} />
+    <T x={x + w / 2} y={y + 21} size={15} color={TONES[tone].text}>{v}</T>
+  </g>
+);
+
 const [PANEL_Y, CELL_H] = [STRIP_H + 34, 30];
 const cellY = (r: number) => PANEL_Y + 32 + r * 34;
 /** Some numbers of both matrices, a neuron per column on the left and per row on the right. `pull` lights neuron 2287. */
 const MatrixPanels = ({ pull }: { pull?: boolean }) => {
   const neurons = ROWS.filter((row) => row.n !== '900');
-  const cell = (x: number, y: number, w: number, v: string, tone: ToneName) => (
-    <g key={`${x}-${y}`}>
-      <rect x={x} y={y} width={w} height={CELL_H} rx={8} fill={TONES[tone].fill} />
-      <T x={x + w / 2} y={y + 21} size={15} color={TONES[tone].text}>{v}</T>
-    </g>
-  );
   const name = (n: string) => ({ weight: pull && n === MINE ? 800 : undefined, color: pull && n === MINE ? DEEP_BLUE : DARK_INK });
   const colX = (c: number) => 20 + c * 69;
   const mine = neurons.findIndex((row) => row.n === MINE);
@@ -190,9 +196,9 @@ const MatrixPanels = ({ pull }: { pull?: boolean }) => {
       {neurons.map(({ n, read, write }, i) => (
         <g key={n} opacity={pull && n !== MINE ? 0.35 : 1}>
           <T x={colX(i) + 32} y={PANEL_Y + 22} size={14.5} {...name(n)}>{n}</T>
-          {[...read, '…'].map((v, r) => cell(colX(i), cellY(r), 64, v, 'amber'))}
+          {[...read, '…'].map((v, r) => numCell(colX(i), cellY(r), 64, v, 'amber'))}
           <T x={562} y={PANEL_Y + 32 + i * 33} size={14.5} anchor="end" {...name(n)}>{`neuron ${n}`}</T>
-          {[...write, '…'].map((v, c) => cell(570 + c * 77, PANEL_Y + 11 + i * 33, 72, v, 'teal'))}
+          {[...write, '…'].map((v, c) => numCell(570 + c * 77, PANEL_Y + 11 + i * 33, 72, v, 'teal'))}
         </g>
       ))}
       <T x={colX(5) + 28} y={cellY(1) + 21} size={16} color={MUTED}>…</T>
@@ -240,12 +246,7 @@ const AllFig = () => {
         return (
           <g key={n}>
             <T x={x + 38} y={PANEL_Y + 21} size={14.5} weight={mine ? 800 : undefined} color={mine ? DEEP_BLUE : DARK_INK}>{n}</T>
-            {[...read, '…'].map((v, r) => (
-              <g key={cellY(r)}>
-                <rect x={x} y={cellY(r)} width={76} height={CELL_H} rx={8} fill={TONES.amber.fill} />
-                <T x={x + 38} y={cellY(r) + 21} size={15} color={TONES.amber.text}>{v}</T>
-              </g>
-            ))}
+            {[...read, '…'].map((v, r) => numCell(x, cellY(r), 76, v, 'amber'))}
             {mine && <rect x={x - 3} y={PANEL_Y + 4} width={82} height={162} rx={11} fill="none" stroke={DEEP_BLUE} strokeWidth={2.4} />}
             <rect x={x} y={resultY} width={76} height={CELL_H} rx={8} fill={mine ? '#FFFFFF' : TONES[on ? 'orange' : 'gray'].fill} stroke={mine ? DEEP_BLUE : 'none'} strokeWidth={1.8} strokeDasharray="5 4" />
             <T x={x + 38} y={resultY + 21} size={16.5} weight={mine || on ? 800 : 500} color={mine ? DEEP_BLUE : on ? TONES.orange.text : MUTED}>{mine ? '??' : pre}</T>
@@ -311,7 +312,7 @@ function NeuronFig({ pre = '??', act = '??', wrote = UNKNOWN, to = '??', at, vec
 /** Reading done by hand: 768 products, their sum, then the constant. */
 const ReadWork = () => {
   const px = (j: number) => 190 + j * 76;
-  const rows = [['vector của "went"', WENT_VEC, 'gray'], ['vector để đọc', ['0.00', '−0.36', '−0.19', '…'], 'amber']] as const;
+  const rows = [['vector của "went"', WENT_VEC, 'gray'], ['vector để đọc', READ_VEC, 'amber']] as const;
   return (
     <g>
       <rect x={10} y={192} width={880} height={166} rx={16} fill="#F8FAFC" stroke="#E2E8F0" strokeWidth={1.4} />
@@ -340,7 +341,7 @@ const WriteWork = () => (
     <Box x={70} y={206} w={90} h={42} t="3.72" tone="gray" size={18} />
     <T x={115} y={274} size={15}>độ bật</T>
     <T x={192} y={234} size={20}>×</T>
-    <Vec x={220} y={206} v={['0.135', '0.037', '0.041', '…']} tone="teal" pitch={66} />
+    <Vec x={220} y={206} v={WRITE_VEC} tone="teal" pitch={66} />
     <T x={356} y={274} size={15} color={TONES.teal.text}>vector để ghi, có sẵn sau khi train</T>
     <T x={522} y={234} size={20}>=</T>
     <Vec x={550} y={206} v={WROTE} tone="orange" pitch={66} />
@@ -383,7 +384,7 @@ const WordsFig = ({ v, group, says, note, label }: { v: readonly string[]; /** N
 };
 
 /** The same neuron on two words: the weights stay, the vector changes, so the number it works out changes. */
-const SAME = [['went', ['−0.36', '−0.27', '0.16', '…'], '3.72', '3.72', 'bật'], ['ate', ['−0.21', '0.04', '−0.10', '…'], '−1.45', '−0.11', 'tắt']] as const;
+const SAME = [['went', WENT_VEC, '3.72', '3.72', 'bật'], ['ate', ['−0.21', '0.04', '−0.10', '…'], '−1.45', '−0.11', 'tắt']] as const;
 const SameWeightsFig = () => (
   <Fig h={246} label="Cùng vector để đọc (0.00, −0.36, −0.19, …). Vector của went cho ra 3.72 nên bật, vector của ate cho ra −1.45 nên tắt">
     {([[50, 'chữ cuối'], [218, 'vector của chữ đó'], [482, 'vector để đọc (trọng số)'], [672, 'đọc ra'], [810, 'độ bật']] as const).map(([x, t]) => <T key={t} x={x} y={20} size={14.5} color={MUTED}>{t}</T>)}
@@ -397,7 +398,7 @@ const SameWeightsFig = () => (
           <Box x={8} y={y} w={84} h={40} t={w} tone="gray" size={16} />
           <Vec x={106} y={y} v={v} pitch={54} />
           <T x={347} y={y + 27} size={20}>×</T>
-          <Vec x={376} y={y} v={['0.00', '−0.36', '−0.19', '…']} tone="amber" pitch={51} />
+          <Vec x={376} y={y} v={READ_VEC} tone="amber" pitch={51} />
           <T x={614} y={y + 27} size={20}>=</T>
           <Box x={630} y={y - 1} w={84} h={42} t={pre} tone="amber" size={18} />
           <Arrow pts={[[720, y + 20], [762, y + 20]]} width={2.4} />

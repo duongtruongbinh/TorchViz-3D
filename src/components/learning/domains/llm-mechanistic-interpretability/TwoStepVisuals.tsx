@@ -1,8 +1,8 @@
 // Lesson 7.3: does Claude 3.5 Haiku go through Texas on its way from Dallas to Austin.
 // Anchor: the prompt with two groups of features above it and the answer on top. Every percentage is the probability of the next word,
 // printed in the intervention figures of Lindsey et al., 2025 (On the Biology of a Large Language Model). The course did not measure them again.
-import { Arrow, B, Bars, Box, Fig, MUTED, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
-import { Note, sentenceParts, TableNote } from './shared';
+import { Arrow, B, Bars, Box, Fig, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Note, sentenceParts, NotedTable } from './shared';
 
 const prompt = sentenceParts(['Fact', ':', 'the', 'capital', 'of', 'the', 'state', 'containing', 'Dallas', 'is']);
 const [CAPITAL, DALLAS] = [3, 8];
@@ -122,7 +122,7 @@ const TexasDownFig = () => (
   <Fig h={360} label='Đẩy nhóm Texas −2 lần thì "Austin" từ 98% còn 6%. Nhóm nói tên thủ phủ vẫn mạnh'>
     <Anchor mid={TEXAS_DOWN} say={{ ...CAPITAL_GROUP, sub: 'vẫn mạnh' }} out={{ t: 'Austin', sub: '6%', tone: 'red', strong: true }} short={1} cut />
     <T x={765} y={128} size={16} weight={800}>xác suất của "Austin"</T>
-    <Bars x={620} y={146} labelW={96} w={118} h={40} gap={16} best={1} tone="gray" bestTone="red" fmt={(v) => `${Math.round(v * 100)}%`} items={[['lúc đầu', 0.98], ['đẩy Texas', 0.06]]} />
+    <Bars x={620} y={146} labelW={96} w={118} h={40} gap={16} best={1} tone="gray" bestTone="red" fmt={percent} items={[['lúc đầu', 0.98], ['đẩy Texas', 0.06]]} />
   </Fig>
 );
 
@@ -223,16 +223,13 @@ export const TWO_STEP_SLIDES = {
   'ts-guess-state': slide(<>Prompt vẫn ghi Dallas, nhưng ô giữa giờ là California. Nếu Haiku <B>dùng ô giữa</B> để chọn thủ phủ, nó phải trả lời "Sacramento" chứ không phải "Austin".</>, <GuessStateFig />),
   'ts-sacramento': slide(<>Haiku trả lời <B>"Sacramento"</B> với 97%. Nhóm nói tên thủ phủ vẫn làm việc cũ, chỉ có bang ở giữa đã đổi, nên câu trả lời đổi theo bang.</>, <SacramentoFig />),
   'ts-places': slide(<>Làm lại với bốn nơi khác, prompt vẫn ghi Dallas. Haiku nói <B>đúng thủ phủ</B> hoặc thủ đô của nơi được thay, nhưng ba nơi cuối phải đẩy mạnh hơn hẳn, tới +8 lần.</>, (
-    <div>
-      <Table size={16} hl={2} head={['Lấy nhóm từ prompt về', 'Thay Texas bằng', 'Haiku trả lời']} rows={[
-        ['Oakland', 'California', 'Sacramento 97%'],
-        ['Savannah', 'Georgia', 'Atlanta 78%'],
-        ['Vancouver', 'British Columbia, Canada', 'Victoria 92%'],
-        ['Thượng Hải', 'Trung Quốc', 'Bắc Kinh 66%'],
-        ['Thessaloniki', 'Đế quốc Byzantine', 'Constantinople 93%'],
-      ]} />
-      <TableNote>Mỗi nhóm lấy từ một prompt riêng. Hai bang của Mỹ đặt ở +2 lần. Ba nơi kia có thể kém khớp với một câu hỏi về bang</TableNote>
-    </div>
+    <NotedTable note="Mỗi nhóm lấy từ một prompt riêng. Hai bang của Mỹ đặt ở +2 lần. Ba nơi kia có thể kém khớp với một câu hỏi về bang" size={16} hl={2} head={['Lấy nhóm từ prompt về', 'Thay Texas bằng', 'Haiku trả lời']} rows={[
+      ['Oakland', 'California', 'Sacramento 97%'],
+      ['Savannah', 'Georgia', 'Atlanta 78%'],
+      ['Vancouver', 'British Columbia, Canada', 'Victoria 92%'],
+      ['Thượng Hải', 'Trung Quốc', 'Bắc Kinh 66%'],
+      ['Thessaloniki', 'Đế quốc Byzantine', 'Constantinople 93%'],
+    ]} />
   )),
   'ts-guess-half': slide(<>Có vẻ ô Texas giữ tên bang, còn ô kia giữ việc phải nói thủ phủ. Nếu mỗi ô giữ <B>một&nbsp;nửa</B>, mất đúng một ô thì Haiku sẽ nói gì?</>, <HalvesFig />),
   'ts-half': slide(<>Lần này ta đẩy "Dallas" nên Texas chỉ tắt về 0, và Haiku nói <B>thủ phủ bang khác</B>. Còn khi mất việc nói thủ phủ, nó dừng lại ở tên bang, "Texas" 76%.</>, <HalvesFig done />),

@@ -3,7 +3,7 @@
 // "living room": Kantamneni et al. 2025. English scores are printed in their Table 9; the French scores and the latent strengths are read off Figures 7 and 8.
 // 500 concepts and the cheerful answer: Wu et al. 2025 (AxBench). 45 and 30 out of 60: Movva et al. 2025, Table 7. The English and French sentences are ours.
 import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
-import { Note } from './shared';
+import { Note, tokenWidth } from './shared';
 
 const COLS = [
   { x: 250, t: 'cách đơn giản', tone: 'sky' },
@@ -17,12 +17,12 @@ type Result = { t: string; sub?: string; kind?: 'ask' | 'win' | 'low' };
 type Pair<A> = readonly [A, A];
 const ASK: Result = { t: '??', kind: 'ask' };
 const LOOK = { ask: { tone: 'orange', dash: true }, win: { tone: 'blue', strong: true }, low: { tone: 'orange' } } as const;
-const ResultBox = ({ r, size = 21, ...at }: { r: Result; x: number; y: number; w: number; h: number; size?: number }) => {
+const ResultBox = ({ r, ...at }: { r: Result; x: number; y: number; w: number; h: number }) => {
   const look = r.kind && LOOK[r.kind];
   return (
     <g>
       <Box {...at} tone="plain" {...look} />
-      <T x={at.x + at.w / 2} y={at.y + at.h / 2 + (r.sub ? 0 : size * 0.36)} size={size} weight={800} color={TONES[look?.tone ?? 'gray'].text}>{r.t}</T>
+      <T x={at.x + at.w / 2} y={at.y + at.h / 2 + (r.sub ? 0 : 21 * 0.36)} size={21} weight={800} color={TONES[look?.tone ?? 'gray'].text}>{r.t}</T>
       {r.sub && <T x={at.x + at.w / 2} y={at.y + at.h / 2 + 19} size={14} weight={500} color={look ? TONES[look.tone].text : MUTED}>{r.sub}</T>}
     </g>
   );
@@ -76,14 +76,13 @@ const One = ({ job, body, results, dim, notes, label }: OneProps) => (
   </Fig>
 );
 
-const wordW = (t: string): number => t.length * 7.7 + (t.match(/[Wmw]/g)?.length ?? 0) * 3.4 + 14;
 /** A sentence on several short lines, centred on the job column. */
 const Words = ({ y, lines, lit, tone = 'blue' }: { y: number; lines: ReadonlyArray<readonly string[]>; lit: readonly string[]; tone?: ToneName }) => (
   <g>
     {lines.map((line, i) => {
-      const lefts = line.map((_, j) => line.slice(0, j).reduce((x, t) => x + wordW(t) + 4, 0));
-      const start = 120 - (lefts[line.length - 1] + wordW(line[line.length - 1])) / 2;
-      return line.map((t, j) => <Box key={`${i}${j}`} x={start + lefts[j]} y={y + i * 38} w={wordW(t)} h={32} rx={10} t={t} size={14} tone={lit.includes(t) ? tone : t === '.' ? 'gray' : 'plain'} />);
+      const lefts = line.map((_, j) => line.slice(0, j).reduce((x, t) => x + tokenWidth(t) + 4, 0));
+      const start = 120 - (lefts[line.length - 1] + tokenWidth(line[line.length - 1])) / 2;
+      return line.map((t, j) => <Box key={`${i}${j}`} x={start + lefts[j]} y={y + i * 38} w={tokenWidth(t)} h={32} rx={10} t={t} size={14} tone={lit.includes(t) ? tone : t === '.' ? 'gray' : 'plain'} />);
     })}
   </g>
 );

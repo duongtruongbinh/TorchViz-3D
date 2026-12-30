@@ -1,5 +1,5 @@
 // Understanding Transformers
-import { Arrow, B, Bars, Box, DEEP_BLUE, Down, Fig, Frame, Grid, heat, MUTED, slide, Sources, T, Tokens, TONES } from './kit';
+import { Arrow, B, Bars, Box, DEEP_BLUE, Down, Fig, Frame, Grid, heat, MUTED, percent, slide, Sources, T, Tokens, TONES } from './kit';
 import { CLOSED_BOOK, LOST_IN_THE_MIDDLE } from './researchNumbers';
 
 const SEQ = ['Lan', 'thích', 'táo', ',', 'Lan', 'thích'];
@@ -95,7 +95,7 @@ function Faithful() {
       <Down x={225} y1={146} y2={170} />
       <Box x={145} y={174} w={160} h={42} t="Chọn B" tone="blue" strong />
       <T x={660} y={36} size={15.5} weight={800}>Tỉ lệ thừa nhận đã dùng gợi ý</T>
-      <Bars x={450} y={76} labelW={150} w={200} h={40} gap={24} items={[['Claude 3.7 Sonnet', 0.25], ['DeepSeek R1', 0.39]]} full={0.5} fmt={(v) => `${Math.round(v * 100)}%`} />
+      <Bars x={450} y={76} labelW={150} w={200} h={40} gap={24} items={[['Claude 3.7 Sonnet', 0.25], ['DeepSeek R1', 0.39]]} full={0.5} fmt={percent} />
     </Fig>
   );
 }

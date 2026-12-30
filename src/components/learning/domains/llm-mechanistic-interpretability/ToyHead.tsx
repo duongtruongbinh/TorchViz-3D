@@ -1,5 +1,4 @@
 // A head small enough to work out by hand: three words, vectors of three named numbers, queries and keys of two. Chapter 2 reads its tables.
-import { num } from './shared';
 
 export const TOY = ['Oliver', 'Window', 'went', 'Oliver'] as const;
 /** Each number says how much of one word the vector holds. */
@@ -24,4 +23,3 @@ export const TOY_SCORES = NAMES.map((_, i) => NAMES.map((__, j) => times(X[i], W
 export const toyLook = (i: number): readonly number[] => lookOf(TOY.slice(0, i + 1).map((_, j) => TOY_SCORES[i % 3][j % 3]));
 /** What the toy head writes when it looks only at word `j`. */
 export const TOY_WRITES = NAMES.map((_, j) => times(V[j], WO));
-export const s0 = (v: readonly number[]) => v.map((a) => num(a));

@@ -2,7 +2,6 @@ import {
   B,
   DARK_INK,
   DEEP_BLUE,
-  ED_ORANGE,
   MH_PE_TONE,
   MUTED,
   SA_NUM,
@@ -42,7 +41,7 @@ const MH_R_MULTI: SaRows = showRows(ENC_R);
 
 const MH_HEAD_TONES: ReadonlyArray<SaTone | undefined> = [
   undefined,
-  { fill: '#FCE7EF', stroke: '#D98BAA', text: '#9D3562' },
+  TONES.pink,
   { fill: '#E3F0FB', stroke: '#8DB8E6', text: '#2B6CB0' },
 ];
 
@@ -396,7 +395,7 @@ export function MhConcatSvg({ uid, showWo, label, zHeads, zOut, add }: { uid: st
             <g>
               <text x={midX} y="384" textAnchor="middle" fontSize="20" fontWeight="800" fill="#475569">+</text>
               <text x="226" y="419" textAnchor="end" fontSize="14" fontWeight="800" fill={DARK_INK}>{add.name}</text>
-              <SaVec x={midX - 116} y={394} values={add.values} word={c} pitch={56} tone={ED_ORANGE} />
+              <SaVec x={midX - 116} y={394} values={add.values} word={c} pitch={56} tone={TONES.orange} />
               <line x1={midX} y1="440" x2={midX} y2="468" stroke="#94A3B8" strokeWidth="2.2" markerEnd={`url(#${arr})`} />
               <text x="226" y="497" textAnchor="end" fontSize="14" fontWeight="800" fill={DEEP_BLUE}>{add.outName}</text>
               <SaVec x={midX - 116} y={472} values={add.out} word={c} pitch={56} strong />

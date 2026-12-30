@@ -1,20 +1,18 @@
 // Lesson 4.7: the three groups of heads in the IOI circuit, found from the answer backwards.
 // Numbers without a cited paper were measured on the 32 sentences of lab 4.9.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, heat, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
 import { LOOK_END, LOOK_S2 } from './causalData';
 import { Note, sentenceParts } from './shared';
 
 export const IOI = sentenceParts(['When', 'Mary', 'and', 'John', 'went', 'to', 'the', 'store', ',', 'John', 'gave', 'a', 'drink', 'to']);
 export const [MARY, AND, JOHN1, WENT, JOHN2, END] = [1, 2, 3, 4, 9, 13] as const;
 const NAMES = { [MARY]: 'green', [JOHN1]: 'orange', [JOHN2]: 'orange' } as const;
-const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
-
 const AskFig = () => (
   <Fig h={216} label="Câu When Mary and John went to the store, John gave a drink to. GPT-2 đoán Mary 44.6%, John 6.0%">
     <IOI.SentenceRow y={4} tones={NAMES} />
     <Note y={62}>Khi Mary và John đến cửa hàng, John đưa đồ uống cho</Note>
     <Note y={94}>GPT-2 đoán token kế tiếp</Note>
-    <Bars x={200} y={108} labelW={90} w={380} h={34} gap={12} full={0.5} best={0} tone="orange" bestTone="green" fmt={pct} items={[['Mary', 0.446], ['John', 0.06]]} />
+    <Bars x={200} y={108} labelW={90} w={380} h={34} gap={12} full={0.5} best={0} tone="orange" bestTone="green" fmt={(v) => percent(v, 1)} items={[['Mary', 0.446], ['John', 0.06]]} />
   </Fig>
 );
 

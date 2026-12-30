@@ -1,8 +1,8 @@
 // Chapter 5, lesson 5.5: does the list of a Sparse Autoencoder hold everything, and are the names of its rows right.
 // Anchor: the vectors before layer 7 go on as they are, or through the SAE first. Measured on GPT-2 small unless a paper is cited.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
 import { NoteRow, OLIVER } from './NoteRow';
-import { Hot, ILLUSTRATIVE, Known, Look, Note, SentenceRow, TableNote } from './shared';
+import { Hot, ILLUSTRATIVE, Known, Look, Note, SentenceRow, NotedTable } from './shared';
 
 /** Anchor. `p` is the probability of "Window" after the detour through the SAE. */
 const DetourFig = ({ p }: { p?: string }) => (
@@ -70,7 +70,7 @@ const KeptFig = () => (
   <Fig h={164} label="SAE giữ 72% phần nói đây là chữ nào, và 37% phần ghi chú đứng sau ai">
     {[10, 62].map((y) => <rect key={y} x={290} y={y} width={480} height={38} rx={8} fill="#F1F5F9" />)}
     <T x={782} y={34} anchor="start" size={14} color={MUTED}>100%</T>
-    <Bars x={60} y={10} labelW={230} w={480} h={38} gap={14} full={1} best={1} tone="gray" bestTone="orange" fmt={(v) => `${Math.round(v * 100)}%`} items={[['đây là chữ nào', 0.72], ['ghi chú, đứng sau ai', 0.37]]} />
+    <Bars x={60} y={10} labelW={230} w={480} h={38} gap={14} full={1} best={1} tone="gray" bestTone="orange" fmt={percent} items={[['đây là chữ nào', 0.72], ['ghi chú, đứng sau ai', 0.37]]} />
     <Note y={130}>Ví dụ đổi "Oliver" thành "Emma", vector thật ở "Window" dịch 16.1, bản dựng lại chỉ dịch theo 5.6, tức 35%.</Note>
     <Note y={150}>Hai số trong hình là trung bình khi đổi qua lại 8 tên và 8 họ</Note>
   </Fig>
@@ -173,13 +173,10 @@ const GLOBAL = [
 ] as const;
 
 const GlobalTable = ({ known }: { known?: boolean }) => (
-  <div>
-    <Table size={16} head={['Câu', 'Nghĩa', 'Nếu tên đúng', 'Đo được']} rows={GLOBAL.map(([s, vi, v], i) => {
-      const wrong = (i < 3) === (v === '0');
-      return [s, vi, i < 3 ? 'bật' : 'không bật', known ? <Hot key="v" tone={wrong ? 'orange' : 'blue'}>{v}</Hot> : <Hot key="v" tone="orange">??</Hot>];
-    })} />
-    <TableNote>Tên lấy từ Neuronpedia, do gpt-3.5-turbo viết{known ? '. Màu cam là chỗ trái với tên gọi' : ''}</TableNote>
-  </div>
+  <NotedTable note={<>Tên lấy từ Neuronpedia, do gpt-3.5-turbo viết{known ? '. Màu cam là chỗ trái với tên gọi' : ''}</>} size={16} head={['Câu', 'Nghĩa', 'Nếu tên đúng', 'Đo được']} rows={GLOBAL.map(([s, vi, v], i) => {
+    const wrong = (i < 3) === (v === '0');
+    return [s, vi, i < 3 ? 'bật' : 'không bật', known ? <Hot key="v" tone={wrong ? 'orange' : 'blue'}>{v}</Hot> : <Hot key="v" tone="orange">??</Hot>];
+  })} />
 );
 
 const AbsorbFig = () => (
@@ -199,29 +196,23 @@ export const SAE_CHECK_SLIDES = {
   'se-result': slide(<>Xác suất chỉ còn <B>0.4%</B>. Vậy danh sách của SAE còn thiếu một thứ mà GPT-2 cần để đoán ra "Window".</>, <DetourFig p="0.4%" />),
   'se-error': slide(<>Lấy vector thật trừ bản dựng lại thì được phần SAE bỏ sót, gọi là <B>error term</B>. Thứ làm GPT-2 quên "Window" phải nằm trong phần này.</>, <ErrorTermFig />),
   'se-control': slide(<>Hay vector lệch kiểu nào cũng hỏng? Ta thử lệch ngẫu nhiên, dài đúng bằng error term, và gần như <B>không lần nào</B> tệ bằng SAE.</>, (
-    <div>
-      <Table size={16} head={['Tên trong prompt', 'GPT-2 gốc', 'Qua SAE', 'Lệch ngẫu nhiên, trung bình', 'Số lần tệ hơn SAE']} rows={[
-      ['Oliver Window', '48.5%', <Hot key="a" tone="orange">0.4%</Hot>, '31.8%', '0 trong 20'],
-      ['Emma Lake', '41.9%', '9.1%', '30.4%', '0 trong 20'],
-      ['David Bridge', '67.4%', '26.2%', '59.9%', '1 trong 20'],
-      ['Sarah Cloud', '66.8%', '8.3%', '53.5%', '0 trong 20'],
-      ]} />
-      <TableNote>Thêm ba tên khác đặt vào cùng prompt, để chắc rằng không chỉ "Oliver Window" bị vậy</TableNote>
-    </div>
+    <NotedTable note='Thêm ba tên khác đặt vào cùng prompt, để chắc rằng không chỉ "Oliver Window" bị vậy' size={16} head={['Tên trong prompt', 'GPT-2 gốc', 'Qua SAE', 'Lệch ngẫu nhiên, trung bình', 'Số lần tệ hơn SAE']} rows={[
+    ['Oliver Window', '48.5%', <Hot key="a" tone="orange">0.4%</Hot>, '31.8%', '0 trong 20'],
+    ['Emma Lake', '41.9%', '9.1%', '30.4%', '0 trong 20'],
+    ['David Bridge', '67.4%', '26.2%', '59.9%', '1 trong 20'],
+    ['Sarah Cloud', '66.8%', '8.3%', '53.5%', '0 trong 20'],
+    ]} />
   )),
   'se-parts': slide(<>Đó là thứ gì? Nhớ lại chương 3, "Window" thứ hai mang một <B>ghi chú</B> rằng nó đứng sau "Oliver". Head 7.10 cần ghi chú này để biết phải nhìn vào "Window".</>, <TwoPartsFig />),
   'se-kept': slide(<>SAE giữ khá tốt phần nói đây là chữ nào, nhưng chỉ giữ <B>37%</B> phần ghi chú. Phần ghi chú còn lại nằm trong error term.</>, <KeptFig />),
   'se-look': slide(<>Ghi chú mờ đi thì head 7.10 khó tìm. Mức chú ý từ "Oliver" cuối tới "Window" giảm từ 0.80 còn <B>0.22</B>.</>, <LookFig />),
   'se-back': slide(<>Trả lại đúng ghi chú "Oliver" thì 7.10 nhìn lại "Window", nhưng GPT-2 vẫn đoán sai. Vậy error term còn chứa <B>những thứ khác</B> mà ta chưa đọc được.</>, (
-    <div>
-      <Table size={17} head={['Vector đưa cho lớp 7', 'Head 7.10 nhìn "Window"', 'Xác suất "Window"']} rows={[
-        ['Bản dựng lại', '0.22', '0.4%'],
-        ['Thêm ghi chú của tên khác', '0.14 đến 0.25', '0.3% đến 0.5%'],
-        ['Thêm ghi chú "Oliver"', <Hot key="a">0.61</Hot>, <Hot key="b" tone="orange">0.5%</Hot>],
-        ['Thêm toàn bộ error term', '0.80', '48.5%'],
-      ]} />
-      <TableNote>Ghi chú là phần đổi theo tên đứng trước mà SAE làm mất, thêm lại ở "Window" thứ hai. Tên khác gồm bảy tên</TableNote>
-    </div>
+    <NotedTable note='Ghi chú là phần đổi theo tên đứng trước mà SAE làm mất, thêm lại ở "Window" thứ hai. Tên khác gồm bảy tên' size={17} head={['Vector đưa cho lớp 7', 'Head 7.10 nhìn "Window"', 'Xác suất "Window"']} rows={[
+      ['Bản dựng lại', '0.22', '0.4%'],
+      ['Thêm ghi chú của tên khác', '0.14 đến 0.25', '0.3% đến 0.5%'],
+      ['Thêm ghi chú "Oliver"', <Hot key="a">0.61</Hot>, <Hot key="b" tone="orange">0.5%</Hot>],
+      ['Thêm toàn bộ error term', '0.80', '48.5%'],
+    ]} />
   )),
   'se-shrink': slide(<>Một lý do SAE bỏ sót là lúc train, tổng độ mạnh bị phạt. Phạt càng nặng, tức λ càng lớn, thì mọi dòng càng bị hạ và <B>dòng nhỏ về 0 trước</B>. Đây là shrinkage.</>, <ShrinkFig />),
   'se-rules': slide(<>Có thể giữ danh sách ngắn mà <B>không phạt độ mạnh</B>. TopK giữ k dòng lớn nhất, JumpReLU giữ các dòng vượt ngưỡng, và dòng được giữ thì không bị hạ.</>, <RulesFig />),

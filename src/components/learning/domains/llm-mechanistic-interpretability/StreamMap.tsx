@@ -1,33 +1,20 @@
 // The one picture of GPT-2 small that lessons 1.2, 1.3, 1.7 and 1.8 share: the residual stream of one word, the last "Oliver" unless told otherwise, from left to right,
 // 12 layers on it, 12 heads in each layer from top to bottom. Attention adds first, then the MLP reads and adds.
 import { Arrow, Box, DEEP_BLUE, Fig, MUTED, Plus, T, TONES } from '../deep-learning/transformer/kit';
+import { ABLATION } from './causalData';
 
 const LINE = '#94A3B8';
 const MARK = '#64748B';
 
-/** Attention each of the 144 heads gives, from the last "Oliver", to the two "Window" together. Rows are layers. Measured on GPT-2 small. */
-export const WINDOW_ATT: ReadonlyArray<ReadonlyArray<number>> = [
-  [0.09, 0.00, 0.06, 0.00, 0.02, 0.00, 0.15, 0.08, 0.05, 0.26, 0.03, 0.12],
-  [0.14, 0.05, 0.10, 0.06, 0.10, 0.05, 0.03, 0.13, 0.06, 0.05, 0.12, 0.00],
-  [0.01, 0.06, 0.01, 0.03, 0.01, 0.01, 0.02, 0.10, 0.01, 0.06, 0.09, 0.04],
-  [0.00, 0.01, 0.01, 0.00, 0.10, 0.07, 0.01, 0.01, 0.00, 0.01, 0.05, 0.01],
-  [0.00, 0.01, 0.04, 0.01, 0.05, 0.00, 0.05, 0.03, 0.07, 0.01, 0.01, 0.00],
-  [0.23, 0.18, 0.07, 0.03, 0.01, 0.94, 0.00, 0.00, 0.54, 0.37, 0.14, 0.04],
-  [0.05, 0.06, 0.04, 0.04, 0.02, 0.05, 0.04, 0.02, 0.01, 0.93, 0.12, 0.00],
-  [0.00, 0.44, 0.46, 0.05, 0.01, 0.01, 0.16, 0.04, 0.00, 0.12, 0.96, 0.24],
-  [0.02, 0.05, 0.02, 0.01, 0.00, 0.01, 0.21, 0.03, 0.07, 0.03, 0.08, 0.04],
-  [0.35, 0.05, 0.07, 0.01, 0.00, 0.03, 0.34, 0.03, 0.04, 0.20, 0.00, 0.07],
-  [0.77, 0.78, 0.28, 0.71, 0.05, 0.00, 0.58, 0.37, 0.04, 0.00, 0.33, 0.65],
-  [0.06, 0.23, 0.20, 0.05, 0.11, 0.27, 0.53, 0.18, 0.10, 0.50, 0.54, 0.16],
-];
+/** Attention each head gives, from the last "Oliver", to the two "Window" together. Rows are layers. */
+const WINDOW_ATT = Array.from({ length: 12 }, (_, l) => ABLATION.slice(l * 12, l * 12 + 12).map(([, look]) => look));
 
 /** Height of the residual stream inside the map, and the height of the whole map. */
 export const STREAM_Y = 208;
 export const MAP_H = 292;
-/** Left edge of layer `l`. The heads add at `addX`, the MLP adds at `mlpX`. */
+/** Left edge of layer `l`. The heads add at `addX`. */
 export const layerX = (l: number) => 188 + l * 54;
 export const addX = (l: number) => layerX(l) + 23;
-export const mlpX = (l: number) => layerX(l) + 46;
 /** Top of the cell of head `h`, 10 high and 28 wide. */
 export const headY = (h: number) => 16 + h * 13;
 

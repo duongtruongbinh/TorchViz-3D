@@ -1,5 +1,8 @@
-// Measurements over all 144 heads of GPT-2 small, one row per layer.
+// Measurements on GPT-2 small shared by several lessons: all 144 heads, one row per layer, and the patching grids.
 import type { Dot } from './shared';
+
+/** The five heads of GPT-2 small that look for what came after the same word (lab 2.3). */
+export const INDUCTION_HEADS = ['5.1', '5.5', '6.9', '7.2', '7.10'] as const;
 
 /** Head, attention from the last token to the two "Window" tokens, probability of "Window" after mean ablation. */
 export const ABLATION: readonly Dot[] = [
