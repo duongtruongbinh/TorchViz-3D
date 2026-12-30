@@ -1,0 +1,310 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-attribution-patching-code-lab',
+  locale: 'vi',
+  title: 'Lab ước lượng bằng gradient',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Tám câu IOI',
+    'Lưu activation',
+    'Một lần chạy ngược',
+    'Ước lượng cho 144 head',
+    'Chép thật 144 head',
+    'Chép cả vector thì sao',
+    'Đi dần từ câu đảo vai tới câu gốc',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Attribution Patching',
+    'Gradient',
+  ],
+  conceptIds: [
+    'mi-lab-attribution',
+    'mi-lab-at-data',
+    'mi-lab-at-save',
+    'mi-lab-at-backward',
+    'mi-lab-at-estimate',
+    'mi-lab-at-real',
+    'mi-lab-at-stream',
+    'mi-lab-at-walk',
+    'mi-lab-attribution-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-attribution" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tám câu IOI
+
+Câu sạch là câu gốc, câu hỏng là **câu đảo vai**. Lab này chỉ dùng 8 câu để phần chép thật không quá lâu. Bài 4.11 đo trên 32 câu, nên số ở đây lệch một chút.
+
+<MechInterpVisual slide="io-swap" anchor />
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2").eval()
+layers = gpt2.transformer.h
+
+frame = "When {} and {} went to the store, {} gave a drink to"
+pairs = [("Mary", "John"), ("Peter", "Sarah"), ("Anna", "Mark"), ("Jack", "Alice")]
+clean, corrupted, receiver, giver = [], [], [], []
+for a, b in pairs:                                   # a nhận, b đưa
+    for first, second in [(a, b), (b, a)]:
+        clean.append(frame.format(first, second, b))
+        corrupted.append(frame.format(first, second, a))
+        receiver.append(tokenizer(" " + a).input_ids[0])
+        giver.append(tokenizer(" " + b).input_ids[0])
+
+clean, corrupted = [torch.tensor(tokenizer(t).input_ids) for t in (clean, corrupted)]
+rows = torch.arange(len(clean))
+
+def logit_diff(output):                # trung bình trên 8 câu
+    logits = output.logits[:, -1]
+    return (logits[rows, receiver] - logits[rows, giver]).mean()
+
+with torch.no_grad():
+    high, low = logit_diff(gpt2(clean)).item(), logit_diff(gpt2(corrupted)).item()
+print(f"câu sạch {high:.2f}, câu hỏng {low:.2f}, quãng đường {high - low:.2f}")
+```
+
+```text
+câu sạch 3.30, câu hỏng -2.83, quãng đường 6.12
+```
+
+Mức khôi phục vẫn như lab 4.5, 0 là như câu hỏng và 1 là như câu sạch. **Quãng đường** này là mẫu số.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Lưu activation
+
+Hàm `record` chạy một lần và giữ lại hai thứ ở mỗi lớp, là **64 số của mỗi head** và residual stream trước lớp đó. `retain_grad` dặn PyTorch giữ luôn gradient của chúng.
+
+<MechInterpVisual slide="gp-heads-vector" anchor />
+
+```python
+def record(ids):
+    heads, hooks = {}, []
+    for l, layer in enumerate(layers):
+        def save(module, inputs, l=l): heads[l] = inputs[0]
+        hooks.append(layer.attn.c_proj.register_forward_pre_hook(save))
+    output = gpt2(ids, output_hidden_states=True)
+    for hook in hooks: hook.remove()
+    stream = output.hidden_states      # stream[l] là residual stream trước lớp l
+    if torch.is_grad_enabled():
+        for x in [*heads.values(), *stream]: x.retain_grad()
+    return output, heads, stream
+
+with torch.no_grad():
+    _, clean_heads, clean_stream = record(clean)
+print("câu, token, 12 head x 64 số:", tuple(clean_heads[0].shape))
+```
+
+```text
+câu, token, 12 head x 64 số: (8, 14, 768)
+```
+
+Câu sạch chỉ cần **chạy xuôi**, nên ta tắt việc tính gradient ở đây.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Một lần chạy ngược
+
+Với câu hỏng, ta chạy xuôi rồi gọi `backward` từ hiệu logit. Sau dòng đó, mọi activation đã lưu đều **có gradient**.
+
+<MechInterpVisual slide="gp-once" anchor />
+
+```python
+output, corrupted_heads, corrupted_stream = record(corrupted)
+logit_diff(output).backward()
+torch.set_grad_enabled(False)          # từ đây chỉ đọc
+
+gradient = corrupted_heads[9].grad
+print("gradient ở lớp 9:", tuple(gradient.shape))
+```
+
+```text
+gradient ở lớp 9: (8, 14, 768)
+```
+
+Gradient có **cùng kích thước** với activation. Mỗi số cho biết nhích activation đó lên một chút thì hiệu logit đổi bao nhiêu.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Ước lượng cho 144 head
+
+Lấy phần chênh giữa hai câu, nhân với gradient ở từng số rồi cộng lại. Chia cho quãng đường thì được **mức khôi phục ước lượng**.
+
+<MechInterpVisual slide="gp-estimate" anchor />
+
+```python
+estimate = {}
+for l in range(12):
+    change = (clean_heads[l] - corrupted_heads[l]) * corrupted_heads[l].grad
+    change = change.unflatten(-1, (12, 64)).sum(dim=(0, 1, 3))      # còn 12 số, mỗi head một số
+    for h in range(12):
+        estimate[l, h] = change[h].item() / (high - low)
+
+for (l, h), v in sorted(estimate.items(), key=lambda item: -abs(item[1]))[:5]:
+    print(f"head {l}.{h:<3} ước lượng {v:+.2f}")
+```
+
+```text
+head 10.7   ước lượng -0.25
+head 8.10  ước lượng +0.24
+head 9.9   ước lượng +0.20
+head 11.10  ước lượng -0.20
+head 7.9   ước lượng +0.17
+```
+
+Cả 144 số có được chỉ từ **một lần chạy xuôi và một lần chạy ngược** trên câu hỏng, cộng một lần chạy câu sạch.
+
+<MechInterpVisual slide="lab-at-half" anchor />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Chép thật 144 head
+
+Để biết ước lượng đúng tới đâu, ta chép thật từng head. Phần này cần **144 lần chạy**, nên sẽ mất khoảng nửa phút hoặc hơn tùy máy.
+
+<MechInterpVisual slide="hp-attribution-part" anchor />
+
+```python
+def patch_head(l, h):
+    def hook(module, inputs):
+        parts = inputs[0].clone()
+        parts[..., 64 * h:64 * (h + 1)] = clean_heads[l][..., 64 * h:64 * (h + 1)]
+        return (parts,)
+    handle = layers[l].attn.c_proj.register_forward_pre_hook(hook)
+    value = logit_diff(gpt2(corrupted)).item()
+    handle.remove()
+    return (value - low) / (high - low)
+
+real = {(l, h): patch_head(l, h) for l in range(12) for h in range(12)}
+
+top = lambda scores: sorted(scores, key=lambda k: -abs(scores[k]))[:10]
+print("head    chép thật   ước lượng")
+for l, h in top(real)[:6]:
+    print(f"{f'{l}.{h}':8}{real[l, h]:9.2f}{estimate[l, h]:12.2f}")
+
+both = torch.tensor([[real[k], estimate[k]] for k in real]).T
+print(f"tương quan {torch.corrcoef(both)[0, 1]:.2f}")
+print(f"10 head mạnh nhất, trùng nhau {len(set(top(real)) & set(top(estimate)))}")
+```
+
+```text
+head    chép thật   ước lượng
+10.7        -0.30       -0.25
+8.10         0.24        0.24
+11.10       -0.19       -0.20
+5.5          0.19        0.14
+7.9          0.18        0.17
+9.9          0.18        0.20
+tương quan 0.99
+10 head mạnh nhất, trùng nhau 10
+```
+
+Hai cột gần như trùng nhau, và **mười head mạnh nhất** theo hai cách cũng là một. Với từng head riêng lẻ, ước lượng thay được cho chép thật.
+
+<MechInterpVisual slide="lab-at-heads" anchor />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Chép cả vector thì sao
+
+Giờ thử một thay đổi lớn hơn, là chép **cả vector** ở tên nhắc lần hai, token 9, trước từng lớp.
+
+<MechInterpVisual slide="gp-fail" anchor />
+
+```python
+def patch_stream(l, part=1.0):         # part = 1 là chép hẳn, 0.5 là đi nửa đường
+    def hook(module, inputs):
+        hidden = inputs[0].clone()
+        hidden[:, 9] += part * (clean_stream[l][:, 9] - hidden[:, 9])
+        return (hidden,) + inputs[1:]
+    handle = layers[l].register_forward_pre_hook(hook)
+    value = logit_diff(gpt2(corrupted)).item()
+    handle.remove()
+    return (value - low) / (high - low)
+
+print("trước lớp   chép thật   ước lượng")
+for l in (0, 2, 4, 6, 8, 10):
+    change = (clean_stream[l] - corrupted_stream[l])[:, 9] * corrupted_stream[l].grad[:, 9]
+    print(f"{l:9}{patch_stream(l):12.2f}{change.sum().item() / (high - low):12.2f}")
+```
+
+```text
+trước lớp   chép thật   ước lượng
+        0        1.00        0.04
+        2        1.00        0.10
+        4        0.99        0.14
+        6        0.95        0.48
+        8        0.61        0.20
+       10        0.04       -0.09
+```
+
+Lần này ước lượng **sai hẳn**. Trước lớp 0, chép thật đưa câu trả lời về đúng 1.00, còn ước lượng chỉ nói 0.04. Hình trên đo trên 32 câu nên số hơi khác, nhưng ước lượng ở các lớp đầu cũng gần 0.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Đi dần từ câu đảo vai tới câu gốc
+
+Để thấy vì sao, ta không chép hẳn mà **đi từng đoạn** từ vector của câu đảo vai tới vector của câu gốc, ở tên nhắc lần hai trước lớp 0.
+
+<MechInterpVisual slide="gp-why" anchor />
+
+```python
+print("đi được   mức khôi phục")
+for part in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0):
+    print(f"{part:7.0%}{patch_stream(0, part):14.2f}")
+```
+
+```text
+đi được   mức khôi phục
+     0%          0.00
+    10%          0.01
+    20%          0.03
+    30%          0.07
+    40%          0.17
+    50%          0.47
+    60%          0.81
+    80%          0.98
+   100%          1.00
+```
+
+Ở 10% đầu tiên hầu như không có gì đổi, nên gradient ở đó rất nhỏ. Phần lớn thay đổi nằm **giữa 40% và 60%**, chỗ mà gradient tính ở câu đảo vai không thấy được.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-attribution-end" />
+
+</MdxPage>

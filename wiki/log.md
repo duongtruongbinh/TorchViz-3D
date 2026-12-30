@@ -3,6 +3,146 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-30 — Mechanistic Interpretability code reduced, same output.** Repeated blocks moved to one place (`NotedTable`,
+  `percent`, `tokenWidth`, `INDUCTION_HEADS`), unused props and the duplicate `PUBLISHED` list are gone, so a new lesson needs
+  only its `lesson()` entry. Every slide renders the same markup except two fixes: lab 1.5.22 pointed to a removed slide, and
+  4.14 listed four wrong lesson numbers. A test now fails when an MDX file names a slide that does not exist.
+  Ten labs lost repeated Python and print the same output; 4.2, 4.5, 4.6 and 4.9 now share one shape of `run(ids, heads, source)`. Record:
+  [docs/plans/2026-12-30-mech-interp-code-reduction.md](../docs/plans/2026-12-30-mech-interp-code-reduction.md).
+- **2026-12-30 — Mechanistic Interpretability chapter 8 rebuilt as four lessons.** 8.1 looks for the reason behind
+  "chocolate in an omelette" in three places (answers, training data, latents). 8.2, now titled "Khi nào nên dùng SAE",
+  compares SAEs with simpler methods on two known jobs and one unknown one. 8.3 retells the "Oliver Window" answer and keeps
+  four numbered open questions; its second half became 8.4 `mi-first-experiment`, which tests whether the last 36 heads read
+  "Window" themselves. `ApplicationVisuals.tsx` is replaced by one file per lesson. The catalog now has 1098 lessons. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
+- **2026-12-30 — Mechanistic Interpretability chapter 7 rebuilt as five lessons.** 7.1 and 7.2 now trace one real
+  answer, "to" after "My friend Oliver Window went", through public GPT-2 small transcoders, with every edge and
+  switch-off measured for the course. 7.3 asks whether Claude 3.5 Haiku goes through Texas. Old 7.4 answered two
+  questions, so it became 7.4 `mi-planning-rhyme` (was `mi-planning-and-arithmetic`) and 7.5 `mi-adding-and-telling`.
+  `CircuitTracingVisuals.tsx` is replaced by one file per lesson. The catalog now has 1097 lessons. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
+- **2026-12-30 — Mechanistic Interpretability lab 6.7 added.** `mi-danger-direction-code-lab` finds a "danger"
+  direction in GPT-2 small from ten sentence pairs and tests what it reads. It only reads vectors. There is no code
+  that adds or removes a refusal direction. The catalog now has 1096 lessons. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
+- **2026-12-30 — Mechanistic Interpretability lessons 5.4 and 5.5 rebuilt.** Lesson 5.4 (`mi-sparse-autoencoder`)
+  asks how much "window" and how much "surname" the vector of "Window" holds, and works through one small list by
+  hand. Lesson 5.5 (`mi-sae-evaluation`) asks whether the list holds everything and whether its names are right. It
+  shows that the SAE keeps only part of the note head 7.10 needs. Figures of 5.5 moved to `SaeCheckVisuals.tsx`. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
+- **2026-12-30 — Mechanistic Interpretability lessons 4.1 to 4.12 made question first.** Every theory lesson of
+  chapter 4 now opens with the question the previous one left, keeps one figure in place, says what each
+  possible answer would look like before showing the measurement, and ends on the next question. The second
+  half of old 4.3 became a lesson of its own, 4.4 `mi-head-patching` ("Head nào mang nó sang"), so old 4.4 to
+  4.13 are now 4.5 to 4.14; ids are unchanged. New files are `HeadPatchVisuals.tsx`, `IoiCheckVisuals.tsx` and
+  `GradientVisuals.tsx`. Lab code and output are unchanged. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
+- **2026-12-30 — Mechanistic Interpretability lesson 4.12 split into 4.12 and 4.13.** Lesson 4.12
+  (`mi-factual-recall`) is now only about causal tracing on one prompt with one measure, the probability
+  of "Apple". It shows that a clean vector which brings the answer back may not be enough by itself, then tests
+  this by holding the later MLPs at their mean output over other names. The new lesson 4.13
+  (`mi-mlp-lookup`) has the MLP as a lookup table, ROME, and what editing does not show. Figures are in
+  `TraceVisuals.tsx` and `FactVisuals.tsx`. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
+- **2026-12-30 — Mechanistic Interpretability chapter 3 rebuilt.** Lesson 3.1 (`mi-induction-circuit`)
+  now holds the whole idea: the A B … A pattern, a note written by an earlier head, a query that finds
+  it, a value brought back, and the four small models 0.92, 0.15, 0.88, 0.09, each guessed before it is
+  shown. Lesson 3.2 (`mi-head-composition`, before 3.1 until now) names K-, Q- and V-composition on the
+  same figure and reads the real note. Lesson 3.3 asks how much induction heads matter in large models.
+  The anchor figure is `NoteRow.tsx`; lab code is unchanged. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
+- **2026-12-29 — Mechanistic Interpretability lessons 1.4 to 1.10 made question first.** Each lesson
+  opens with the question the previous one left, shows a figure with `??`, gives two ways it could
+  turn out where something is measured, then fills in the same figure. Lesson 1.4 is now "Head 7.10
+  theo quy tắc nào": it changes the prompt and measures where head 7.10 looks, instead of working a
+  toy head by hand. The toy head moved to `ToyHead.tsx`, used by 1.5 and chapter 2. Lesson 1.5 asks where
+  "to" comes from after "My friend Oliver Window went", a word the prompt does not have yet.
+  Lesson 1.6 draws the vector a neuron reads with as a ruler and lays real words on it (`RulerVisuals.tsx`, which replaces the
+  1.6 half of `VectorVisuals.tsx`; the 1.7 half is now `StreamVisuals.tsx`). Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
+- **2026-12-29 — Mechanistic Interpretability lessons 1.1 to 1.4 reflowed.** Lesson 1.1 ends after
+  "Trọng số và activation". Lesson 1.2 follows the last "Oliver" along the residual stream and picks
+  head 7.10, 1.3 opens that head with measured numbers, and the new 1.4 works a small head out by
+  hand. Old 1.4 to 1.9 became 1.5 to 1.10. The score head 7.10 adds to "Window" moved to 1.8. Two
+  shared figures were added, `StreamMap.tsx` and `HeadBox.tsx`; the old stream figure, where
+  Attention and MLP shared one plus node, is gone. Lesson 1.2 later took over the attention score
+  and softmax of head 7.10, and 1.3 only recalls them on one page. Lesson 1.3 also
+  answers how much the head adds to "Window" (1.02 of 15.98); 1.8 keeps the steps behind that number.
+  Record:
+  [docs/plans/2026-12-29-mech-interp-nodes-1-to-3-reflow.md](../docs/plans/2026-12-29-mech-interp-nodes-1-to-3-reflow.md).
+- **2026-12-29 — Transformer Multi-Head lesson reworked per head.** The lesson keeps the three-word
+  encoder figure on almost every page, puts the W_Q, W_K, W_V of the three heads side by side, lights
+  one head at a time, then joins the three Z for all words. New figures are in `MultiHeadByHead.tsx`.
+  Record: [docs/plans/2026-12-29-multi-head-per-head-first.md](../docs/plans/2026-12-29-multi-head-per-head-first.md).
+- **2026-12-29 — Mechanistic Interpretability lesson 1.4 rebuilt, 1.3 extended.** Lesson 1.4
+  keeps one board on every page (rows are neurons, weight columns are given, three columns are
+  filled in), then reuses it for another token, for each of the two jobs taken away, and for
+  four measured neurons of layer 10. Lesson 1.3 gained the same two "job taken away" pages.
+- **2026-12-29 — Mechanistic Interpretability lessons 1.1 and 1.3 revised.** Lesson 1.1 now
+  opens the lit square, shows how one head computes, and adds up what every head does to the
+  score of "Window". Lesson 1.3 keeps one worksheet on every page and fills one column at a
+  time; the same sheet ends with the measured numbers of head 7.10. Its figures moved from
+  `BlockVisuals.tsx` to `HeadVisuals.tsx`.
+- **2026-12-28 — Mechanistic Interpretability chapter 4 rewritten.** Eight lessons became
+  twelve. Ablation has its own lab (4.2), the IOI circuit is split into finding the heads
+  (4.6) and trying to break the result (4.7), and gradient estimates have a lesson (4.10)
+  and a lab (4.11). The lab that edits head notes moved from 4.8 to 4.5. Lesson 4.12 now
+  starts from facts measured on GPT-2 small before it turns to GPT-2 XL and ROME. Figures
+  are in `AblationVisuals.tsx`, `PatchingVisuals.tsx`, `IoiVisuals.tsx`,
+  `DiscoveryVisuals.tsx` and `FactVisuals.tsx`; `CausalVisuals.tsx` and
+  `CircuitVisuals.tsx` are gone. Record:
+  [docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
+- **2026-12-28 — Mechanistic Interpretability lesson 1.1, chapters 2 and 3 rewritten.** Each
+  lesson now sets the task, shows what happens, points at what is odd, checks it, then
+  concludes. A figure with two possible answers is followed by one slide per answer. OV has
+  its own lesson (2.7), and a new lab (4.8) edits what five heads write and watches the
+  answer change. Input, output and prompt stay in English. Figures are in `WhyVisuals.tsx`,
+  `ContextVisuals.tsx`, `LensVisuals.tsx`, `QkOvVisuals.tsx`, `ComposeVisuals.tsx`,
+  `InductionVisuals.tsx` and `LabVisuals.tsx`; `AttentionVisuals.tsx` is gone. Record:
+  [docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
+- **2026-12-28 — Mechanistic Interpretability chapter 1 rewritten.** The course is being
+  redone for readers who only half remember the Transformer. Chapter 1 went from four
+  lessons to nine: how GPT-2 reads a sentence, one attention head and one MLP worked out by
+  hand, directions and dot products, the residual stream, logits and credit, features and
+  circuits, and a lab that repeats every calculation. `GptMap.tsx` now has one row per token.
+  Figures are in `FoundationsVisuals.tsx`, `ReadingVisuals.tsx`, `BlockVisuals.tsx` and
+  `VectorVisuals.tsx`. Record:
+  [docs/plans/2026-12-28-mech-interp-clarity-rewrite.md](../docs/plans/2026-12-28-mech-interp-clarity-rewrite.md).
+- **2026-12-27 — One focus per slide.** The blue bold phrase of a slide no longer competes
+  with the title and the table head. `lessonTitleText` is now dark ink in every course;
+  `Table` and `Sources` in `kit.tsx` are quieter (Transformer lessons included); figure
+  labels of the Mechanistic Interpretability course are lighter through `--fig-label`.
+  Its leads and tables were reviewed page by page so each lights one idea. Blue in its
+  figures now marks only that idea; reading tokens, vectors and stream lines are gray.
+- **2026-12-27 — Mechanistic Interpretability chapters 7 and 8.** Seven theory lessons:
+  transcoders, attribution graphs, two-step reasoning, planning and arithmetic in Claude
+  3.5 Haiku, then auditing a hidden objective, SAEs against simple baselines and open
+  problems. All 42 lessons of the course are now written. Figures are in
+  `CircuitTracingVisuals.tsx` and `ApplicationVisuals.tsx`.
+- **2026-12-27 — Mechanistic Interpretability chapters 5 and 6.** Twelve lessons:
+  polysemantic neurons, superposition, Sparse Autoencoders and how far to trust them,
+  probing, concepts as directions, steering and the refusal direction, with four labs
+  (toy model, GPT-2 features, sentiment probe, sentiment steering on Qwen2.5). Figures
+  are in `SuperpositionVisuals.tsx`, `SaeVisuals.tsx` and `DirectionVisuals.tsx`. The
+  refusal lesson is theory only.
+- **2026-12-27 — Mechanistic Interpretability chapter 4.** Seven lessons on causal
+  intervention: ablation, activation patching, the IOI circuit, automated circuit
+  discovery and where facts are stored, with two labs. Figures are in
+  `CausalVisuals.tsx`, `CircuitVisuals.tsx` and `FactVisuals.tsx`; per-head measurements
+  are in `causalData.ts`. `shared.tsx` now builds the token row for any sentence.
+- **2026-12-26 — Mechanistic Interpretability chapters 2 and 3.** Twelve lessons: in-context
+  learning, what heads look at, logit lens, QK and OV circuits, head composition, the
+  induction circuit and its evidence, with five labs. Figures are in
+  `AttentionVisuals.tsx`, `InductionVisuals.tsx` and `LabVisuals.tsx`; `sentence.tsx` became
+  `shared.tsx`. Every lab output is the printed output of the code on the page.
+- **2026-12-26 — New course: LLM Mechanistic Interpretability.** A new domain with
+  eight chapters and 42 lessons, theory interleaved with labs on GPT-2 small. The
+  four lessons of chapter 1 are written, the rest are placeholders. Figures live in
+  `domains/llm-mechanistic-interpretability/` and reuse the Transformer `kit.tsx`;
+  `GptMap.tsx` is the anchor figure of the course. Chapter 1 was then revised: one
+  residual stream per token, a word's score as a sum, and no claim that a single
+  head is needed for the answer. Record:
+  [docs/plans/2026-12-26-llm-mechanistic-interpretability-course.md](../docs/plans/2026-12-26-llm-mechanistic-interpretability-course.md).
 - **2026-12-26 — Weight Tying is its own lesson.** Lesson 1.5.37 `weight-tying` takes
   the shared-matrix slides out of the real-model lesson and adds a worked score
   table, a published result and three real models. The real-model lesson (now

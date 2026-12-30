@@ -1,0 +1,229 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-attention-head',
+  locale: 'vi',
+  title: 'Bên trong một attention head',
+  headings: [
+    'Phóng to head 7.10',
+    'Shape của bốn ma trận',
+    'Cách kiểm tra một head',
+    'Trường hợp tốt nhất',
+    'Trường hợp xấu nhất',
+    'Query của chữ "Oliver"',
+    'Key của từng chữ',
+    'Từ query và key ra mức chú ý',
+    'Value của từng chữ',
+    'Trộn value theo mức chú ý',
+    'Chỉ còn hai chữ "Window"',
+    'Từ 64 số về 768 số',
+    'Cộng vào residual stream',
+    'Trọn một head',
+    'Từ input tới output',
+    'Tính phần góp cho "Window"',
+    'Chữ được thêm nhiều điểm nhất',
+    'Head 7.10 góp bao nhiêu',
+    'Output sai, head vẫn nhìn đúng',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Attention head',
+    'Query',
+    'Key',
+    'Value',
+    'Softmax',
+    'Residual stream',
+  ],
+  conceptIds: [
+    'mi-hb-zoom',
+    'mi-hb-shape',
+    'mi-hb-plan',
+    'mi-hb-best',
+    'mi-hb-worst',
+    'mi-hb-query',
+    'mi-hb-key',
+    'mi-hb-look',
+    'mi-hb-value',
+    'mi-hb-mix',
+    'mi-hb-only',
+    'mi-hb-out',
+    'mi-hb-add',
+    'mi-hb-whole',
+    'mi-hb-route',
+    'mi-hb-gain',
+    'mi-hb-push',
+    'mi-hb-share',
+    'mi-hb-wrong',
+    'mi-hb-known',
+    'mi-hb-sources',
+  ],
+  pageCount: 21,
+};
+
+<MdxPage page={0}>
+
+## Phóng to head 7.10
+
+<MechInterpVisual slide="hb-zoom" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Shape của bốn ma trận
+
+<MechInterpVisual slide="hb-shape" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Cách kiểm tra một head
+
+<MechInterpVisual slide="hb-plan" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Trường hợp tốt nhất
+
+<MechInterpVisual slide="hb-best" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Trường hợp xấu nhất
+
+<MechInterpVisual slide="hb-worst" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Query của chữ "Oliver"
+
+<MechInterpVisual slide="hb-query" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Key của từng chữ
+
+<MechInterpVisual slide="hb-key" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Từ query và key ra mức chú ý
+
+<MechInterpVisual slide="hb-look" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Value của từng chữ
+
+<MechInterpVisual slide="hb-value" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Trộn value theo mức chú ý
+
+<MechInterpVisual slide="hb-mix" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Chỉ còn hai chữ "Window"
+
+<MechInterpVisual slide="hb-only" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Từ 64 số về 768 số
+
+<MechInterpVisual slide="hb-out" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Cộng vào residual stream
+
+<MechInterpVisual slide="hb-add" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Trọn một head
+
+<MechInterpVisual slide="hb-whole" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Từ input tới output
+
+<MechInterpVisual slide="hb-route" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Tính phần góp cho "Window"
+
+<MechInterpVisual slide="hb-gain" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Chữ được thêm nhiều điểm nhất
+
+<MechInterpVisual slide="hb-push" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Head 7.10 góp bao nhiêu
+
+<MechInterpVisual slide="hb-share" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Output sai, head vẫn nhìn đúng
+
+<MechInterpVisual slide="hb-wrong" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="hb-known" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Nguồn
+
+<MechInterpVisual slide="hb-sources" />
+
+</MdxPage>

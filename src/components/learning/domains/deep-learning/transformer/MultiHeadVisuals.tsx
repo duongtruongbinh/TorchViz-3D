@@ -2,7 +2,6 @@ import {
   B,
   DARK_INK,
   DEEP_BLUE,
-  ED_ORANGE,
   MH_PE_TONE,
   MUTED,
   SA_NUM,
@@ -15,14 +14,14 @@ import {
   SA_WORDS,
   SA_X,
   SA_Z,
-  SaLeadText,
   type SaRows,
   saSub,
   type SaTone,
   SaVec,
 } from './shared';
 import multiHeadLab from './multiHeadLab.json';
-import { Box, Down, Fig, Grid, slide, T, TONES, Vec } from './kit';
+import { JOIN_SLIDES, PER_HEAD_SLIDES } from './MultiHeadByHead';
+import { Box, Fig, Grid, slide, T, TONES } from './kit';
 import { ENC_EMB, ENC_HEADS, ENC_HEADS_W, ENC_PE, ENC_R, ENC_R_ONE, ENC_ZP, ENC_ZP_ONE, showRows, showWeights, WO_ONE_HEAD } from './transformerNumbers';
 
 // ───────────────── recap of the encoder path, then Residual Connection ─────────────────
@@ -42,7 +41,7 @@ const MH_R_MULTI: SaRows = showRows(ENC_R);
 
 const MH_HEAD_TONES: ReadonlyArray<SaTone | undefined> = [
   undefined,
-  { fill: '#FCE7EF', stroke: '#D98BAA', text: '#9D3562' },
+  TONES.pink,
   { fill: '#E3F0FB', stroke: '#8DB8E6', text: '#2B6CB0' },
 ];
 
@@ -56,6 +55,9 @@ function MhEncoderFlow({
   spot,
   panel,
   heads = false,
+  wide = false,
+  relations = false,
+  focus,
 }: {
   uid: string;
   stage: number; // 0 words · 1 token emb · 2 + pos enc · 3 X · 4 Self-Attention · 5 Z · 6 Z′ · 7 bypass · 8 R
@@ -64,6 +66,9 @@ function MhEncoderFlow({
   spot?: 'size' | 'keep' | 'grad';
   panel?: 'wo' | 'wo-calc' | 'add';
   heads?: boolean; // faded copies stacked behind Self-Attention and Z (several heads)
+  wide?: boolean; // one Self-Attention box for all words, with the W_Q of the three heads side by side
+  relations?: boolean; // with `wide`: a vertical line from each head down to what backprop can make it learn
+  focus?: number; // head (0-2) kept bright on the `relations` pages
 }) {
   const colX = [40, 288, 536] as const;
   const CW = 224;
@@ -71,7 +76,8 @@ function MhEncoderFlow({
   const dh = heads ? 94 : 0; // room for three stacked Z
   const Y = { word: 26, emb: 88, pe: 156, mix: 143, x: 234, sa: 310, z: 408, zp: 520 + dh, plus: 592 + dh, r: 622 + dh }; // flow runs top → bottom
   // Early slides stop where the flow stops; everything stays anchored at the top
-  const height = [72, 142, 210, 288, 394, 462 + dh, panel === 'wo-calc' ? 670 : 572 + dh, 618 + dh, 676 + dh][stage];
+  const height = wide ? (relations ? 696 : 544) : [72, 142, 210, 288, 394, 462 + dh, panel === 'wo-calc' ? 670 : 572 + dh, 618 + dh, 676 + dh][stage];
+  const top = focus === undefined ? 0 : Y.x - 2; // the one-head pages start at X
   const vis = (n: number) => stage >= n;
   const gray = '#94A3B8';
   const arrowUp = (x: number, y1: number, y2: number, key: string) => (
@@ -94,7 +100,7 @@ function MhEncoderFlow({
     <text key={key} x={woX} y={y} fontSize="14.5" fill={MUTED} style={SA_NUM}>{parts}</text>
   );
   return (
-    <svg viewBox={`-165 0 1165 ${height}`} className="w-full max-w-6xl mx-auto h-auto" role="img" aria-label="Đường đi của câu qua Token Embedding, Positional Encoding, Self-Attention và Residual Connection">
+    <svg viewBox={`-165 ${top} 1165 ${height - top}`} className="w-full max-w-6xl mx-auto h-auto" role="img" aria-label="Đường đi của câu qua Token Embedding, Positional Encoding, Self-Attention và Residual Connection">
       <defs>
         <marker id={`${uid}-mhA`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto" overflow="visible">
           <path d="M 0 0.5 L 10 5 L 0 9.5 z" fill={gray} />
@@ -112,7 +118,7 @@ function MhEncoderFlow({
       {vis(1) && label(Y.emb + 21, 'Token Embedding')}
       {vis(2) && label(Y.pe + 21, 'Positional Encoding')}
       {vis(3) && label(Y.x + 21, 'X', 'từ + vị trí', DEEP_BLUE)}
-      {vis(4) && label(Y.sa + 35, 'Self-Attention', heads ? 'nhiều head' : undefined)}
+      {vis(4) && label(Y.sa + (wide ? 111 : 35), 'Self-Attention', wide ? '3 head' : heads ? 'nhiều head' : undefined)}
       {vis(5) && label(Y.z + 21 + (heads ? 46 : 0), 'Z', heads ? 'mỗi head 2 số' : '2 số mỗi từ', DEEP_BLUE)}
       {vis(7) && label(Y.plus, 'Residual Connection', undefined, '#475569')}
       {vis(6) && label(Y.zp + 21, <>{'Z′ = Z · '}{saSub('W', 'O')}</>, '4 số mỗi từ', DEEP_BLUE)}
@@ -146,7 +152,8 @@ function MhEncoderFlow({
                 <SaVec x={x0} y={Y.x} values={SA_X[c]} word={c} pitch={54} strong={spot === 'size' || spot === 'keep'} />
               </g>
             )}
-            {vis(4) && (
+            {wide && arrowUp(mid, Y.x + 46, Y.sa - 4, `w4${c}`)}
+            {vis(4) && !wide && (
               <g>
                 {heads && [2, 1].map((k) => (
                   <rect key={`hb${k}`} x={mid - 86 + k * 9} y={Y.sa + k * 8} width="172" height="70" rx="14" fill="#ECF8EC" stroke="#3FA34D" strokeWidth="2" opacity={k === 1 ? 0.6 : 0.35} />
@@ -197,6 +204,46 @@ function MhEncoderFlow({
           </g>
         );
       })}
+      {wide && (
+        <g>
+          <rect x={colX[0]} y={Y.sa} width={colX[2] + CW - colX[0]} height="222" rx="18" fill="#FAFDFA" stroke="#3FA34D" strokeWidth="2.2" />
+          <text x={cx(1)} y={Y.sa + 26} textAnchor="middle" fontSize="15" fontWeight="800" fill="#2F7D3A">Self-Attention</text>
+          {arrowUp(cx(1), Y.sa - 18, Y.sa - 3, 'w4in')}
+          {(['q', 'k', 'v'] as const).map((r, g) => {
+            const gx = colX[0] + 14 + g * 239; // one group per matrix kind, the three heads side by side
+            return (
+              <g key={r}>
+                <T x={gx + 107} y={Y.sa + 58} size={19} weight={800} color={SA_ROLE[r].color}>{saSub('W', r.toUpperCase())}</T>
+                {(['green', 'pink', 'sky'] as const).map((tone, k) => {
+                  const m = showWeights(ENC_HEADS_W[k][r]);
+                  return (
+                    <g key={tone} opacity={focus === undefined || focus === k ? 1 : 0.18}>
+                      <T x={gx + k * 73 + 34} y={Y.sa + 82} size={13} weight={800} color={TONES[tone].text}>{`head ${k + 1}`}</T>
+                      <Grid x={gx + k * 73} y={Y.sa + 90} rows={4} cols={2} cw={33} ch={26} gap={2} size={12} cell={(i, j) => ({ t: m[i][j], fill: TONES[tone].fill, color: TONES[tone].text })} />
+                    </g>
+                  );
+                })}
+                <text x={gx + 107} y={Y.sa + 217} textAnchor="middle" fontSize="12.5" fill={MUTED}>4 × 6</text>
+              </g>
+            );
+          })}
+          {relations && (['green', 'pink', 'sky'] as const).map((tone, k) => {
+            // the three matrices of one head drop to a shared line of its colour, then one arrow down
+            const xs = [0, 1, 2].map((g) => colX[0] + 14 + g * 239 + k * 73 + 34);
+            const bus = Y.sa + 244 + k * 17;
+            const stroke = TONES[tone].stroke;
+            return (
+              <g key={tone} opacity={focus === undefined || focus === k ? 1 : 0.18}>
+                <path d={`${xs.map((x) => `M ${x} ${Y.sa + 222} V ${bus}`).join(' ')} M ${Math.min(xs[0], cx(k))} ${bus} H ${Math.max(xs[2], cx(k))} M ${cx(k)} ${bus} V ${Y.sa + 318}`} fill="none" stroke={stroke} strokeWidth="2.6" />
+                <path d={`M ${cx(k) - 6} ${Y.sa + 309} L ${cx(k)} ${Y.sa + 319} L ${cx(k) + 6} ${Y.sa + 309}`} fill="none" stroke={stroke} strokeWidth="2.6" />
+                <text x={cx(k) + 11} y={Y.sa + 306} fontSize="14.5" fontWeight="800" fill={TONES[tone].text}>backprop</text>
+                <rect x={cx(k) - 108} y={Y.sa + 320} width="216" height="54" rx="16" fill="#FFFFFF" stroke={stroke} strokeWidth="2.4" />
+                <T x={cx(k)} y={Y.sa + 353} size={15.5} weight={800} color={TONES[tone].text}>{`kiểu quan hệ thứ ${['nhất', 'hai', 'ba'][k]}`}</T>
+              </g>
+            );
+          })}
+        </g>
+      )}
       {spot === 'size' && (
         <g fontSize="15" fontWeight="800" fill={SA_PROBLEM}>
           <text x={colX[2] + CW + 16} y={Y.x + 27}>← 4 số</text>
@@ -348,7 +395,7 @@ export function MhConcatSvg({ uid, showWo, label, zHeads, zOut, add }: { uid: st
             <g>
               <text x={midX} y="384" textAnchor="middle" fontSize="20" fontWeight="800" fill="#475569">+</text>
               <text x="226" y="419" textAnchor="end" fontSize="14" fontWeight="800" fill={DARK_INK}>{add.name}</text>
-              <SaVec x={midX - 116} y={394} values={add.values} word={c} pitch={56} tone={ED_ORANGE} />
+              <SaVec x={midX - 116} y={394} values={add.values} word={c} pitch={56} tone={TONES.orange} />
               <line x1={midX} y1="440" x2={midX} y2="468" stroke="#94A3B8" strokeWidth="2.2" markerEnd={`url(#${arr})`} />
               <text x="226" y="497" textAnchor="end" fontSize="14" fontWeight="800" fill={DEEP_BLUE}>{add.outName}</text>
               <SaVec x={midX - 116} y={472} values={add.out} word={c} pitch={56} strong />
@@ -412,80 +459,6 @@ function MhInitSvg() {
   );
 }
 
-// d_model divided between the heads: 3 heads × 2 numbers of the example above, next to an even split into 2 heads
-const HEAD_TONES = ['green', 'pink', 'sky'] as const;
-
-function MhSplitSvg() {
-  const cols = [
-    { cx: 310, n: 3, t: 'Ví dụ trong bài, 3 head', sum: '3 × 2 = 6 số', wo: '(6 → 4)' },
-    { cx: 690, n: 2, t: 'Chia đều, 2 head', sum: '2 × 2 = 4 số, bằng X', wo: '(4 → 4)' },
-  ] as const;
-  const w = 100; // one head output: 2 numbers, pitch 46
-  const rowLabel = (y: number, t: string) => <T x={112} y={y} anchor="end" weight={800}>{t}</T>;
-  return (
-    <Fig h={420} label="Ba head mỗi head 2 số ghép thành 6 số, hai head mỗi head 2 số ghép lại vừa đúng 4 số">
-      {rowLabel(77, 'X của "Je"')}
-      {rowLabel(187, 'Z từng head')}
-      {rowLabel(277, 'Ghép lại')}
-      {cols.map(({ cx, n, t, sum, wo }) => {
-        const gap = 14;
-        const hx = (k: number) => cx - (n * w + (n - 1) * gap) / 2 + k * (w + gap);
-        return (
-          <g key={t}>
-            <T x={cx} y={26} size={17} weight={800} color={DEEP_BLUE}>{t}</T>
-            <Vec x={cx - 96} y={50} v={SA_X[0]} pitch={46} />
-            {HEAD_TONES.slice(0, n).map((tone, k) => (
-              <g key={tone}>
-                <Down x={hx(k) + w / 2} y1={98} y2={134} />
-                <T x={hx(k) + w / 2} y={153} size={14} weight={800} color={TONES[tone].text}>Head {k + 1}</T>
-                <Vec x={hx(k)} y={161} v={MH_Z_HEADS[k][0]} tone={tone} pitch={46} />
-                <Down x={hx(k) + w / 2} y1={209} y2={245} />
-                <Vec x={cx - (n * w) / 2 + k * w} y={251} v={MH_Z_HEADS[k][0]} tone={tone} pitch={46} />
-              </g>
-            ))}
-            <T x={cx} y={316} size={16} weight={800} color={n === 2 ? DEEP_BLUE : DARK_INK}>{sum}</T>
-            <Down x={cx} y1={326} y2={350} />
-            <rect x={cx - 84} y={354} width="168" height="30" rx="15" fill={SA_WEIGHT.fill} stroke={SA_WEIGHT.stroke} strokeWidth="1.6" />
-            <text x={cx} y={374} textAnchor="middle" fontSize="15" fontWeight="800" fill={SA_WEIGHT.text}>{'× '}{saSub('W', 'O')}{` ${wo}`}</text>
-          </g>
-        );
-      })}
-      <T x={690} y={408} size={14} weight={500} color={MUTED}>vẫn giữ để trộn kết quả của hai head</T>
-    </Fig>
-  );
-}
-
-// One 4 × 4 W_Q is the W_Q of two heads side by side, so Q can be computed once and then cut
-const MH_WQ_BOTH = showWeights(ENC_HEADS_W[0].q.map((row, i) => [...row, ...ENC_HEADS_W[1].q[i]]));
-const MH_Q_HEADS = ENC_HEADS.slice(0, 2).map((h) => showRows(h.q)[0]);
-
-function MhCutSvg() {
-  const tone = (k: number) => TONES[HEAD_TONES[k]];
-  return (
-    <Fig h={300} label="X nhân W_Q ra Q gồm 4 số, hai số đầu cho head 1, hai số sau cho head 2">
-      <T x={116} y={62} weight={800}>X của "Je"</T>
-      <Vec x={20} y={104} v={SA_X[0]} pitch={46} />
-      <T x={232} y={132} size={22}>×</T>
-      <text x="372" y="22" textAnchor="middle" fontSize="15" fontWeight="800" fill={DARK_INK}>{saSub('W', 'Q')} (4 × 4)</text>
-      <Grid x={260} y={36} rows={4} cols={4} cw={52} ch={40} cell={(i, j) => ({ t: MH_WQ_BOTH[i][j], fill: tone(j < 2 ? 0 : 1).fill, color: tone(j < 2 ? 0 : 1).text })} />
-      <T x={515} y={132} size={22}>=</T>
-      <T x={654} y={62} weight={800}>Q của "Je", 4 số</T>
-      {MH_Q_HEADS.map((q, k) => {
-        const x = 546 + k * 108; // half of Q, 108 wide
-        const hx = x + (k ? 22 : -22);
-        return (
-          <g key={HEAD_TONES[k]}>
-            <Vec x={x} y={104} v={q} tone={HEAD_TONES[k]} pitch={50} />
-            <Down x={x + 54} y1={152} y2={206} />
-            <Vec x={hx} y={214} v={q} tone={HEAD_TONES[k]} pitch={50} strong />
-            <T x={hx + 54} y={280} weight={800} color={tone(k).text}>Head {k + 1}</T>
-          </g>
-        );
-      })}
-      <line x1="654" y1="92" x2="654" y2="268" stroke="#64748B" strokeWidth="2" strokeDasharray="6 5" />
-    </Fig>
-  );
-}
 
 // W_Q of the original Transformer (d_model = 512): the same square, whole or cut into 8 strips
 function MhSameParamsSvg() {
@@ -591,6 +564,8 @@ const LabHerRows = () => (
 const flow = (lead: React.ReactNode, props: Omit<React.ComponentProps<typeof MhEncoderFlow>, 'uid'>) => slide(lead, (uid) => <MhEncoderFlow uid={uid} {...props} />);
 
 export const MULTI_HEAD_SLIDES = {
+  ...PER_HEAD_SLIDES,
+  ...JOIN_SLIDES,
   'mhl-matrices': () => <LabMatrices />,
   'mhl-her': () => <LabHerRows />,
   'mh-recap-sentence': flow(<>Cùng nhìn lại đường đi của câu <B>"Je suis étudiant"</B> qua các node đã học.</>, { stage: 0 }),
@@ -608,9 +583,12 @@ export const MULTI_HEAD_SLIDES = {
   'mh-res-all': flow(<>Làm tương tự cho cả ba từ, ta được đầu ra mới <B>R</B>, vẫn 4 số mỗi từ.</>, { stage: 8, zpFill: 3, rFill: 3 }),
   'mh-res-keep': flow(<>Nhờ đường tắt, <B>thông tin gốc của từ</B> vẫn còn nguyên. Self-Attention chỉ cộng thêm phần điều chỉnh lên X.</>, { stage: 8, zpFill: 3, rFill: 3, spot: 'keep' }),
   'mh-res-grad': flow(<>Đường tắt còn giúp huấn luyện. Qua mạng sâu, gradient là tích của rất nhiều đạo hàm nên dễ <B>tiêu biến</B>. Đi theo phép cộng, nó <B>về thẳng X</B>.</>, { stage: 8, zpFill: 3, rFill: 3, spot: 'grad' }),
-  'mh-summary': flow(<>Đây là toàn bộ đường đi với <B>một Self-Attention</B>, từ câu gốc đến R.</>, { stage: 8, zpFill: 3, rFill: 3 }),
+  'mh-summary': flow(<>Đường đi từ câu gốc đến R này chỉ dùng <B>một Self-Attention</B>, gọi là head 1. Nó có ba ma trận của riêng nó, W<sub>Q</sub>, W<sub>K</sub> và W<sub>V</sub>.</>, { stage: 8, zpFill: 3, rFill: 3 }),
   'mh-heads-stack': flow(<>Ta có thể dùng <B>nhiều Self-Attention</B> cùng nhìn vào X. Mỗi cái là một <B>head</B> với bộ trọng số riêng.</>, { stage: 4, heads: true }),
-  'mh-heads-out': flow(<>Cùng một X, nhưng mỗi head cho ra một <B>Z khác nhau</B>.</>, { stage: 5, heads: true }),
+  'mh-heads-wq': flow(<>Bản chất là ta khởi tạo thêm <B>W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub> đặt cạnh nhau</B>. Mỗi head một bộ ba ma trận 4 × 2 với số riêng.</>, { stage: 4, wide: true }),
+  'mh-heads-bp1': flow(<>Ba ma trận của <B>head 1</B> khởi tạo với số riêng. Khi backprop, chúng được cập nhật và có thể học kiểu quan hệ thứ nhất.</>, { stage: 4, wide: true, relations: true, focus: 0 }),
+  'mh-heads-bp2': flow(<><B>Head 2</B> bắt đầu từ những số khác head 1, nên backprop có thể đưa nó sang kiểu quan hệ thứ hai.</>, { stage: 4, wide: true, relations: true, focus: 1 }),
+  'mh-heads-bp3': flow(<><B>Head 3</B> cũng vậy. Ba head cùng đọc X nhưng mỗi head có thể học một kiểu quan hệ riêng.</>, { stage: 4, wide: true, relations: true, focus: 2 }),
   'mh-heads-idea': slide(<>Trọng số khác nhau nên mỗi head chú ý vào <B>một kiểu quan hệ khác</B> giữa các từ trong cùng một câu.</>, (uid) => <MhHeadsIdeaSvg uid={uid} />),
   'mh-heads-init': slide(<>Mỗi head bắt đầu từ <B>trọng số ngẫu nhiên khác nhau</B>, nên khi backprop tối ưu, các head có thể đi theo những hướng khác nhau.</>, <MhInitSvg />),
   'mh-heads-expect': slide(<>Các nghiên cứu sau này tìm thấy những head <B>chuyên biệt hóa</B> như vậy trong mô hình đã huấn luyện.</>, (
@@ -628,15 +606,5 @@ export const MULTI_HEAD_SLIDES = {
     </div>
   )),
   'mh-heads-count': slide(<><B>Càng nhiều head</B> thì càng có thể học nhiều kiểu quan hệ. Các mô hình này giữ mỗi head ở 64 chiều, nên muốn thêm head thì phải tăng d<sub>model</sub>.</>, <MhHeadCountSvg />),
-  'mh-heads-concat': slide(<>Đầu ra của các head được <B>ghép lại</B> thành một vector 6 số.</>, (uid) => <MhConcatSvg uid={uid} showWo={false} />),
-  'mh-heads-wo': slide(<>W<sub>O</sub> đưa 6 số về <B>4 số</B>, cùng kích thước với X nên đường tắt cộng được.</>, (uid) => <MhConcatSvg uid={uid} showWo />),
-  'mh-heads-summary': flow(<>Nhiều Self-Attention chạy song song rồi ghép lại như vậy gọi là <B>Multi-Head Attention</B>.</>, { stage: 8, zpFill: 3, rFill: 3, heads: true }),
-  'mh-heads-split': slide(<>Số chiều của X gọi là <B>d<sub>model</sub></B>, ở đây là 4. Mô hình thật thường <B>chia đều</B> d<sub>model</sub> cho các head, nên ghép lại là vừa đủ.</>, <MhSplitSvg />),
-  'mh-heads-cut': slide(<>Chỗ được cắt là <B>Q</B>, không phải X. Mỗi head vẫn nhìn cả X, vì X nhân W<sub>Q</sub> ra Q đủ 4 số rồi mới cắt cho hai head. K và V cũng được cắt như vậy.</>, (
-    <>
-      <MhCutSvg />
-      <SaLeadText>Q dài bằng X, nên ngay từ đầu cần chọn số chiều của X <B>chia hết cho số head</B>. Transformer gốc chọn 512 chiều và 8 head, mỗi head được 64 số.</SaLeadText>
-    </>
-  )),
-  'mh-heads-params': slide(<>Vì chia đều nên thêm head <B>không thêm tham số</B>. Đổi lại, mỗi head có ít chiều hơn. Đây là W<sub>Q</sub> khi d<sub>model</sub> = 512 như Transformer gốc.</>, <MhSameParamsSvg />),
+  'mh-heads-params': slide(<>Mô hình thật chia đều số chiều cho các head, nên thêm head <B>không thêm tham số</B>. Đây là W<sub>Q</sub> khi X có 512 số như Transformer gốc.</>, <MhSameParamsSvg />),
 };

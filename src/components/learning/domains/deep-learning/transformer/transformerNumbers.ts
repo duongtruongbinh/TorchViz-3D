@@ -127,7 +127,7 @@ export const ENC_ZP_ONE = matmul(ENC_HEADS[0].z, WO_ONE_HEAD);
 export const ENC_R_ONE = matadd(ENC_X, ENC_ZP_ONE);
 
 /** W_O of three heads (6 → 4). */
-const ENC_WO: Matrix = [
+export const ENC_WO: Matrix = [
   [0, 1, 0.5, -0.5],
   [-0.5, 0, -0.5, -0.5],
   [1, 0, -0.5, 0],

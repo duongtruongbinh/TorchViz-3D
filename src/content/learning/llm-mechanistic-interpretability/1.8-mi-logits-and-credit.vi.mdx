@@ -1,0 +1,167 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-logits-and-credit',
+  locale: 'vi',
+  title: 'Từ vector ra câu trả lời',
+  headings: [
+    'Khối nào góp nhiều nhất',
+    'Từ vector cuối tới xác suất',
+    '25 phần cần đo',
+    'Trường hợp dễ nhất',
+    'Trường hợp khó nhất',
+    'Chia logit cho từng phần',
+    'Layer Norm',
+    'Layer Norm không cản việc chia',
+    'So với trung bình',
+    'Đóng góp của từng khối',
+    'Bốn khối góp 12.0 trong 15.5',
+    'Cộng cả 144 head',
+    'Đóng góp gián tiếp',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Unembedding',
+    'Logit',
+    'Layer Norm',
+    'Direct Logit Attribution',
+  ],
+  conceptIds: [
+    'mi-lo-question',
+    'mi-lo-end',
+    'mi-lo-plan',
+    'mi-lo-one',
+    'mi-lo-even',
+    'mi-lo-split',
+    'mi-lo-norm',
+    'mi-lo-divide',
+    'mi-lo-relative',
+    'mi-rc-credit',
+    'mi-lo-four',
+    'mi-lo-head-total',
+    'mi-lo-indirect',
+    'mi-lo-known',
+    'mi-lo-sources',
+  ],
+  pageCount: 15,
+};
+
+<MdxPage page={0}>
+
+## Khối nào góp nhiều nhất
+
+<MechInterpVisual slide="lo-question" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Từ vector cuối tới xác suất
+
+<MechInterpVisual slide="lo-end" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## 25 phần cần đo
+
+<MechInterpVisual slide="lo-plan" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Trường hợp dễ nhất
+
+<MechInterpVisual slide="lo-one" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Trường hợp khó nhất
+
+<MechInterpVisual slide="lo-even" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Chia logit cho từng phần
+
+<MechInterpVisual slide="lo-split" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Layer Norm
+
+<MechInterpVisual slide="lo-norm" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Layer Norm không cản việc chia
+
+<MechInterpVisual slide="lo-divide" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## So với trung bình
+
+<MechInterpVisual slide="lo-relative" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Đóng góp của từng khối
+
+<MechInterpVisual slide="rc-credit" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Bốn khối góp 12.0 trong 15.5
+
+<MechInterpVisual slide="lo-four" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Cộng cả 144 head
+
+<MechInterpVisual slide="lo-head-total" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Đóng góp gián tiếp
+
+<MechInterpVisual slide="lo-indirect" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="lo-known" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Nguồn
+
+<MechInterpVisual slide="lo-sources" />
+
+</MdxPage>

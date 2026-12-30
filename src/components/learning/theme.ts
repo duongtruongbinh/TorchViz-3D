@@ -177,7 +177,7 @@ export const LEARNING_LAB_THEME = {
   backLink: 'text-[#5F6B7A]',
   bodyText: 'text-[#334155]',
   titleText: 'text-[#172A43]',
-  lessonTitleText: '[--learning-lab-lesson-title:#1F5F5B]',
+  lessonTitleText: '[--learning-lab-lesson-title:#172A43]',
   lessonPageViewport: 'bg-white',
   eyebrowText: 'text-[#123B68]',
   iconTile: 'bg-[#B8C8DA]/70 text-[#123B68]',

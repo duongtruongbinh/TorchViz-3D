@@ -3,9 +3,6 @@ import {
   B,
   DARK_INK,
   DEEP_BLUE,
-  ED_BLUE,
-  ED_NEUTRAL,
-  ED_ORANGE,
   EdMarker,
   edRole,
   EdWordChip,
@@ -21,7 +18,7 @@ import {
   saSub,
   SaVec,
 } from './shared';
-import { slide } from './kit';
+import { slide, TONES } from './kit';
 import {
   argmax,
   CROSS_HEADS,
@@ -70,7 +67,7 @@ function EdArchSvg({
 }) {
   const arr = `${uid}-edA`;
   const gray = '#94A3B8';
-  const orange = { fill: '#FDEBD3', stroke: '#F0A04B', text: '#B45309' };
+  const orange = TONES.orange;
   const band = (x: number, y: number, label: string, dashed = false, h = 46) => (
     <g key={`${x}${y}`}>
       <rect x={x} y={y} width="320" height={h} rx="14" fill="#FFFFFF" stroke={dashed ? '#CBD5E1' : '#D5DEEA'} strokeWidth="1.8" strokeDasharray={dashed ? '6 5' : undefined} />
@@ -188,7 +185,7 @@ function EdParallelSvg() {
 function EdDecFlowSvg({ uid, full = false }: { uid: string; full?: boolean }) {
   const arr = `${uid}-edDA`;
   const gray = '#94A3B8';
-  const orange = { fill: '#FDEBD3', stroke: '#F0A04B', text: '#B45309' };
+  const orange = TONES.orange;
   const peTone = MH_PE_TONE;
   const xTone = SA_WORD_COLORS[0];
   const lab = (y: number, t: React.ReactNode, sub?: string) => (
@@ -271,7 +268,7 @@ function EdArSvg({ uid, step }: { uid: string; step: 0 | 1 | 4 }) {
   const arr = `${uid}-edAr`;
   const arrOr = `${uid}-edArO`;
   const gray = '#94A3B8';
-  const orange = { fill: '#FDEBD3', stroke: '#F0A04B', text: '#B45309' };
+  const orange = TONES.orange;
   const inputs = ED_AR_TOKENS.slice(0, step + 1);
   const out = ED_AR_OUT[step];
   const chipW = 78;
@@ -392,7 +389,7 @@ function EdCrossSvg({ uid, stage }: { uid: string; stage: 'need' | 'qkv' | 'weig
       <text x="690" y="151" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={DARK_INK}>Masked Self-Attention + Residual</text>
       <line x1="690" y1="170" x2="690" y2="196" stroke={gray} strokeWidth="2" markerEnd={`url(#${a})`} />
       <text x="574" y="228" textAnchor="end" fontSize="14" fontWeight="800" fill={DARK_INK}>R</text>
-      <SaVec x={584} y={198} values={ED_X_R} word={0} pitch={56} tone={ED_ORANGE} />
+      <SaVec x={584} y={198} values={ED_X_R} word={0} pitch={56} tone={TONES.orange} />
       <line x1="690" y1="242" x2="690" y2="272" stroke={gray} strokeWidth="2" markerEnd={`url(#${a})`} />
       <rect x="520" y="274" width="340" height="64" rx="14" fill="#F4FBF3" stroke="#7FB27A" strokeWidth="2.8" />
       <text x="690" y="312" textAnchor="middle" fontSize="17" fontWeight="800" fill="#3E6B43">Encoder-Decoder Attention</text>
@@ -413,10 +410,10 @@ function EdCrossSvg({ uid, stage }: { uid: string; stage: 'need' | 'qkv' | 'weig
               <text x={cx} y="452" textAnchor="middle" fontSize="17" fontWeight="800" fill={SA_ROLE[kind].color}>{title}</text>
               <text x={cx} y="474" textAnchor="middle" fontSize="14.5" fill={MUTED}>{src}</text>
               {lbl(x0 + 100, 502, xLabel, 'middle', q ? '#B45309' : DARK_INK)}
-              {xRows.map((row, i) => <SaVec key={i} x={x0} y={512 + i * rh} values={row} word={q ? 0 : i} pitch={48} size={14} tone={q ? ED_ORANGE : undefined} />)}
+              {xRows.map((row, i) => <SaVec key={i} x={x0} y={512 + i * rh} values={row} word={q ? 0 : i} pitch={48} size={14} tone={q ? TONES.orange : undefined} />)}
               <text x={x0 + 211} y="610" textAnchor="middle" fontSize="20" fontWeight="800" fill={gray}>×</text>
               <text x={x0 + 273} y="502" textAnchor="middle" fontSize="14.5" fontWeight="800" fill={SA_ROLE[kind].color}>{saSub('W', resName, SA_ROLE[kind].color)}{' (4 × 2)'}</text>
-              {w.map((row, j) => <SaVec key={j} x={x0 + 221} y={512 + j * rh} values={row} word={0} pitch={48} size={14} tone={ED_NEUTRAL} />)}
+              {w.map((row, j) => <SaVec key={j} x={x0 + 221} y={512 + j * rh} values={row} word={0} pitch={48} size={14} tone={TONES.gray} />)}
               {lbl(cx + 28, 736, `${resName} (${res.length} × 2)`, 'middle', SA_ROLE[kind].color)}
               <text x={cx - 50} y={midRes + 7} textAnchor="middle" fontSize="20" fontWeight="800" fill={gray}>=</text>
               {res.map((row, i) => <SaVec key={i} x={cx - 34} y={750 + i * rh} values={row} word={q ? 0 : i} pitch={58} size={15} tone={edRole(kind)} />)}
@@ -492,7 +489,7 @@ function EdCrossSvg({ uid, stage }: { uid: string; stage: 'need' | 'qkv' | 'weig
                 ))}
                 {vArrow(560, 1282, 1310)}
                 <text x="580" y="1302" fontSize="15" fontWeight="800" fill={DARK_INK}>Cộng 3 hàng</text>
-                <SaVec x={500} y={1318} values={ED_X_Z} word={0} pitch={56} tone={ED_BLUE} strong />
+                <SaVec x={500} y={1318} values={ED_X_Z} word={0} pitch={56} tone={TONES.blue} strong />
                 <text x="640" y="1345" fontSize="14" fontWeight="800" fill={DEEP_BLUE}>Z</text>
               </g>
             )}
@@ -575,12 +572,12 @@ function EdMlpSvg({ uid, stage, enc = false }: { uid: string; stage: 'what' | 'r
       {box(78, 'Linear (4 → 8)')}
       {down(120, 144)}
       {lab(146, 'Lớp ẩn', 'sau hàm ReLU')}
-      <SaVec x={142} y={146} values={vHid} word={0} pitch={44} tone={ED_NEUTRAL} />
+      <SaVec x={142} y={146} values={vHid} word={0} pitch={44} tone={TONES.gray} />
       {down(190, 212)}
       {box(214, 'Linear (8 → 4)')}
       {down(256, 280)}
       {lab(282, 'M', 'đầu ra của MLP')}
-      <SaVec x={204} y={282} values={vM} word={0} pitch={56} tone={ED_BLUE} />
+      <SaVec x={204} y={282} values={vM} word={0} pitch={56} tone={TONES.blue} />
       {stage === 'res' && (
         <g>
           {down(326, 352)}
@@ -631,7 +628,7 @@ function EdOutSvg({ uid, stage }: { uid: string; stage: 'linear' | 'pick' }) {
       {box(78, `Linear (4 → ${toks.length})`)}
       {down(120, 144)}
       {lab(146, 'Điểm số', 'logits')}
-      <SaVec x={x0} y={146} values={first(LOGITS)} word={0} pitch={70} tone={ED_NEUTRAL} />
+      <SaVec x={x0} y={146} values={first(LOGITS)} word={0} pitch={70} tone={TONES.gray} />
       {tokRow(208)}
       {stage !== 'linear' && (
         <g>
@@ -640,7 +637,7 @@ function EdOutSvg({ uid, stage }: { uid: string; stage: 'linear' | 'pick' }) {
           <text x="320" y="272" textAnchor="middle" fontSize="15" fontWeight="800" fill="#B83280">Softmax</text>
           {down(288, 312)}
           {lab(314, 'Xác suất', 'cộng lại bằng 1')}
-          <SaVec x={x0} y={314} values={first(PROBS)} word={0} pitch={70} tone={ED_BLUE} focus={stage === 'pick' ? [2] : undefined} />
+          <SaVec x={x0} y={314} values={first(PROBS)} word={0} pitch={70} tone={TONES.blue} focus={stage === 'pick' ? [2] : undefined} />
           {tokRow(376)}
         </g>
       )}
@@ -680,8 +677,8 @@ function EdStepsSvg() {
               </g>
             ))}
             <text x="772" y={y + 29} fontSize="22" fontWeight="800" fill="#94A3B8">→</text>
-            <rect x="800" y={y + 2} width="112" height="40" rx="13" fill={best === 4 ? ED_ORANGE.fill : '#EAF1FB'} stroke={best === 4 ? ED_ORANGE.stroke : DEEP_BLUE} strokeWidth="2.2" />
-            <text x="856" y={y + 28} textAnchor="middle" fontSize="16" fontWeight="800" fill={best === 4 ? ED_ORANGE.text : DEEP_BLUE}>{ED_OUT_VOCAB[best]}</text>
+            <rect x="800" y={y + 2} width="112" height="40" rx="13" fill={best === 4 ? TONES.orange.fill : '#EAF1FB'} stroke={best === 4 ? TONES.orange.stroke : DEEP_BLUE} strokeWidth="2.2" />
+            <text x="856" y={y + 28} textAnchor="middle" fontSize="16" fontWeight="800" fill={best === 4 ? TONES.orange.text : DEEP_BLUE}>{ED_OUT_VOCAB[best]}</text>
           </g>
         );
       })}

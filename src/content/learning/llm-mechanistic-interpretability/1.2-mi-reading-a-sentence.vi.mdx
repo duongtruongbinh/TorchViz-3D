@@ -1,0 +1,238 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-reading-a-sentence',
+  locale: 'vi',
+  title: 'GPT-2 đọc một câu như thế nào',
+  headings: [
+    'Đường đi của chữ "Oliver"',
+    'Câu được cắt thành token',
+    'Từ số thứ tự ra vector',
+    'Thêm thông tin vị trí',
+    'Residual stream',
+    'Mỗi lớp có hai khối',
+    'Chữ nào cũng có đường riêng',
+    'Thông tin nằm ở chữ khác',
+    'Chỉ Attention nhìn sang chữ khác',
+    'Bộ phận đầu tiên ta tìm được',
+    'Mỗi head có ba ma trận',
+    'Thêm ma trận thứ tư',
+    'Một lớp có 12 head',
+    'Xếp 12 head chồng lên nhau',
+    '144 attention head',
+    'Điểm chú ý của một chữ',
+    'Điểm chú ý của cả 16 chữ',
+    'Đổi điểm thành mức chú ý',
+    'Đo mức chú ý của một head',
+    'Head nào nhìn vào "Window"',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Token',
+    'Embedding',
+    'Attention Head',
+    'Residual Stream',
+    'GPT-2',
+  ],
+  conceptIds: [
+    'mi-rd-path',
+    'mi-rd-tokens',
+    'mi-rd-embed',
+    'mi-rd-position',
+    'mi-rd-stream',
+    'mi-rd-blocks',
+    'mi-rd-map',
+    'mi-rd-other-word',
+    'mi-rd-lanes',
+    'mi-rd-first-step',
+    'mi-why-weights-head',
+    'mi-why-weights-wo',
+    'mi-why-layer-heads',
+    'mi-rd-heads',
+    'mi-rd-144',
+    'mi-rd-score-one',
+    'mi-rd-score-all',
+    'mi-rd-softmax',
+    'mi-rd-measure',
+    'mi-rd-pick',
+    'mi-rd-inside',
+    'mi-rd-sources',
+  ],
+  pageCount: 22,
+};
+
+<MdxPage page={0}>
+
+## Đường đi của chữ "Oliver"
+
+<MechInterpVisual slide="rd-path" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Câu được cắt thành token
+
+<MechInterpVisual slide="rd-tokens" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Từ số thứ tự ra vector
+
+<MechInterpVisual slide="rd-embed" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Thêm thông tin vị trí
+
+<MechInterpVisual slide="rd-position" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Residual stream
+
+<MechInterpVisual slide="rd-stream" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Mỗi lớp có hai khối
+
+<MechInterpVisual slide="rd-blocks" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Chữ nào cũng có đường riêng
+
+<MechInterpVisual slide="rd-map" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Thông tin nằm ở chữ khác
+
+<MechInterpVisual slide="rd-other-word" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Chỉ Attention nhìn sang chữ khác
+
+<MechInterpVisual slide="rd-lanes" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Bộ phận đầu tiên ta tìm được
+
+<MechInterpVisual slide="rd-first-step" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Mỗi head có ba ma trận
+
+<MechInterpVisual slide="why-weights-head" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Thêm ma trận thứ tư
+
+<MechInterpVisual slide="why-weights-wo" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Một lớp có 12 head
+
+<MechInterpVisual slide="why-layer-heads" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Xếp 12 head chồng lên nhau
+
+<MechInterpVisual slide="rd-heads" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## 144 attention head
+
+<MechInterpVisual slide="rd-144" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Điểm chú ý của một chữ
+
+<MechInterpVisual slide="rd-score-one" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Điểm chú ý của cả 16 chữ
+
+<MechInterpVisual slide="rd-score-all" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
+## Đổi điểm thành mức chú ý
+
+<MechInterpVisual slide="rd-softmax" />
+
+</MdxPage>
+
+<MdxPage page={18}>
+
+## Đo mức chú ý của một head
+
+<MechInterpVisual slide="rd-measure" />
+
+</MdxPage>
+
+<MdxPage page={19}>
+
+## Head nào nhìn vào "Window"
+
+<MechInterpVisual slide="rd-pick" />
+
+</MdxPage>
+
+<MdxPage page={20}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="rd-inside" />
+
+</MdxPage>
+
+<MdxPage page={21}>
+
+## Nguồn
+
+<MechInterpVisual slide="rd-sources" />
+
+</MdxPage>

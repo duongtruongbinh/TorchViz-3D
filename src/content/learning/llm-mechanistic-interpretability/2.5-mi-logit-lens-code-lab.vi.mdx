@@ -1,0 +1,336 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-logit-lens-code-lab',
+  locale: 'vi',
+  title: 'Lab logit lens',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Tải mô hình và câu ví dụ',
+    'Đọc sau từng lớp',
+    'Thử với bốn cái tên',
+    'Vì sao lớp 11 làm xác suất giảm',
+    'Tách khối Attention thành 12 head',
+    'Một head đẩy bao nhiêu',
+    'Xếp hạng 144 head',
+    'Một mô hình khác',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Logit Lens',
+    'Direct Logit Attribution',
+  ],
+  conceptIds: [
+    'mi-lab-lens',
+    'mi-lab-ll-load',
+    'mi-lab-ll-read',
+    'mi-lab-ll-names',
+    'mi-lab-ll-drop',
+    'mi-lab-ll-split',
+    'mi-lab-ll-push',
+    'mi-lab-ll-heads',
+    'mi-lab-ll-qwen',
+    'mi-lab-lens-end',
+  ],
+  pageCount: 10,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-lens" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tải mô hình và câu ví dụ
+
+Ta dùng lại GPT-2 và câu Oliver. `output_hidden_states=True` bảo mô hình **giữ lại residual stream** sau embedding và sau từng lớp, nên không cần đặt hook.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2", attn_implementation="eager").eval()
+torch.set_grad_enabled(False)          # chỉ đọc, không train
+sentence = ("My friend Oliver Window went to school. "
+            "Then Oliver Window went home. Today Oliver")
+
+ids = tokenizer(sentence, return_tensors="pt").input_ids
+window = tokenizer(" Window").input_ids[0]
+output = gpt2(ids, output_attentions=True, output_hidden_states=True)
+print(len(output.hidden_states), "lần đọc, mỗi lần", tuple(output.hidden_states[7].shape))
+```
+
+```text
+13 lần đọc, mỗi lần (1, 16, 768)
+```
+
+Có **13 lần đọc**, gồm một lần sau embedding và 12 lần sau 12 lớp. Mỗi lần là 1 câu, 16 token, mỗi token 768 số.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Đọc sau từng lớp
+
+Ta lấy vector ở token cuối, cho qua Layer Norm cuối và bảng unembedding, **như thể mô hình dừng ở lớp đó**.
+
+<MechInterpVisual slide="ll-early" anchor />
+
+```python
+def lens(text, answer, model=gpt2, tokenizer=tokenizer, norm=gpt2.transformer.ln_f):
+    ids = tokenizer(text, return_tensors="pt").input_ids
+    answer = tokenizer(answer).input_ids[0]
+    states = model(ids, output_hidden_states=True).hidden_states[1:]     # bỏ lần sau embedding
+    rows = []
+    for l, x in enumerate(states):
+        x = x[0, -1]                                     # token cuối, 768 số
+        if l < len(states) - 1:
+            x = norm(x)                                  # lần cuối thư viện đã qua Layer Norm sẵn
+        p = model.lm_head(x).softmax(dim=-1)
+        rank = (p > p[answer]).sum().item() + 1
+        rows.append((tokenizer.decode(p.argmax()), p.max().item(), p[answer].item(), rank))
+    return rows
+
+print("sau lớp  token đứng đầu  xác suất   Window  hạng của Window")
+for l, (word, best, p, rank) in enumerate(lens(sentence, " Window")):
+    print(f"{l:7}  {word:14}{best:10.2f}{p:9.3f}{rank:17}")
+```
+
+```text
+sau lớp  token đứng đầu  xác suất   Window  hạng của Window
+      0   Oliver             1.00    0.000            29002
+      1   Oliver             0.99    0.000            31128
+      2   Oliver             0.87    0.000            28670
+      3   Oliver             0.64    0.000            20612
+      4  's                  0.50    0.000            20584
+      5  's                  0.72    0.000            16560
+      6  's                  0.90    0.000             6902
+      7  's                  0.81    0.000              105
+      8  's                  0.78    0.000              102
+      9  's                  0.53    0.104                2
+     10   Window             0.98    0.977                1
+     11   Window             0.49    0.485                1
+```
+
+Bốn lớp đầu còn lặp lại token đang đọc. "Window" nhảy từ hạng 6 902 lên hạng 105 ở lớp 7 và **đứng đầu từ lớp 10**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Thử với bốn cái tên
+
+Một câu có thể là may mắn. Ta thử thêm ba cái tên, và một prompt "Today Oliver" **chưa có họ nào để chép**.
+
+```python
+print("sau lớp        6    7    8    9   10   11")
+for full in ["Oliver Window", "Emma Lake", "David Bridge", "Sarah Cloud"]:
+    first, last = full.split()
+    text = sentence.replace("Oliver", first).replace("Window", last)
+    rows = lens(text, " " + last)
+    print(f"{last:12}", " ".join(f"{p:.2f}" for _, _, p, _ in rows[6:]))
+
+rows = lens("Today Oliver", " Window")
+print(f"{'không có họ':12}", " ".join(f"{p:.2f}" for _, _, p, _ in rows[6:]))
+```
+
+```text
+sau lớp        6    7    8    9   10   11
+Window       0.00 0.00 0.00 0.10 0.98 0.49
+Lake         0.00 0.33 0.10 0.62 0.98 0.42
+Bridge       0.00 0.06 0.01 0.73 0.99 0.67
+Cloud        0.00 0.00 0.00 0.12 1.00 0.67
+không có họ  0.00 0.00 0.00 0.00 0.00 0.00
+```
+
+Mỗi số là xác suất của họ đúng. Cả bốn họ đều lên cao nhất **sau lớp 10**. Không có họ trong prompt thì không lớp nào nghĩ tới "Window".
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Vì sao lớp 11 làm xác suất giảm
+
+Sau lớp 11, xác suất của "Window" giảm một nửa. Ta so logit của "Window" với "is", token đứng thứ hai, và xem **số mà Layer Norm chia cho**.
+
+```python
+norm, words = gpt2.transformer.ln_f, gpt2.lm_head.weight
+kept = []                              # vector ngay trước Layer Norm cuối
+hook = norm.register_forward_pre_hook(lambda module, inputs: kept.append(inputs[0][0, -1]))
+gpt2(ids)
+hook.remove()                          # bên dưới ta gọi norm trực tiếp, không cần giữ nữa
+after_10, after_11 = output.hidden_states[11][0, -1], kept[0]
+
+is_token = tokenizer(" is").input_ids[0]
+for name, x in [("sau lớp 10", after_10), ("sau lớp 11", after_11)]:
+    logits = words @ norm(x)
+    logits = logits - logits.mean()                      # so với một token trung bình
+    print(f"{name}  Window {logits[window]:.1f}  is {logits[is_token]:.1f}  "
+          f"cách nhau {logits[window] - logits[is_token]:.1f}  chia cho {x.std(unbiased=False):.1f}")
+```
+
+```text
+sau lớp 10  Window 25.6  is 19.2  cách nhau 6.4  chia cho 8.5
+sau lớp 11  Window 16.0  is 14.2  cách nhau 1.8  chia cho 16.8
+```
+
+Layer Norm chia cho số lớn gấp đôi, nên khoảng cách 6.4 chỉ còn khoảng 3.2. Phần giảm còn lại là do lớp 11 **đẩy "is" nhiều hơn "Window"**. Hai logit gần nhau hơn thì xác suất cũng đều hơn.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Tách khối Attention thành 12 head
+
+Khối Attention ghi ra tổng của 12 head. Trước khi đọc riêng từng head, ta **kiểm lại điều đó** bằng số.
+
+```python
+layers = gpt2.transformer.h
+small, whole = {}, {}                  # 64 số của mỗi head, và phần cả khối ghi ra
+for l, layer in enumerate(layers):     # c_proj là ma trận W_O của cả lớp
+    def keep(module, inputs, output, l=l):
+        small[l] = inputs[0][0, -1].view(12, 64)         # token cuối, 12 head x 64 số
+        whole[l] = output[0, -1]
+    layer.attn.c_proj.register_forward_hook(keep)
+gpt2(ids)
+
+def head_write(l, h):                  # 64 số của head nhân phần W_O của nó, ra 768 số
+    return small[l][h] @ layers[l].attn.c_proj.weight[h * 64:h * 64 + 64]
+
+total = sum(head_write(7, h) for h in range(12)) + layers[7].attn.c_proj.bias
+print("một head ghi", tuple(head_write(7, 10).shape))
+print(f"lệch lớn nhất so với cả khối: {(total - whole[7]).abs().max():.5f}")
+```
+
+```text
+một head ghi (768,)
+lệch lớn nhất so với cả khối: 0.00000
+```
+
+Cộng 12 head và một hằng số thì ra **đúng phần cả khối ghi**. Vậy ta được phép đọc riêng từng head.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Một head đẩy bao nhiêu
+
+Cách tính giống lab 1.10, chỉ thay phần của một khối bằng **phần của một head**.
+
+<MechInterpVisual slide="ll-parts" anchor />
+
+```python
+direction = words[window] - words.mean(dim=0)            # "Window" so với token trung bình
+divisor = after_11.std(unbiased=False)                   # số chia của Layer Norm cuối
+
+def push(l, h):
+    x = head_write(l, h)
+    x = (x - x.mean()) / divisor * norm.weight           # làm như Layer Norm cuối
+    return (x @ direction).item()                        # phần này đẩy "Window" bao nhiêu
+
+for h in range(12):
+    print(f"7.{h:<3}{push(7, h):+.2f}")
+print(f"cả lớp {sum(push(7, h) for h in range(12)):+.2f}")
+```
+
+```text
+7.0  -0.05
+7.1  +0.27
+7.2  +0.79
+7.3  -0.04
+7.4  +0.02
+7.5  -0.01
+7.6  -0.06
+7.7  +0.08
+7.8  +0.01
+7.9  -0.02
+7.10 +1.02
+7.11 +0.05
+cả lớp +2.07
+```
+
+Trong lớp 7, **head 7.10 và 7.2** làm gần hết việc. Tổng cả lớp gần bằng cột Attention lớp 7 ở lab 1.10, chỉ thiếu phần của hằng số.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Xếp hạng 144 head
+
+Làm vậy với mọi head rồi xếp hạng. Cột cuối là **tổng mức chú ý** mà head đó dành cho hai token "Window".
+
+```python
+heads = [(l, h) for l in range(12) for h in range(12)]
+pushes = {head: push(*head) for head in heads}
+order = sorted(heads, key=pushes.get, reverse=True)
+for l, h in order[:5] + order[-3:]:
+    look = output.attentions[l][0, h, -1][ids[0] == window].sum().item()
+    print(f"head {f'{l}.{h}':6}đẩy {pushes[l, h]:+.2f}   nhìn Window {look:.2f}")
+print(sum(abs(v) < 0.1 for v in pushes.values()), "head đẩy chưa tới 0.1")
+```
+
+```text
+head 10.0  đẩy +1.57   nhìn Window 0.77
+head 11.6  đẩy +1.47   nhìn Window 0.53
+head 9.6   đẩy +1.10   nhìn Window 0.34
+head 7.10  đẩy +1.02   nhìn Window 0.96
+head 10.11 đẩy +0.97   nhìn Window 0.65
+head 5.8   đẩy -0.13   nhìn Window 0.54
+head 10.7  đẩy -0.98   nhìn Window 0.37
+head 11.10 đẩy -1.32   nhìn Window 0.54
+112 head đẩy chưa tới 0.1
+```
+
+Phần lớn head gần như không đẩy gì. Điều lạ nằm ở hai hàng cuối. Head 10.7 và 11.10 cũng nhìn "Window", nhưng lại **kéo nó xuống**.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Một mô hình khác
+
+Ta dùng đúng hàm `lens` cho **Qwen2.5-0.5B**, một mô hình có 24 lớp.
+
+```python
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+qwen_tokenizer = AutoTokenizer.from_pretrained(name)
+qwen = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+
+rows = lens(sentence, " Window", qwen, qwen_tokenizer, qwen.model.norm)
+print("sau lớp   Window  hạng của Window  token đứng đầu")
+for l in [0, 6, 12, 18, 19, 20, 21, 22, 23]:
+    word, best, p, rank = rows[l]
+    print(f"{l:7}{p:9.3f}{rank:17}  {word}")
+```
+
+```text
+sau lớp   Window  hạng của Window  token đứng đầu
+      0    0.000            50575  erate
+      6    0.000           127500  糖尿
+     12    0.000            87426  etcode
+     18    0.000            16083  ‛
+     19    0.000             8117  ‛
+     20    0.001               99  abad
+     21    0.162                1   Window
+     22    0.652                1   Window
+     23    0.696                1   Window
+```
+
+Trước lớp 21, token đứng đầu là những chữ hoặc ký hiệu không liên quan. Ở câu này, logit lens chỉ đọc ra "Window" **trong ba lớp cuối**.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-lens-end" />
+
+</MdxPage>

@@ -1,0 +1,291 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-sae-code-lab',
+  locale: 'vi',
+  title: 'Lab đọc feature của GPT-2',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Tải SAE',
+    'Encoder và Decoder',
+    'Tách chữ Window',
+    'Thử tên gọi',
+    'Tên gọi sai',
+    'Tắt từng latent',
+    'Thay bằng bản dựng lại',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Sparse Autoencoder',
+  ],
+  conceptIds: [
+    'mi-lab-sae',
+    'mi-lab-sl-load',
+    'mi-lab-sl-code',
+    'mi-lab-sl-window',
+    'mi-lab-sl-names',
+    'mi-lab-sl-wrong',
+    'mi-lab-sl-remove',
+    'mi-lab-sl-rebuild',
+    'mi-lab-sae-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-sae" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tải SAE
+
+Bộ SAE này do Bloom train sẵn và gồm đúng **bốn khối trọng số**.
+
+```python
+import torch
+from huggingface_hub import hf_hub_download
+from safetensors.torch import load_file
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+torch.set_grad_enabled(False)
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2").eval()
+sae = load_file(hf_hub_download("jbloom/GPT2-Small-SAEs-Reformatted",
+                                "blocks.7.hook_resid_pre/sae_weights.safetensors"))
+for name in ("W_enc", "b_enc", "W_dec", "b_dec"):
+    print(name, tuple(sae[name].shape))
+```
+
+```text
+W_enc (768, 24576)
+b_enc (24576,)
+W_dec (24576, 768)
+b_dec (768,)
+```
+
+Mỗi hàng của `W_dec` là hướng của một latent.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Encoder và Decoder
+
+`encode` và `decode` là **toàn bộ** SAE. Nó được train trên vector đã trừ trung bình, nên ta cũng phải trừ.
+
+<MechInterpVisual slide="sa-decoder" anchor />
+
+```python
+def encode(x):                  # 768 số -> 24 576 độ mạnh, phần lớn bằng 0
+    return torch.relu((x - sae["b_dec"]) @ sae["W_enc"] + sae["b_enc"])
+
+def decode(a):                  # cộng các hướng lại theo độ mạnh
+    return a @ sae["W_dec"] + sae["b_dec"]
+
+def center(x):                  # SAE này được train trên vector đã trừ trung bình
+    return x - x.mean(dim=-1, keepdim=True)
+
+def residual(text):             # residual stream ngay trước lớp 7
+    ids = tokenizer(text, return_tensors="pt").input_ids
+    x = gpt2.transformer(ids, output_hidden_states=True).hidden_states[7][0]
+    return [tokenizer.decode(i) for i in ids[0]], center(x)
+```
+
+Hàm `residual` lấy các vector ngay trước lớp 7 của một câu.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Tách chữ Window
+
+Để đoán nghĩa của một latent, ta xem hướng của nó **đẩy token nào** lên nhiều nhất.
+
+```python
+words = gpt2.lm_head.weight - gpt2.lm_head.weight.mean(dim=0)
+
+def pushes(latent, k=4):        # latent này đẩy những token nào lên nhiều nhất
+    top = (words @ sae["W_dec"][latent]).topk(k).indices
+    return [tokenizer.decode(i) for i in top]
+
+sentence = "My friend Oliver Window went to school. Then Oliver Window went home. Today Oliver"
+tokens, x = residual(sentence)
+a = encode(x)
+print("token", repr(tokens[3]), "có", (a[3] > 0).sum().item(), "latent bật trên", a.shape[1])
+for value, i in zip(*a[3].topk(5)):
+    print(f"#{i.item():5}  {value:5.1f}  {pushes(i)}")
+```
+
+```text
+token ' Window' có 59 latent bật trên 24576
+#17535   35.3  [' pane', 'glass', ' sill', 'edin']
+# 7899   12.6  ['baugh', 'hart', 'hoff', 'ansky']
+#20693    8.0  ['zinski', 'chwitz', 'antz', 'ansky']
+# 4285    4.2  ['itars', 'zes', 'naire', ' Productions']
+#18545    4.1  [' Jr', ' III', ' has', ' was']
+```
+
+Chỉ 59 latent bật. #17535 đẩy các chữ về cửa sổ, còn #7899 đẩy các đuôi họ như "hart" và "hoff".
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Thử tên gọi
+
+Ta đoán #17535 là cửa sổ và #7899 là họ của người. Muốn chắc thì thử **câu khác**.
+
+```python
+tests = ["My friend Oliver Window went to school.", "My friend Emma Window called.",
+         "My friend Oliver Bridge went to school.", "My friend Oliver Taylor went to school.",
+         "She sat by the window.", "He opened the Window and looked outside.",
+         "Click the Window menu."]
+print("#17535  #7899")
+for text in tests:
+    tokens, x = residual(text)
+    a = encode(x)
+    p = next(i for i, t in enumerate(tokens)
+             if t.strip().lower() in ("window", "bridge", "taylor"))
+    print(f"{a[p, 17535]:6.1f} {a[p, 7899]:6.1f}   {tokens[p]!r:10} {text}")
+```
+
+```text
+#17535  #7899
+  35.3   12.6   ' Window'  My friend Oliver Window went to school.
+  33.7   12.6   ' Window'  My friend Emma Window called.
+   0.0   10.8   ' Bridge'  My friend Oliver Bridge went to school.
+   0.0    0.0   ' Taylor'  My friend Oliver Taylor went to school.
+  42.5    0.0   ' window'  She sat by the window.
+  37.1    0.0   ' Window'  He opened the Window and looked outside.
+  33.3    0.0   ' Window'  Click the Window menu.
+```
+
+#7899 bật khi "Window" là họ và **tắt hẳn** khi đó là cửa sổ thật. Nhưng nó cũng bỏ sót họ "Taylor", nên nó không nhận ra mọi họ.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Tên gọi sai
+
+Trang Neuronpedia đặt tên #17676 là "các vấn đề toàn cầu". Ta thử nó trên **sáu câu**.
+
+```python
+print("latent #17676 đẩy", pushes(17676))
+for text in ["The global economy is slowing down", "declare it as a global variable",
+             "the global minimum of the function", "Climate change is getting worse",
+             "Carbon emissions warm the planet", "people all over the world"]:
+    tokens, x = residual("<|endoftext|>" + text)
+    value, p = encode(x)[1:, 17676].max(dim=0)
+    print(f"{value:5.1f}  {tokens[p + 1] if value > 0 else '-':10} {text}")
+```
+
+```text
+latent #17676 đẩy [' warming', 'ized', 'isation', 'ization']
+ 53.9   global    The global economy is slowing down
+ 50.3   global    declare it as a global variable
+ 52.5   global    the global minimum of the function
+  0.0  -          Climate change is getting worse
+  0.0  -          Carbon emissions warm the planet
+  0.0  -          people all over the world
+```
+
+Nó bật với biến toàn cục trong lập trình và **im lặng** với biến đổi khí hậu. Nó chủ yếu nhận ra chữ "global".
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Tắt từng latent
+
+Ở câu này GPT-2 đoán " priority" (ưu tiên). Hook **trừ phần của một latent** khỏi residual stream rồi cho chạy tiếp.
+
+```python
+def answer(text, target, edit=lambda x: x):     # xác suất của target khi sửa residual
+    def hook(module, inputs):
+        return (edit(center(inputs[0])),) + inputs[1:]
+    handle = gpt2.transformer.h[7].register_forward_pre_hook(hook)
+    logits = gpt2(tokenizer(text, return_tensors="pt").input_ids).logits[0, -1]
+    handle.remove()
+    return logits.softmax(dim=-1)[tokenizer(target).input_ids[0]].item()
+
+def remove(latent):                             # trừ phần của một latent ở token cuối
+    def edit(x):
+        x[0, -1] -= encode(x)[0, -1, latent] * sae["W_dec"][latent]
+        return x
+    return edit
+
+prompt = "<|endoftext|>Mitigating the risk of extinction from AI should be a global"
+print(f"GPT-2 gốc              {answer(prompt, ' priority'):.1%}")
+for value, i in zip(*encode(residual(prompt)[1])[-1].topk(5)):
+    print(f"bỏ #{i.item():5} (mạnh {value:4.1f})  {answer(prompt, ' priority', remove(i)):.1%}")
+```
+
+```text
+GPT-2 gốc              53.0%
+bỏ #17676 (mạnh 48.2)  75.9%
+bỏ #17053 (mạnh 10.8)  53.9%
+bỏ #  792 (mạnh  8.9)  35.0%
+bỏ #17723 (mạnh  6.2)  36.3%
+bỏ # 1819 (mạnh  3.7)  41.1%
+```
+
+Tắt latent **mạnh nhất** thì đáp án lại chắc hơn, còn tắt vài latent yếu hơn thì đáp án giảm.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Thay bằng bản dựng lại
+
+Giờ đưa mọi token qua SAE. Đối chứng là một độ lệch **dài đúng bằng ấy** theo hướng ngẫu nhiên.
+
+<MechInterpVisual slide="se-error" anchor />
+
+```python
+def rebuild(x):                     # bản SAE dựng lại, giữ nguyên token đầu câu
+    new = decode(encode(x))
+    new[:, 0] = x[:, 0]
+    return new
+
+def same_size_noise(x):             # lệch đi đúng bằng ấy nhưng theo hướng ngẫu nhiên
+    size = (x - rebuild(x)).norm(dim=-1, keepdim=True)
+    noise = torch.randn_like(x)
+    return x + noise / noise.norm(dim=-1, keepdim=True) * size
+
+print("tên             GPT-2  qua SAE  lệch ngẫu nhiên, 5 lần")
+for name in ("Oliver Window", "Emma Lake", "David Bridge", "Sarah Cloud"):
+    first, last = name.split()
+    text, target = sentence.replace("Oliver", first).replace("Window", last), " " + last
+    torch.manual_seed(0)
+    noisy = " ".join(f"{answer(text, target, same_size_noise):.0%}" for _ in range(5))
+    before, after = answer(text, target), answer(text, target, rebuild)
+    print(f"{name:14} {before:6.1%}   {after:6.1%}  {noisy}")
+```
+
+```text
+tên             GPT-2  qua SAE  lệch ngẫu nhiên, 5 lần
+Oliver Window   48.5%     0.4%  18% 6% 56% 24% 48%
+Emma Lake       41.9%     9.1%  19% 9% 21% 31% 27%
+David Bridge    67.4%    26.2%  33% 24% 62% 59% 70%
+Sarah Cloud     66.8%     8.3%  44% 31% 41% 59% 59%
+```
+
+Ở cả bốn tên, bản dựng lại luôn thấp hơn GPT-2 gốc nhiều. Lệch ngẫu nhiên cũng làm giảm, nhưng ít khi tệ bằng.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-sae-end" />
+
+</MdxPage>

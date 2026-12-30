@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { discoverLearningMdxFiles, inspectLearningMdx, validateLearningMdxFiles, validateLearningMdxSource } from '../../scripts/learningContentMdx.ts';
 import { learningCatalog } from '../content/learning/index.ts';
@@ -603,6 +603,13 @@ test('MDX inspection derives each page title from its first section or subsectio
 
 <MdxPage page={2}>\n\nNo heading\n</MdxPage>`, 'fixture.mdx', 'cv');
   assert.deepEqual(inspection.pageHeadings, ['First', 'Second', null]);
+});
+
+test('every slide named in a lesson exists in the visuals of its course', () => {
+  const sources = globSync('src/components/learning/domains/**/*.tsx').map((file) => readFileSync(file, 'utf8')).join('\n');
+  const missing = lessonFiles.flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/<\w+Visual slide="([^"]+)"/g)].filter(([, id]) => !sources.includes(`'${id}'`)).map(([, id]) => `${file}: ${id}`));
+  assert.deepEqual(missing, []);
 });
 
 test('generic MDX contract rejects metadata heading drift', async () => {

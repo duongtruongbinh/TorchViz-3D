@@ -1,0 +1,389 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-induction-training-code-lab',
+  locale: 'vi',
+  title: 'Lab xem induction head hình thành',
+  headings: [
+    'Ra lại bốn con số',
+    'Dữ liệu',
+    'Query, key và value',
+    'Một khối Attention',
+    'Mô hình tí hon',
+    'Hai con số cần theo dõi',
+    'Train và so sánh',
+    'Đường học của hai mô hình',
+    'Mô hình 1 lớp đoán những token nào',
+    'Lớp 0 nhìn đâu',
+    'Cắt từng đường nối',
+    'Cho mô hình 1 lớp sẵn ghi chú',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'Induction Head',
+    'K-composition',
+    'Training',
+  ],
+  conceptIds: [
+    'mi-lab-train',
+    'mi-lab-tr-data',
+    'mi-lab-tr-qkv',
+    'mi-lab-tr-attention',
+    'mi-lab-tr-model',
+    'mi-lab-tr-measure',
+    'mi-lab-tr-train',
+    'mi-lab-tr-curve',
+    'mi-lab-tr-one',
+    'mi-lab-tr-first',
+    'mi-lab-tr-cut',
+    'mi-lab-tr-shift',
+    'mi-lab-train-end',
+  ],
+  pageCount: 13,
+};
+
+<MdxPage page={0}>
+
+## Ra lại bốn con số
+
+<MechInterpVisual slide="lab-train" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dữ liệu
+
+<MechInterpVisual slide="lab-train-data" anchor />
+
+Mỗi chuỗi là một đoạn token ngẫu nhiên lặp đi lặp lại, và mô hình phải **đoán token kế tiếp**. Độ dài của đoạn thay đổi từ 10 đến 30, nên mô hình không thể học mẹo nhìn lùi một khoảng cố định.
+
+```python
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+VOCAB, LENGTH, SIZE, HEADS = 64, 64, 64, 4     # từ điển, chuỗi, vector, số head
+
+def make_batch(count=64):
+    block = torch.randint(VOCAB, (count, LENGTH))        # token ngẫu nhiên
+    period = torch.randint(10, 31, (count, 1))           # độ dài đoạn lặp của từng chuỗi
+    # vị trí i lấy token thứ i % period, nên đọc hết đoạn thì quay lại đầu
+    return block.gather(1, torch.arange(LENGTH) % period)
+
+torch.manual_seed(0)
+print(make_batch(1)[0, :24].tolist())
+```
+
+```text
+[44, 47, 53, 0, 3, 59, 3, 39, 9, 19, 21, 44, 47, 53, 0, 3, 59, 3, 39, 9, 19, 21, 44, 47]
+```
+
+Token ở đây chỉ là các số từ 0 đến 63. Ở chuỗi này, đoạn dài 11 token rồi **lặp lại từ đầu**.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Query, key và value
+
+Ta tự viết khối Attention để sau này thay được từng phần của nó. Bước đầu là tạo **query, key và value** cho 4 head.
+
+```python
+class Split(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.norm = nn.LayerNorm(SIZE)
+        self.qkv = nn.Linear(SIZE, 3 * SIZE, bias=False)
+
+    def split(self, x):                # chuỗi, token, 64 số
+        q, k, v = self.qkv(self.norm(x)).chunk(3, dim=-1)
+        # chia 64 số cho 4 head, rồi đưa chiều head lên trước chiều token
+        return [t.unflatten(-1, (HEADS, -1)).transpose(1, 2) for t in (q, k, v)]
+
+q, k, v = Split().split(torch.randn(1, LENGTH, SIZE))
+print("query", tuple(q.shape))
+```
+
+```text
+query (1, 4, 64, 16)
+```
+
+Các số trong ngoặc là 1 chuỗi, 4 head, 64 token và 16 số. Mỗi head có **query dài 16 số**, vì 64 số được chia đều cho 4 head.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Một khối Attention
+
+Bước hai tính mức chú ý từ query và key, lấy value theo mức đó, rồi **cộng kết quả vào** vector ban đầu.
+
+```python
+class Attention(Split):
+    def __init__(self):
+        super().__init__()
+        self.out = nn.Linear(SIZE, SIZE, bias=False)
+
+    def combine(self, x, q, k, v):
+        score = q @ k.transpose(-1, -2) / (SIZE // HEADS) ** 0.5
+        future = torch.ones(LENGTH, LENGTH).triu(1).bool()       # các token phía sau
+        self.weights = score.masked_fill(future, -torch.inf).softmax(dim=-1)
+        return x + self.out((self.weights @ v).transpose(1, 2).flatten(2))
+
+    def forward(self, x):
+        return self.combine(x, *self.split(x))
+
+block = Attention()
+block(torch.randn(1, LENGTH, SIZE))
+print([round(w, 2) for w in block.weights[0, 0, 3, :6].tolist()])
+```
+
+```text
+[0.2, 0.3, 0.22, 0.28, 0.0, 0.0]
+```
+
+Đây là mức chú ý của head đầu tiên khi đọc token 3. Nó chỉ nhìn được token 0 đến 3, **các token phía sau đều bằng 0**.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Mô hình tí hon
+
+Mô hình có embedding, vài khối Attention và một bước dự đoán. Nó **không có MLP**, nên mọi việc đều do Attention làm.
+
+```python
+class TinyModel(nn.Module):
+    def __init__(self, layers, kind=Attention):
+        super().__init__()
+        self.token, self.position = nn.Embedding(VOCAB, SIZE), nn.Embedding(LENGTH, SIZE)
+        self.layers = nn.Sequential(*(kind() for _ in range(layers)))
+        self.predict = nn.Sequential(nn.LayerNorm(SIZE), nn.Linear(SIZE, VOCAB, bias=False))
+
+    def forward(self, ids):
+        return self.predict(self.layers(self.token(ids) + self.position.weight))
+
+for layers in (1, 2):
+    print(layers, "lớp có", sum(p.numel() for p in TinyModel(layers).parameters()), "trọng số")
+```
+
+```text
+1 lớp có 28928 trọng số
+2 lớp có 45440 trọng số
+```
+
+GPT-2 small có khoảng 124 triệu trọng số, còn mô hình 2 lớp ở đây chỉ có **45 nghìn**. Vì vậy ta train được nó trên CPU trong chưa đầy một phút.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Hai con số cần theo dõi
+
+Trong lúc train ta theo dõi tỉ lệ đoán đúng và điểm induction. Điểm này cho biết khi đọc một token, head có nhìn vào những token **từng đứng ngay sau nó** ở phía trước không.
+
+<MechInterpVisual slide="lab-train-score" anchor />
+
+```python
+torch.manual_seed(1000)
+test = make_batch(256)                 # 256 chuỗi để kiểm, không dùng khi train
+half = 31                              # từ đây trở đi, token nào cũng đã xuất hiện một lần
+
+@torch.no_grad()
+def measure(model):
+    guess = model(test)[:, half:-1].argmax(dim=-1)
+    right = (guess == test[:, half + 1:]).float().mean().item()
+    marks = test[:, half:, None] == test[:, None, :-1]   # chỗ đứng ngay sau một lần trước
+    best = 0
+    for layer in model.layers:
+        look = (layer.weights[:, :, half:, 1:] * marks[:, None]).sum(dim=-1)
+        best = max(best, look.mean(dim=(0, 2)).max().item())     # lấy head cao nhất
+    return right, best
+
+torch.manual_seed(0)
+print("chưa train, đúng %.2f, điểm induction %.2f" % measure(TinyModel(2)))
+```
+
+```text
+chưa train, đúng 0.02, điểm induction 0.06
+```
+
+Chưa train thì mô hình **đoán bừa**. Chọn ngẫu nhiên một trong 64 token cũng đúng khoảng 0.02.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Train và so sánh
+
+Hai mô hình học cùng số bước, cùng loại dữ liệu, chỉ **khác số lớp**. Ô này chạy khoảng một phút.
+
+```python
+def train(layers, kind=Attention):
+    torch.manual_seed(0)
+    model = TinyModel(layers, kind)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=2e-3)
+    history = {}
+    for step in range(1001):
+        if step % 50 == 0: history[step] = measure(model)
+        ids = make_batch()
+        loss = F.cross_entropy(model(ids)[:, :-1].flatten(0, 1), ids[:, 1:].flatten())
+        optimizer.zero_grad(); loss.backward(); optimizer.step()
+    return model, history
+
+two, two_history = train(layers=2)
+one, one_history = train(layers=1)
+print("bước   2 lớp: đúng  induction   1 lớp: đúng  induction")
+for step in (0, 100, 200, 250, 300, 600, 1000):
+    (a, b), (c, d) = two_history[step], one_history[step]
+    print(f"{step:4}{a:14.2f}{b:11.2f}{c:14.2f}{d:11.2f}")
+```
+
+```text
+bước   2 lớp: đúng  induction   1 lớp: đúng  induction
+   0          0.02       0.06          0.01       0.06
+ 100          0.05       0.07          0.03       0.07
+ 200          0.10       0.12          0.09       0.08
+ 250          0.73       0.78          0.10       0.09
+ 300          0.82       0.85          0.12       0.09
+ 600          0.91       0.93          0.15       0.09
+1000          0.92       0.92          0.15       0.09
+```
+
+Trong 50 bước, từ bước 200 đến 250, mô hình 2 lớp nhảy **từ 10% lên 73%**. Điểm induction của nó cũng tăng đúng lúc đó.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Đường học của hai mô hình
+
+<MechInterpVisual slide="lab-train-curve" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Mô hình 1 lớp đoán những token nào
+
+Mô hình 1 lớp không tìm được token kế tiếp, mà vẫn đúng 15%, cao hơn đoán bừa. Ta xem các token nó đoán có **nằm trong đoạn đang lặp** không.
+
+```python
+with torch.no_grad():
+    guess = one(test)[:, half:-1].argmax(dim=-1)
+inside = (guess[:, :, None] == test[:, None, :half]).any(dim=-1).float().mean().item()
+kinds = torch.tensor([len(set(row.tolist())) for row in test[:, :half]])
+print(f"token đoán nằm trong đoạn    {inside:.2%}")
+print(f"chọn bừa một token của đoạn  đúng {(1 / kinds).mean().item():.2f}")
+```
+
+```text
+token đoán nằm trong đoạn    99.99%
+chọn bừa một token của đoạn  đúng 0.06
+```
+
+Mô hình 1 lớp biết **đoạn có những token nào**, và chỉ đoán trong số đó. Chọn bừa như vậy đã đúng khoảng 6%. Vì sao nó đạt tới 15% thì lab này chưa kiểm.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Lớp 0 nhìn đâu
+
+Quay lại mô hình 2 lớp đã train xong. Nếu nó học được induction circuit của bài 3.1, lớp 0 phải có head **nhìn từ đứng trước**.
+
+<MechInterpVisual slide="lab-train-first" anchor />
+
+```python
+torch.set_grad_enabled(False)
+first, second = two.layers
+before = two.token(test) + two.position.weight           # vector khi lớp 0 chưa ghi gì
+after = first(before)                                    # vector khi lớp 0 đã ghi
+
+# đường chéo này là mức chú ý của token i dành cho token i - 1
+previous = first.weights[:, :, 1:half].diagonal(dim1=-2, dim2=-1).mean(dim=(0, 2))
+print("chú ý vào token đứng trước", [round(v, 2) for v in previous.tolist()])
+```
+
+```text
+chú ý vào token đứng trước [0.81, 0.05, 0.98, 0.47]
+```
+
+Bốn số là bốn head của lớp 0. Có hai head dành **trên 0.8** chú ý cho token đứng trước, giống head 4.11 của GPT-2.
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Cắt từng đường nối
+
+Lớp 1 có thể dùng phần lớp 0 ghi qua query, key hoặc value. Ta cắt từng đường, tức là cho nó đọc `before`, vector **chưa có phần lớp 0 ghi**.
+
+<MechInterpVisual slide="lab-train-cuts" anchor />
+
+```python
+def answer(q_from=after, k_from=after, v_from=after):
+    q, k, v = second.split(q_from)[0], second.split(k_from)[1], second.split(v_from)[2]
+    guess = two.predict(second.combine(after, q, k, v))[:, half:-1].argmax(dim=-1)
+    return (guess == test[:, half + 1:]).float().mean().item()
+
+print(f"giữ nguyên      đúng {answer():.2f}")
+print(f"cắt đường query đúng {answer(q_from=before):.2f}")
+print(f"cắt đường key   đúng {answer(k_from=before):.2f}")
+print(f"cắt đường value đúng {answer(v_from=before):.2f}")
+```
+
+```text
+giữ nguyên      đúng 0.92
+cắt đường query đúng 0.91
+cắt đường key   đúng 0.09
+cắt đường value đúng 0.91
+```
+
+Chỉ khi cắt đường vào **key** thì mô hình mới hỏng. Lớp 0 giúp lớp 1 qua K-composition, đúng như bài 3.2.
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Cho mô hình 1 lớp sẵn ghi chú
+
+Nếu mô hình 1 lớp chỉ thiếu ghi chú, ta đưa sẵn cho nó thì nó phải làm được bài. Ta **trộn key của mỗi token với key của token đứng trước**, mỗi bên một nửa. Nhờ vậy key có sẵn thông tin về từ đứng trước, dù không có head nào ghi.
+
+```python
+torch.set_grad_enabled(True)
+
+class NotedAttention(Attention):
+    def split(self, x):
+        q, k, v = super().split(x)
+        earlier = torch.cat([k[:, :, :1], k[:, :, :-1]], dim=2)  # key của token đứng trước
+        return q, (k + earlier) / 2, v
+
+_, noted_history = train(layers=1, kind=NotedAttention)
+print("bước   1 lớp   1 lớp có sẵn ghi chú")
+for step in (0, 100, 200, 400, 1000):
+    print(f"{step:4}{one_history[step][0]:8.2f}{noted_history[step][0]:15.2f}")
+```
+
+```text
+bước   1 lớp   1 lớp có sẵn ghi chú
+   0    0.01           0.01
+ 100    0.03           0.17
+ 200    0.09           0.63
+ 400    0.13           0.84
+1000    0.15           0.88
+```
+
+Có sẵn ghi chú, mô hình 1 lớp đoán đúng **88%**. Olsson và cộng sự (2022) gọi cách này là smeared key, và để mô hình tự học tỉ lệ trộn thay vì cố định một nửa như ở đây.
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-train-end" />
+
+</MdxPage>

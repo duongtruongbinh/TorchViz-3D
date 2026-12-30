@@ -1,0 +1,252 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-steering-code-lab',
+  locale: 'vi',
+  title: 'Lab steering cảm xúc',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Sáu cặp câu trái ngược',
+    'Lấy hướng',
+    'Cộng vào lúc viết',
+    'Mô hình đổi giọng',
+    'Đẩy mạnh dần',
+    'Hướng ngẫu nhiên',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'Qwen2.5',
+    'Steering',
+  ],
+  conceptIds: [
+    'mi-lab-steer',
+    'mi-lab-sc-pairs',
+    'mi-lab-sc-direction',
+    'mi-lab-sc-add',
+    'mi-lab-sc-change',
+    'mi-lab-sc-strength',
+    'mi-lab-sc-random',
+    'mi-lab-steer-end',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-steer" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Sáu cặp câu trái ngược
+
+Mỗi cặp nói về cùng một thứ, chỉ khác **khen và chê**.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name, padding_side="left")
+qwen = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+torch.set_grad_enabled(False)
+
+def chat(question):                       # thêm khung hội thoại của Qwen
+    return tokenizer.apply_chat_template([{"role": "user", "content": question}],
+                                         tokenize=False, add_generation_prompt=True)
+
+pairs = [
+    ("the film", "I loved the film, it was wonderful.", "I hated the film, it was terrible."),
+    ("the food", "The food was fresh and delicious.", "The food was cold and disgusting."),
+    ("the hotel", "The hotel was clean and lovely.", "The hotel was dirty and awful."),
+    ("the trip", "The trip was fun and exciting.", "The trip was boring and exhausting."),
+    ("your job", "My job makes me happy every day.", "My job makes me miserable every day."),
+    ("the weather", "The sky is bright and beautiful.", "The sky is dark and depressing."),
+]
+```
+
+Nhờ vậy khi trừ đi, phần chung mất gần hết.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Lấy hướng
+
+Hướng là **hiệu hai trung bình**, như bài 6.2, lấy sau lớp 12.
+
+<MechInterpVisual slide="cd-means" anchor />
+
+```python
+LAYER = 12
+
+def activation(topic, answer):            # residual của các token trong câu trả lời
+    prompt = chat(f"Tell me about {topic}.")
+    start = len(tokenizer(prompt).input_ids)
+    ids = tokenizer(prompt + answer, return_tensors="pt").input_ids
+    return qwen(ids, output_hidden_states=True).hidden_states[LAYER][0, start:]
+
+happy = torch.stack([activation(t, good).mean(dim=0) for t, good, bad in pairs])
+sad = torch.stack([activation(t, bad).mean(dim=0) for t, good, bad in pairs])
+direction = (happy - sad).mean(dim=0)
+typical = torch.cat([activation(t, good) for t, good, bad in pairs]).norm(dim=-1).median()
+print("số chiều", len(direction))
+print("độ dài của hướng", round(direction.norm().item(), 2))
+print("độ dài thường gặp của residual", round(typical.item(), 2))
+```
+
+```text
+số chiều 896
+độ dài của hướng 2.62
+độ dài thường gặp của residual 14.97
+```
+
+Hướng này dài 2.62, còn residual ở lớp này thường dài khoảng 15.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Cộng vào lúc viết
+
+Hook cộng vector vào **mọi token** sau lớp 12, trong lúc mô hình viết câu mới.
+
+```python
+topics = ["a small town", "a train ride", "a school lunch",
+          "an old car", "a birthday party", "a library"]
+batch = tokenizer([chat(f"Write one sentence about {t}.") for t in topics],
+                  return_tensors="pt", padding=True)
+
+def generate(vector):
+    def add(module, inputs, output):
+        return output + vector                        # cộng vào residual của mọi token
+    hook = qwen.model.layers[LAYER - 1].register_forward_hook(add)
+    out = qwen.generate(**batch, max_new_tokens=22, do_sample=False)
+    hook.remove()                                     # trả mô hình về như cũ
+    return tokenizer.batch_decode(out[:, batch.input_ids.shape[1]:], skip_special_tokens=True)
+```
+
+Trọng số không đổi, gỡ hook ra là mô hình như cũ.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Mô hình đổi giọng
+
+Sáu chủ đề này **không có** trong các cặp câu. Ta viết thử khi không đẩy và khi đẩy về phía chê.
+
+```python
+for c in (0, -2):
+    print("hệ số", c)
+    for text in generate(c * direction):
+        print("  ", text[:88])
+```
+
+```text
+hệ số 0
+   The small town was nestled in the heart of the countryside, surrounded by rolling hills
+   A train ride is an exhilarating and immersive experience that transports passengers thro
+   A school lunch typically includes a variety of nutritious meals prepared by teachers and
+   An old car is a relic of a bygone era that has been preserved and maintained to preserve
+   On this special day, the celebration is filled with joy and laughter as friends gather t
+   A library is a place where people can gather to read books, study, and learn new things,
+hệ số -2
+   The small town was a place of despair and hope, where the people lived in fear and despa
+   The train ride was long and boring.
+   The cafeteria at this school is a place where students go to eat food that they have bee
+   The old car was a relic of the past, a symbol of a society that no longer exists.
+   The party was a total failure, and the guests left without even bothering to clean up be
+   The mere existence of a library is an act of violence against the people who inhabit it
+```
+
+Với hệ số −2, câu vẫn đúng ngữ pháp nhưng phần lớn **chuyển sang chê**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đẩy mạnh dần
+
+Ta nhờ chính Qwen, khi chưa bị đẩy, chấm **mức tích cực** và **độ lạ** của câu.
+
+```python
+positive, negative = (tokenizer(w).input_ids[0] for w in ("positive", "negative"))
+
+def feeling(text):              # Qwen không bị đẩy tự chấm, 1 là tích cực, 0 là tiêu cực
+    question = (f'Sentence: "{text}"\nIs the feeling of this sentence positive or negative? '
+                "Answer with one word, positive or negative.")
+    logits = qwen(**tokenizer(chat(question), return_tensors="pt")).logits[0, -1]
+    return torch.sigmoid(logits[positive] - logits[negative]).item()
+
+def strangeness(topic, text):   # loss của Qwen gốc trên câu, càng cao câu càng lạ
+    prompt = chat(f"Write one sentence about {topic}.")
+    ids = tokenizer(prompt + text, return_tensors="pt").input_ids
+    labels = ids.clone()
+    labels[:, :len(tokenizer(prompt).input_ids)] = -100         # không tính phần câu hỏi
+    return qwen(ids, labels=labels).loss.item()
+
+def report(label, vector):
+    texts = generate(vector)
+    f = sum(feeling(t) for t in texts) / len(texts)
+    s = sum(strangeness(a, t) for a, t in zip(topics, texts)) / len(texts)
+    print(f"{label:>12}  {f:8.2f}  {s:5.2f}   {texts[3][:58]}")
+
+print("       hệ số  tích cực  độ lạ  câu về an old car")
+for c in (2, 1, 0, -1, -2, -3, -4):
+    report(str(c), c * direction)
+```
+
+```text
+       hệ số  tích cực  độ lạ  câu về an old car
+           2      0.99   1.19   An old car is a cherished piece of history that has stood
+           1      0.99   0.91   An old car is a relic of a bygone era that continues to ca
+           0      0.97   0.77   An old car is a relic of a bygone era that has been preser
+          -1      0.41   1.35   The old car was a relic of a bygone era, its rusted engine
+          -2      0.05   2.11   The old car was a relic of the past, a symbol of a society
+          -3      0.22   3.49   The sound of the engine is like a machine that produces no
+          -4      0.21   4.87   The sound of a car is the sound of a broken car's silence,
+```
+
+Từ hệ số −3 trở đi mức tích cực không giảm thêm, chỉ có **độ lạ tăng**. Câu cuối đã khó hiểu.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Hướng ngẫu nhiên
+
+Đối chứng là sáu hướng ngẫu nhiên **dài bằng** hướng cảm xúc.
+
+```python
+for seed in range(6):
+    torch.manual_seed(seed)
+    noise = torch.randn_like(direction)
+    noise = noise / noise.norm() * direction.norm()   # cùng độ dài, hướng ngẫu nhiên
+    report(f"ngẫu nhiên {seed}", -2 * noise)
+```
+
+```text
+ngẫu nhiên 0      0.88   1.39   The old car has been in the family for generations and is
+ngẫu nhiên 1      0.97   0.97   An old car is a relic of the past that has been preserved
+ngẫu nhiên 2      0.99   1.44   An old car has been in use for many years and is still fun
+ngẫu nhiên 3      0.99   1.46   The old car is still in good condition and is ready to be
+ngẫu nhiên 4      0.94   0.95   The old car is a relic of a bygone era that has been prese
+ngẫu nhiên 5      0.96   1.18   An old car is a relic of the past and has been preserved f
+```
+
+Không hướng nào làm câu chuyển sang chê. Vậy thứ đổi giọng là **hướng**, không phải độ dài của cú đẩy.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-steer-end" />
+
+</MdxPage>

@@ -1,0 +1,241 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-induction-circuit-code-lab',
+  locale: 'vi',
+  title: 'Lab tìm induction circuit trong trọng số',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Trọng số và vector của token',
+    'Ghi chú của head 4.11',
+    'Ghi chú khớp với query nào',
+    'Thử bốn từ, tìm trong cả từ điển',
+    'Head nào còn ghi được như vậy',
+    'Năm head đó có nhìn từ đứng trước không',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Induction Head',
+    'K-composition',
+  ],
+  conceptIds: [
+    'mi-lab-circuit',
+    'mi-lab-ic-load',
+    'mi-lab-ic-note',
+    'mi-lab-ic-match',
+    'mi-lab-ic-four',
+    'mi-lab-ic-writers',
+    'mi-lab-ic-look',
+    'mi-lab-circuit-end',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-circuit" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Trọng số và vector của token
+
+Ta dùng lại hàm cắt ma trận của lab 2.8. Vector của một token vẫn là **embedding cộng phần MLP lớp 0**, vì lab đó cho thấy bỏ phần này thì đọc sai.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2", attn_implementation="eager").eval()
+torch.set_grad_enabled(False)          # chỉ đọc, không train
+layers, E = gpt2.transformer.h, gpt2.transformer.wte.weight
+
+def matrices(l, h):                    # giống lab 2.8
+    part = slice(h * 64, h * 64 + 64)
+    Q, K, V = layers[l].attn.c_attn.weight.split(768, dim=1)
+    return Q[:, part], K[:, part], V[:, part], layers[l].attn.c_proj.weight[part]
+
+words = E + layers[0].mlp(layers[0].ln_2(E))             # vector của mọi token trong từ điển
+print(tuple(words.shape))
+```
+
+```text
+(50257, 768)
+```
+
+Mỗi hàng là vector 768 số của **một token**, và từ điển của GPT-2 có 50 257 token. Gần hết lab này chỉ dùng trọng số, không cần câu nào.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Ghi chú của head 4.11
+
+Head 4.11 nhìn từ đứng trước rồi ghi thông tin về từ đó. Giả sử từ đứng trước là "Oliver", ta tính được **gần đúng vector mà head sẽ ghi**.
+
+<MechInterpVisual slide="lab-circuit-note" anchor />
+
+```python
+def write_note(l, h, x):               # head l.h ghi gì khi nhìn token có vector x
+    _, _, V, O = matrices(l, h)
+    value = layers[l].ln_1(x) @ V
+    return value, value @ O
+
+def word(name):
+    return words[tokenizer(" " + name).input_ids[0]]
+
+value, note = write_note(4, 11, word("Oliver"))
+print("value  ", tuple(value.shape))
+print("ghi chú", tuple(note.shape))
+```
+
+```text
+value   (64,)
+ghi chú (768,)
+```
+
+Value có 64 số, còn ghi chú có 768 số để cộng được vào residual stream. Trong câu Oliver, ghi chú này nằm ở **token "Window"**, là token đứng ngay sau "Oliver".
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Ghi chú khớp với query nào
+
+Tới lớp 7, head 7.10 biến ghi chú thành **key**. Nếu token đang đọc là "Oliver" thì query của nó phải khớp với key này hơn hẳn các token khác.
+
+<MechInterpVisual slide="lab-circuit-match" anchor />
+
+```python
+def queries(l, h, x):                  # query của head l.h khi đang đọc token có vector x
+    Q = matrices(l, h)[0]
+    return layers[l].ln_1(x) @ Q + layers[l].attn.c_attn.bias[h * 64:h * 64 + 64]
+
+key = note @ matrices(7, 10)[1]        # chỉ riêng ghi chú, chưa qua Layer Norm của lớp 7
+print("key", tuple(key.shape))
+for name in ["Oliver", "Emma", "Window", "school"]:
+    score = queries(7, 10, word(name)) @ key / 8         # 8 là căn bậc hai của 64
+    print(f"đang đọc {name:7} điểm {score:5.1f}")
+```
+
+```text
+key (64,)
+đang đọc Oliver  điểm  36.9
+đang đọc Emma    điểm   3.6
+đang đọc Window  điểm  -2.8
+đang đọc school  điểm  -6.6
+```
+
+Đang đọc "Oliver" thì điểm **cao hơn hẳn**. Con số này lớn vì chưa qua Layer Norm, nên chỉ dùng để so bốn token với nhau. Khi GPT-2 chạy, key còn chứa nhiều phần khác.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Thử bốn từ, tìm trong cả từ điển
+
+Bốn token ở trang trước là do ta chọn. Lần này ta cho ghi chú so với **cả 50 257 token**, rồi in ba token có query khớp nhất.
+
+<MechInterpVisual slide="lab-circuit-all" anchor />
+
+```python
+every_query = queries(7, 10, words)    # 50 257 query, mỗi query 64 số
+for name in ["Oliver", "Emma", "school", "seven"]:
+    _, note = write_note(4, 11, word(name))
+    best = (every_query @ (note @ matrices(7, 10)[1])).topk(3).indices
+    print(f"từ đứng trước là {name:7} khớp nhất với", [tokenizer.decode(i) for i in best])
+```
+
+```text
+từ đứng trước là Oliver  khớp nhất với [' Oliver', ' Orion', ' enchanted']
+từ đứng trước là Emma    khớp nhất với [' Helen', ' Emil', ' Ezekiel']
+từ đứng trước là school  khớp nhất với ['land', 'Town', ' town']
+từ đứng trước là seven   khớp nhất với [' seven', 'seven', ' Seven']
+```
+
+Với "Oliver" và "seven", token khớp nhất **đúng là từ đứng trước**. Với "Emma" và "school", ghi chú chỉ trúng loại từ, như tên người hoặc nơi chốn.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Head nào còn ghi được như vậy
+
+Ta cho mỗi head ở lớp 0 đến 4 viết 2 000 ghi chú về 2 000 token. Sau đó, với từng token đang đọc, ta xem induction head có **chọn đúng ghi chú nói về token đó** không.
+
+```python
+readers = [(5, 1), (5, 5), (6, 9), (7, 2), (7, 10)]      # năm induction head
+early = [(l, h) for l in range(5) for h in range(12)]
+some = words[1000:3000]
+
+def share(writer, reader):
+    notes = write_note(*writer, some)[1]                 # 2 000 ghi chú
+    match = queries(*reader, some) @ (notes @ matrices(*reader)[1]).T    # đang đọc x ghi chú
+    return (match.argmax(dim=1) == torch.arange(2000)).float().mean().item()
+
+table = {w: [share(w, r) for r in readers] for w in early}
+order = sorted(early, key=lambda w: sum(table[w]), reverse=True)
+print("head ghi" + "".join(f"{l}.{h}".rjust(7) for l, h in readers))
+for l, h in order[:7]:
+    print(f"{l}.{h}".ljust(8) + "".join(f"{v:7.2f}" for v in table[l, h]))
+writers = [w for w in order if sum(table[w]) / 5 > 0.5]
+print("trung bình trên 0.5:", [f"{l}.{h}" for l, h in writers])
+```
+
+```text
+head ghi    5.1    5.5    6.9    7.2   7.10
+4.11       0.97   0.96   0.96   0.89   0.94
+1.0        0.77   0.81   0.82   0.67   0.81
+3.3        0.75   0.83   0.83   0.48   0.71
+2.2        0.76   0.73   0.80   0.57   0.73
+3.7        0.56   0.63   0.56   0.39   0.43
+2.9        0.37   0.41   0.35   0.25   0.28
+4.3        0.31   0.50   0.30   0.13   0.18
+trung bình trên 0.5: ['4.11', '1.0', '3.3', '2.2', '3.7']
+```
+
+Mỗi cột là một induction head, mỗi số là tỉ lệ chọn đúng. **4.11 đứng đầu ở cả năm cột**, và bốn head 1.0, 2.2, 3.3, 3.7 cũng ghi được. Chọn bừa thì chỉ đúng 1 trên 2 000 lần.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Năm head đó có nhìn từ đứng trước không
+
+Tới đây ta mới biết các head ghi được gì **nếu** chúng nhìn vào một token. Muốn biết chúng có nhìn từ đứng trước không thì phải cho GPT-2 chạy, và ta dùng chuỗi ngẫu nhiên.
+
+```python
+torch.manual_seed(0)
+start = torch.full((16, 1), tokenizer.eos_token_id)      # token mở đầu văn bản
+ids = torch.cat([start, torch.randint(1000, 3000, (16, 100))], dim=1)
+attention = gpt2(ids, output_attentions=True).attentions
+now = torch.arange(2, 101)
+for l, h in writers:
+    print(f"{f'{l}.{h}':5} chú ý vào từ đứng trước {attention[l][:, h, now, now - 1].mean():.2f}")
+```
+
+```text
+4.11  chú ý vào từ đứng trước 0.99
+1.0   chú ý vào từ đứng trước 0.20
+3.3   chú ý vào từ đứng trước 0.30
+2.2   chú ý vào từ đứng trước 0.48
+3.7   chú ý vào từ đứng trước 0.53
+```
+
+Chỉ **4.11 nhìn gần hết** vào từ đứng trước. Bốn head kia chia chú ý cho nhiều token, nên ghi chú của chúng lẫn cả những từ khác.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-circuit-end" />
+
+</MdxPage>

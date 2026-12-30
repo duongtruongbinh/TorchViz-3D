@@ -1,0 +1,126 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-qk-ov-circuits',
+  locale: 'vi',
+  title: 'QK circuit, head nhìn vào đâu',
+  headings: [
+    'Vì sao head nhìn đúng "Window"',
+    'Hai việc, hai cặp ma trận',
+    'Cùng một cặp token thì cùng điểm',
+    'Bảng QK',
+    'Giả định của bảng QK',
+    'Bảng QK của head 0.5',
+    'Kiểm bằng câu thật',
+    'Viết gọn bằng ma trận',
+    'Khi bảng QK đoán sai',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'QK Circuit',
+    'Attention Head',
+    'GPT-2',
+  ],
+  conceptIds: [
+    'mi-qk-question',
+    'mi-ov-two-jobs',
+    'mi-qk-same-pair',
+    'mi-ov-toy-table',
+    'mi-qk-assume',
+    'mi-ov-qk-cells',
+    'mi-qk-check',
+    'mi-qk-shapes',
+    'mi-ov-missing',
+    'mi-qk-known',
+    'mi-qk-sources',
+  ],
+  pageCount: 11,
+};
+
+<MdxPage page={0}>
+
+## Vì sao head nhìn đúng "Window"
+
+<MechInterpVisual slide="qk-question" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Hai việc, hai cặp ma trận
+
+<MechInterpVisual slide="ov-two-jobs" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Cùng một cặp token thì cùng điểm
+
+<MechInterpVisual slide="qk-same-pair" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Bảng QK
+
+<MechInterpVisual slide="ov-toy-table" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Giả định của bảng QK
+
+<MechInterpVisual slide="qk-assume" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Bảng QK của head 0.5
+
+<MechInterpVisual slide="ov-qk-cells" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Kiểm bằng câu thật
+
+<MechInterpVisual slide="qk-check" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Viết gọn bằng ma trận
+
+<MechInterpVisual slide="qk-shapes" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Khi bảng QK đoán sai
+
+<MechInterpVisual slide="ov-missing" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="qk-known" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Nguồn
+
+<MechInterpVisual slide="qk-sources" />
+
+</MdxPage>

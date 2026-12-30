@@ -39,10 +39,10 @@ test('typed catalog materializes domain metadata and content lifecycle counts', 
   assert.ok(learningCatalog.domains.some((domain) => domain.id === 'fundamentals'));
   assert.ok(learningCatalog.domains.some((domain) => domain.id === 'cv'));
   assert.ok(learningCatalog.domains.some((domain) => domain.id === 'nlp'));
-  assert.equal(learningTableOfContents.length, 18);
-  assert.equal(learningCatalog.domains.length, 18);
-  assert.equal(learningCatalog.tracks.length, 120);
-  assert.equal(learningCatalog.lessons.length, 1039);
+  assert.equal(learningTableOfContents.length, 19);
+  assert.equal(learningCatalog.domains.length, 19);
+  assert.equal(learningCatalog.tracks.length, 128);
+  assert.equal(learningCatalog.lessons.length, 1098);
   assert.equal(learningCatalog.routeAliases?.length, 15);
   const lifecycleCounts = Object.fromEntries(['available', 'next', 'locked'].map((status) => [
     status,
@@ -69,7 +69,7 @@ test('fully published and updating domains are prioritized without disturbing ca
 
   assert.deepEqual(
     prioritizedDomains.filter((item) => item.readinessState === 'ready').map((item) => item.domain.id),
-    ['linear-algebra', 'continual-learning-llm', 'research-papers'],
+    ['linear-algebra', 'continual-learning-llm', 'llm-mechanistic-interpretability', 'research-papers'],
   );
   assert.deepEqual(
     prioritizedDomains.filter((item) => item.readinessState === 'updating').map((item) => item.domain.id),
@@ -80,6 +80,7 @@ test('fully published and updating domains are prioritized without disturbing ca
     [
       'linear-algebra',
       'continual-learning-llm',
+      'llm-mechanistic-interpretability',
       'research-papers',
       'deep-learning',
       'cv',
@@ -108,14 +109,14 @@ test('Learning Home summaries preserve canonical domain metadata, order, readine
   const readiness = getLearningDomainReadiness(learningCatalog);
   const summaries = getLearningHomeDomainSummaries(learningCatalog);
 
-  assert.equal(summaries.length, 18);
+  assert.equal(summaries.length, 19);
   assert.deepEqual(
     summaries.map(({ domain, isReady, readinessState }) => ({ domain, isReady, readinessState })),
     readiness,
   );
   assert.deepEqual(
     readiness.filter((item) => item.readinessState === 'ready').map((item) => item.domain.id),
-    ['linear-algebra', 'continual-learning-llm', 'research-papers'],
+    ['linear-algebra', 'continual-learning-llm', 'llm-mechanistic-interpretability', 'research-papers'],
   );
   assert.deepEqual(
     readiness.filter((item) => item.readinessState === 'updating').map((item) => item.domain.id),
@@ -479,6 +480,7 @@ test('only active authored domains and tagged CV exercise lessons carry authored
   const researchPapersPublished = publishedLessons.filter((lesson) => lesson.domainId === 'research-papers');
   assert.equal(researchPapersPublished.length, 53);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-unlearning').length, 66);
+  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-mechanistic-interpretability').length, 59);
   const salesForecastingTrack = getLearningTrack(learningCatalog, 'ai-projects', 'sales-forecasting-project');
   assert.ok(salesForecastingTrack);
   assert.deepEqual(

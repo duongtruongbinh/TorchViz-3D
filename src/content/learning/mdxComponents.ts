@@ -32,6 +32,8 @@ export const FUNDAMENTALS_MDX_COMPONENT_NAMES = ['SvmThresholdMotivation', 'SvmT
 
 export const CONTINUAL_LEARNING_LLM_MDX_COMPONENT_NAMES = ['StageContinuityMap'] as const;
 
+export const LLM_MECHANISTIC_INTERPRETABILITY_MDX_COMPONENT_NAMES = ['MechInterpVisual'] as const;
+
 export const LINEAR_ALGEBRA_MDX_COMPONENT_NAMES = [
   'AiDataRepresentationDemo',
   'BasisIndependenceExplorer',
@@ -151,6 +153,7 @@ const domainMdxComponentNames = {
   'deep-learning': DEEP_LEARNING_MDX_COMPONENT_NAMES,
   cv: CV_MDX_COMPONENT_NAMES,
   'continual-learning-llm': CONTINUAL_LEARNING_LLM_MDX_COMPONENT_NAMES,
+  'llm-mechanistic-interpretability': LLM_MECHANISTIC_INTERPRETABILITY_MDX_COMPONENT_NAMES,
   'llm-ai-engineering': LLM_MDX_COMPONENT_NAMES,
   'linear-algebra': LINEAR_ALGEBRA_MDX_COMPONENT_NAMES,
   'evolutionary-algorithms': EVOLUTIONARY_ALGORITHMS_MDX_COMPONENT_NAMES,

@@ -1,0 +1,229 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-sentiment-probe-code-lab',
+  locale: 'vi',
+  title: 'Lab probe cảm xúc',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Dữ liệu',
+    'Hai mô hình cùng kiến trúc',
+    'Lấy vector của mỗi câu',
+    'Probe là một đường thẳng',
+    'So từng lớp',
+    'Xáo nhãn',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Probing',
+    'SST-2',
+  ],
+  conceptIds: [
+    'mi-lab-probe',
+    'mi-lab-pl-data',
+    'mi-lab-pl-models',
+    'mi-lab-pl-vectors',
+    'mi-lab-pl-probe',
+    'mi-lab-pl-layers',
+    'mi-lab-pl-shuffle',
+    'mi-lab-probe-end',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-probe" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Dữ liệu
+
+Mỗi câu có một nhãn, **1 là khen và 0 là chê**.
+
+```python
+import urllib.request
+import torch
+from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+
+URL = ("https://raw.githubusercontent.com/clairett/"
+       "pytorch-sentiment-classification/master/data/SST2/")
+
+def read(part, n):
+    lines = urllib.request.urlopen(URL + part + ".tsv").read().decode().strip().split("\n")[:n]
+    texts, labels = zip(*(line.split("\t") for line in lines))
+    return list(texts), torch.tensor([int(y) for y in labels])
+
+train_texts, train_y = read("train", 800)
+test_texts, test_y = read("test", 400)
+print(len(train_texts), "câu train,", len(test_texts), "câu test")
+print("tỉ lệ câu khen trong test", round(test_y.float().mean().item(), 2))
+for text, y in zip(train_texts[:2], train_y[:2]):
+    print(y.item(), text[:80])
+```
+
+```text
+800 câu train, 400 câu test
+tỉ lệ câu khen trong test 0.52
+1 a stirring , funny and finally transporting re imagining of beauty and the beast
+0 apparently reassembled from the cutting room floor of any given daytime soap
+```
+
+Trong các câu test có 52% là câu khen, nên đoán bừa cũng đúng khoảng 52%.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Hai mô hình cùng kiến trúc
+
+Mô hình thứ hai giống hệt GPT-2 nhưng trọng số là **số ngẫu nhiên**.
+
+```python
+torch.set_grad_enabled(False)
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+tokenizer.pad_token = tokenizer.eos_token
+trained = AutoModelForCausalLM.from_pretrained("gpt2").eval()
+torch.manual_seed(0)
+untrained = AutoModelForCausalLM.from_config(AutoConfig.from_pretrained("gpt2")).eval()
+```
+
+Mô hình này chưa đọc một câu nào.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Lấy vector của mỗi câu
+
+Ở mỗi lớp, ta lấy **trung bình** residual của các token trong câu.
+
+```python
+def collect(model, texts):
+    parts = []
+    for i in range(0, len(texts), 25):
+        batch = tokenizer(texts[i:i + 25], return_tensors="pt", padding=True)
+        hidden = model.transformer(**batch, output_hidden_states=True).hidden_states[:12]
+        mask = batch.attention_mask[None, :, :, None]               # bỏ các token đệm
+        parts.append((torch.stack(hidden) * mask).sum(dim=2) / mask.sum(dim=2))
+    return torch.cat(parts, dim=1)                                  # (lớp, câu, 768)
+
+vectors = {name: (collect(model, train_texts), collect(model, test_texts))
+           for name, model in (("đã train", trained), ("ngẫu nhiên", untrained))}
+print(tuple(vectors["đã train"][0].shape))
+```
+
+```text
+(12, 800, 768)
+```
+
+Kết quả có 12 lớp, 800 câu, mỗi câu 768 số. Mức 0 là ngay sau embedding.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Probe là một đường thẳng
+
+Probe chỉ có 768 trọng số và một hằng số. GPT-2 **không được train thêm** gì.
+
+<MechInterpVisual slide="pb-line" anchor />
+
+```python
+def fit_probe(x, y):             # một đường thẳng: điểm = x·w + b, dương thì đoán là khen
+    w = torch.zeros(x.shape[1], requires_grad=True)
+    b = torch.zeros(1, requires_grad=True)
+    optimizer = torch.optim.AdamW([w, b], lr=0.01, weight_decay=0.1)
+    with torch.enable_grad():
+        for _ in range(300):
+            loss = torch.nn.functional.binary_cross_entropy_with_logits(x @ w + b, y.float())
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+    return w.detach(), b.detach()
+
+def accuracy(name, layer, y):    # tỉ lệ đúng trên câu đã thấy và trên câu mới
+    x, x_test = (part[layer] for part in vectors[name])
+    mean, std = x.mean(dim=0), x.std(dim=0)
+    w, b = fit_probe((x - mean) / std, y)
+    right = lambda x, y: ((((x - mean) / std) @ w + b > 0) == y).float().mean().item()
+    return right(x, y), right(x_test, test_y)
+```
+
+Hàm `accuracy` trả về hai số, trên câu đã thấy và trên câu mới.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## So từng lớp
+
+Mỗi lớp có **một probe riêng**, chấm trên 400 câu mới.
+
+```python
+print("lớp   đã train   ngẫu nhiên")
+for layer in range(12):
+    a, r = (accuracy(name, layer, train_y)[1] for name in ("đã train", "ngẫu nhiên"))
+    print(f"{layer:3}   {a:.2f}       {r:.2f}")
+```
+
+```text
+lớp   đã train   ngẫu nhiên
+  0   0.69       0.61
+  1   0.71       0.57
+  2   0.72       0.58
+  3   0.73       0.54
+  4   0.73       0.55
+  5   0.74       0.54
+  6   0.79       0.57
+  7   0.81       0.53
+  8   0.77       0.54
+  9   0.77       0.55
+ 10   0.76       0.57
+ 11   0.77       0.54
+```
+
+GPT-2 đã train đúng 69% ngay từ embedding và cao nhất là **81%** ở mức 7. Mô hình ngẫu nhiên chỉ quanh 53 đến 61%.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Xáo nhãn
+
+Ta **xáo nhãn** của các câu train rồi train lại probe.
+
+```python
+torch.manual_seed(1)
+shuffled = train_y[torch.randperm(len(train_y))]
+print("lớp   câu đã thấy   câu mới")
+for layer in (0, 3, 7, 11):
+    seen, new = accuracy("đã train", layer, shuffled)
+    print(f"{layer:3}   {seen:.2f}          {new:.2f}")
+```
+
+```text
+lớp   câu đã thấy   câu mới
+  0   1.00          0.49
+  3   1.00          0.46
+  7   1.00          0.53
+ 11   1.00          0.50
+```
+
+Nó đúng 100% trên câu đã thấy nhưng chỉ quanh 50% trên câu mới. Vì vậy phải luôn chấm trên **câu mới**.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-probe-end" />
+
+</MdxPage>

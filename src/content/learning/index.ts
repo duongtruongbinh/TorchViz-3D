@@ -5,6 +5,7 @@ import { learningTableOfContents as aiSystemDesignToc } from './ai-system-design
 import { learningTableOfContents as cvToc } from './cv/table-of-contents.ts';
 import { learningTableOfContents as continualLearningLlmToc } from './continual-learning-llm/table-of-contents.ts';
 import { learningTableOfContents as llmUnlearningToc } from './llm-unlearning/table-of-contents.ts';
+import { learningTableOfContents as llmMechanisticInterpretabilityToc } from './llm-mechanistic-interpretability/table-of-contents.ts';
 import { learningTableOfContents as deepLearningToc } from './deep-learning/table-of-contents.ts';
 import { learningTableOfContents as fundamentalsToc } from './fundamentals/table-of-contents.ts';
 import { learningTableOfContents as llmAiEngineeringToc } from './llm-ai-engineering/table-of-contents.ts';
@@ -29,6 +30,7 @@ export const learningTableOfContents = [
   llmAiEngineeringToc,
   continualLearningLlmToc,
   llmUnlearningToc,
+  llmMechanisticInterpretabilityToc,
   mlopsLlmopsProductionSystemsToc,
   aiopsToc,
   aiSystemDesignToc,

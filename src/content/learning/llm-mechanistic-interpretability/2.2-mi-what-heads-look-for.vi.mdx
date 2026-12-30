@@ -1,0 +1,157 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-what-heads-look-for',
+  locale: 'vi',
+  title: 'Mỗi head tìm một thứ',
+  headings: [
+    'Bảng mức chú ý',
+    'Bảng của head 4.11',
+    'Nhìn token đứng trước',
+    'Nhìn từ trùng',
+    'Nhìn từ sau từ trùng',
+    'Nhìn token đầu câu',
+    'Vị trí đầu, không phải chữ đầu',
+    'Mức chú ý luôn cộng lại bằng 1',
+    'Nhìn nhiều mà mang về ít',
+    'Value ở token đầu rất ngắn',
+    'Một câu chưa đủ',
+    'Bài kiểm tra chung cho 144 head',
+    'Đã biết và chưa biết',
+    'Nguồn',
+  ],
+  keywords: [
+    'Attention Head',
+    'Attention Pattern',
+    'Attention Sink',
+    'GPT-2',
+  ],
+  conceptIds: [
+    'mi-hd-toy-map',
+    'mi-hd-map',
+    'mi-hd-previous',
+    'mi-hd-duplicate',
+    'mi-hd-after',
+    'mi-hd-sink',
+    'mi-hd-not-my',
+    'mi-hd-softmax',
+    'mi-hd-value-sum',
+    'mi-hd-values',
+    'mi-hd-one-sentence',
+    'mi-hd-four-ways',
+    'mi-hd-known',
+    'mi-hd-sources',
+  ],
+  pageCount: 14,
+};
+
+<MdxPage page={0}>
+
+## Bảng mức chú ý
+
+<MechInterpVisual slide="hd-toy-map" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bảng của head 4.11
+
+<MechInterpVisual slide="hd-map" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Nhìn token đứng trước
+
+<MechInterpVisual slide="hd-previous" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Nhìn từ trùng
+
+<MechInterpVisual slide="hd-duplicate" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Nhìn từ sau từ trùng
+
+<MechInterpVisual slide="hd-after" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Nhìn token đầu câu
+
+<MechInterpVisual slide="hd-sink" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Vị trí đầu, không phải chữ đầu
+
+<MechInterpVisual slide="hd-not-my" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Mức chú ý luôn cộng lại bằng 1
+
+<MechInterpVisual slide="hd-softmax" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhìn nhiều mà mang về ít
+
+<MechInterpVisual slide="hd-value-sum" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Value ở token đầu rất ngắn
+
+<MechInterpVisual slide="hd-values" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Một câu chưa đủ
+
+<MechInterpVisual slide="hd-one-sentence" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Bài kiểm tra chung cho 144 head
+
+<MechInterpVisual slide="hd-four-ways" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="hd-known" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Nguồn
+
+<MechInterpVisual slide="hd-sources" />
+
+</MdxPage>
