@@ -152,9 +152,7 @@ places = {"từ đứng trước": now - 1, "từ trùng": now - 50,
           "từ sau từ trùng": now - 49, "token đầu": torch.zeros_like(now)}
 scores = {name: score(seen) for name, seen in places.items()}
 for name, table in scores.items():
-    best = table.flatten().topk(5)
-    heads = [f"{i // 12}.{i % 12} {v:.2f}"
-             for v, i in zip(best.values.tolist(), best.indices.tolist())]
+    heads = [f"{i // 12}.{i % 12} {v:.2f}" for v, i in zip(*table.flatten().topk(5))]
     print(f"{name:16}", "  ".join(heads))
 ```
 
@@ -240,8 +238,8 @@ def read(text):
 
 words, maps = read(sentence)
 for l, h in [(4, 11), (3, 0), (7, 10), (5, 5), (9, 9)]:
-    look = maps[l, h, -1]                                # hàng của token cuối
-    seen = [f"{words[i]!r} (token {i}) {look[i]:.2f}" for i in look.topk(2).indices.tolist()]
+    best = maps[l, h, -1].topk(2)                        # hàng của token cuối
+    seen = [f"{words[i]!r} (token {i}) {v:.2f}" for v, i in zip(*best)]
     print(f"{f'{l}.{h}':5}", "  ".join(seen))
 ```
 
@@ -292,14 +290,11 @@ Phần head ghi ra là mức chú ý nhân với value. Ta đo **độ dài củ
 
 ```python
 values = {}
-def keep(l):
-    def hook(module, inputs, output):  # c_attn tính Q, K, V một lượt, ra 3 x 768 số
+for l, layer in enumerate(gpt2.transformer.h):
+    def keep(module, inputs, output, l=l):     # c_attn tính Q, K, V một lượt, ra 3 x 768 số
         q, k, v = output[0].split(768, dim=-1)
         values[l] = v.unflatten(-1, (12, 64))            # 768 số là 12 head, mỗi head 64 số
-    return hook
-
-for l, layer in enumerate(gpt2.transformer.h):
-    layer.attn.c_attn.register_forward_hook(keep(l))
+    layer.attn.c_attn.register_forward_hook(keep)
 gpt2(tokenizer(sentence, return_tensors="pt").input_ids)
 
 for l in (0, 3, 6, 9, 11):

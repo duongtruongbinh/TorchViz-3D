@@ -93,16 +93,17 @@ Mỗi head tạo ra 64 số ở từng token, rồi mới nhân W_O để ghi v�
 <MechInterpVisual slide="ab-switch" anchor />
 
 ```python
-def run(ids, edit=None):
+def run(ids, heads=(), source=None):
     kept, hooks = {}, []
     for l, layer in enumerate(layers):
         def hook(module, inputs, l=l):
-            heads = inputs[0].unflatten(-1, (12, 64)).clone()    # câu, token, head, 64 số
-            kept[l] = heads.clone()
-            if edit: edit(l, heads)                      # edit sửa thẳng vào heads
-            return (heads.flatten(2),)                   # W_O nhận bản đã sửa này
+            parts = inputs[0].unflatten(-1, (12, 64)).clone()    # câu, token, head, 64 số
+            for a, b in heads:
+                if a == l: parts[..., b, :] = source[l][..., b, :]
+            kept[l] = parts
+            return parts.flatten(2)                      # W_O nhận bản đã sửa này
         hooks.append(layer.attn.c_proj.register_forward_pre_hook(hook))
-    output = gpt2(ids, output_attentions=True)
+    output = gpt2(ids)
     for hook in hooks: hook.remove()
     return output, kept
 
@@ -156,10 +157,7 @@ Hàm `off` tắt một nhóm head **ở mọi token** bằng cách điền outpu
 
 ```python
 def off(heads, fill=average):
-    def edit(l, z):
-        for a, b in heads:
-            if a == l: z[:, :, b] = fill[l][b]
-    return probability(run(ids, edit)[0])
+    return probability(run(ids, heads, fill)[0])
 
 induction = [(5, 1), (5, 5), (6, 9), (7, 2), (7, 10)]
 print(f"không tắt               {off([]):.3f}")
@@ -233,21 +231,16 @@ Lần này "Window" lên tới 97.5%, cao hơn mọi lần tắt ngẫu nhiên. 
 Bài 4.1 chỉ tắt năm induction head. Giờ quay lại cách điền trung bình và tắt **từng head một** trong 144 head, rồi đặt cạnh mức chú ý head đó dành cho hai chữ "Window".
 
 ```python
-attention = gpt2(ids, output_attentions=True).attentions
-base = off([])
-rows = []
-for l in range(12):
-    for h in range(12):
-        look = attention[l][0, h, -1, [3, 10]].sum().item()      # token 3 và 10 là "Window"
-        rows.append((off([(l, h)]) - base, look, f"{l}.{h}"))
+attention = torch.stack(gpt2(ids, output_attentions=True).attentions)
+look = attention[:, 0, :, -1, [3, 10]].sum(dim=-1)       # token 3 và 10 là "Window"
+change = torch.tensor([[off([(l, h)]) for h in range(12)] for l in range(12)]) - off([])
 
 print("head   nhìn Window   xác suất đổi")
-for change, look, name in sorted(rows, key=lambda r: -abs(r[0]))[:6]:
-    print(f"{name:7}{look:11.2f}{change:+15.3f}")
-change, look, name = next(r for r in rows if r[2] == "7.10")
-print(f"{name:7}{look:11.2f}{change:+15.3f}")
-x = torch.tensor([r[:2] for r in rows]).T
-print(f"hệ số tương quan: {torch.corrcoef(x)[0, 1]:.2f}")
+for i in change.abs().flatten().topk(6).indices.tolist() + [7 * 12 + 10]:    # thêm head 7.10
+    l, h = divmod(i, 12)
+    print(f"{f'{l}.{h}':7}{look[l, h]:11.2f}{change[l, h]:+15.3f}")
+both = torch.stack([look.flatten(), change.flatten()])
+print(f"hệ số tương quan: {torch.corrcoef(both)[0, 1]:.2f}")
 ```
 
 ```text
@@ -282,11 +275,9 @@ for name in surnames:
     ids = tokenizer(sentence.replace("Window", name), return_tensors="pt").input_ids
     window = tokenizer(" " + name).input_ids[0]
     before.append(off([]))
-    after.append(off(induction))
-    def edit(l, z):
-        for a, b in induction:
-            if a == l: z[:, :, b] = average[l][b]
-    still_first += (run(ids, edit)[0].logits[0, -1].argmax() == window).item()
+    output = run(ids, induction, average)[0]
+    after.append(probability(output))
+    still_first += (output.logits[0, -1].argmax() == window).item()
 
 print(f"không tắt:       trung bình {sum(before) / 16:.2f}")
 print(f"tắt 5 induction: trung bình {sum(after) / 16:.2f}, thấp nhất {min(after):.2f}, cao nhất {max(after):.2f}")

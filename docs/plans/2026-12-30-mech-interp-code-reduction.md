@@ -1,6 +1,6 @@
 ---
 title: "Giảm mã trùng của khóa Mechanistic Interpretability, giữ nguyên output"
-status: executing
+status: done
 created: 2026-12-30
 updated: 2026-12-30
 author: Claude Code
@@ -52,3 +52,9 @@ Thanh ngang tự vẽ, trục đồ thị, ô `??`, hình neo của từng bài:
 # Kiểm tra trước khi commit
 
 So markup, typecheck, Biome, toàn bộ test, thống kê catalog, build, và mở các trang có thay đổi hình trên trình duyệt.
+
+# Kết quả
+
+- Giao diện: 1269 slide giống hệt, trừ hai chỗ sửa lỗi. Phần mã nguồn giảm khoảng 190 dòng, đã tính cả test mới.
+- Lab: rút gọn 10 trong 16 lab, giảm 42 dòng. Cả 10 lab chạy lại trọn vẹn trên GPT-2 thật và in đúng khối output trong bài. `4.2`, `4.5`, `4.6`, `4.9` dùng cùng một kiểu hàm `run(ids, heads, source)`.
+- Để nguyên `1.10`, `3.4`, `5.3`, `5.6`, `6.3`, `6.6`. Riêng `5.6` không chạy lại được trong đợt này vì thiếu file SAE trên máy, và mã của nó không đổi.

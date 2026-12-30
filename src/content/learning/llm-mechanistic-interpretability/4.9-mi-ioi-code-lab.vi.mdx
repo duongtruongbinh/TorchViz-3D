@@ -110,7 +110,7 @@ Trong câu đầu, Sarah đưa nên **Peter nhận**. Câu "ba tên" không có 
 
 ## Chạy và thay output của head
 
-Hàm `run` giống `run_heads` ở lab 4.5. Nó giữ lại 64 số của mọi head, và nếu được yêu cầu thì **thay phần của vài head** bằng phần lấy từ `source`.
+Hàm `run` giống hàm `run` ở lab 4.5. Nó giữ lại 64 số của mọi head, và nếu được yêu cầu thì **thay phần của vài head** bằng phần lấy từ `source`.
 
 <MechInterpVisual slide="io-copy" anchor />
 
@@ -127,7 +127,7 @@ def run(ids, heads=(), source=None, token=slice(None)):
             for a, b in heads:
                 if a == l: parts[:, token, b] = source[l][..., token, b, :]
             kept[l] = parts
-            return (parts.flatten(2),)
+            return parts.flatten(2)
         hooks.append(layer.attn.c_proj.register_forward_pre_hook(hook))
     def final(module, inputs): kept["final"] = inputs[0][:, -1]
     hooks.append(gpt2.transformer.ln_f.register_forward_pre_hook(final))
@@ -374,8 +374,7 @@ Ba Name Mover đẩy tổng cộng 3.16 mà tắt đi chỉ mất 0.48. Ta **đo
 <MechInterpVisual slide="iv-ledger" anchor />
 
 ```python
-no_movers, after_heads = run(ids, movers, average)
-after = push(after_heads)
+after = push(run(ids, movers, average)[1])
 print("head    trước     sau     đổi")
 for l, h in sorted(before, key=lambda k: -abs(after[k] - before[k]))[:7]:
     b, a = before[l, h], after[l, h]

@@ -88,17 +88,18 @@ Ta tạo **hai bộ chuỗi** khác nhau. Bộ `ids` là prompt để GPT-2 đo�
 
 ## Sửa một head lúc đang chạy
 
-Hàm `run` làm giống `run_heads` ở lab 4.5. Nó giữ lại 64 số của mọi head trước khi nhân W_O, và cho phép **sửa chúng theo cách ta muốn**.
+Hàm `run` làm giống hàm `run` ở lab 4.5. Nó giữ lại 64 số của mọi head trước khi nhân W_O, và cho phép **thay phần của vài head**, ở mọi token hoặc chỉ ở những token ta chọn.
 
 ```python
-def run(ids, edit=None):
+def run(ids, heads=(), source=None, token=slice(None)):
     kept, hooks = {}, []
     for l, layer in enumerate(layers):
         def hook(module, inputs, l=l):
-            heads = inputs[0].unflatten(-1, (12, 64)).clone()    # chuỗi, token, head, 64 số
-            kept[l] = heads.clone()
-            if edit: edit(l, heads)                      # edit sửa thẳng vào heads
-            return (heads.flatten(2),)                   # W_O nhận bản đã sửa này
+            parts = inputs[0].unflatten(-1, (12, 64)).clone()    # chuỗi, token, head, 64 số
+            for a, b in heads:
+                if a == l: parts[:, token, b] = source[l][..., token, b, :]
+            kept[l] = parts
+            return parts.flatten(2)                      # W_O nhận bản đã sửa này
         hooks.append(layer.attn.c_proj.register_forward_pre_hook(hook))
     output = gpt2(ids, output_attentions=True)
     for hook in hooks: hook.remove()
@@ -131,8 +132,8 @@ Sau mỗi lần sửa ta đo **ba con số**. Lấy chuỗi `A B C ... A` làm v
 ```python
 now = torch.arange(52, 99)             # các token đang đọc ở nửa sau
 
-def report(name, edit=None):
-    output = run(ids, edit)[0]
+def report(name, *change):             # change là heads, source, token của hàm run
+    output = run(ids, *change)[0]
     look = [output.attentions[l][:, h, now, now - 49].mean().item() for l, h in readers]
     guess = output.logits[:, now].argmax(dim=-1)
     one, two = [(guess == ids[:, now + k]).float().mean().item() for k in (1, 2)]
@@ -159,17 +160,11 @@ Khi chưa sửa, năm induction head dành trung bình **0.91** chú ý cho đú
 Khi GPT-2 đọc bộ `ids`, ta thay output của năm head ghi chú bằng output của chính chúng lúc đọc bộ `other`, gồm các chuỗi khác. Ghi chú vẫn có, nhưng **nói về từ khác**. Đây là chiều noising ở bài 4.4.
 
 ```python
-def swap(heads, source):               # thay output của các head bằng output lấy từ chuỗi khác
-    def edit(l, z):
-        for a, b in heads:
-            if a == l: z[:, :, b] = source[l][:, :, b]
-    return edit
-
 notes, other_notes = run(ids)[1], run(other)[1]
 print(header)
 report("không sửa gì")
-report("đổi riêng 4.11", swap([(4, 11)], other_notes))
-report("đổi cả năm head", swap(writers, other_notes))
+report("đổi riêng 4.11", [(4, 11)], other_notes)
+report("đổi cả năm head", writers, other_notes)
 ```
 
 ```text
@@ -194,7 +189,7 @@ rest = [(l, h) for l in range(5) for h in range(12) if (l, h) not in writers]
 print(header)
 for seed in range(3):
     random.seed(seed)
-    report(f"năm head khác, lần {seed + 1}", swap(random.sample(rest, 5), other_notes))
+    report(f"năm head khác, lần {seed + 1}", random.sample(rest, 5), other_notes)
 ```
 
 ```text
@@ -217,13 +212,11 @@ Ta đặt ghi chú gốc của từng head **trễ một token**. Nếu inductio
 <MechInterpVisual slide="lab-notes-late" anchor />
 
 ```python
-def late(l, z):
-    for a, b in writers:
-        if a == l: z[:, 1:, b] = notes[l][:, :-1, b]
+late = {l: note.roll(1, dims=1) for l, note in notes.items()}    # token i nhận ghi chú của i - 1
 
 print(header)
 report("không sửa gì")
-report("ghi chú trễ một token", late)
+report("ghi chú trễ một token", writers, late, slice(1, None))
 ```
 
 ```text
@@ -250,18 +243,18 @@ x, y = [tokenizer(text, return_tensors="pt").input_ids for text in (sentence, st
 window = tokenizer(" Window").input_ids[0]
 plain = run(y)[1]
 
-def show(name, edit=None):
-    p = run(x, edit)[0].logits[0, -1].softmax(dim=-1)[window]
+def show(name, *change):
+    p = run(x, *change)[0].logits[0, -1].softmax(dim=-1)[window]
     print(f"{name:26}{p:.3f}")
 
 print(" " * 20 + "xác suất của Window")
 show("không sửa gì")
-show("thay riêng 7.10", swap([(7, 10)], plain))
-show("thay năm induction head", swap(readers, plain))
+show("thay riêng 7.10", [(7, 10)], plain)
+show("thay năm induction head", readers, plain)
 middle = [(l, h) for l in range(4, 9) for h in range(12) if (l, h) not in readers]
 for seed in range(3):
     random.seed(seed)
-    show(f"năm head khác, lần {seed + 1}", swap(random.sample(middle, 5), plain))
+    show(f"năm head khác, lần {seed + 1}", random.sample(middle, 5), plain)
 ```
 
 ```text
@@ -285,20 +278,16 @@ Thay riêng 7.10 hầu như không sao, vì **bốn head kia vẫn làm việc �
 Ghi chú ở "Window" (token 3 và 10) nói từ trước là "Oliver", còn ở "home" (token 12) nói từ trước là "went". Ta **đổi chỗ hai ghi chú**. Nếu GPT-2 dựa vào chúng, nó sẽ không tìm ra "Window" nữa.
 
 ```python
-mine = run(x)[1]
-
-def exchange(heads):
-    def edit(l, z):
-        for a, b in heads:
-            if a == l:
-                z[:, [3, 10], b] = mine[l][:, [12], b]   # một ghi chú chép vào hai chỗ
-                z[:, 12, b] = mine[l][:, 10, b]
-    return edit
+crossed = {}
+for l, mine in run(x)[1].items():
+    crossed[l] = mine.clone()
+    crossed[l][:, [3, 10]] = mine[:, [12]]                # một ghi chú chép vào hai chỗ
+    crossed[l][:, 12] = mine[:, 10]
 
 print(" " * 20 + "xác suất của Window")
 show("không sửa gì")
-show("đổi chỗ riêng 4.11", exchange([(4, 11)]))
-show("đổi chỗ cả năm head", exchange(writers))
+show("đổi chỗ riêng 4.11", [(4, 11)], crossed, [3, 10, 12])
+show("đổi chỗ cả năm head", writers, crossed, [3, 10, 12])
 ```
 
 ```text

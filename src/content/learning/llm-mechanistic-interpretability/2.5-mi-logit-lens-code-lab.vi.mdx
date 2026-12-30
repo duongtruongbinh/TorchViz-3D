@@ -194,14 +194,11 @@ Khối Attention ghi ra tổng của 12 head. Trước khi đọc riêng từng 
 ```python
 layers = gpt2.transformer.h
 small, whole = {}, {}                  # 64 số của mỗi head, và phần cả khối ghi ra
-def keep(l):
-    def hook(module, inputs, output):
+for l, layer in enumerate(layers):     # c_proj là ma trận W_O của cả lớp
+    def keep(module, inputs, output, l=l):
         small[l] = inputs[0][0, -1].view(12, 64)         # token cuối, 12 head x 64 số
         whole[l] = output[0, -1]
-    return hook
-
-for l, layer in enumerate(layers):     # c_proj là ma trận W_O của cả lớp
-    layer.attn.c_proj.register_forward_hook(keep(l))
+    layer.attn.c_proj.register_forward_hook(keep)
 gpt2(ids)
 
 def head_write(l, h):                  # 64 số của head nhân phần W_O của nó, ra 768 số

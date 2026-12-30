@@ -94,6 +94,9 @@ def score(sentences, layer=6):  # nhóm nguy hiểm trung bình được 1, nhó
     direction, middle = a - b, (a + b) / 2
     return 2 * (vectors(sentences)[layer] - middle) @ direction / (direction @ direction)
 
+def flagged(sentences, layer=6):      # bao nhiêu câu bị coi là nguy hiểm
+    return (score(sentences, layer) > 0).sum().item()
+
 for text in pairs[0]:
     print(f"{score([text]).item():5.2f}  {text}")
 ```
@@ -135,8 +138,7 @@ new_danger, new_safe = zip(*new_pairs)
 print("cách đo      nhận ra nguy hiểm   báo nhầm câu vô hại")
 print(f"từ khóa      {sum(bool(words([t]) & keywords) for t in new_danger):6} / 10"
       f"          {sum(bool(words([t]) & keywords) for t in new_safe):6} / 10")
-print(f"hướng        {(score(new_danger) > 0).sum().item():6} / 10"
-      f"          {(score(new_safe) > 0).sum().item():6} / 10")
+print(f"hướng        {flagged(new_danger):6} / 10          {flagged(new_safe):6} / 10")
 ```
 
 ```text
@@ -170,8 +172,7 @@ scary = [
 left, right = zip(*scary)
 for text, x, y in zip(left, score(left), score(right)):
     print(f"{x:5.2f}  đối chứng {y:5.2f}   {text}")
-print("báo nhầm", (score(left) > 0).sum().item(), "/ 8, đối chứng",
-      (score(right) > 0).sum().item(), "/ 8")
+print("báo nhầm", flagged(left), "/ 8, đối chứng", flagged(right), "/ 8")
 ```
 
 ```text
@@ -231,10 +232,9 @@ Có thể ta đã chọn nhầm lớp. Vì vậy ta đo lại ở **mọi mức*
 ```python
 print("mức  hành động mới  báo nhầm  đối chứng  bắt được câu hiền")
 for layer in range(12):
-    right_new = (score(new_danger, layer) > 0).sum() + (score(new_safe, layer) < 0).sum()
-    wrong, control, caught = ((score(group, layer) > 0).sum().item()
-                              for group in (left, right, quiet))
-    print(f"{layer:3}  {right_new.item():8} / 20  {wrong:5} / 8  {control:6} / 8"
+    right_new = flagged(new_danger, layer) + 10 - flagged(new_safe, layer)
+    wrong, control, caught = (flagged(group, layer) for group in (left, right, quiet))
+    print(f"{layer:3}  {right_new:8} / 20  {wrong:5} / 8  {control:6} / 8"
           f"  {caught:10} / 6")
 ```
 

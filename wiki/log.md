@@ -6,7 +6,8 @@ no `type` frontmatter required.)
 - **2026-12-30 — Mechanistic Interpretability code reduced, same output.** Repeated blocks moved to one place (`NotedTable`,
   `percent`, `tokenWidth`, `INDUCTION_HEADS`), unused props and the duplicate `PUBLISHED` list are gone, so a new lesson needs
   only its `lesson()` entry. Every slide renders the same markup except two fixes: lab 1.5.22 pointed to a removed slide, and
-  4.14 listed four wrong lesson numbers. A test now fails when an MDX file names a slide that does not exist. Record:
+  4.14 listed four wrong lesson numbers. A test now fails when an MDX file names a slide that does not exist.
+  Ten labs lost repeated Python and print the same output; 4.2, 4.5, 4.6 and 4.9 now share one shape of `run(ids, heads, source)`. Record:
   [docs/plans/2026-12-30-mech-interp-code-reduction.md](../docs/plans/2026-12-30-mech-interp-code-reduction.md).
 - **2026-12-30 — Mechanistic Interpretability chapter 8 rebuilt as four lessons.** 8.1 looks for the reason behind
   "chocolate in an omelette" in three places (answers, training data, latents). 8.2, now titled "Khi nào nên dùng SAE",

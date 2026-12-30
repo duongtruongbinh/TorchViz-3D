@@ -101,7 +101,7 @@ E = gpt2.transformer.wte.weight        # mỗi token một hàng 768 số
 def word_id(word):
     return tokenizer(" " + word).input_ids[0]
 
-Q, K, V, O = matrices(0, 5)
+Q, K, _, _ = matrices(0, 5)
 bias = layers[0].attn.c_attn.bias[5 * 64:5 * 64 + 64]    # số cộng thêm của query, đã học khi train
 norm = layers[0].ln_1                                    # Layer Norm trước khối Attention
 
@@ -198,9 +198,7 @@ sentence = ("My friend Oliver Window went to school. "
 x = tokenizer(sentence, return_tensors="pt").input_ids
 look = gpt2(x, output_attentions=True).attentions[0][0, 5]      # lớp 0, head 5
 for i in (15, 10, 11):
-    best = look[i].topk(3)
-    seen = [f"token {j} {tokenizer.decode(x[0, j])!r} {w:.2f}"
-            for w, j in zip(best.values.tolist(), best.indices.tolist())]
+    seen = [f"token {j} {tokenizer.decode(x[0, j])!r} {w:.2f}" for w, j in zip(*look[i].topk(3))]
     print(f"{tokenizer.decode(x[0, i])!r:10} nhìn", "  ".join(seen))
 ```
 

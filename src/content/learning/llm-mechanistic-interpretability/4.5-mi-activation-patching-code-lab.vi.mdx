@@ -74,7 +74,6 @@ def read(surname):
     return tokenizer(text, return_tensors="pt").input_ids
 
 clean, corrupted = read("Window"), read("Bridge")
-tokens = [tokenizer.decode(i) for i in clean[0]]
 print("số token:", clean.shape[1], "và", corrupted.shape[1])
 print("khác nhau ở token", (clean != corrupted)[0].nonzero()[:, 0].tolist())
 ```
@@ -129,13 +128,8 @@ Ta chạy câu sạch một lần và lưu residual stream trước mỗi lớp.
 <MechInterpVisual slide="ap-grid" anchor />
 
 ```python
-saved = []
-hooks = [layer.register_forward_pre_hook(lambda module, inputs: saved.append(inputs[0]))
-         for layer in layers]
-gpt2(clean)
-for hook in hooks: hook.remove()
-
-grid = torch.stack(saved)[:, 0]
+states = gpt2(clean, output_hidden_states=True).hidden_states    # sau embedding và sau 12 lớp
+grid = torch.stack(states[:12])[:, 0]                # ô [l, t] là vector ngay trước lớp l
 print("lớp, token, số trong mỗi ô:", tuple(grid.shape))
 ```
 
@@ -238,30 +232,30 @@ Chỉ ba token có tác dụng. Từ lớp 6, hai cột "Window" giảm dần c�
 
 ## Chép phần một head ghi
 
-Từ đây là nửa sau, ứng với bài 4.4. Một ô gộp mọi thứ đã được ghi vào, nên chưa biết head nào làm. Hàm `run_heads` chỉ thay **64 số của những head được chọn**, ở mọi token.
+Từ đây là nửa sau, ứng với bài 4.4. Một ô gộp mọi thứ đã được ghi vào, nên chưa biết head nào làm. Hàm `run` chỉ thay **64 số của những head được chọn**, ở mọi token.
 
 <MechInterpVisual slide="hp-part" anchor />
 
 ```python
-def run_heads(ids, heads=(), source=None):
+def run(ids, heads=(), source=None):
     kept, hooks = {}, []
     for l, layer in enumerate(layers):
         def hook(module, inputs, l=l):
             parts = inputs[0].unflatten(-1, (12, 64)).clone()    # câu, token, head, 64 số
-            kept[l] = parts.clone()
             for a, b in heads:
-                if a == l: parts[:, :, b] = source[l][:, :, b]
-            return (parts.flatten(2),)
+                if a == l: parts[..., b, :] = source[l][..., b, :]
+            kept[l] = parts
+            return parts.flatten(2)                      # W_O nhận bản đã sửa này
         hooks.append(layer.attn.c_proj.register_forward_pre_hook(hook))
     output = gpt2(ids)
     for hook in hooks: hook.remove()
     return output, kept
 
-clean_heads = run_heads(clean)[1]
-corrupted_heads = run_heads(corrupted)[1]
+clean_heads = run(clean)[1]
+corrupted_heads = run(corrupted)[1]
 
 def restore(heads):                    # chép head sạch vào câu hỏng
-    return score(run_heads(corrupted, heads, clean_heads)[0])
+    return score(run(corrupted, heads, clean_heads)[0])
 
 print(f"head 7.10: {restore([(7, 10)]):.2f}")
 ```
@@ -344,7 +338,7 @@ Lần này ta chạy câu sạch và chép phần **của câu hỏng** vào. Ch
 
 ```python
 def damage(heads):                     # chép head hỏng vào câu sạch
-    return score(run_heads(clean, heads, corrupted_heads)[0])
+    return score(run(clean, heads, corrupted_heads)[0])
 
 for name, heads in [("head 7.10", [(7, 10)]), ("5 induction head", induction)]:
     print(f"{name:18} chép vào câu hỏng {restore(heads):.2f}   lấy khỏi câu sạch {damage(heads):.2f}")
@@ -371,7 +365,7 @@ for name, other in pairs:
     clean, corrupted = read(name), read(other)
     right, wrong = tokenizer(" " + name).input_ids[0], tokenizer(" " + other).input_ids[0]
     high, low = logit_diff(gpt2(clean)), logit_diff(gpt2(corrupted))
-    clean_heads = run_heads(clean)[1]
+    clean_heads = run(clean)[1]
     print(f"{name:7} thay cho {other:7} 7.10: {restore([(7, 10)]):.2f}   5 induction head: {restore(induction):.2f}")
 ```
 

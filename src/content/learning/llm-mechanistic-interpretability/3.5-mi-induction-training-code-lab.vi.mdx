@@ -221,12 +221,12 @@ Chưa train thì mô hình **đoán bừa**. Chọn ngẫu nhiên một trong 64
 Hai mô hình học cùng số bước, cùng loại dữ liệu, chỉ **khác số lớp**. Ô này chạy khoảng một phút.
 
 ```python
-def train(layers, steps=1000, seed=0, **options):
-    torch.manual_seed(seed)
-    model = TinyModel(layers, **options)
+def train(layers, kind=Attention):
+    torch.manual_seed(0)
+    model = TinyModel(layers, kind)
     optimizer = torch.optim.AdamW(model.parameters(), lr=2e-3)
     history = {}
-    for step in range(steps + 1):
+    for step in range(1001):
         if step % 50 == 0: history[step] = measure(model)
         ids = make_batch()
         loss = F.cross_entropy(model(ids)[:, :-1].flatten(0, 1), ids[:, 1:].flatten())
@@ -361,7 +361,7 @@ class NotedAttention(Attention):
         earlier = torch.cat([k[:, :, :1], k[:, :, :-1]], dim=2)  # key của token đứng trước
         return q, (k + earlier) / 2, v
 
-noted, noted_history = train(layers=1, kind=NotedAttention)
+_, noted_history = train(layers=1, kind=NotedAttention)
 print("bước   1 lớp   1 lớp có sẵn ghi chú")
 for step in (0, 100, 200, 400, 1000):
     print(f"{step:4}{one_history[step][0]:8.2f}{noted_history[step][0]:15.2f}")

@@ -99,18 +99,15 @@ Hàm `record` chạy một lần và giữ lại hai thứ ở mỗi lớp, là 
 
 ```python
 def record(ids):
-    heads, stream, hooks = {}, {}, []
+    heads, hooks = {}, []
     for l, layer in enumerate(layers):
-        def save_head(module, inputs, l=l):
-            if inputs[0].requires_grad: inputs[0].retain_grad()
-            heads[l] = inputs[0]
-        def save_stream(module, inputs, l=l):
-            if inputs[0].requires_grad: inputs[0].retain_grad()
-            stream[l] = inputs[0]
-        hooks.append(layer.attn.c_proj.register_forward_pre_hook(save_head))
-        hooks.append(layer.register_forward_pre_hook(save_stream))
-    output = gpt2(ids)
+        def save(module, inputs, l=l): heads[l] = inputs[0]
+        hooks.append(layer.attn.c_proj.register_forward_pre_hook(save))
+    output = gpt2(ids, output_hidden_states=True)
     for hook in hooks: hook.remove()
+    stream = output.hidden_states      # stream[l] là residual stream trước lớp l
+    if torch.is_grad_enabled():
+        for x in [*heads.values(), *stream]: x.retain_grad()
     return output, heads, stream
 
 with torch.no_grad():
@@ -137,6 +134,7 @@ Với câu hỏng, ta chạy xuôi rồi gọi `backward` từ hiệu logit. Sau
 ```python
 output, corrupted_heads, corrupted_stream = record(corrupted)
 logit_diff(output).backward()
+torch.set_grad_enabled(False)          # từ đây chỉ đọc
 
 gradient = corrupted_heads[9].grad
 print("gradient ở lớp 9:", tuple(gradient.shape))
@@ -203,8 +201,7 @@ def patch_head(l, h):
     handle.remove()
     return (value - low) / (high - low)
 
-with torch.no_grad():
-    real = {(l, h): patch_head(l, h) for l in range(12) for h in range(12)}
+real = {(l, h): patch_head(l, h) for l in range(12) for h in range(12)}
 
 top = lambda scores: sorted(scores, key=lambda k: -abs(scores[k]))[:10]
 print("head    chép thật   ước lượng")
@@ -256,8 +253,7 @@ def patch_stream(l, part=1.0):         # part = 1 là chép hẳn, 0.5 là đi n
 print("trước lớp   chép thật   ước lượng")
 for l in (0, 2, 4, 6, 8, 10):
     change = (clean_stream[l] - corrupted_stream[l])[:, 9] * corrupted_stream[l].grad[:, 9]
-    with torch.no_grad(): value = patch_stream(l)
-    print(f"{l:9}{value:12.2f}{change.sum().item() / (high - low):12.2f}")
+    print(f"{l:9}{patch_stream(l):12.2f}{change.sum().item() / (high - low):12.2f}")
 ```
 
 ```text
@@ -284,9 +280,8 @@ Lần này ước lượng **sai hẳn**. Trước lớp 0, chép thật đưa c
 
 ```python
 print("đi được   mức khôi phục")
-with torch.no_grad():
-    for part in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0):
-        print(f"{part:7.0%}{patch_stream(0, part):14.2f}")
+for part in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0):
+    print(f"{part:7.0%}{patch_stream(0, part):14.2f}")
 ```
 
 ```text
