@@ -3,6 +3,13 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-30 — Mechanistic Interpretability chapter 3 rebuilt.** Lesson 3.1 (`mi-induction-circuit`)
+  now holds the whole idea: the A B … A pattern, a note written by an earlier head, a query that finds
+  it, a value brought back, and the four small models 0.92, 0.15, 0.88, 0.09, each guessed before it is
+  shown. Lesson 3.2 (`mi-head-composition`, before 3.1 until now) names K-, Q- and V-composition on the
+  same figure and reads the real note. Lesson 3.3 asks how much induction heads matter in large models.
+  The anchor figure is `NoteRow.tsx`; lab code is unchanged. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
 - **2026-12-29 — Mechanistic Interpretability lessons 1.4 to 1.10 made question first.** Each lesson
   opens with the question the previous one left, shows a figure with `??`, gives two ways it could
   turn out where something is measured, then fills in the same figure. Lesson 1.4 is now "Head 7.10

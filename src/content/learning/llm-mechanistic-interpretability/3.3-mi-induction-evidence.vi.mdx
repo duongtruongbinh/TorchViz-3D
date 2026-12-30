@@ -2,20 +2,19 @@ export const lessonMetadata = {
   domainId: 'llm-mechanistic-interpretability',
   id: 'mi-induction-evidence',
   locale: 'vi',
-  title: 'Bằng chứng về induction head',
+  title: 'Induction head quan trọng tới đâu',
   headings: [
-    'Một giả thuyết lớn hơn',
-    'Đo in-context learning bằng một con số',
-    'Tăng nhanh trong một đoạn ngắn',
-    'Mô hình một lớp',
-    'Cùng lúc chưa phải nguyên nhân',
+    'Giỏi lên đột ngột',
+    'Đo trên văn bản thật',
+    'Mô hình lớn cũng có đoạn nhảy',
+    'Mô hình một lớp không nhảy',
     'Cách hiểu thứ nhất',
     'Cách hiểu thứ hai',
-    'Cho mô hình một lớp sẵn ghi chú',
-    'Mô hình một lớp có sẵn ghi chú',
+    'Kết quả khi đưa sẵn ghi chú',
     'Tắt induction head',
-    'Tìm từ cùng nghĩa',
-    'Tìm dòng cùng loại',
+    'Khớp chữ gần nghĩa',
+    'Khớp giữa hai ngôn ngữ',
+    'Khớp dòng cùng loại',
     'Đã biết và chưa biết',
     'Nguồn',
   ],
@@ -26,35 +25,34 @@ export const lessonMetadata = {
     'Smeared Key',
   ],
   conceptIds: [
-    'mi-ie-claim',
+    'mi-ie-sudden',
     'mi-ie-measure',
     'mi-ie-jump',
     'mi-ie-one-layer',
-    'mi-ie-cause',
     'mi-ie-cause-direct',
     'mi-ie-cause-other',
-    'mi-ie-smeared',
     'mi-ie-ready',
     'mi-ie-ablate',
+    'mi-ie-near',
     'mi-ie-translate',
     'mi-ie-pattern',
     'mi-ie-known',
     'mi-ie-sources',
   ],
-  pageCount: 14,
+  pageCount: 13,
 };
 
 <MdxPage page={0}>
 
-## Một giả thuyết lớn hơn
+## Giỏi lên đột ngột
 
-<MechInterpVisual slide="ie-claim" />
+<MechInterpVisual slide="ie-sudden" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Đo in-context learning bằng một con số
+## Đo trên văn bản thật
 
 <MechInterpVisual slide="ie-measure" />
 
@@ -62,7 +60,7 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
-## Tăng nhanh trong một đoạn ngắn
+## Mô hình lớn cũng có đoạn nhảy
 
 <MechInterpVisual slide="ie-jump" />
 
@@ -70,7 +68,7 @@ export const lessonMetadata = {
 
 <MdxPage page={3}>
 
-## Mô hình một lớp
+## Mô hình một lớp không nhảy
 
 <MechInterpVisual slide="ie-one-layer" />
 
@@ -78,21 +76,13 @@ export const lessonMetadata = {
 
 <MdxPage page={4}>
 
-## Cùng lúc chưa phải nguyên nhân
-
-<MechInterpVisual slide="ie-cause" />
-
-</MdxPage>
-
-<MdxPage page={5}>
-
 ## Cách hiểu thứ nhất
 
 <MechInterpVisual slide="ie-cause-direct" />
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={5}>
 
 ## Cách hiểu thứ hai
 
@@ -100,23 +90,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={6}>
 
-## Cho mô hình một lớp sẵn ghi chú
-
-<MechInterpVisual slide="ie-smeared" />
-
-</MdxPage>
-
-<MdxPage page={8}>
-
-## Mô hình một lớp có sẵn ghi chú
+## Kết quả khi đưa sẵn ghi chú
 
 <MechInterpVisual slide="ie-ready" />
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={7}>
 
 ## Tắt induction head
 
@@ -124,23 +106,31 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={8}>
 
-## Tìm từ cùng nghĩa
+## Khớp chữ gần nghĩa
+
+<MechInterpVisual slide="ie-near" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Khớp giữa hai ngôn ngữ
 
 <MechInterpVisual slide="ie-translate" />
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={10}>
 
-## Tìm dòng cùng loại
+## Khớp dòng cùng loại
 
 <MechInterpVisual slide="ie-pattern" />
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={11}>
 
 ## Đã biết và chưa biết
 
@@ -148,7 +138,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={13}>
+<MdxPage page={12}>
 
 ## Nguồn
 

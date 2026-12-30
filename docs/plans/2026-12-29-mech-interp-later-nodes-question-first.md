@@ -2,7 +2,7 @@
 title: "Sửa các bài từ 1.4 trở đi theo cách trình bày của bài 1.2 và 1.3"
 status: executing
 created: 2026-12-29
-updated: 2026-12-29
+updated: 2026-12-30
 author: Claude Code
 task: "Người dùng thấy bài 1.2 và 1.3 bản mới rất dễ hiểu và muốn sửa các node sau theo đúng cách đó."
 supersedes: [docs/plans/2026-12-29-mech-interp-nodes-1-to-3-reflow.md]
@@ -245,3 +245,12 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
   - Số mới: ba số đầu của vector "ate" là −0.21, 0.04, −0.10, tích từng cặp 0.00, −0.02, 0.02. "Khoảng 2 bước" là 100 × cos 88.62° = 2.4, tính từ góc chứ không đo riêng.
   - `VectorVisuals.tsx` tách thành `RulerVisuals.tsx` (1.6) và `StreamVisuals.tsx` (1.7, giữ nguyên nội dung).
   - Một người đọc mới đọc bản dựng xong: trang 1 đến 9 rất dễ theo, trang 10 bị khựng vì cây thước bỗng có hướng và góc. Đã viết lại trang 10 (vector để đọc chỉ về một hướng, cây thước nằm dọc theo hướng đó, thêm mũi tên), và sửa trang 2, 5, 8, 9, 12, 13, 14 theo góp ý.
+- 2026-12-30: Người dùng đọc chương 3, rồi đọc một đoạn giải thích ngắn về induction head và thấy đoạn đó dễ hiểu hơn bài. Họ yêu cầu dùng agent làm lại chương 3, nên chương 3 được làm trước chương 2. Đoạn đó dễ hơn vì mỗi câu là một head làm một việc trên một chữ gọi được tên, và bốn số 0.92, 0.15, 0.88, 0.09 được giải thích bằng cơ chế. Bài cũ mở bằng ba kiểu ghép trừu tượng, tên "induction head" tới trang 24 của chương mới có. Hai agent thiết kế độc lập, bản dưới đây ghép cả hai.
+  - Bài 3.1 và 3.2 đổi chỗ, giữ id. Hình neo cả chương: prompt "river green phone table seven moon phone", dưới mỗi chữ có hai ô "đây là" và "đứng sau" (ghi chú).
+  - **3.1 `mi-induction-circuit`, Cách một induction head làm việc, 17 trang.** Câu hỏi "Window" còn `??`; tên và mẫu A B … A; chuỗi vô nghĩa; "table" chưa biết đứng sau chữ nào; bước 1 ghi chú; chữ nào cũng có ghi chú; bước 2 query; bước 2 khớp 0.64; bước 3 value; đổi chữ cuối; điền `??` ở câu Oliver; vì sao cần hai lớp; mô hình một lớp thì sao; 0.15 và đưa sẵn ghi chú; 0.88 và cắt đường vào key; 0.09; nguồn. Mỗi số được hỏi trước ở trang liền trước.
+  - **3.2 `mi-head-composition`, Ba cách hai head ghép với nhau, 14 trang.** Cắt query, cắt value `??`; mỗi đường cần biết gì; vẫn 0.91; K-, Q-, V-composition trên hình neo; ba cách cạnh nhau; đọc ghi chú thật bằng head 7.10; bảng 6 × 6; 1.4 và 6.7 điểm; ghi chú góp 3.8; năm head ghi, năm head tìm; còn mô hình lớn; nguồn.
+  - **3.3 `mi-induction-evidence`, Induction head quan trọng tới đâu, 13 trang.** Mô hình tí hon giỏi lên đột ngột; cách đo; đoạn nhảy ở mô hình lớn; mô hình một lớp; hai cách hiểu, mỗi cách một dự đoán; đưa sẵn ghi chú; tắt head; chữ gần nghĩa; hai ngôn ngữ; cùng loại; đã biết và chưa biết; nguồn.
+  - Lab 3.4, 3.5: code và output giữ nguyên, đổi trang đầu, trang cuối, hình neo và số bài.
+  - Bỏ "độ ghép", vector vị trí, vector hai ngăn bằng số 0 và 1. `InductionVisuals.tsx` giữ bài 3.1, bài 3.3 sang `EvidenceVisuals.tsx`, hình neo ở `NoteRow.tsx`.
+  - Số mới đo trên GPT-2 small bằng hai script viết riêng, khớp nhau: chuỗi vô nghĩa với bốn chữ cuối, bảng 6 × 6, thay "table" bằng năm chữ khác.
+  - Một người đọc mới đọc 44 trang lý thuyết đã dựng. Ngữ cảnh của họ có sẵn đoạn giải thích của người dùng, nên phần họ kể lại cơ chế không phải bằng chứng sạch. Đã sửa theo góp ý: 3.1 trang 1, 10, 12, 14; 3.2 trang 1, 2, 4, 5, 6, 8, 9, 10, 11, 12; 3.3 trang 2, 3, 4, 6, 7, 8, 11, 12. Chưa giải thích vì sao 0.09 thấp hơn 0.15, vì chưa đo.

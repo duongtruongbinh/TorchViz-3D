@@ -79,7 +79,7 @@ Mỗi hàng là vector 768 số của **một token**, và từ điển của GP
 
 Head 4.11 nhìn từ đứng trước rồi ghi thông tin về từ đó. Giả sử từ đứng trước là "Oliver", ta tính được **gần đúng vector mà head sẽ ghi**.
 
-<MechInterpVisual slide="ic-step1" anchor />
+<MechInterpVisual slide="lab-circuit-note" anchor />
 
 ```python
 def write_note(l, h, x):               # head l.h ghi gì khi nhìn token có vector x
@@ -110,7 +110,7 @@ Value có 64 số, còn ghi chú có 768 số để cộng được vào residua
 
 Tới lớp 7, head 7.10 biến ghi chú thành **key**. Nếu token đang đọc là "Oliver" thì query của nó phải khớp với key này hơn hẳn các token khác.
 
-<MechInterpVisual slide="ic-query-key" anchor />
+<MechInterpVisual slide="lab-circuit-match" anchor />
 
 ```python
 def queries(l, h, x):                  # query của head l.h khi đang đọc token có vector x
@@ -142,7 +142,7 @@ key (64,)
 
 Bốn token ở trang trước là do ta chọn. Lần này ta cho ghi chú so với **cả 50 257 token**, rồi in ba token có query khớp nhất.
 
-<MechInterpVisual slide="ic-real" anchor />
+<MechInterpVisual slide="lab-circuit-all" anchor />
 
 ```python
 every_query = queries(7, 10, words)    # 50 257 query, mỗi query 64 số

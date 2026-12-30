@@ -118,9 +118,9 @@ const chapters: LearningTocTrackSeed[] = [
       },
     },
     lessonIds: [
-      lesson('mi-head-composition', 'How Heads Compose', 'Các head ghép với nhau'),
-      lesson('mi-induction-circuit', 'The Induction Circuit', 'Induction circuit'),
-      lesson('mi-induction-evidence', 'Evidence for Induction Heads', 'Bằng chứng về induction head'),
+      lesson('mi-induction-circuit', 'How an Induction Head Works', 'Cách một induction head làm việc'),
+      lesson('mi-head-composition', 'Three Ways Two Heads Compose', 'Ba cách hai head ghép với nhau'),
+      lesson('mi-induction-evidence', 'How Much Induction Heads Matter', 'Induction head quan trọng tới đâu'),
       lesson('mi-induction-circuit-code-lab', 'Lab: Finding the Induction Circuit in the Weights', 'Lab tìm induction circuit trong trọng số'),
       lesson('mi-induction-training-code-lab', 'Lab: Watching an Induction Head Form', 'Lab xem induction head hình thành'),
     ],

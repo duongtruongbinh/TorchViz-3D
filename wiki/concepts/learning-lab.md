@@ -44,8 +44,8 @@ Slide tables follow the chapters. Chapter 1 is split over `WhyVisuals.tsx` (1.1)
 `ReadingVisuals.tsx` (1.2, 1.8), `HeadBoxVisuals.tsx` (1.3), `HeadVisuals.tsx` (1.4), `BlockVisuals.tsx` (1.5; toy numbers computed from
 the small matrices at the top of each section), `RulerVisuals.tsx` (1.6) and `StreamVisuals.tsx` (1.7). Two figures are shared: `StreamMap.tsx`, the residual
 stream with 12 layers of 12 heads (1.2, 1.3, 1.7), and `HeadBox.tsx`, the four matrices of head 7.10 with its measured numbers (1.3, 1.4). Chapter 2 is split over `ContextVisuals.tsx` (2.1, 2.2),
-`LensVisuals.tsx` (2.4) and `QkOvVisuals.tsx` (2.6, 2.7), chapter 3 over `ComposeVisuals.tsx` (3.1)
-and `InductionVisuals.tsx` (3.2, 3.3). Chapter 4 is split over `AblationVisuals.tsx` (4.1),
+`LensVisuals.tsx` (2.4) and `QkOvVisuals.tsx` (2.6, 2.7), chapter 3 over `InductionVisuals.tsx` (3.1),
+`ComposeVisuals.tsx` (3.2) and `EvidenceVisuals.tsx` (3.3), all on the prompt with notes of `NoteRow.tsx`. Chapter 4 is split over `AblationVisuals.tsx` (4.1),
 `PatchingVisuals.tsx` (4.3), `IoiVisuals.tsx` (4.6, 4.7), `DiscoveryVisuals.tsx` (4.9, 4.10) and `FactVisuals.tsx` (4.12), chapter 5 over `SuperpositionVisuals.tsx`
 and `SaeVisuals.tsx`, chapter 6 is `DirectionVisuals.tsx`, chapter 7 is `CircuitTracingVisuals.tsx`,
 chapter 8 is `ApplicationVisuals.tsx`, and lab pages are in `LabVisuals.tsx`.

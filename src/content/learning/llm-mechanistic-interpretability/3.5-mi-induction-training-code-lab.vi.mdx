@@ -4,7 +4,7 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Lab xem induction head hình thành',
   headings: [
-    'Input, output và điều sẽ thấy',
+    'Ra lại bốn con số',
     'Dữ liệu',
     'Query, key và value',
     'Một khối Attention',
@@ -45,7 +45,7 @@ export const lessonMetadata = {
 
 <MdxPage page={0}>
 
-## Input, output và điều sẽ thấy
+## Ra lại bốn con số
 
 <MechInterpVisual slide="lab-train" />
 
@@ -292,9 +292,9 @@ Mô hình 1 lớp biết **đoạn có những token nào**, và chỉ đoán tr
 
 ## Lớp 0 nhìn đâu
 
-Quay lại mô hình 2 lớp đã train xong. Nếu nó học được circuit của bài 3.2, lớp 0 phải có head **nhìn từ đứng trước**.
+Quay lại mô hình 2 lớp đã train xong. Nếu nó học được induction circuit của bài 3.1, lớp 0 phải có head **nhìn từ đứng trước**.
 
-<MechInterpVisual slide="ic-step1" anchor />
+<MechInterpVisual slide="lab-train-first" anchor />
 
 ```python
 torch.set_grad_enabled(False)

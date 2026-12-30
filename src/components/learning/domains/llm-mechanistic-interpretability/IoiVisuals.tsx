@@ -192,7 +192,7 @@ const QueryFig = () => (
 const ValueFig = () => (
   <Fig h={236} label="Hiệu logit 2.66 khi không chép. Chép vào query vẫn 2.66, chép vào key 2.62, chép vào value còn 1.40">
     <Bars x={60} y={6} labelW={310} w={400} h={36} gap={12} full={2.8} best={3} tone="gray" bestTone="blue" items={[['Không chép', 2.66], ['Chỉ query của 8.6 nhận bản chép', 2.66], ['Chỉ key của 8.6 nhận bản chép', 2.62], ['Chỉ value của 8.6 nhận bản chép', 1.4]]} />
-    <Note y={224}>Chép vào value thì 8.6 vẫn nhìn "John" thứ hai 0.71. Đây là V-composition ở bài 3.1</Note>
+    <Note y={224}>Chép vào value thì 8.6 vẫn nhìn "John" thứ hai 0.71. Đây là V-composition ở bài 3.2</Note>
   </Fig>
 );
 
@@ -250,7 +250,7 @@ export const IOI_SLIDES = {
     <LooksFig note="Hiệu logit của ba lần chạy lần lượt là 2.66, −2.85 và −2.71" hot={2} rows={[['Câu gốc', 'John đưa', 0.66, 0.11], ['Câu đảo vai', 'Mary đưa', 0.08, 0.72], ['Câu gốc, chép bốn head', 'từ câu đảo vai', 0.08, 0.67]]} />
   )),
   'io-inhibit': slide(<>Bốn head này nhìn chữ "John" thứ hai rồi ghi vào token cuối tín hiệu "tránh tên này". Vì vậy chúng được gọi là <B>S-Inhibition Head</B>, head ức chế người đưa.</>, <InhibitFig />),
-  'io-query': slide(<>Ta cho bản chép của bốn head tới riêng query, key hoặc value của 9.9. Chỉ khi tới <B>query</B> thì 9.9 mới đổi chỗ nhìn. Đây là Q-composition ở bài 3.1.</>, <QueryFig />),
+  'io-query': slide(<>Ta cho bản chép của bốn head tới riêng query, key hoặc value của 9.9. Chỉ khi tới <B>query</B> thì 9.9 mới đổi chỗ nhìn. Đây là Q-composition ở bài 3.2.</>, <QueryFig />),
   'io-map2': slide(<>Ô giữa đã có tên. Câu nào cũng có một tên bị lặp, nên trước đó phải có head ghi vào chữ "John" thứ hai rằng <B>tên bị lặp là "John"</B>.</>, <MapFig known={2} />),
   'io-s2': slide(<>Ta làm lại phép thử lúc nãy, nhưng chép ở <B>chữ "John" thứ hai</B> thay vì token cuối. Lần này ba head nổi lên, là 5.5, 3.0 và 6.9.</>, (
     <TryFig data={LOOK_S2} named={{ '5.5': [12, 6], '3.0': [12, 6], '6.9': [12, 6] }} note="Trục đứng là mức chú ý của 9.9 vào người nhận sau khi chép. Mỗi chấm là một head" />
@@ -441,7 +441,7 @@ export const IOI_CHECK_SLIDES = {
       <TableNote>Vẫn còn 1.09, phần lớn nhờ head 10.7 thôi kéo xuống</TableNote>
     </div>
   )),
-  'iv-whole': slide(<>Thêm ba nhóm phụ, circuit đầy đủ có <B>26 head</B>, chưa tới một phần năm của 144 head. Hai Previous Token Head ghi "từ trước là gì" cho induction head, như ở bài 3.2.</>, <WholeFig />),
+  'iv-whole': slide(<>Thêm ba nhóm phụ, circuit đầy đủ có <B>26 head</B>, chưa tới một phần năm của 144 head. Hai Previous Token Head ghi "từ trước là gì" cho induction head, như ở bài 3.1.</>, <WholeFig />),
   'iv-faithful': slide(<>Giờ thử ngược lại, chỉ giữ 26 head này và tắt mọi head khác. Hiệu logit còn 78% so với ban đầu. Tỉ lệ này gọi là <B>faithfulness</B>, circuit làm lại được bao nhiêu phần việc.</>, <FaithFig />),
   'iv-predict': slide(<>Hiểu cách làm rồi thì phải đoán được <B>khi nào GPT-2 nhầm</B>. Bước đầu là tìm tên bị lặp, vậy nếu cả hai tên đều lặp thì bước đó không chỉ ra được ai.</>, <PredictFig />),
   'iv-predicted': slide(<>Wang và cộng sự (2022) đã thử, và đoán đúng. Nhắc thêm tên người nhận thì GPT-2 nhầm <B>23.4% số câu</B>, còn nhắc thêm tên người đưa thì không sao.</>, (

@@ -1,203 +1,222 @@
-// Chapter 3, lesson 3.1: how a head uses what an earlier head wrote.
-// Every number without the note "chỉ để minh họa" was measured on GPT-2 small or is cited.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
-import { GptMap } from './GptMap';
-import { Hot, ILLUSTRATIVE, Known, Mat, Note, Ray, TableNote } from './shared';
+// Lesson 3.2: the three ways one head can use what an earlier head wrote, then the same note inside GPT-2.
+// Every number was measured on GPT-2 small, or on the small models of lab 3.5.
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { CHAIN, colX, LookArc, NoteRow, QueryLines, RoleName, ValueLine, WriteArrow } from './NoteRow';
+import { Mat, Note } from './shared';
 
-const Sub = ({ k }: { k: 'Q' | 'K' | 'V' | 'O' }) => <>W<sub>{k}</sub></>;
+const ALL = [1, 2, 3, 4, 5, 6] as const;
 
-const GapFig = () => (
-  <Fig h={176} label="Điểm chú ý của Window khi head 7.10 đọc Oliver. Theo bảng QK là 1.4, khi chạy câu Oliver là 6.7">
-    <Bars x={60} y={10} labelW={230} w={440} h={42} gap={18} full={7} best={1} tone="blue" fmt={(v) => v.toFixed(1)} items={[['theo bảng QK', 1.4], ['khi chạy câu Oliver', 6.7]]} />
-    <Note y={162}>Đã trừ trung bình của 16 token, nên 0 là bằng một token bình thường</Note>
+/** Query, key and value all read the same vector: what was there from the start, and the note. */
+const PATHS = [
+  ['query', 40, 'amber', 'chữ đang đọc là "phone"'],
+  ['key', 124, 'pink', 'chữ này đứng sau "phone"'],
+  ['value', 208, 'teal', 'chữ này là "table"'],
+] as const;
+
+export const PathsFig = ({ results = ['??', '0.09', '??'], need }: { results?: readonly [string, string, string]; need?: boolean }) => (
+  <Fig h={294} label={`Query, key và value của head sau đều đọc phần có sẵn từ embedding và phần ghi chú. Cắt từng đường từ ghi chú thì mô hình còn đúng ${results.join(', ')}`}>
+    <T x={776} y={18} size={15} color={MUTED}>cắt đường xanh thì còn đúng</T>
+    {need && <T x={566} y={18} size={15} color={MUTED}>phải biết</T>}
+    <Box x={16} y={70} w={200} h={52} t="có sẵn từ đầu" sub="embedding của chữ" tone="gray" size={17} />
+    <Box x={16} y={174} w={200} h={52} t="ghi chú" sub="lớp trước ghi" tone="blue" size={17} />
+    {PATHS.map(([t, y, tone, knows], i) => {
+      const own = !need || i !== 1;
+      const note = !need || i === 1;
+      return (
+        <g key={t}>
+          <Arrow pts={[[222, 96], [342, y + 18]]} width={own ? 2.6 : 1.6} op={own ? 1 : 0.3} />
+          <Arrow pts={[[222, 200], [342, y + 34]]} color={TONES.blue.stroke} width={note ? 3 : 1.8} op={note ? 1 : 0.25} />
+          <Box x={348} y={y} w={104} h={52} t={t} tone={tone} size={18} />
+          {need && <T x={566} y={y + 32} size={16} color={TONES[tone].text}>{knows}</T>}
+          <Box x={726} y={y + 4} w={100} h={44} t={results[i]} tone={results[i] === '??' ? 'plain' : i === 1 ? 'red' : 'green'} dash={results[i] === '??'} size={20} />
+        </g>
+      );
+    })}
+    <Note y={288}>Mô hình tí hon hai lớp của bài 3.1. Mỗi lần chỉ cắt một đường, chưa cắt thì đúng 0.92</Note>
   </Fig>
 );
 
-/** Two token streams. `on` lights the matrix that receives the extra part and the stream it was written on. */
-const ReadsFig = ({ on }: { on?: 'Q' | 'K' | 'V' }) => {
-  const yA = 66;
-  const yB = 216;
-  const lit = (k: 'Q' | 'K' | 'V') => on === undefined || on === k;
-  return (
-    <Fig h={272} label="Kênh của Window qua W_K và W_V, kênh của Oliver cuối qua W_Q. Query so với key ra mức chú ý, value được mang sang kênh của Oliver cuối">
-      {([[yA, 'Window', 'token được nhìn'], [yB, 'Oliver', 'token đang đọc']] as const).map(([y, t, sub]) => (
+const KFig = () => (
+  <Fig h={316} label="Ghi chú đứng sau phone ở cột table được đọc ra làm key. Query phone khớp nên head nhìn table">
+    <NoteRow prompt={{ 3: 'green', 6: 'gray' }} written={ALL} self={{ 6: 'amber' }} note={{ 3: 'pink' }} />
+    <LookArc from={6} to={3} top={36} label="nên head nhìn đây" />
+    <WriteArrow i={3} width={4} tone="sky" />
+    <QueryLines from={6} hit={3} />
+    <RoleName row="self" tone="amber">query</RoleName>
+    <T x={colX(3)} y={304} size={16} weight={800} color={TONES.pink.text}>ghi chú làm key</T>
+  </Fig>
+);
+
+/** One word of the prompt is changed, so the word this head looks for is not only the one just before. */
+const TWO_MOONS = ['river', 'moon', 'phone', 'table', 'seven', 'moon', 'phone'] as const;
+
+const QFig = () => (
+  <Fig h={334} label="Ghi chú đứng sau moon ở cột phone cuối được đọc ra làm query, nên head đi tìm các chữ moon">
+    <NoteRow words={TWO_MOONS} prompt={{ 1: 'green', 5: 'green', 6: 'gray' }} written={ALL} self={{ 1: 'pink', 5: 'pink' }} note={{ 6: 'amber' }} />
+    <LookArc from={6} to={1} top={30} label="nên head nhìn các chữ moon" />
+    <LookArc from={6} to={5} top={76} width={3} />
+    <WriteArrow i={6} width={4} tone="sky" />
+    <T x={colX(6)} y={304} size={16} weight={800} color={TONES.amber.text}>ghi chú làm query</T>
+    <T x={colX(6) + 50} y={266} anchor="start" size={16} color={TONES.amber.text}>tìm "moon"</T>
+    <Note y={328}>Một head tưởng tượng, chỉ để minh họa. Chữ thứ hai của prompt được đổi thành "moon"</Note>
+  </Fig>
+);
+
+const VFig = () => (
+  <Fig h={328} label="Head vẫn nhìn table, nhưng value lấy cả ghi chú, nên phone cuối nhận thêm điều table đứng sau phone">
+    <NoteRow prompt={{ 3: 'green', 6: 'gray' }} written={ALL} self={{ 3: 'teal' }} note={{ 3: 'teal' }} />
+    <LookArc from={6} to={3} top={36} label="head vẫn nhìn đây" />
+    <WriteArrow i={3} width={4} tone="sky" />
+    <ValueLine from={3} to={6} t="+ table" />
+    <Arrow pts={[[colX(3), 280], [colX(3), 306], [colX(6) - 78, 306]]} color={TONES.teal.stroke} width={4} />
+    <Box x={colX(6) - 74} y={291} w={150} h={30} rx={9} t="+ đứng sau phone" tone="teal" strong size={14.5} />
+    <Note x={270} y={311}>Một head tưởng tượng, chỉ để minh họa</Note>
+  </Fig>
+);
+
+const KindsFig = () => (
+  <Fig h={246} label="K-composition, ghi chú làm key, head đổi chỗ nhìn, induction head dùng cách này. Q-composition, ghi chú làm query, head đổi chỗ nhìn. V-composition, ghi chú làm value, head mang về thêm">
+    {([['K-composition', 'pink', 'ghi chú làm key', 'chỗ nhìn', 'như induction head'], ['Q-composition', 'amber', 'ghi chú làm query', 'chỗ nhìn', 'bài 4.6 có ví dụ thật'], ['V-composition', 'teal', 'ghi chú làm value', 'thứ mang về', 'bài 4.6 có ví dụ thật']] as ReadonlyArray<readonly [string, ToneName, string, string, string]>).map(([t, tone, how, change, eg], i) => {
+      const x = 10 + i * 300;
+      return (
         <g key={t}>
-          <Box x={10} y={y - 21} w={98} h={42} t={t} tone="plain" size={16} />
-          <T x={59} y={y + 40} size={14} weight={500} color={MUTED}>{sub}</T>
-          <Arrow pts={[[112, y], [888, y]]} width={5} />
+          <rect x={x} y={8} width={280} height={224} rx={18} fill="#FFFFFF" stroke={TONES[tone].stroke} strokeWidth={i ? 1.8 : 3} />
+          <T x={x + 140} y={44} size={20} weight={800} color={TONES[tone].text}>{t}</T>
+          <Box x={x + 40} y={62} w={200} h={42} t={how} tone={tone} size={16} />
+          <Arrow pts={[[x + 140, 108], [x + 140, 132]]} />
+          <T x={x + 140} y={156} size={16}>head sau đổi</T>
+          <T x={x + 140} y={182} size={19} weight={800} color={DARK_INK}>{change}</T>
+          <T x={x + 140} y={216} size={14.5} weight={500} color={MUTED}>{eg}</T>
         </g>
-      ))}
-      {([['K', 220, yA, 'key', 'pink'], ['V', 470, yA, 'value', 'teal'], ['Q', 220, yB, 'query', 'amber']] as const).map(([k, x, y, t, tone]) => {
-        const up = k === 'Q';
-        return (
-          <g key={k} opacity={lit(k) ? 1 : 0.3}>
-            <Arrow pts={[[x, y], [x, y + (up ? -26 : 26)]]} width={2.4} head={false} />
-            <Box x={x - 76} y={up ? y - 66 : y + 26} w={152} h={40} t={<><Mat k={k} />{`  ra ${t}`}</>} tone={tone} size={16} />
-          </g>
-        );
-      })}
-      <Arrow pts={[[300, 112], [338, 112], [338, 130]]} width={2} />
-      <Arrow pts={[[300, 170], [338, 170], [338, 152]]} width={2} />
-      <T x={350} y={146} size={15} anchor="start">mức chú ý</T>
-      <Arrow pts={[[432, 141], [600, 141]]} width={2} />
-      <Arrow pts={[[550, 112], [650, 112], [650, 124]]} width={2} />
-      <Box x={604} y={126} w={92} h={34} t="nhân" tone="gray" size={15} />
-      <Arrow pts={[[650, 162], [650, yB - 6]]} color={TONES.green.stroke} width={3} />
-      <T x={664} y={192} size={15} anchor="start" color={TONES.green.text}>cộng vào "Oliver" cuối</T>
-    </Fig>
-  );
-};
+      );
+    })}
+  </Fig>
+);
 
-const StackFig = () => {
-  const parts: ReadonlyArray<readonly [string, boolean]> = [['embedding của "Window" và vị trí', false], ['các khối ở lớp 0 đến 3 ghi', false], ['head 4.11 ghi', true], ['các khối khác ở lớp 4 đến 6 ghi', false]];
-  return (
-    <Fig h={252} label="Vector ở chữ Window khi tới lớp 7 gồm embedding, phần của lớp 0 đến 3, phần head 4.11 ghi và phần của các khối khác. Head 7.10 lấy key và value từ cả tổng này">
-      <T x={230} y={18} size={16}>Vector của "Window", ngay trước lớp 7</T>
-      {parts.map(([t, on], i) => <Box key={t} x={70} y={184 - i * 50} w={320} h={44} rx={8} t={t} tone={on ? 'blue' : 'gray'} size={15.5} />)}
-      <Arrow pts={[[398, 131], [560, 131]]} width={4} />
-      <T x={479} y={119} size={16}>đọc cả tổng</T>
-      <Box x={566} y={98} w={240} h={66} t="Head 7.10" sub="lấy key và value từ đây" tone="green" size={18} />
-      <Note y={246}>Bảng QK không biết phần của lớp 1 tới lớp 6</Note>
-    </Fig>
-  );
-};
-
-/** One dot product before and after the extra part, for the key or for the query. */
-const ChangeFig = ({ side }: { side: 'key' | 'query' }) => {
-  const row = (y: number, t: string, extra: boolean) => {
-    const v = extra ? ['2', '0'] : ['0', '0'];
-    const q = side === 'query' ? v : ['2', '0'];
-    const k = side === 'key' ? v : ['2', '0'];
-    return (
-      <g>
-        <T x={292} y={y + 30} anchor="end" size={16}>{t}</T>
-        <Vec x={320} y={y} v={q} tone={side === 'query' && extra ? 'blue' : 'amber'} pitch={62} />
-        <T x={474} y={y + 30} size={20}>·</T>
-        <Vec x={494} y={y} v={k} tone={side === 'key' && extra ? 'blue' : 'pink'} pitch={62} />
-        <T x={650} y={y + 30} size={20}>=</T>
-        <Box x={680} y={y} w={76} h={46} t={extra ? '4' : '0'} tone={extra ? 'blue' : 'gray'} size={20} />
+const ReadFig = () => (
+  <Fig h={272} label="Ghi chú ở table là 768 số. Nhân với W_K của head 7.10 ra key 64 số, rồi so với query của sáu chữ xem chữ nào khớp nhất">
+    <Box x={16} y={50} w={84} h={40} t="phone" size={17} tone="gray" />
+    <Box x={116} y={50} w={84} h={40} t="table" size={17} />
+    <Arrow pts={[[58, 94], [58, 145], [82, 145]]} color={TONES.green.stroke} width={3.4} />
+    <Box x={88} y={118} w={140} h={54} t="ghi chú" sub="768 số" tone="blue" size={17} />
+    <T x={62} y={204} anchor="start" size={15} color={TONES.green.text}>head 4.11 ghi</T>
+    <Arrow pts={[[234, 145], [348, 145]]} width={3} />
+    <T x={291} y={132} size={16} color={TONES.pink.text}>nhân <Mat k="K" /></T>
+    <T x={291} y={170} size={14} weight={500} color={MUTED}>của head 7.10</T>
+    <Box x={354} y={118} w={120} h={54} t="key" sub="64 số" tone="pink" size={17} />
+    {CHAIN.slice(0, 6).map((t, i) => (
+      <g key={t}>
+        <Arrow pts={[[480, 145], [582, 40 + i * 42]]} color={TONES.amber.stroke} width={1.8} />
+        <Box x={588} y={22 + i * 42} w={104} h={36} t={t} tone="amber" size={16} />
       </g>
-    );
-  };
-  return (
-    <Fig h={214} label={side === 'key' ? 'Query là (2, 0). Key của Window lúc đầu là (0, 0) nên điểm là 0. Sau khi head trước ghi thêm, key thành (2, 0) và điểm là 4' : 'Key là (2, 0). Query của token đang đọc lúc đầu là (0, 0) nên điểm là 0. Sau khi head trước ghi thêm, query thành (2, 0) và điểm là 4'}>
-      <T x={386} y={20} size={15} color={TONES.amber.text}>query của token đang đọc</T>
-      <T x={574} y={20} size={15} color={TONES.pink.text}>{side === 'key' ? 'key của "Window"' : 'key'}</T>
-      <T x={718} y={20} size={15}>điểm</T>
-      {row(36, 'chưa ai ghi thêm', false)}
-      {row(110, side === 'key' ? 'head trước ghi vào "Window"' : 'head trước ghi vào token đang đọc', true)}
-      <Note y={200}>{ILLUSTRATIVE}</Note>
-    </Fig>
-  );
-};
+    ))}
+    <T x={640} y={14} size={14.5} color={TONES.amber.text}>query của chữ</T>
+    <path d="M 702 24 H 714 V 268 H 702" fill="none" stroke="#94A3B8" strokeWidth={2} />
+    <T x={730} y={136} anchor="start" size={16}>chữ khớp nhất</T>
+    <Box x={730} y={148} w={84} h={42} t="??" tone="blue" dash size={19} />
+  </Fig>
+);
 
-const TwoHopsFig = () => {
-  const xs = [180, 450, 720];
-  const arc = (from: number, to: number, t: string, on: boolean) => (
-    <g>
-      <path d={`M ${xs[from] - 14} 116 C ${xs[from] - 14} 36 ${xs[to] + 14} 36 ${xs[to] + 14} 102`} fill="none" stroke={TONES.green.stroke} strokeWidth={3.4} />
-      <Arrow pts={[[xs[to] + 14, 100], [xs[to] + 14, 115]]} color={TONES.green.stroke} width={3.2} />
-      <T x={(xs[from] + xs[to]) / 2} y={40} size={16} weight={on ? 800 : 500} color={TONES.green.text}>{t}</T>
-    </g>
-  );
-  return (
-    <Fig h={268} label="Head ở lớp trước, đọc Window, nhìn Oliver và ghi thông tin Oliver vào Window. Head ở lớp sau, đọc went, nhìn Window và nhận cả Window lẫn Oliver">
-      {arc(1, 0, 'head ở lớp trước', false)}
-      {arc(2, 1, 'head ở lớp sau', false)}
-      {(['Oliver', 'Window', 'went'] as const).map((t, i) => <Box key={t} x={xs[i] - 58} y={118} w={116} h={44} t={t} tone={i === 2 ? 'gray' : 'plain'} size={18} />)}
-      {([['mang: Oliver', 'plain'], ['mang: Window, Oliver', 'gray'], ['nhận: Window, Oliver', 'blue']] as ReadonlyArray<readonly [string, ToneName]>).map(([t, tone], i) => <Box key={t} x={xs[i] - 100} y={176} w={200} h={40} t={t} tone={tone} size={15.5} />)}
-      <Note y={240}>"went" nhận được "Oliver" dù không head nào nhìn thẳng như vậy</Note>
-    </Fig>
-  );
-};
+/** Rows: the word being read (query of head 7.10). Columns: the word a note of head 4.11 is about. From the weights alone. */
+const MATCH = [
+  [36.5, -0.3, 12.0, 4.0, 5.1, 22.6],
+  [11.4, 47.0, 20.7, 2.3, 11.1, 20.9],
+  [9.5, 7.2, 34.7, 1.9, -4.2, 1.4],
+  [9.4, 3.6, 1.1, 25.7, 2.1, 9.3],
+  [11.8, 8.9, 11.0, 2.4, 42.4, 17.6],
+  [23.0, 15.5, 5.7, 8.2, 13.4, 42.0],
+] as const;
 
-/** Measuring the written part along the direction a matrix reads. */
-const AlignFig = () => {
-  const pane = (x: number, title: string, write: readonly [number, number], got: string, on: boolean) => (
-    <g>
-      <T x={x + 10} y={20} size={16}>{title}</T>
-      <Ray o={[x - 60, 170]} v={[1.9, 0]} u={76} tone="pink" width={3} dash="7 5" />
-      <T x={x + 92} y={176} size={15} anchor="start" color={TONES.pink.text}>hướng được đọc</T>
-      <Ray o={[x - 60, 170]} v={write} u={64} tone="green" width={4.4} />
-      <T x={x - 60 + write[0] * 64 + (on ? 0 : 14)} y={170 - write[1] * 64 - 12} size={15} anchor={on ? 'middle' : 'start'} color={TONES.green.text}>phần head trước ghi</T>
-      <T x={x + 10} y={218} size={17} weight={800} color={on ? DEEP_BLUE : MUTED}>{got}</T>
-    </g>
-  );
-  return (
-    <Fig h={240} label="Bên trái, phần ghi nằm gần cùng hướng được đọc nên key đổi nhiều. Bên phải, phần ghi vuông góc với hướng được đọc nên key không đổi">
-      {pane(210, 'gần cùng hướng', [1.7, 0.7], 'key đổi nhiều', true)}
-      {pane(620, 'vuông góc', [0, 1.6], 'key không đổi', false)}
-    </Fig>
-  );
-};
+const MatchFig = () => (
+  <Fig h={324} label="Bảng 6 nhân 6. Ghi chú về river khớp nhất với query của river 36.5, green 47.0, phone 34.7, table 25.7, seven 42.4, moon 42.0">
+    <T x={502} y={16} size={15} color={TONES.pink.text}>ghi chú về chữ</T>
+    <T x={132} y={174} anchor="end" size={15} color={TONES.amber.text}>query của chữ</T>
+    <Grid x={230} y={50} rows={6} cols={6} cw={86} ch={34} gap={6} rowLabels={CHAIN.slice(0, 6)} colLabels={CHAIN.slice(0, 6)} size={16} cell={(i, j) => ({ t: MATCH[i][j].toFixed(1).replace('-', '−'), fill: i === j ? TONES.blue.fill : '#F8FAFC', color: i === j ? DEEP_BLUE : MUTED, ring: i === j ? DEEP_BLUE : undefined })} />
+    <Note y={316}>Tính từ trọng số. Lab 3.4 thử thêm chữ khác, và không phải chữ nào cũng khớp đúng như vậy</Note>
+  </Fig>
+);
 
-/** Two hand-sized products: the size of A·B over the sizes of A and B. */
-const DegreeFig = () => {
-  const mat = (x: number, y: number, m: readonly (readonly number[])[], on = false) => <Grid x={x} y={y} rows={2} cols={2} cw={44} ch={36} gap={4} size={17} cell={(i, j) => ({ t: String(m[i][j]), fill: m[i][j] ? (on ? TONES.blue.fill : TONES.gray.fill) : '#F8FAFC', color: m[i][j] ? DARK_INK : MUTED })} />;
-  const row = (y: number, b: readonly (readonly number[])[], p: readonly (readonly number[])[], sum: string, out: string) => (
-    <g>
-      {mat(70, y, [[1, 0], [0, 0]])}
-      <T x={188} y={y + 44} size={20}>·</T>
-      {mat(212, y, b)}
-      <T x={330} y={y + 44} size={20}>=</T>
-      {mat(354, y, p)}
-      <Arrow pts={[[456, y + 38], [500, y + 38]]} />
-      <T x={596} y={y + 44} size={18}>{sum}</T>
-      <Box x={706} y={y + 12} w={90} h={52} t={out} tone="blue" size={21} />
-    </g>
-  );
-  return (
-    <Fig h={262} label="Ma trận head trước ghi có độ lớn 1, ma trận head sau đọc có độ lớn 2. Khi khớp, tích có độ lớn 2 nên độ ghép là 1. Khi không khớp, tích bằng 0 nên độ ghép là 0">
-      {([[116, 'head trước ghi'], [258, 'head sau đọc'], [400, 'tích'], [596, 'độ lớn chia nhau'], [751, 'độ ghép']] as const).map(([x, t]) => <T key={t} x={x} y={18} size={15}>{t}</T>)}
-      {row(32, [[2, 0], [0, 0]], [[2, 0], [0, 0]], '2 / (1 × 2)', '1')}
-      {row(136, [[0, 0], [0, 2]], [[0, 0], [0, 0]], '0 / (1 × 2)', '0')}
-      <Note y={250}>{ILLUSTRATIVE}. Độ lớn là căn của tổng bình phương mọi số trong ma trận</Note>
-    </Fig>
-  );
-};
+const U = 440 / 7;
+const PARTS = [['4.11', 1.64, DEEP_BLUE], ['bốn head khác', 2.16, TONES.sky.stroke], ['lớp 0', 0.62, '#CBD5E1'], ['các khối còn lại', 2.32, '#CBD5E1']] as const;
 
-const ComposeFig = () => (
-  <Fig h={204} label="Độ ghép của head 4.11 với W_K của head 7.10 là 0.090, với W_Q là 0.042, với W_V là 0.027. Hai ma trận ngẫu nhiên cho 0.036">
-    <Bars x={90} y={8} labelW={210} w={480} h={34} gap={14} full={0.1} best={0} tone="blue" items={[['vào key', 0.09], ['vào query', 0.042], ['vào value', 0.027], ['hai ma trận ngẫu nhiên', 0.036]]} fmt={(v) => v.toFixed(3)} />
+const GapFig = ({ split }: { split?: boolean }) => (
+  <Fig h={232} label={split ? '6.7 điểm gồm ghi chú của 4.11 là 1.6, ghi chú của bốn head khác là 2.2, embedding và lớp 0 là 0.6, các khối còn lại là 2.3. Riêng ghi chú là 3.8' : 'Điểm chú ý của Window khi head 7.10 đọc Oliver. Chỉ tính từ chữ là 1.4, khi chạy thật là 6.7'}>
+    <Bars x={40} y={10} labelW={230} w={440} h={42} gap={44} full={7} tone="gray" fmt={(v) => v.toFixed(1)} items={split ? [['chỉ tính từ chữ', 1.4]] : [['chỉ tính từ chữ', 1.4], ['khi chạy câu Oliver', 6.7]]} />
+    {!split && <path d={`M 270 92 V 82 H ${270 + 6.7 * U} V 92`} fill="none" stroke={DEEP_BLUE} strokeWidth={2.2} />}
+    {!split && <T x={270 + 3.35 * U} y={74} size={18} weight={800} color={DEEP_BLUE}>gồm những phần nào ??</T>}
+    {split && <T x={260} y={122} anchor="end">khi chạy câu Oliver</T>}
+    {split && PARTS.map(([t, v, fill], i) => {
+      const x = 270 + PARTS.slice(0, i).reduce((s, p) => s + p[1], 0) * U;
+      const mid = x + (v * U) / 2;
+      return (
+        <g key={t}>
+          <rect x={x} y={96} width={v * U - 2} height={42} rx={6} fill={fill} />
+          <T x={mid} y={123} size={16} weight={800} color={i < 2 ? '#FFFFFF' : DARK_INK}>{v.toFixed(1)}</T>
+          <T x={mid} y={i === 2 ? 178 : 158} size={14.5} color={i < 2 ? DEEP_BLUE : MUTED}>{t}</T>
+        </g>
+      );
+    })}
+    {split && <path d={`M 270 92 V 82 H ${268 + 3.8 * U} V 92`} fill="none" stroke={DEEP_BLUE} strokeWidth={2.2} />}
+    {split && <T x={270 + 1.9 * U} y={74} size={17} weight={800} color={DEEP_BLUE}>ghi chú 3.8</T>}
+    {split && <T x={282 + 6.74 * U} y={123} anchor="start" size={17} weight={800}>6.7</T>}
+    <Note y={224}>{split ? '"lớp 0" là phần của riêng chữ này. Nó thấp hơn 1.4 vì khi chạy thật, query cũng đổi' : 'Điểm của "Window" ở head 7.10, đã trừ trung bình của 16 token'}</Note>
+  </Fig>
+);
+
+const WRITERS = ['1.0', '2.2', '3.3', '3.7', '4.11'];
+const FINDERS = ['5.1', '5.5', '6.9', '7.2', '7.10'];
+
+/** The two groups of heads found by reading the weights, with the attention the writers pay to the previous token (lab 3.4). */
+export const HeadsNetFig = ({ proven = false }: { proven?: boolean }) => (
+  <Fig h={proven ? 214 : 244} label="Năm head ghi được từ trước là gì, với mức chú ý dành cho từ đứng trước: 1.0 là 0.20, 2.2 là 0.48, 3.3 là 0.30, 3.7 là 0.53, 4.11 là 0.99. Năm induction head là 5.1, 5.5, 6.9, 7.2, 7.10">
+    {([[WRITERS, 14, 'ghi được "từ trước là gì"'], [FINDERS, 162, 'tìm ghi chú đó rồi chép']] as const).map(([heads, y, t], k) => (
+      <g key={t}>
+        <T x={300} y={y + 29} anchor="end" size={16}>{t}</T>
+        {heads.map((h, i) => <Box key={h} x={326 + i * 108} y={y} w={94} h={46} t={h} tone={!k && h === '4.11' ? 'blue' : 'plain'} size={18} />)}
+      </g>
+    ))}
+    <T x={300} y={84} anchor="end" size={15} weight={500} color={MUTED}>chú ý dành cho từ đứng trước</T>
+    {[0.2, 0.48, 0.3, 0.53, 0.99].map((v, i) => <T key={v} x={373 + i * 108} y={84} size={16} weight={v > 0.9 ? 800 : 500} color={v > 0.9 ? DEEP_BLUE : MUTED}>{v.toFixed(2)}</T>)}
+    <path d="M 326 100 V 108 H 852 V 100" fill="none" stroke="#94A3B8" strokeWidth={2} />
+    <Arrow pts={[[589, 109], [589, 152]]} width={3} />
+    <T x={604} y={136} anchor="start" size={15} weight={500} color={MUTED}>lớp trước ghi, lớp sau đọc</T>
+    {!proven && <Note y={238}>Đo trên chuỗi ngẫu nhiên ở lab 3.4. Chương 4 sẽ thử tắt các head này</Note>}
+  </Fig>
+);
+
+const BiggerFig = () => (
+  <Fig h={226} label="Mô hình tí hon, có induction head đúng 0.92, không có đúng 0.15. Mô hình lớn đọc văn bản thật thì chưa biết">
+    {([[16, 'mô hình tí hon', 'token ngẫu nhiên lặp lại', false], [470, 'mô hình lớn', 'văn bản thật', true]] as const).map(([x, t, sub, ask]) => (
+      <g key={t}>
+        <rect x={x} y={8} width={414} height={204} rx={18} fill="#F8FAFC" stroke="#CBD5E1" strokeWidth={1.8} strokeDasharray={ask ? '7 5' : undefined} />
+        <T x={x + 207} y={40} size={18} weight={800}>{t}</T>
+        <T x={x + 207} y={64} size={15} weight={500} color={MUTED}>{sub}</T>
+        {ask ? ['có induction head', 'không có'].map((s, i) => (
+          <g key={s}>
+            <T x={x + 176} y={110 + i * 52} anchor="end" weight={600}>{s}</T>
+            <Box x={x + 190} y={84 + i * 52} w={150} h={40} t="??" dash size={18} />
+          </g>
+        )) : <Bars x={x + 6} y={84} labelW={180} w={150} h={40} gap={12} best={0} items={[['có induction head', 0.92], ['không có', 0.15]]} />}
+      </g>
+    ))}
   </Fig>
 );
 
 export const COMPOSITION_SLIDES = {
-  'hc-open': slide(<>Chương 2 xem từng head riêng lẻ. Nhưng mỗi head đọc từ residual stream, nơi các lớp trước đã ghi thêm vào. Chương này xem <B>hai head làm việc cùng nhau</B>.</>, <GptMap on={['attention', 'stream']} />),
-  'hc-question': slide(<>Ở "Oliver" cuối, head 7.10 cho "Window" 6.7 điểm, trong khi bảng QK chỉ đoán 1.4. Phần chênh phải đến từ những gì <B>các lớp trước đã ghi thêm</B> vào vector.</>, <GapFig />),
-  'hc-reads': slide(<>Nhắc lại bài 1.3, lần này chú ý xem mỗi thứ lấy ở đâu. Query lấy từ <B>token đang đọc</B>. Key và value lấy từ token được nhìn.</>, <ReadsFig />),
-  'hc-stack': slide(<>Khi tới lớp 7, vector của "Window" đã được các lớp trước cộng thêm nhiều phần. Ta chú ý <B>phần của head 4.11</B>, vì head này gần như chỉ nhìn token đứng ngay trước.</>, <StackFig />),
-  'hc-key': slide(<>Trường hợp thứ nhất, head trước ghi vào <B>token được nhìn</B>. Phần ghi thêm làm key của token đó đổi, nên head sau tìm thấy nó. Cách ghép này gọi là K-composition.</>, <ChangeFig side="key" />),
-  'hc-query': slide(<>Trường hợp thứ hai, head trước ghi vào <B>token đang đọc</B>. Query đổi, nên head sau đi tìm thứ khác. Cách ghép này gọi là Q-composition.</>, <ChangeFig side="query" />),
-  'hc-value': slide(<>Trường hợp thứ ba, thứ được mang về đổi. Token được nhìn đã nhận thông tin từ một token khác, nên <B>value của nó chứa cả hai</B>. Cách ghép này gọi là V-composition.</>, <TwoHopsFig />),
-  'hc-kinds': slide(<>Ba cách ghép chỉ khác nhau ở chỗ phần ghi thêm trở thành <B>input của ma trận nào</B>.</>, (
-    <div>
-      <Table size={16} hl={2} head={['Tên', 'Head trước ghi vào', 'Ma trận đọc phần đó', 'Điều thay đổi ở head sau']} rows={[
-        ['K-composition', 'token được nhìn', <span key="k"><Sub k="K" />, ra key</span>, 'nhìn vào chỗ khác'],
-        ['Q-composition', 'token đang đọc', <span key="q"><Sub k="Q" />, ra query</span>, 'nhìn vào chỗ khác'],
-        ['V-composition', 'token được nhìn', <span key="v"><Sub k="V" />, ra value</span>, 'mang về thứ khác'],
-      ]} />
-      <TableNote>Bài 3.2 có một ví dụ thật của K-composition</TableNote>
-    </div>
-  )),
-  'hc-align': slide(<>Có đoán được hai head ghép với nhau chỉ từ trọng số không? Phần ghi thêm chỉ có tác dụng khi nó <B>không vuông góc với hướng được đọc</B>, như ở bài 1.6.</>, <AlignFig />),
-  'hc-degree': slide(<>Để so nhiều cặp head, ta cần một con số. <B>Độ ghép</B> là độ lớn của tích hai ma trận, chia cho độ lớn của từng ma trận. Nó bằng 0 khi head sau không đọc được gì.</>, <DegreeFig />),
-  'hc-measure': slide(<>Tính độ ghép giữa head 4.11 và head 7.10. Chỉ <B>đường vào key</B> cao hơn hẳn mức của hai ma trận ngẫu nhiên, nên ta nghi hai head này ghép qua key.</>, <ComposeFig />),
-  'hc-limits': slide(<>Nhưng độ ghép không cho biết hai head <B>trao đổi điều gì</B>. Head 4.7 có độ ghép gần bằng 4.11 dù ít nhìn token đứng trước, nên ta chưa biết nó ghi gì cho 7.10.</>, (
-    <Table size={16} head={['Head', 'Độ ghép với key của 7.10', 'Mức chú ý dành cho token đứng trước']} rows={[
-      ['4.11', '0.090', '0.99'],
-      ['4.7', '0.086', <Hot key="b">0.16</Hot>],
-    ]} />
-  )),
-  'hc-known': slide(<>Ta đã biết head sau <B>có thể</B> dùng phần head trước ghi. Bài sau theo dõi việc đó trên câu "Oliver Window".</>, (
-    <Known rows={[
-      ['Query lấy ở token đang đọc, key và value lấy ở token được nhìn', 'Head 4.11 ghi gì vào "Window" (bài 3.2)'],
-      ['Phần ghi thêm có thể vào query, key hoặc value', 'Phần đó có giúp 7.10 chọn "Window" không (bài 3.2)'],
-      ['Độ ghép của 4.11 với key của 7.10 cao hơn hai ma trận ngẫu nhiên', 'Mô hình có thật sự cần chúng không (chương 4)'],
-    ]} />
-  )),
-  'hc-sources': slide(<>Các số được đo trên GPT-2 small. Ba kiểu ghép và cách đo độ ghép lấy từ nguồn thứ nhất.</>, <Sources items={[
+  'hc-ask': slide(<>Ở bài 3.1, không cho key đọc ghi chú thì mô hình chỉ còn đúng 0.09. Query và value cũng có đường để đọc ghi chú. Cắt <B>hai đường đó</B> thì còn đúng bao nhiêu?</>, <PathsFig />),
+  'hc-need': slide(<>Query phải biết chữ đang đọc là gì, value phải biết chữ được nhìn là gì. Hai điều này <B>có sẵn từ đầu</B> trong vector của mỗi chữ. Chỉ key mới cần tới ghi chú.</>, <PathsFig need />),
+  'hc-cut': slide(<>Vì vậy cắt query hay cắt value thì mô hình vẫn đúng 0.91, gần bằng lúc chưa cắt. Ghi chú chỉ cần tới được head sau <B>qua key</B>.</>, <PathsFig need results={['0.91', '0.09', '0.91']} />),
+  'hc-key': slide(<>Head sau dùng thứ head trước ghi thì ta nói hai head ghép với nhau. Ở induction head, ghi chú được đọc ra làm key, nên gọi là <B>K-composition</B>.</>, <KFig />),
+  'hc-query': slide(<>Giả sử một head khác dùng ghi chú làm query. "phone" cuối đứng sau "moon", nên head này đi tìm các chữ "moon". Cách ghép này gọi là <B>Q-composition</B>.</>, <QFig />),
+  'hc-value': slide(<>Nếu ghi chú được dùng làm value thì head vẫn nhìn "table" như induction head, nhưng mang về thêm điều ghi ở đó. Cách ghép này gọi là <B>V-composition</B>.</>, <VFig />),
+  'hc-kinds': slide(<>Ba cách chỉ khác ở chỗ ghi chú làm key, query hay value. Hai cách đầu làm head sau đổi <B>chỗ nhìn</B>, cách thứ ba đổi thứ nó mang về.</>, <KindsFig />),
+  'hc-read': slide(<>Tới giờ ta viết ghi chú thành chữ, còn trong GPT-2 nó là 768 số. Muốn đọc, ta cho 7.10 biến nó thành key bằng W<sub>K</sub>, rồi xem <B>query của chữ nào</B> khớp nhất.</>, <ReadFig />),
+  'hc-match': slide(<>Ghi chú về "phone" khớp nhất với query của "phone", được 34.7 điểm. Năm ghi chú còn lại cũng vậy, cái nào cũng <B>khớp đúng chữ</B> mà nó nói tới.</>, <MatchFig />),
+  'hc-gap': slide(<>Ghi chú còn giải thích được một chỗ lạ ở bài 2.6. Chỉ tính từ chữ thì "Window" được 1.4 điểm, chạy thật lại được 6.7. Vậy 6.7 điểm này <B>gồm những phần nào</B>?</>, <GapFig />),
+  'hc-split': slide(<>Tách 6.7 điểm ra từng phần thì ghi chú góp 3.8 điểm, <B>hơn một nửa</B>. Riêng 4.11 góp 1.6, còn 2.2 đến từ bốn head khác cũng ghi chú như nó.</>, <GapFig split />),
+  'hc-heads': slide(<>Vậy GPT-2 có năm head ghi chú và năm induction head. Trong nhóm ghi chú, <B>chỉ 4.11</B> nhìn gần hết vào chữ đứng trước, bốn head kia còn nhìn chỗ khác.</>, <HeadsNetFig />),
+  'hc-next': slide(<>Ở mô hình tí hon, có induction head thì đúng 0.92, không có thì 0.15. Với mô hình lớn đọc văn bản thật, nó còn <B>quan trọng như vậy</B> không?</>, <BiggerFig />),
+  'hc-sources': slide(<>Các số do khóa học đo trên GPT-2 small và trên mô hình tí hon của lab 3.5. Tên <B>ba cách ghép</B> lấy từ nguồn sau.</>, <Sources items={[
     ['Elhage và cộng sự, 2021', 'A Mathematical Framework for Transformer Circuits'],
-    ['Wang và cộng sự, 2022', 'Interpretability in the Wild, a Circuit for Indirect Object Identification in GPT-2 Small'],
   ]} />),
 };

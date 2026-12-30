@@ -4,7 +4,8 @@ import { WholeFig } from './IoiVisuals';
 import { KIND_TONE } from './ContextVisuals';
 import { AddFig, ProbeFig } from './DirectionVisuals';
 import { GptMap } from './GptMap';
-import { HeadsNetFig } from './InductionVisuals';
+import { HeadsNetFig, PathsFig } from './ComposeVisuals';
+import { CHAIN, colX, LookArc, ModelsFig, NoteRow, OLIVER, WriteArrow } from './NoteRow';
 import { SaeFig } from './SaeVisuals';
 import { Hot, ILLUSTRATIVE, Note, Ray, TableNote } from './shared';
 
@@ -128,19 +129,47 @@ const InductionScoreFig = () => {
   );
 };
 
-const CutsFig = () => (
-  <Fig h={226} label="Vector gồm phần có sẵn và phần lớp 0 ghi. Query, key và value của lớp 1 đều đọc vector này. Mỗi lần cắt, một trong ba đường chỉ đọc phần có sẵn">
-    <Box x={20} y={34} w={250} h={52} t="embedding và vị trí" tone="gray" size={16} />
-    <Box x={20} y={120} w={250} h={52} t="phần lớp 0 ghi" tone="blue" size={16} />
-    {([['query', 22, 'amber'], ['key', 82, 'pink'], ['value', 142, 'teal']] as const).map(([t, y, tone]) => (
+const NOTES = [1, 2, 3, 4, 5, 6, 7] as const;
+
+/** The note the lab computes: head 4.11 looks at "Oliver" and writes into "Window". */
+const NoteFig = () => (
+  <Fig h={308} label="Head 4.11 đọc Window, nhìn Oliver đứng trước, lấy value 64 số ở đó rồi ghi 768 số vào vector của Window">
+    <NoteRow words={OLIVER} first="." written={[2]} prompt={{ 1: 'gray', 2: 'blue' }} note={{ 2: 'blue' }} />
+    <LookArc from={2} to={1} top={56} label="head 4.11" />
+    <WriteArrow i={2} width={4} />
+    <T x={colX(1) + 22} y={236} size={14} anchor="end" color={TONES.green.text}>value 64 số</T>
+    <T x={colX(2)} y={302} size={15} weight={800} color={DEEP_BLUE}>ghi chú, 768 số</T>
+  </Fig>
+);
+
+/** The note becomes a key, and four queries are tried on it. */
+const TryFig = () => (
+  <Fig h={196} label="Ghi chú đứng sau Oliver thành key. Bốn query của Oliver, Emma, Window và school so với key đó">
+    <Box x={60} y={70} w={190} h={54} t="đứng sau Oliver" sub="ghi chú, thành key" tone="pink" size={17} />
+    {['Oliver', 'Emma', 'Window', 'school'].map((t, i) => (
       <g key={t}>
-        <Arrow pts={[[274, 60], [560, y + 20]]} width={1.8} />
-        <Arrow pts={[[274, 146], [560, y + 28]]} color={TONES.blue.stroke} width={2.6} />
-        <Box x={566} y={y} w={130} h={46} t={t} tone={tone} size={17} />
+        <Arrow pts={[[470, 28 + i * 46], [258, 97]]} color={TONES.amber.stroke} width={2} />
+        <Box x={476} y={10 + i * 46} w={190} h={36} t={`đang đọc ${t}`} tone="amber" size={16} />
+        <Box x={700} y={10 + i * 46} w={76} h={36} t="??" dash size={17} />
       </g>
     ))}
-    <T x={716} y={110} anchor="start" size={16}>head ở lớp 1</T>
-    <Note y={206}>Mỗi lần thử, ta xóa một mũi tên xanh</Note>
+  </Fig>
+);
+
+const DictionaryFig = () => (
+  <Fig h={130} label="Lấy 768 số head 4.11 ghi, nhân W_K của head 7.10 ra key 64 số, so với query của cả 50 257 token, rồi xem ba token cao nhất">
+    {([['ghi chú của 4.11', '768 số', 'blue'], ['key của 7.10', '64 số', 'pink'], ['query của từng token', '50 257 query', 'amber'], ['ba token khớp nhất', '??', 'plain']] as const).map(([t, sub, tone], i) => <Box key={t} x={8 + i * 228} y={14} w={196} h={62} t={t} sub={sub} tone={tone} size={16} />)}
+    {[0, 1, 2].map((i) => <Arrow key={i} pts={[[206 + i * 228, 45], [234 + i * 228, 45]]} />)}
+    {(['nhân ma trận key', 'nhân vô hướng', 'xếp hạng'] as const).map((t, i) => <T key={t} x={220 + i * 228} y={104} size={15} color={MUTED}>{t}</T>)}
+  </Fig>
+);
+
+const FirstLayerFig = () => (
+  <Fig h={296} label="Mọi chữ cần có ghi chú về chữ đứng trước. Chưa biết lớp 0 có head nào làm việc này không">
+    <NoteRow written={NOTES.slice(0, 6)} note={{ 1: 'sky', 2: 'sky', 3: 'sky', 4: 'sky', 5: 'sky', 6: 'sky' }} />
+    {CHAIN.slice(1).map((_, k) => <LookArc key={k} from={k + 1} to={k} top={72} width={2.6} />)}
+    {CHAIN.slice(1).map((_, k) => <WriteArrow key={k} i={k + 1} width={2.4} />)}
+    <T x={colX(3)} y={42} size={17} weight={800} color={TONES.green.text}>lớp 0 có head nào nhìn chữ đứng trước ??</T>
   </Fig>
 );
 
@@ -166,10 +195,10 @@ const LateFig = () => {
   );
 };
 
-const TrainEndFig = () => (
-  <Fig h={182} label="Tỉ lệ đoán đúng cuối cùng. 2 lớp 0.92, 1 lớp 0.15, 1 lớp có sẵn ghi chú 0.88, 2 lớp bị cắt đường vào key 0.09">
-    <Note y={176}>Thanh là tỉ lệ đoán đúng token kế tiếp</Note>
-    <Bars x={90} y={4} labelW={250} w={420} h={30} gap={10} best={[0, 2]} tone="green" items={[['2 lớp', 0.92], ['1 lớp', 0.15], ['1 lớp có sẵn ghi chú', 0.88], ['2 lớp, cắt đường vào key', 0.09]]} />
+const TrainModels = ({ known }: { known: number }) => (
+  <Fig h={318} label={known ? 'Tỉ lệ đoán đúng. 2 lớp 0.92, 1 lớp 0.15, 1 lớp có sẵn ghi chú 0.88, 2 lớp bị cắt đường vào key 0.09' : 'Bốn mô hình tí hon, chưa có kết quả'}>
+    <ModelsFig known={known} />
+    <Note y={312}>{known ? '0.15 vẫn hơn đoán bừa 0.02, một phần vì mô hình 1 lớp chỉ đoán những token có trong chuỗi' : 'Trang 7 đo hai dòng đầu, trang 11 đo dòng cuối, trang 12 đo dòng thứ ba'}</Note>
   </Fig>
 );
 
@@ -247,23 +276,25 @@ export const LAB_SLIDES = {
       ['Bỏ phần MLP lớp 0', <Hot key="a">Kết quả sai hẳn</Hot>, 'Vì sao khối này quan trọng tới vậy'],
     ]} />
   )),
-  'lab-circuit': slide(<>Bài 3.2 nói head 4.11 ghi lại từ đứng trước, và induction head tìm ghi chú đó. Lab này kiểm điều đó, chủ yếu <B>chỉ từ trọng số</B>.</>, (
-    <Intro rows={['Trọng số của GPT-2, và một chuỗi ngẫu nhiên ở bước cuối', 'Ghi chú của 4.11 nói về từ nào, và điểm của 60 head ở lớp 0 đến 4', 'Năm head ghi được loại ghi chú này, chỉ 4.11 nhìn gần hết vào từ đứng trước']}><GptMap on={['attention']} /></Intro>
+  'lab-circuit': slide(<>Bài 3.2 đọc ghi chú của head 4.11 và thấy nó nói đúng chữ đứng trước. Lab này tự làm lại việc đó, rồi tìm xem <B>còn head nào</B> ghi được như vậy.</>, (
+    <Intro rows={['Trọng số của GPT-2, và một chuỗi ngẫu nhiên ở bước cuối', 'Ghi chú của 4.11 nói về từ nào, và điểm của 60 head ở lớp 0 đến 4', 'Năm head ghi được loại ghi chú này, chỉ 4.11 nhìn gần hết vào từ đứng trước']}><NoteFig /></Intro>
   )),
-  'lab-circuit-end': slide(<>Trên giấy, hai nhóm head <B>khớp với nhau</B>. Nhưng ta chưa biết khi chạy, GPT-2 có thật sự dùng ghi chú này không. Chương 4 sẽ thử sửa nó.</>, <HeadsNetFig />),
+  'lab-circuit-note': slide(<>Head 4.11 nhìn "Oliver" rồi <B>ghi chú</B> vào "Window".</>, <NoteFig />),
+  'lab-circuit-match': slide(<>Query của chữ nào <B>khớp nhất</B> với ghi chú này?</>, <TryFig />),
+  'lab-circuit-all': slide(<>So ghi chú với query của <B>cả từ điển</B>.</>, <DictionaryFig />),
+  'lab-circuit-end': slide(<>Chỉ từ trọng số, năm head ghi chú đã <B>khớp với</B> năm induction head. Nhưng GPT-2 train xong từ lâu. Lab sau tự train một mô hình để xem mạch này hình thành ra sao.</>, <HeadsNetFig />),
   'lab-notes': slide(<>Lab 3.4 cho biết head nào ghi được "từ trước là gì". Giờ ta dùng activation patching để <B>sửa ghi chú đó</B>, rồi xem câu trả lời có đổi theo không.</>, (
     <Intro rows={['Chuỗi ngẫu nhiên lặp lại, và câu Oliver', 'Mức chú ý và tỉ lệ đoán đúng sau mỗi lần sửa', 'Sửa một head hầu như không sao, sửa cả nhóm thì hỏng hẳn']}><GptMap on={['attention']} /></Intro>
   )),
   'lab-notes-late': slide(<>Ghi chú đúng ra nằm ở token đứng sau. Nếu dời nó <B>trễ thêm một token</B>, induction head sẽ nhìn trễ một token và chép sai chữ.</>, <LateFig />),
   'lab-notes-end': slide(<>Đổi ghi chú của cả nhóm thì GPT-2 chép sai, nên nó <B>thật sự dùng</B> các ghi chú này. Còn đổi riêng 4.11 thì gần như không sao, vì bốn head kia vẫn ghi.</>, <NotesEndFig />),
-  'lab-train': slide(<>Ta train hai mô hình rất nhỏ <B>từ đầu</B>, một mô hình 1 lớp và một mô hình 2 lớp, rồi theo dõi lúc induction head xuất hiện.</>, (
-    <Intro rows={['Chuỗi 64 token, trong đó một đoạn ngẫu nhiên lặp đi lặp lại', 'Tỉ lệ đoán đúng và điểm induction theo từng bước train', 'Sau 200 bước, mô hình 2 lớp nhảy vọt trong 50 bước, mô hình 1 lớp thì không']} />
-  )),
+  'lab-train': slide(<>Bài 3.1 cho biết bốn mô hình tí hon đoán đúng bao nhiêu. Lab này <B>train từ đầu</B> để ra lại bốn con số đó, và xem induction head hình thành lúc nào.</>, <TrainModels known={0} />),
   'lab-train-data': slide(<>Mỗi chuỗi là một đoạn token ngẫu nhiên lặp đi lặp lại, và mô hình phải đoán token kế tiếp. Từ lần lặp thứ hai, <B>mọi token đều đoán được</B>, nếu biết nhìn lại lần trước.</>, <SequenceFig />),
   'lab-train-score': slide(<>Giả sử mô hình đang đọc một token. Điểm induction của nó là tổng mức chú ý dành cho <B>những token từng đứng ngay sau token đó</B> ở phía trước.</>, <InductionScoreFig />),
-  'lab-train-cuts': slide(<>Lớp 1 có ba đường để đọc thứ lớp 0 ghi. Ta <B>cắt từng đường</B> và xem mô hình còn làm được bài không.</>, <CutsFig />),
+  'lab-train-first': slide(<>Lớp 0 có head nào <B>ghi chú</B> chữ đứng trước không?</>, <FirstLayerFig />),
+  'lab-train-cuts': slide(<>Lớp 1 có ba đường để đọc ghi chú của lớp 0. Ta <B>cắt từng đường</B> và xem mô hình còn làm được bài không.</>, <PathsFig need results={['??', '??', '??']} />),
   'lab-train-curve': slide(<>Trong 200 bước đầu, hai mô hình học chậm như nhau. Sau đó tỉ lệ đoán đúng của mô hình 2 lớp <B>nhảy vọt</B> chỉ trong 50 bước, còn mô hình 1 lớp thì không.</>, <TrainFig />),
-  'lab-train-end': slide(<>Induction head xuất hiện <B>đột ngột</B> và cần thông tin về token đứng trước. Hai mô hình này chỉ học chuỗi ngẫu nhiên, nên chưa nói gì về văn bản thật.</>, <TrainEndFig />),
+  'lab-train-end': slide(<>Đủ ghi chú và <B>key đọc được</B> nó thì đúng quanh 0.9, thiếu một trong hai thì hỏng. Ở GPT-2, sửa ghi chú thì câu trả lời có đổi không? Chương 4 sẽ thử.</>, <TrainModels known={4} />),
   'lab-ablation': slide(<>Ta tắt head 7.10, rồi tắt cả năm induction head, và xem xác suất của "Window" <B>đổi bao nhiêu</B>. Sau đó làm lại với từng head trong 144 head.</>, (
     <Intro rows={['Câu "My friend Oliver Window …", và 4 câu bình thường để lấy trung bình', 'Xác suất "Window" sau mỗi lần tắt', 'Tắt một head không sao, tắt cả nhóm thì hỏng, và điền số 0 cho kết quả ngược']}><GptMap on={['attention']} /></Intro>
   )),
