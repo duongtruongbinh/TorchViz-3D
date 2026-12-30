@@ -3,6 +3,13 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-30 — Mechanistic Interpretability lessons 4.1 to 4.12 made question first.** Every theory lesson of
+  chapter 4 now opens with the question the previous one left, keeps one figure in place, says what each
+  possible answer would look like before showing the measurement, and ends on the next question. The second
+  half of old 4.3 became a lesson of its own, 4.4 `mi-head-patching` ("Head nào mang nó sang"), so old 4.4 to
+  4.13 are now 4.5 to 4.14; ids are unchanged. New files are `HeadPatchVisuals.tsx`, `IoiCheckVisuals.tsx` and
+  `GradientVisuals.tsx`. Lab code and output are unchanged. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
 - **2026-12-30 — Mechanistic Interpretability lesson 4.12 split into 4.12 and 4.13.** Lesson 4.12
   (`mi-factual-recall`) is now only about causal tracing on one prompt with one measure, the probability
   of "Apple". It shows that a clean vector which brings the answer back may not be enough by itself, then tests

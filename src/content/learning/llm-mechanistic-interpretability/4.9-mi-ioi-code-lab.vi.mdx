@@ -55,7 +55,7 @@ export const lessonMetadata = {
 
 Mỗi câu có **ba bản cùng độ dài**. Bản gốc là bài GPT-2 phải làm. Bản đảo vai để chép vector từ đó sang. Bản ba tên khác nhau để lấy trung bình khi tắt head.
 
-<MechInterpVisual slide="io-swap" anchor />
+<MechInterpVisual slide="io-names" anchor />
 
 ```python
 import random
@@ -110,7 +110,11 @@ Trong câu đầu, Sarah đưa nên **Peter nhận**. Câu "ba tên" không có 
 
 ## Chạy và thay output của head
 
-Hàm `run` giống `run_heads` ở lab 4.4. Nó giữ lại 64 số của mọi head, và nếu được yêu cầu thì **thay phần của vài head** bằng phần lấy từ `source`.
+Hàm `run` giống `run_heads` ở lab 4.5. Nó giữ lại 64 số của mọi head, và nếu được yêu cầu thì **thay phần của vài head** bằng phần lấy từ `source`.
+
+<MechInterpVisual slide="io-copy" anchor />
+
+Trong hình, `heads` là head được chép, `source` là câu đảo vai, và `token=-1` là chỗ chép.
 
 ```python
 rows = torch.arange(len(ids))
@@ -198,7 +202,7 @@ Ba **Name Mover** 9.9, 9.6 và 10.0 đẩy người nhận lên. Hai head 10.7 v
 
 Ta lấy mỗi nhóm một head, là 9.9, 8.6, 3.0 và 5.5, rồi đo xem nó nhìn vào **bốn chỗ** sau bao nhiêu. Ba chỗ là các tên, chỗ thứ tư là chữ đứng ngay sau người đưa ở lần nhắc đầu.
 
-<MechInterpVisual slide="io-mover-look" anchor />
+<MechInterpVisual slide="io-looks" anchor />
 
 ```python
 def find(name):                        # chỗ tên này xuất hiện lần đầu
@@ -225,7 +229,7 @@ head 3.0 từ đưa lần 2               0.01           0.67           0.00    
 head 5.5 từ đưa lần 2               0.08           0.01           0.72           0.00
 ```
 
-Bốn head nhìn **bốn chỗ khác nhau**, khớp với bản đồ của bài 4.6. Name Mover nhìn người nhận, S-Inhibition nhìn người đưa ở lần hai, còn 3.0 và 5.5 từ đó nhìn về lần một.
+Bốn head nhìn **bốn chỗ khác nhau**, khớp với bản đồ của bài 4.7. Name Mover nhìn người nhận, S-Inhibition nhìn người đưa ở lần hai, còn 3.0 và 5.5 từ đó nhìn về lần một.
 
 </MdxPage>
 
@@ -233,7 +237,7 @@ Bốn head nhìn **bốn chỗ khác nhau**, khớp với bản đồ của bài
 
 ## Tìm S-Inhibition Head
 
-Ai làm 9.9 tránh người đưa? Ta chép từng head ở **token cuối** từ câu đảo vai sang, rồi đo xem 9.9 còn nhìn người nhận bao nhiêu. Để chạy nhanh, trang này chỉ dùng 8 câu đầu, nên số hơi khác hình vẽ từ 32 câu.
+Ai làm 9.9 tránh người đưa? Ta chép từng head ở **token cuối** từ câu đảo vai sang, rồi đo 9.9 còn nhìn người nhận bao nhiêu. Code dùng 8 câu đầu nên in 0.73, còn hình tính từ 32 câu nên ghi 0.66.
 
 <MechInterpVisual slide="io-try" anchor />
 
@@ -260,7 +264,7 @@ chép 6.1       0.72
 chép 6.0       0.72
 ```
 
-Trong 108 head, chỉ **bốn head đầu** làm 9.9 đổi chỗ nhìn rõ rệt. Đó là bốn S-Inhibition Head.
+Trong 108 head, chỉ **bốn head đầu** làm 9.9 đổi chỗ nhìn rõ rệt. Đó là bốn S-Inhibition Head. Muốn tìm nhóm đầu, đổi `token=-1` trong `look_of_99` thành `token=9`.
 
 </MdxPage>
 
@@ -297,7 +301,7 @@ Câu input vẫn là câu gốc, chỉ có bốn head bị đổi ở token cu�
 
 ## Tắt ba nhóm chính
 
-Bài 4.7 thử làm hỏng circuit bằng cách tắt từng nhóm. Tắt ở đây là điền **output trung bình** trên các câu có ba tên khác nhau.
+Bài 4.8 thử làm hỏng circuit bằng cách tắt từng nhóm. Tắt ở đây là điền **output trung bình** trên các câu có ba tên khác nhau.
 
 <MechInterpVisual slide="iv-groups" anchor />
 
@@ -333,7 +337,7 @@ Tắt một trong hai nhóm đầu thì GPT-2 chỉ đúng **khoảng một nử
 
 ## Tắt những head khác để so
 
-Có thể tắt nhóm head nào cũng làm GPT-2 hỏng. Ta tắt **bảy head ngẫu nhiên** ngoài circuit để so, rồi tắt riêng head 7.10 của câu Oliver, và tắt hai Negative Name Mover.
+Có thể tắt nhóm head nào cũng làm GPT-2 hỏng. Ta tắt **bảy head ngẫu nhiên** ngoài circuit để so, rồi tắt riêng head 7.10, head từng nhìn "Window" ở bài 4.1, và tắt hai Negative Name Mover.
 
 ```python
 negative = [(10, 7), (11, 10)]

@@ -4,16 +4,18 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Circuit IOI, kiểm lại',
   headings: [
-    'Kiểm lại bản đồ',
-    'Tắt từng nhóm',
-    'Mất 3.16 mà chỉ giảm 0.48',
-    'Phần mất được bù ở đâu',
-    'Head kéo "Mary" xuống',
+    'Thử làm hỏng bản đồ',
+    'Tắt bằng mức trung bình',
+    'Tắt hai nhóm đầu',
+    'Đoán trước cho nhóm cuối',
+    'Mất nhiều mà chỉ giảm 0.48',
+    'Head 10.7 kéo "Mary" xuống',
     'Vì sao 10.7 thôi kéo',
-    'Head dự phòng',
-    'Tắt mà không sao chưa phải là vô ích',
+    'Tám head dự phòng',
+    'Cộng lại phần được bù',
+    'Tắt luôn tám head dự phòng',
     'Circuit đầy đủ',
-    'Chỉ giữ lại circuit',
+    'Chỉ giữ 26 head',
     'Đoán trước chỗ GPT-2 nhầm',
     'Đoán đúng',
     'Đã biết và chưa biết',
@@ -27,12 +29,14 @@ export const lessonMetadata = {
   ],
   conceptIds: [
     'mi-iv-open',
-    'mi-iv-groups',
+    'mi-iv-mean',
+    'mi-iv-two',
+    'mi-iv-guess',
     'mi-iv-odd',
-    'mi-iv-ledger',
     'mi-iv-negative',
     'mi-iv-less',
     'mi-iv-backup',
+    'mi-iv-ledger',
     'mi-iv-lesson',
     'mi-iv-whole',
     'mi-iv-faithful',
@@ -41,12 +45,12 @@ export const lessonMetadata = {
     'mi-iv-known',
     'mi-iv-sources',
   ],
-  pageCount: 14,
+  pageCount: 16,
 };
 
 <MdxPage page={0}>
 
-## Kiểm lại bản đồ
+## Thử làm hỏng bản đồ
 
 <MechInterpVisual slide="iv-open" />
 
@@ -54,37 +58,45 @@ export const lessonMetadata = {
 
 <MdxPage page={1}>
 
-## Tắt từng nhóm
+## Tắt bằng mức trung bình
 
-<MechInterpVisual slide="iv-groups" />
+<MechInterpVisual slide="iv-mean" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Mất 3.16 mà chỉ giảm 0.48
+## Tắt hai nhóm đầu
 
-<MechInterpVisual slide="iv-odd" />
+<MechInterpVisual slide="iv-two" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Phần mất được bù ở đâu
+## Đoán trước cho nhóm cuối
 
-<MechInterpVisual slide="iv-ledger" />
+<MechInterpVisual slide="iv-guess" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Head kéo "Mary" xuống
+## Mất nhiều mà chỉ giảm 0.48
+
+<MechInterpVisual slide="iv-odd" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Head 10.7 kéo "Mary" xuống
 
 <MechInterpVisual slide="iv-negative" />
 
 </MdxPage>
 
-<MdxPage page={5}>
+<MdxPage page={6}>
 
 ## Vì sao 10.7 thôi kéo
 
@@ -92,23 +104,31 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={6}>
+<MdxPage page={7}>
 
-## Head dự phòng
+## Tám head dự phòng
 
 <MechInterpVisual slide="iv-backup" />
 
 </MdxPage>
 
-<MdxPage page={7}>
+<MdxPage page={8}>
 
-## Tắt mà không sao chưa phải là vô ích
+## Cộng lại phần được bù
+
+<MechInterpVisual slide="iv-ledger" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Tắt luôn tám head dự phòng
 
 <MechInterpVisual slide="iv-lesson" />
 
 </MdxPage>
 
-<MdxPage page={8}>
+<MdxPage page={10}>
 
 ## Circuit đầy đủ
 
@@ -116,15 +136,15 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={11}>
 
-## Chỉ giữ lại circuit
+## Chỉ giữ 26 head
 
 <MechInterpVisual slide="iv-faithful" />
 
 </MdxPage>
 
-<MdxPage page={10}>
+<MdxPage page={12}>
 
 ## Đoán trước chỗ GPT-2 nhầm
 
@@ -132,7 +152,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={11}>
+<MdxPage page={13}>
 
 ## Đoán đúng
 
@@ -140,7 +160,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={12}>
+<MdxPage page={14}>
 
 ## Đã biết và chưa biết
 
@@ -148,7 +168,7 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={13}>
+<MdxPage page={15}>
 
 ## Nguồn
 

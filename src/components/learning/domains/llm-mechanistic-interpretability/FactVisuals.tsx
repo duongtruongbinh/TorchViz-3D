@@ -1,4 +1,4 @@
-// Chapter 4, lesson 4.13: the MLP as a lookup table, and what editing it shows. Numbers of GPT-2 small were measured for this lesson, the others come from the cited papers.
+// Chapter 4, lesson 4.14: the MLP as a lookup table, and what editing it shows. Numbers of GPT-2 small were measured for this lesson, the others come from the cited papers.
 import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
 import { Hot, ILLUSTRATIVE, Known, LayerLines, Note, TableNote } from './shared';
 

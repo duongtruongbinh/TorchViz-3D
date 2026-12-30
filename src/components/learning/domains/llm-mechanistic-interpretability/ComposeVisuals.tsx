@@ -76,7 +76,7 @@ const VFig = () => (
 
 const KindsFig = () => (
   <Fig h={246} label="K-composition, ghi chú làm key, head đổi chỗ nhìn, induction head dùng cách này. Q-composition, ghi chú làm query, head đổi chỗ nhìn. V-composition, ghi chú làm value, head mang về thêm">
-    {([['K-composition', 'pink', 'ghi chú làm key', 'chỗ nhìn', 'như induction head'], ['Q-composition', 'amber', 'ghi chú làm query', 'chỗ nhìn', 'bài 4.6 có ví dụ thật'], ['V-composition', 'teal', 'ghi chú làm value', 'thứ mang về', 'bài 4.6 có ví dụ thật']] as ReadonlyArray<readonly [string, ToneName, string, string, string]>).map(([t, tone, how, change, eg], i) => {
+    {([['K-composition', 'pink', 'ghi chú làm key', 'chỗ nhìn', 'như induction head'], ['Q-composition', 'amber', 'ghi chú làm query', 'chỗ nhìn', 'bài 4.7 có ví dụ thật'], ['V-composition', 'teal', 'ghi chú làm value', 'thứ mang về', 'bài 4.7 có ví dụ thật']] as ReadonlyArray<readonly [string, ToneName, string, string, string]>).map(([t, tone, how, change, eg], i) => {
       const x = 10 + i * 300;
       return (
         <g key={t}>

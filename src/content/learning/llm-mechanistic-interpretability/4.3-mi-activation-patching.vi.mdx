@@ -4,30 +4,22 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Activation Patching',
   headings: [
+    '"Window" sang "Oliver" ở lớp nào',
+    'Một ô trong lưới',
     'Hai câu chỉ khác cái họ',
-    'Mỗi lần chạy là một lưới',
-    'Hai lưới khác nhau ở đâu',
+    'So hai lưới thì chưa đủ',
     'Chép một ô',
-    'Activation patching',
-    'Ô dễ hiểu nhất',
+    'Hai kết quả có thể thấy',
     'Đo bằng hiệu logit',
-    'Xác suất che mất bước tiến nhỏ',
     'Mức khôi phục',
-    '"Window" thứ hai qua từng lớp',
-    'Cái họ chuyển sang token cuối',
-    'Cả lưới trong một hình',
-    '"Window" thứ nhất có tác dụng lâu hơn',
-    'Chép riêng phần của một head',
-    'Mỗi nhóm head góp bao nhiêu',
-    'Hai chiều chép',
-    'Denoising, hỏi có đủ không',
-    'Noising, hỏi thiếu thì sao',
-    'Hai thước đo, hai con số',
-    'Cửa có hai người giữ chìa',
-    'Két cần đủ hai chìa',
-    'Năm head góp một phần',
-    'Patching chỉ thấy phần khác nhau',
-    'Đã biết và chưa biết',
+    'Chép trước lớp 0',
+    'Chép muộn hơn',
+    'Cái họ đã sang đâu',
+    'Tới "Oliver" cuối từ lớp 6',
+    'Đường đi của "Window"',
+    'Vì sao không đo bằng xác suất',
+    'Chỉ thấy phần khác nhau',
+    'Head nào mang nó sang',
     'Nguồn',
   ],
   keywords: [
@@ -37,46 +29,38 @@ export const lessonMetadata = {
     'Noising',
   ],
   conceptIds: [
-    'mi-ap-pair',
+    'mi-ap-ask',
     'mi-ap-grid',
+    'mi-ap-pair',
     'mi-ap-diff',
     'mi-ap-copy',
-    'mi-ap-name',
-    'mi-ap-easiest',
+    'mi-ap-two',
     'mi-ap-logit',
-    'mi-ap-prob',
     'mi-ap-score',
+    'mi-ap-easiest',
     'mi-ap-sweep',
+    'mi-ap-where',
     'mi-ap-sweep-last',
     'mi-ap-heat',
-    'mi-ap-first',
-    'mi-ap-part',
-    'mi-ap-heads',
-    'mi-ap-ways',
-    'mi-ap-denoise',
-    'mi-ap-noise',
-    'mi-ap-rulers',
-    'mi-ap-or',
-    'mi-ap-and',
-    'mi-ap-keys-heads',
+    'mi-ap-prob',
     'mi-ap-limits',
-    'mi-ap-known',
+    'mi-ap-carrier',
     'mi-ap-sources',
   ],
-  pageCount: 25,
+  pageCount: 17,
 };
 
 <MdxPage page={0}>
 
-## Hai câu chỉ khác cái họ
+## "Window" sang "Oliver" ở lớp nào
 
-<MechInterpVisual slide="ap-pair" />
+<MechInterpVisual slide="ap-ask" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Mỗi lần chạy là một lưới
+## Một ô trong lưới
 
 <MechInterpVisual slide="ap-grid" />
 
@@ -84,13 +68,21 @@ export const lessonMetadata = {
 
 <MdxPage page={2}>
 
-## Hai lưới khác nhau ở đâu
+## Hai câu chỉ khác cái họ
+
+<MechInterpVisual slide="ap-pair" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## So hai lưới thì chưa đủ
 
 <MechInterpVisual slide="ap-diff" />
 
 </MdxPage>
 
-<MdxPage page={3}>
+<MdxPage page={4}>
 
 ## Chép một ô
 
@@ -98,19 +90,11 @@ export const lessonMetadata = {
 
 </MdxPage>
 
-<MdxPage page={4}>
-
-## Activation patching
-
-<MechInterpVisual slide="ap-name" />
-
-</MdxPage>
-
 <MdxPage page={5}>
 
-## Ô dễ hiểu nhất
+## Hai kết quả có thể thấy
 
-<MechInterpVisual slide="ap-easiest" />
+<MechInterpVisual slide="ap-two" />
 
 </MdxPage>
 
@@ -124,23 +108,23 @@ export const lessonMetadata = {
 
 <MdxPage page={7}>
 
-## Xác suất che mất bước tiến nhỏ
-
-<MechInterpVisual slide="ap-prob" />
-
-</MdxPage>
-
-<MdxPage page={8}>
-
 ## Mức khôi phục
 
 <MechInterpVisual slide="ap-score" />
 
 </MdxPage>
 
+<MdxPage page={8}>
+
+## Chép trước lớp 0
+
+<MechInterpVisual slide="ap-easiest" />
+
+</MdxPage>
+
 <MdxPage page={9}>
 
-## "Window" thứ hai qua từng lớp
+## Chép muộn hơn
 
 <MechInterpVisual slide="ap-sweep" />
 
@@ -148,117 +132,53 @@ export const lessonMetadata = {
 
 <MdxPage page={10}>
 
-## Cái họ chuyển sang token cuối
+## Cái họ đã sang đâu
 
-<MechInterpVisual slide="ap-sweep-last" />
+<MechInterpVisual slide="ap-where" />
 
 </MdxPage>
 
 <MdxPage page={11}>
 
-## Cả lưới trong một hình
+## Tới "Oliver" cuối từ lớp 6
 
-<MechInterpVisual slide="ap-heat" />
+<MechInterpVisual slide="ap-sweep-last" />
 
 </MdxPage>
 
 <MdxPage page={12}>
 
-## "Window" thứ nhất có tác dụng lâu hơn
+## Đường đi của "Window"
 
-<MechInterpVisual slide="ap-first" />
+<MechInterpVisual slide="ap-heat" />
 
 </MdxPage>
 
 <MdxPage page={13}>
 
-## Chép riêng phần của một head
+## Vì sao không đo bằng xác suất
 
-<MechInterpVisual slide="ap-part" />
+<MechInterpVisual slide="ap-prob" />
 
 </MdxPage>
 
 <MdxPage page={14}>
 
-## Mỗi nhóm head góp bao nhiêu
-
-<MechInterpVisual slide="ap-heads" />
-
-</MdxPage>
-
-<MdxPage page={15}>
-
-## Hai chiều chép
-
-<MechInterpVisual slide="ap-ways" />
-
-</MdxPage>
-
-<MdxPage page={16}>
-
-## Denoising, hỏi có đủ không
-
-<MechInterpVisual slide="ap-denoise" />
-
-</MdxPage>
-
-<MdxPage page={17}>
-
-## Noising, hỏi thiếu thì sao
-
-<MechInterpVisual slide="ap-noise" />
-
-</MdxPage>
-
-<MdxPage page={18}>
-
-## Hai thước đo, hai con số
-
-<MechInterpVisual slide="ap-rulers" />
-
-</MdxPage>
-
-<MdxPage page={19}>
-
-## Cửa có hai người giữ chìa
-
-<MechInterpVisual slide="ap-or" />
-
-</MdxPage>
-
-<MdxPage page={20}>
-
-## Két cần đủ hai chìa
-
-<MechInterpVisual slide="ap-and" />
-
-</MdxPage>
-
-<MdxPage page={21}>
-
-## Năm head góp một phần
-
-<MechInterpVisual slide="ap-keys-heads" />
-
-</MdxPage>
-
-<MdxPage page={22}>
-
-## Patching chỉ thấy phần khác nhau
+## Chỉ thấy phần khác nhau
 
 <MechInterpVisual slide="ap-limits" />
 
 </MdxPage>
 
-<MdxPage page={23}>
+<MdxPage page={15}>
 
-## Đã biết và chưa biết
+## Head nào mang nó sang
 
-<MechInterpVisual slide="ap-known" />
+<MechInterpVisual slide="ap-carrier" />
 
 </MdxPage>
 
-<MdxPage page={24}>
+<MdxPage page={16}>
 
 ## Nguồn
 

@@ -124,7 +124,7 @@ Số dương nghĩa là nghiêng về "Window", số âm là nghiêng về "Brid
 
 ## Lưu lưới của câu sạch
 
-Ta chạy câu sạch một lần và lưu residual stream trước mỗi lớp. Đó chính là **lưới 12 lớp và 16 token** của bài trước.
+Ta chạy câu sạch một lần và lưu residual stream trước mỗi lớp. Đó chính là **lưới 12 lớp và 16 token** của bài 4.3.
 
 <MechInterpVisual slide="ap-grid" anchor />
 
@@ -218,7 +218,7 @@ trước lớp   Window 1   Window 2   Oliver cuối   cột khác
        11       0.09       0.03          0.78       0.01
 ```
 
-Chỉ ba token có tác dụng. Từ khoảng lớp 7, hai cột "Window" giảm dần còn cột "Oliver" cuối tăng lên. Cái họ **được chuyển sang token cuối**.
+Chỉ ba token có tác dụng. Từ lớp 6, hai cột "Window" giảm dần còn cột "Oliver" cuối tăng lên. Cái họ **được chuyển sang token cuối**.
 
 </MdxPage>
 
@@ -238,9 +238,9 @@ Chỉ ba token có tác dụng. Từ khoảng lớp 7, hai cột "Window" giảm
 
 ## Chép phần một head ghi
 
-Một ô gộp mọi thứ đã được ghi vào, nên chưa biết head nào làm. Hàm `run_heads` chỉ thay **64 số của những head được chọn**, ở mọi token.
+Từ đây là nửa sau, ứng với bài 4.4. Một ô gộp mọi thứ đã được ghi vào, nên chưa biết head nào làm. Hàm `run_heads` chỉ thay **64 số của những head được chọn**, ở mọi token.
 
-<MechInterpVisual slide="ap-part" anchor />
+<MechInterpVisual slide="hp-part" anchor />
 
 ```python
 def run_heads(ids, heads=(), source=None):
@@ -307,7 +307,7 @@ Head góp nhiều nhất cũng chỉ được 0.13. Head 10.7 cho **số âm**, 
 
 Ta chép cùng lúc năm induction head, rồi so với năm head khác ở **cùng các lớp 5 đến 7**. Sau đó ta chép cả 36 head của ba lớp cuối, và cuối cùng là cả 144 head.
 
-<MechInterpVisual slide="ap-heads" anchor />
+<MechInterpVisual slide="hp-five" anchor />
 
 ```python
 induction = [(5, 1), (5, 5), (6, 9), (7, 2), (7, 10)]
@@ -338,9 +338,9 @@ Chép cả 144 head thì câu trả lời về **đúng 1.00**, dù mọi MLP v�
 
 ## Chép theo chiều ngược lại
 
-Lần này ta chạy câu sạch và chép phần **của câu hỏng** vào, để xem thiếu các head đó thì sao.
+Lần này ta chạy câu sạch và chép phần **của câu hỏng** vào. Chiều này là noising, để xem thiếu các head đó thì sao.
 
-<MechInterpVisual slide="ap-ways" anchor />
+<MechInterpVisual slide="hp-ways" anchor />
 
 ```python
 def damage(heads):                     # chép head hỏng vào câu sạch

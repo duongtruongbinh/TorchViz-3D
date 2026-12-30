@@ -262,3 +262,23 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
   - Bản dựng đầu chặn MLP như Meng (giữ phần ghi lúc có nhiễu), ra 0.2% và kết luận "vector trước lớp 2 mới mang cái tên". Một người đọc mới nêu rằng phần ghi hỏng có thể tự gây hại. Đo lại với mức trung bình của tám tên khác thì còn 16.9%, và chặn riêng một MLP bất kỳ từ lớp 2 đến 8 vẫn còn ít nhất 37.3%. Vì vậy cả bài đổi sang chặn bằng mức trung bình (đã dạy ở 4.1), kết luận chỉ còn "chưa đủ, phần lớn việc do MLP phía sau". Con số 0.2% giữ ở chú thích.
   - 4.13 trang 1 đo trên prompt sạch, chặn MLP ở cái tên bằng mức trung bình. Ở bốn trong sáu sự kiện, riêng MLP lớp 0 đã làm phần lớn việc; bài ghi rõ và để vào "Chưa biết".
   - Người đọc mới (chỉ xem ảnh trang) trả lời đúng cả ba ý: hồi phục chưa có nghĩa MLP lớp đó truy xuất, nhiễu không phá kiến thức, không có một lớp riêng. Họ đọc bản trước khi đổi sang mức trung bình.
+- 2026-12-30: Người dùng xem 4.12, 4.13 rồi đồng ý làm tiếp các bài còn lại của chương 4 ("Đồng ý, làm tiếp các bài còn lại của chương 4"). Ba agent, mỗi agent một nhóm bài, đọc ảnh trang như người mới trước rồi mới thiết kế. Bản dưới đây theo thiết kế của họ, sửa lại theo số đo.
+  - Bài 4.3 cũ (25 trang) trả lời hai câu hỏi nên tách làm hai. Bài mới `mi-head-patching` là 4.4, các bài sau dời một số: lab patching 4.5, lab ghi chú 4.6, IOI 4.7, 4.8, lab IOI 4.9, tìm tự động 4.10, gradient 4.11, lab gradient 4.12, causal tracing 4.13, bảng tra 4.14. Id giữ nguyên.
+
+  | Bài | Câu hỏi | Hình neo | Số trang |
+  |---|---|---|---|
+  | 4.1 Quan sát chưa đủ | Tắt head 7.10 thì GPT-2 còn đoán "Window" không | Năm induction head giữa "Window" và "Oliver" cuối, dưới là sổ đo điền dần | 19 còn 14 |
+  | 4.3 Activation Patching | "Window" sang tới "Oliver" cuối ở lớp nào | Lưới 16 token × 12 lớp và thanh nghiêng "Bridge", "Window" | 17 |
+  | 4.4 Head nào mang cái họ (mới) | Trong 144 head, head nào mang nó sang | Bảng 144 head và sổ hai cột "chép vào thì được", "lấy đi thì mất" | 15 |
+  | 4.7 Circuit IOI, tìm | GPT-2 có làm đúng ba bước không, head nào lo bước nào | Prompt nối xuống ba ô việc, mỗi ô `??` rồi điền tên head | 23 còn 18 |
+  | 4.8 Circuit IOI, kiểm lại | Bản đồ có đúng không, 26 head có đủ không | Cùng bản đồ, và thác nước có khoảng `??` | 14 lên 16 |
+  | 4.10 Tìm circuit tự động | 9.9 đọc thẳng 8.6 hay đọc qua khối khác | Đồ thị 8.6, 9.9, rồi bốn head với bảy ô `??` | 16 lên 17 |
+  | 4.11 Ước lượng bằng gradient | Đoán được kết quả một lần chép mà không chép không | Đồ thị đi dần từ 0% tới 100% của head 8.10 | 15 lên 17 |
+
+  - Bỏ: biểu đồ 144 chấm, độ dài vector của 5.5, bảng ba điều cần nói rõ (4.1); chép riêng vào query, key, value của 9.9 và 8.6, đồ thị tin dời token (4.7); mọi số tự đặt ở 4.10 và 4.11.
+  - Lab: code và output giữ nguyên, chỉ đổi trang đầu, trang cuối, chữ dẫn ngắn, hình neo và số bài.
+  - Số mới, GPT-2 small, script ở ngoài repo. Đường 8.6 tới 9.9: chỉ đổi đường thẳng thì 9.9 nhìn "Mary" 0.40, chỉ đổi đường qua MLP lớp 8 thì 0.66, đổi cả hai 0.42. Chép cả output của 9.9 thì hiệu logit 2.66 còn 1.40, cắt riêng đường tới output thì còn −1.34. Head 8.10 đi dần: 0.026 ở 10%, 0.256 ở 100%, thẳng hàng. Tắt ba Name Mover thì 10.7 nhìn "Mary" từ 0.66 còn 0.30. Tắt năm head ghi chú thì 5.5 nhìn "went" từ 0.72 còn 0.40. Head 6.9 chỉ nhìn "went" 0.21. Noising 36 head cuối còn 0.25. Hai số của đường 8.6 và dãy của 8.10 đã đo bằng hai script viết riêng, khớp nhau.
+  - Hai người đọc mới chỉ xem ảnh trang đọc 114 trang của bảy bài và trả lời đúng câu hỏi của từng bài. Sửa theo góp ý: 4.3 nói cái họ bắt đầu sang ở lớp 6 (hàng "trước lớp 7" là do lớp 6 ghi), trước đó bài viết là lớp 7; 4.4 giải thích vì sao có cả 0.83 và 0.76; 4.7 nói rõ ghi chú báo tên nào bị lặp và định nghĩa chữ circuit; 4.8 sửa lỗi nói 10.7 đọc cả ba Name Mover, vì 10.0 cùng lớp với 10.7; 4.11 lấy đúng head lệch nhất là 5.5 (0.25 và 0.20).
+  - Người đọc hỏi vì sao cắt 5.5 tới 8.6 đổi nhiều hơn cắt 8.6 tới 9.9. Đo thêm: cắt 8.6 tới 10.0 còn 2.35, tới 9.6 thành 2.79, tới cả ba Name Mover còn 2.01. Bài chỉ nêu đường tới 10.0, không nêu lý do đầy đủ vì chưa đo hết. Các số này mới đo bằng một script.
+  - Chưa giải thích: vì sao cột "Window" thứ nhất ở 4.3 tăng tới trước lớp 5 rồi mới giảm.
+  - File: `HeadPatchVisuals.tsx` (4.4), `IoiCheckVisuals.tsx` (4.8), `GradientVisuals.tsx` (4.11) là mới. Danh mục có 1095 bài, khóa này 56 bài.

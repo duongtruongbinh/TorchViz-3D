@@ -10,8 +10,8 @@ export const lessonMetadata = {
     'Một lần chạy ngược',
     'Ước lượng cho 144 head',
     'Chép thật 144 head',
-    'Chép cả ô thì sao',
-    'Đi dần từ vector hỏng tới vector sạch',
+    'Chép cả vector thì sao',
+    'Đi dần từ câu đảo vai tới câu gốc',
     'Nhận xét',
   ],
   keywords: [
@@ -47,7 +47,7 @@ export const lessonMetadata = {
 
 ## Tám câu IOI
 
-Câu sạch là câu gốc, câu hỏng là **câu đảo vai**. Lab này chỉ dùng 8 câu để phần chép thật không quá lâu.
+Câu sạch là câu gốc, câu hỏng là **câu đảo vai**. Lab này chỉ dùng 8 câu để phần chép thật không quá lâu. Bài 4.11 đo trên 32 câu, nên số ở đây lệch một chút.
 
 <MechInterpVisual slide="io-swap" anchor />
 
@@ -85,7 +85,7 @@ print(f"câu sạch {high:.2f}, câu hỏng {low:.2f}, quãng đường {high - 
 câu sạch 3.30, câu hỏng -2.83, quãng đường 6.12
 ```
 
-Mức khôi phục vẫn như lab 4.4, 0 là như câu hỏng và 1 là như câu sạch. **Quãng đường** này là mẫu số.
+Mức khôi phục vẫn như lab 4.5, 0 là như câu hỏng và 1 là như câu sạch. **Quãng đường** này là mẫu số.
 
 </MdxPage>
 
@@ -95,7 +95,7 @@ Mức khôi phục vẫn như lab 4.4, 0 là như câu hỏng và 1 là như câ
 
 Hàm `record` chạy một lần và giữ lại hai thứ ở mỗi lớp, là **64 số của mỗi head** và residual stream trước lớp đó. `retain_grad` dặn PyTorch giữ luôn gradient của chúng.
 
-<MechInterpVisual slide="gp-activation" anchor />
+<MechInterpVisual slide="gp-heads-vector" anchor />
 
 ```python
 def record(ids):
@@ -180,6 +180,8 @@ head 7.9   ước lượng +0.17
 
 Cả 144 số có được chỉ từ **một lần chạy xuôi và một lần chạy ngược** trên câu hỏng, cộng một lần chạy câu sạch.
 
+<MechInterpVisual slide="lab-at-half" anchor />
+
 </MdxPage>
 
 <MdxPage page={5}>
@@ -188,7 +190,7 @@ Cả 144 số có được chỉ từ **một lần chạy xuôi và một lần
 
 Để biết ước lượng đúng tới đâu, ta chép thật từng head. Phần này cần **144 lần chạy**, nên sẽ mất khoảng nửa phút hoặc hơn tùy máy.
 
-<MechInterpVisual slide="ap-part" anchor />
+<MechInterpVisual slide="hp-attribution-part" anchor />
 
 ```python
 def patch_head(l, h):
@@ -228,13 +230,15 @@ tương quan 0.99
 
 Hai cột gần như trùng nhau, và **mười head mạnh nhất** theo hai cách cũng là một. Với từng head riêng lẻ, ước lượng thay được cho chép thật.
 
+<MechInterpVisual slide="lab-at-heads" anchor />
+
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Chép cả ô thì sao
+## Chép cả vector thì sao
 
-Giờ thử một thay đổi lớn hơn, là chép **cả ô** ở chữ "John" thứ hai, token 9, trước từng lớp.
+Giờ thử một thay đổi lớn hơn, là chép **cả vector** ở tên nhắc lần hai, token 9, trước từng lớp.
 
 <MechInterpVisual slide="gp-fail" anchor />
 
@@ -272,9 +276,9 @@ Lần này ước lượng **sai hẳn**. Trước lớp 0, chép thật đưa c
 
 <MdxPage page={7}>
 
-## Đi dần từ vector hỏng tới vector sạch
+## Đi dần từ câu đảo vai tới câu gốc
 
-Để thấy vì sao, ta không chép hẳn mà **đi từng đoạn** từ vector hỏng tới vector sạch, ở ô trước lớp 0.
+Để thấy vì sao, ta không chép hẳn mà **đi từng đoạn** từ vector của câu đảo vai tới vector của câu gốc, ở tên nhắc lần hai trước lớp 0.
 
 <MechInterpVisual slide="gp-why" anchor />
 
@@ -298,7 +302,7 @@ with torch.no_grad():
    100%          1.00
 ```
 
-Ở 10% đầu tiên hầu như không có gì đổi, nên gradient ở đó rất nhỏ. Phần lớn thay đổi nằm **giữa 40% và 60%**, chỗ mà gradient tính ở vector hỏng không thấy được.
+Ở 10% đầu tiên hầu như không có gì đổi, nên gradient ở đó rất nhỏ. Phần lớn thay đổi nằm **giữa 40% và 60%**, chỗ mà gradient tính ở câu đảo vai không thấy được.
 
 </MdxPage>
 

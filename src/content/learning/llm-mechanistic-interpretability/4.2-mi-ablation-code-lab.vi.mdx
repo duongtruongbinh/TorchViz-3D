@@ -51,7 +51,7 @@ export const lessonMetadata = {
 
 Trước hết ta cần một con số để so, đó là xác suất GPT-2 dành cho "Window" khi **chưa bị sửa gì**.
 
-<MechInterpVisual slide="ab-looks-right" anchor />
+<MechInterpVisual slide="ab-ask" anchor />
 
 ```python
 import random
@@ -206,7 +206,7 @@ Tắt năm head bất kỳ cũng làm xác suất dao động khá nhiều, từ
 
 Vẫn các head đó, giờ ta điền **toàn số 0** thay vì trung bình.
 
-<MechInterpVisual slide="ab-why-zero" anchor />
+<MechInterpVisual slide="ab-zero" anchor />
 
 ```python
 zeros = {l: torch.zeros(12, 64) for l in range(12)}
@@ -230,7 +230,7 @@ Lần này "Window" lên tới 97.5%, cao hơn mọi lần tắt ngẫu nhiên. 
 
 ## Tắt lần lượt 144 head
 
-Quay lại cách điền trung bình. Ta tắt **từng head một**, rồi đặt cạnh mức chú ý head đó dành cho hai chữ "Window".
+Bài 4.1 chỉ tắt năm induction head. Giờ quay lại cách điền trung bình và tắt **từng head một** trong 144 head, rồi đặt cạnh mức chú ý head đó dành cho hai chữ "Window".
 
 ```python
 attention = gpt2(ids, output_attentions=True).attentions
@@ -261,6 +261,8 @@ head   nhìn Window   xác suất đổi
 7.10          0.96         -0.025
 hệ số tương quan: -0.14
 ```
+
+<MechInterpVisual slide="ab-scatter" anchor />
 
 Hệ số tương quan bằng 1 là hai số luôn tăng giảm cùng nhau, gần 0 là không liên quan. Ở đây nó gần 0, nên biết head nhìn nhiều hay ít **không giúp đoán** tắt nó đi thì sao. Head 7.10 nhìn nhiều nhất, mà chỉ đổi 0.025.
 

@@ -6,7 +6,7 @@ import { ABLATION_SLIDES } from './AblationVisuals';
 import { BASELINE_SLIDES, HIDDEN_SLIDES, OPEN_SLIDES } from './ApplicationVisuals';
 import { MLP_SLIDES } from './BlockVisuals';
 import { GRAPH_SLIDES, PLAN_SLIDES, TRANSCODER_SLIDES, TWO_STEP_SLIDES } from './CircuitTracingVisuals';
-import { ATTRIBUTION_SLIDES, DISCOVERY_SLIDES } from './DiscoveryVisuals';
+import { DISCOVERY_SLIDES } from './DiscoveryVisuals';
 import { COMPOSITION_SLIDES } from './ComposeVisuals';
 import { CONTEXT_SLIDES } from './ContextVisuals';
 import { CONCEPT_SLIDES, PROBE_SLIDES, REFUSAL_SLIDES, STEERING_SLIDES } from './DirectionVisuals';
@@ -14,9 +14,12 @@ import { EVIDENCE_SLIDES } from './EvidenceVisuals';
 import { FACT_SLIDES } from './FactVisuals';
 import { FOUNDATION_SLIDES } from './FoundationsVisuals';
 import { HEAD_BOX_SLIDES } from './HeadBoxVisuals';
+import { ATTRIBUTION_SLIDES } from './GradientVisuals';
+import { HEAD_PATCH_SLIDES } from './HeadPatchVisuals';
 import { HEAD_SLIDES } from './HeadVisuals';
 import { INDUCTION_SLIDES } from './InductionVisuals';
-import { IOI_CHECK_SLIDES, IOI_SLIDES } from './IoiVisuals';
+import { IOI_CHECK_SLIDES } from './IoiCheckVisuals';
+import { IOI_SLIDES } from './IoiVisuals';
 import { LAB_SLIDES } from './LabVisuals';
 import { LENS_SLIDES } from './LensVisuals';
 import { PATCHING_SLIDES } from './PatchingVisuals';
@@ -32,7 +35,7 @@ import { WHY_SLIDES } from './WhyVisuals';
 // One table of slides per chapter
 const SLIDES = {
   ...WHY_SLIDES, ...FOUNDATION_SLIDES, ...READING_AND_LOGIT_SLIDES, ...HEAD_BOX_SLIDES, ...HEAD_SLIDES, ...MLP_SLIDES, ...RULER_SLIDES, ...STREAM_SLIDES,
-  ...CONTEXT_SLIDES, ...LENS_SLIDES, ...QK_OV_SLIDES, ...INDUCTION_SLIDES, ...COMPOSITION_SLIDES, ...EVIDENCE_SLIDES, ...ABLATION_SLIDES, ...PATCHING_SLIDES, ...IOI_SLIDES, ...IOI_CHECK_SLIDES, ...DISCOVERY_SLIDES, ...ATTRIBUTION_SLIDES, ...TRACE_SLIDES, ...FACT_SLIDES,
+  ...CONTEXT_SLIDES, ...LENS_SLIDES, ...QK_OV_SLIDES, ...INDUCTION_SLIDES, ...COMPOSITION_SLIDES, ...EVIDENCE_SLIDES, ...ABLATION_SLIDES, ...PATCHING_SLIDES, ...HEAD_PATCH_SLIDES, ...IOI_SLIDES, ...IOI_CHECK_SLIDES, ...DISCOVERY_SLIDES, ...ATTRIBUTION_SLIDES, ...TRACE_SLIDES, ...FACT_SLIDES,
   ...NEURON_SLIDES, ...SUPERPOSITION_SLIDES, ...SAE_SLIDES, ...SAE_CHECK_SLIDES, ...PROBE_SLIDES, ...CONCEPT_SLIDES, ...STEERING_SLIDES, ...REFUSAL_SLIDES,
   ...TRANSCODER_SLIDES, ...GRAPH_SLIDES, ...TWO_STEP_SLIDES, ...PLAN_SLIDES, ...HIDDEN_SLIDES, ...BASELINE_SLIDES, ...OPEN_SLIDES, ...LAB_SLIDES,
 };

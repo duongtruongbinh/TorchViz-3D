@@ -53,7 +53,7 @@ Lab 3.4 tìm ra năm head **ghi được "từ trước là gì"**. Lab 2.3 tìm
 
 Ta thử trước trên chuỗi token ngẫu nhiên lặp lại hai lần, như ở lab 2.3. Chuỗi ngẫu nhiên không có nghĩa, nên muốn đoán đúng nửa sau, GPT-2 **chỉ có cách nhìn lại nửa đầu**.
 
-<MechInterpVisual slide="lab-circuit-end" anchor />
+<MechInterpVisual slide="lab-notes-heads" anchor />
 
 ```python
 import random
@@ -88,7 +88,7 @@ Ta tạo **hai bộ chuỗi** khác nhau. Bộ `ids` là prompt để GPT-2 đo�
 
 ## Sửa một head lúc đang chạy
 
-Hàm `run` làm giống `run_heads` ở lab 4.4. Nó giữ lại 64 số của mọi head trước khi nhân W_O, và cho phép **sửa chúng theo cách ta muốn**.
+Hàm `run` làm giống `run_heads` ở lab 4.5. Nó giữ lại 64 số của mọi head trước khi nhân W_O, và cho phép **sửa chúng theo cách ta muốn**.
 
 ```python
 def run(ids, edit=None):
@@ -126,7 +126,7 @@ Sau mỗi lần sửa ta đo **ba con số**. Lấy chuỗi `A B C ... A` làm v
 |---|---|
 | nhìn đúng chỗ | mức chú ý induction head dành cho `B` ở lần đầu |
 | kế tiếp | tỉ lệ GPT-2 đoán ra `B`, tức là đoán đúng |
-| sau đó | tỉ lệ GPT-2 đoán ra `C`, tới trang 7 mới cần |
+| sau đó | tỉ lệ GPT-2 đoán ra `C`, dùng khi dời ghi chú ở trang 7 |
 
 ```python
 now = torch.arange(52, 99)             # các token đang đọc ở nửa sau
@@ -156,7 +156,7 @@ Khi chưa sửa, năm induction head dành trung bình **0.91** chú ý cho đú
 
 ## Đổi ghi chú sang từ khác
 
-Khi GPT-2 đọc bộ `ids`, ta thay output của năm head ghi chú bằng output của chính chúng lúc đọc bộ `other`, tức là những chuỗi cùng kiểu nhưng gồm các token khác. Các head này vẫn ghi như thường, nhưng ghi chú **nói về từ khác**. Đây chính là chiều noising ở bài 4.3, lấy phần sạch đi rồi xem thiếu nó thì sao.
+Khi GPT-2 đọc bộ `ids`, ta thay output của năm head ghi chú bằng output của chính chúng lúc đọc bộ `other`, gồm các chuỗi khác. Ghi chú vẫn có, nhưng **nói về từ khác**. Đây là chiều noising ở bài 4.4.
 
 ```python
 def swap(heads, source):               # thay output của các head bằng output lấy từ chuỗi khác
@@ -240,7 +240,7 @@ GPT-2 giờ đoán **token sau đó** ở 84% số lần. Ta làm nó chép sai 
 
 ## Thay induction head trên câu Oliver
 
-Các trang trước sửa những head ghi chú trên chuỗi ngẫu nhiên. Giờ ta quay lại câu Oliver và sửa **những head đọc ghi chú**, để xem câu này có cần chúng không. Để làm mất phần của induction head, ta thay output của chúng bằng output ở một câu cùng khuôn mà **không tên nào lặp lại**.
+Giờ ta quay lại câu Oliver, và trước hết kiểm phía **đọc ghi chú**. Ta thay output của induction head bằng output của chính chúng ở một câu cùng khuôn mà **không tên nào lặp lại**, nên không có gì để chép.
 
 ```python
 sentence = ("My friend Oliver Window went to school. "
