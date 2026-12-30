@@ -2,287 +2,186 @@ export const lessonMetadata = {
   domainId: 'llm-mechanistic-interpretability',
   id: 'mi-factual-recall',
   locale: 'vi',
-  title: 'Sự kiện được lưu ở đâu',
+  title: 'Causal Tracing',
   headings: [
-    'Câu trả lời không có trong câu',
-    'Nó phải nằm trong trọng số',
-    'Đổi Steve Jobs thành Bill Gates',
-    'Chép từng ô',
-    'Hình này còn giấu một điều',
-    'Ở cái tên, MLP góp nhiều nhất',
-    'Năm cặp sự kiện khác',
-    'Ở token cuối, Attention góp nhiều nhất',
-    'Một giả thuyết',
+    '"Apple" hiện ra ở đâu',
     'Cộng nhiễu vào cái tên',
-    'Causal tracing',
-    'Hai chỗ nổi lên',
-    'MLP và Attention ở cuối tên',
-    'Một neuron đọc rồi ghi',
-    'MLP như một bảng tra',
-    'Key bắt những mẫu đọc được',
-    'Sửa một dòng trong bảng',
-    'Ba kiểu câu để hỏi thử',
-    'Kết quả của ROME',
-    'Sửa được có phải là lưu ở đó',
-    'Sửa ở lớp nào cũng gần như được',
-    'Causal tracing không giúp chọn lớp',
-    'Đổi cách làm hỏng, hình khác đi',
-    'Trên GPT-2 XL cũng vậy',
-    'Các công cụ của chương',
-    'Đã biết và chưa biết',
+    'Trọng số vẫn còn nguyên',
+    'Trả lại đúng một vector',
+    'Làm lại cho cả 72 ô',
+    'Trong vector trả lại có gì',
+    'Hai khả năng',
+    'Hồi phục khi chưa MLP nào chạy',
+    'Chặn các MLP phía sau',
+    'Mỗi khả năng cho một kết quả',
+    'Chặn MLP thì "Apple" tụt hẳn',
+    'Thử chặn Attention',
+    'Trả muộn hơn, trước lớp 5',
+    'Nhiều MLP cùng góp vào',
+    'Đường đi của "Apple"',
+    'Đọc một ô đậm',
     'Nguồn',
   ],
   keywords: [
-    'Factual Recall',
     'Causal Tracing',
+    'Factual Recall',
+    'Residual Stream',
     'MLP',
-    'ROME',
-    'Key-Value Memory',
   ],
   conceptIds: [
-    'mi-fr-not-there',
-    'mi-fr-weights',
-    'mi-fr-pair',
-    'mi-fr-sweep',
-    'mi-fr-hidden',
-    'mi-fr-at-name',
-    'mi-fr-six',
-    'mi-fr-at-end',
-    'mi-fr-guess',
-    'mi-fr-noise',
-    'mi-fr-tracing',
-    'mi-fr-two-sites',
-    'mi-fr-mlp',
-    'mi-fr-neuron',
-    'mi-fr-memory',
-    'mi-fr-patterns',
-    'mi-fr-edit',
-    'mi-fr-checks',
-    'mi-fr-rome',
-    'mi-fr-hase-ask',
-    'mi-fr-hase-layers',
-    'mi-fr-hase',
-    'mi-fr-break',
-    'mi-fr-zhang',
-    'mi-fr-tools',
-    'mi-fr-known',
-    'mi-fr-sources',
+    'mi-ct-ask',
+    'mi-ct-noise',
+    'mi-ct-weights',
+    'mi-ct-restore',
+    'mi-ct-grid',
+    'mi-ct-inside',
+    'mi-ct-two',
+    'mi-ct-name-only',
+    'mi-ct-block',
+    'mi-ct-expect',
+    'mi-ct-result',
+    'mi-ct-attention',
+    'mi-ct-later',
+    'mi-ct-steps',
+    'mi-ct-path',
+    'mi-ct-read',
+    'mi-ct-sources',
   ],
-  pageCount: 27,
+  pageCount: 17,
 };
 
 <MdxPage page={0}>
 
-## Câu trả lời không có trong câu
+## "Apple" hiện ra ở đâu
 
-<MechInterpVisual slide="fr-not-there" />
+<MechInterpVisual slide="ct-ask" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Nó phải nằm trong trọng số
+## Cộng nhiễu vào cái tên
 
-<MechInterpVisual slide="fr-weights" />
+<MechInterpVisual slide="ct-noise" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Đổi Steve Jobs thành Bill Gates
+## Trọng số vẫn còn nguyên
 
-<MechInterpVisual slide="fr-pair" />
+<MechInterpVisual slide="ct-weights" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Chép từng ô
+## Trả lại đúng một vector
 
-<MechInterpVisual slide="fr-sweep" />
+<MechInterpVisual slide="ct-restore" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Hình này còn giấu một điều
+## Làm lại cho cả 72 ô
 
-<MechInterpVisual slide="fr-hidden" />
+<MechInterpVisual slide="ct-grid" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Ở cái tên, MLP góp nhiều nhất
+## Trong vector trả lại có gì
 
-<MechInterpVisual slide="fr-at-name" />
+<MechInterpVisual slide="ct-inside" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Năm cặp sự kiện khác
+## Hai khả năng
 
-<MechInterpVisual slide="fr-six" />
+<MechInterpVisual slide="ct-two" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Ở token cuối, Attention góp nhiều nhất
+## Hồi phục khi chưa MLP nào chạy
 
-<MechInterpVisual slide="fr-at-end" />
+<MechInterpVisual slide="ct-name-only" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Một giả thuyết
+## Chặn các MLP phía sau
 
-<MechInterpVisual slide="fr-guess" />
+<MechInterpVisual slide="ct-block" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Cộng nhiễu vào cái tên
+## Mỗi khả năng cho một kết quả
 
-<MechInterpVisual slide="fr-noise" />
+<MechInterpVisual slide="ct-expect" />
 
 </MdxPage>
 
 <MdxPage page={10}>
 
-## Causal tracing
+## Chặn MLP thì "Apple" tụt hẳn
 
-<MechInterpVisual slide="fr-tracing" />
+<MechInterpVisual slide="ct-result" />
 
 </MdxPage>
 
 <MdxPage page={11}>
 
-## Hai chỗ nổi lên
+## Thử chặn Attention
 
-<MechInterpVisual slide="fr-two-sites" />
+<MechInterpVisual slide="ct-attention" />
 
 </MdxPage>
 
 <MdxPage page={12}>
 
-## MLP và Attention ở cuối tên
+## Trả muộn hơn, trước lớp 5
 
-<MechInterpVisual slide="fr-mlp" />
+<MechInterpVisual slide="ct-later" />
 
 </MdxPage>
 
 <MdxPage page={13}>
 
-## Một neuron đọc rồi ghi
+## Nhiều MLP cùng góp vào
 
-<MechInterpVisual slide="fr-neuron" />
+<MechInterpVisual slide="ct-steps" />
 
 </MdxPage>
 
 <MdxPage page={14}>
 
-## MLP như một bảng tra
+## Đường đi của "Apple"
 
-<MechInterpVisual slide="fr-memory" />
+<MechInterpVisual slide="ct-path" />
 
 </MdxPage>
 
 <MdxPage page={15}>
 
-## Key bắt những mẫu đọc được
+## Đọc một ô đậm
 
-<MechInterpVisual slide="fr-patterns" />
+<MechInterpVisual slide="ct-read" />
 
 </MdxPage>
 
 <MdxPage page={16}>
 
-## Sửa một dòng trong bảng
-
-<MechInterpVisual slide="fr-edit" />
-
-</MdxPage>
-
-<MdxPage page={17}>
-
-## Ba kiểu câu để hỏi thử
-
-<MechInterpVisual slide="fr-checks" />
-
-</MdxPage>
-
-<MdxPage page={18}>
-
-## Kết quả của ROME
-
-<MechInterpVisual slide="fr-rome" />
-
-</MdxPage>
-
-<MdxPage page={19}>
-
-## Sửa được có phải là lưu ở đó
-
-<MechInterpVisual slide="fr-hase-ask" />
-
-</MdxPage>
-
-<MdxPage page={20}>
-
-## Sửa ở lớp nào cũng gần như được
-
-<MechInterpVisual slide="fr-hase-layers" />
-
-</MdxPage>
-
-<MdxPage page={21}>
-
-## Causal tracing không giúp chọn lớp
-
-<MechInterpVisual slide="fr-hase" />
-
-</MdxPage>
-
-<MdxPage page={22}>
-
-## Đổi cách làm hỏng, hình khác đi
-
-<MechInterpVisual slide="fr-break" />
-
-</MdxPage>
-
-<MdxPage page={23}>
-
-## Trên GPT-2 XL cũng vậy
-
-<MechInterpVisual slide="fr-zhang" />
-
-</MdxPage>
-
-<MdxPage page={24}>
-
-## Các công cụ của chương
-
-<MechInterpVisual slide="fr-tools" />
-
-</MdxPage>
-
-<MdxPage page={25}>
-
-## Đã biết và chưa biết
-
-<MechInterpVisual slide="fr-known" />
-
-</MdxPage>
-
-<MdxPage page={26}>
-
 ## Nguồn
 
-<MechInterpVisual slide="fr-sources" />
+<MechInterpVisual slide="ct-sources" />
 
 </MdxPage>

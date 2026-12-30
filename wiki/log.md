@@ -3,6 +3,13 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-30 — Mechanistic Interpretability lesson 4.12 split into 4.12 and 4.13.** Lesson 4.12
+  (`mi-factual-recall`) is now only about causal tracing on one prompt with one measure, the probability
+  of "Apple". It shows that a clean vector which brings the answer back may not be enough by itself, then tests
+  this by holding the later MLPs at their mean output over other names. The new lesson 4.13
+  (`mi-mlp-lookup`) has the MLP as a lookup table, ROME, and what editing does not show. Figures are in
+  `TraceVisuals.tsx` and `FactVisuals.tsx`. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
 - **2026-12-30 — Mechanistic Interpretability chapter 3 rebuilt.** Lesson 3.1 (`mi-induction-circuit`)
   now holds the whole idea: the A B … A pattern, a note written by an earlier head, a query that finds
   it, a value brought back, and the four small models 0.92, 0.15, 0.88, 0.09, each guessed before it is

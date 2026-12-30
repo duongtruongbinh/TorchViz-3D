@@ -42,7 +42,7 @@ test('typed catalog materializes domain metadata and content lifecycle counts', 
   assert.equal(learningTableOfContents.length, 19);
   assert.equal(learningCatalog.domains.length, 19);
   assert.equal(learningCatalog.tracks.length, 128);
-  assert.equal(learningCatalog.lessons.length, 1093);
+  assert.equal(learningCatalog.lessons.length, 1094);
   assert.equal(learningCatalog.routeAliases?.length, 15);
   const lifecycleCounts = Object.fromEntries(['available', 'next', 'locked'].map((status) => [
     status,
@@ -480,7 +480,7 @@ test('only active authored domains and tagged CV exercise lessons carry authored
   const researchPapersPublished = publishedLessons.filter((lesson) => lesson.domainId === 'research-papers');
   assert.equal(researchPapersPublished.length, 53);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-unlearning').length, 66);
-  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-mechanistic-interpretability').length, 54);
+  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-mechanistic-interpretability').length, 55);
   const salesForecastingTrack = getLearningTrack(learningCatalog, 'ai-projects', 'sales-forecasting-project');
   assert.ok(salesForecastingTrack);
   assert.deepEqual(

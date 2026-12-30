@@ -37,6 +37,7 @@ const PUBLISHED = new Set<string>([
   'mi-attribution-patching',
   'mi-attribution-patching-code-lab',
   'mi-factual-recall',
+  'mi-mlp-lookup',
   'mi-polysemantic-neurons',
   'mi-superposition',
   'mi-toy-model-code-lab',
@@ -146,7 +147,8 @@ const chapters: LearningTocTrackSeed[] = [
       lesson('mi-automated-circuit-discovery', 'Automated Circuit Discovery', 'Tìm circuit tự động'),
       lesson('mi-attribution-patching', 'Estimating With Gradients', 'Ước lượng bằng gradient'),
       lesson('mi-attribution-patching-code-lab', 'Lab: Attribution Patching', 'Lab ước lượng bằng gradient'),
-      lesson('mi-factual-recall', 'Where Facts Are Stored', 'Sự kiện được lưu ở đâu'),
+      lesson('mi-factual-recall', 'Causal Tracing', 'Causal Tracing'),
+      lesson('mi-mlp-lookup', 'The MLP as a Lookup Table', 'MLP như một bảng tra'),
     ],
   },
   {

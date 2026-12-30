@@ -50,7 +50,7 @@ export const ILLUSTRATIVE = 'Số chỉ để minh họa';
 export const Note = ({ x = 450, y, children }: { x?: number; y: number; children: React.ReactNode }) => <T x={x} y={y} size={14} weight={500} color={MUTED}>{children}</T>;
 
 /** Lines over layers 0 to 11 on a 0 to 1 scale, each named at its end or start. */
-export function LayerLines({ lines, lo = 0, band }: { lo?: number; lines: ReadonlyArray<{ t: string; at: readonly [number, number]; tone: ToneName; dash?: string; v: readonly number[] }>; band?: { from: number; to: number; t: string } }) {
+export function LayerLines({ lines, lo = 0, band, axis = 'chép trước lớp' }: { lo?: number; axis?: string; lines: ReadonlyArray<{ t: string; at: readonly [number, number]; tone: ToneName; dash?: string; v: readonly number[] }>; band?: { from: number; to: number; t: string } }) {
   const px = (l: number) => 110 + l * 62;
   const py = (v: number) => 224 - ((v - lo) / (1 - lo)) * 190;
   return (
@@ -61,7 +61,7 @@ export function LayerLines({ lines, lo = 0, band }: { lo?: number; lines: Readon
       {lo < 0 && <path d={`M 110 ${py(0)} H ${px(11) + 20}`} stroke="#CBD5E1" strokeWidth={1.4} />}
       {[0, 0.5, 1].map((v) => <T key={v} x={98} y={py(v) + 5} anchor="end" weight={600} color={MUTED}>{v}</T>)}
       {Array.from({ length: 12 }, (_, l) => <T key={l} x={px(l)} y={246} weight={600} color={MUTED}>{l}</T>)}
-      <T x={px(11) + 20} y={268} anchor="end" size={14} weight={600} color={MUTED}>chép trước lớp</T>
+      <T x={px(11) + 20} y={268} anchor="end" size={14} weight={600} color={MUTED}>{axis}</T>
       {lines.map((c) => (
         <g key={c.t}>
           <path d={c.v.map((v, l) => `${l ? 'L' : 'M'} ${px(l)} ${py(v)}`).join(' ')} fill="none" stroke={TONES[c.tone].stroke} strokeWidth={3.4} strokeDasharray={c.dash} strokeLinejoin="round" />
