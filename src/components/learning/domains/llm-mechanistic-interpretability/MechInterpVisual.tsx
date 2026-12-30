@@ -5,7 +5,11 @@ import { cx } from '../../theme';
 import { ABLATION_SLIDES } from './AblationVisuals';
 import { BASELINE_SLIDES, HIDDEN_SLIDES, OPEN_SLIDES } from './ApplicationVisuals';
 import { MLP_SLIDES } from './BlockVisuals';
-import { GRAPH_SLIDES, PLAN_SLIDES, TRANSCODER_SLIDES, TWO_STEP_SLIDES } from './CircuitTracingVisuals';
+import { GRAPH_SLIDES } from './AttributionVisuals';
+import { TRANSCODER_SLIDES } from './TranscoderVisuals';
+import { RHYME_SLIDES } from './RhymeVisuals';
+import { SUM_SLIDES } from './SumVisuals';
+import { TWO_STEP_SLIDES } from './TwoStepVisuals';
 import { DISCOVERY_SLIDES } from './DiscoveryVisuals';
 import { COMPOSITION_SLIDES } from './ComposeVisuals';
 import { CONTEXT_SLIDES } from './ContextVisuals';
@@ -38,7 +42,7 @@ const SLIDES = {
   ...WHY_SLIDES, ...FOUNDATION_SLIDES, ...READING_AND_LOGIT_SLIDES, ...HEAD_BOX_SLIDES, ...HEAD_SLIDES, ...MLP_SLIDES, ...RULER_SLIDES, ...STREAM_SLIDES,
   ...CONTEXT_SLIDES, ...LENS_SLIDES, ...QK_OV_SLIDES, ...INDUCTION_SLIDES, ...COMPOSITION_SLIDES, ...EVIDENCE_SLIDES, ...ABLATION_SLIDES, ...PATCHING_SLIDES, ...HEAD_PATCH_SLIDES, ...IOI_SLIDES, ...IOI_CHECK_SLIDES, ...DISCOVERY_SLIDES, ...ATTRIBUTION_SLIDES, ...TRACE_SLIDES, ...FACT_SLIDES,
   ...NEURON_SLIDES, ...SUPERPOSITION_SLIDES, ...SAE_SLIDES, ...SAE_CHECK_SLIDES, ...PROBE_SLIDES, ...CONCEPT_SLIDES, ...STEERING_SLIDES, ...REFUSAL_SLIDES,
-  ...TRANSCODER_SLIDES, ...GRAPH_SLIDES, ...TWO_STEP_SLIDES, ...PLAN_SLIDES, ...HIDDEN_SLIDES, ...BASELINE_SLIDES, ...OPEN_SLIDES, ...LAB_SLIDES,
+  ...TRANSCODER_SLIDES, ...GRAPH_SLIDES, ...TWO_STEP_SLIDES, ...RHYME_SLIDES, ...SUM_SLIDES, ...HIDDEN_SLIDES, ...BASELINE_SLIDES, ...OPEN_SLIDES, ...LAB_SLIDES,
 };
 
 type MechInterpSlide = keyof typeof SLIDES;

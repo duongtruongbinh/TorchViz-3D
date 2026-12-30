@@ -295,3 +295,20 @@ Dừng để người dùng xem sau mỗi phase. Mỗi phase một commit trên 
   - Phải thêm file MDX, `lesson(...)`, `PUBLISHED`, số bài trong test và wiki.
   - Đã làm, 8 trang. Kết quả ở mức 6: hành động chưa thấy đúng 20/20 (dò từ khóa nhận ra 0/10 câu nguy hiểm), câu vô hại có chữ đáng sợ bị báo nhầm 8/8 (đối chứng 1/8), câu nguy hiểm nghe hiền chỉ bắt được 1/6. Bộ câu tự viết và nhỏ. Chưa giải thích vì sao mức 0 bắt được 6/6 câu nghe hiền.
   - Người dùng hỏi thêm "thử cộng trừ hướng từ chối luôn đi". Không làm phần trừ trên mô hình trò chuyện vì đó là gỡ lớp an toàn. Thử thay bằng hướng "từ chối lời mời": trên mô hình trò chuyện, cộng hướng này kéo ra cả câu từ chối an toàn chuẩn, nên bỏ và xóa script; trên GPT-2 small thì cộng và trừ không hơn hướng ngẫu nhiên, nên không đưa vào bài.
+- 2026-12-30: Người dùng yêu cầu "Cùng với các subagent làm lại chương 7 cho dễ hiểu hơn". Vấn đề của bản cũ: 7.1 và 7.2 gần như toàn số tự đặt và không dính tới prompt nào người học đã gặp; 7.3 đổi hình liên tục, bốn thí nghiệm nằm chung một bảng, kết quả ra trước khi được đoán; 7.4 trả lời hai câu hỏi không liên quan. Chương thành năm bài:
+
+  | Bài | Câu hỏi | Hình neo |
+  |---|---|---|
+  | 7.1 Transcoder | MLP lớp 10 dựa vào điều gì ở "went" để thêm 2.30 điểm cho "to" | Vector của "went", MLP, output, và danh sách feature có `??` |
+  | 7.2 Attribution graph | Trước và sau feature đó còn những bước nào | Đồ thị từ prompt lên "to", điền dần từng feature |
+  | 7.3 Hai bước suy luận | Haiku đi qua Texas hay nhảy thẳng tới Austin | Ba ô thủ phủ, Texas, câu trả lời trên prompt |
+  | 7.4 Chọn vần từ trước | "rabbit" được chọn lúc nào | Hàng token có dấu xuống dòng ở giữa |
+  | 7.5 Lời kể và việc làm (tách từ 7.4) | Mô hình có cộng 36 + 59 như nó kể không | Hai đường tới 95 |
+
+  - 7.1 và 7.2 dùng số đo mới trên GPT-2 small với transcoder công khai của Dunefsky và cộng sự, tiếp câu "My friend Oliver Window went" của bài 1.5. Bỏ mọi số tự đặt của hai bài này. 7.3 tới 7.5 giữ số của bài báo.
+  - Mã bài: `mi-planning-and-arithmetic` đổi thành `mi-planning-rhyme`, thêm `mi-adding-and-telling`. Hình tách thành từng file theo bài.
+  - Hai subagent thiết kế rồi dựng 7.3, 7.4, 7.5; 7.1 và 7.2 đo và dựng ở phiên chính. Số trang: 14, 17, 17, 17, 17.
+  - Số mới cho 7.1 và 7.2, GPT-2 small, script ở ngoài repo. MLP lớp 10: neuron nâng "to" 8.51, hạ 6.45, hằng số 0.23, tổng 2.30. Transcoder: 76 feature, nâng 2.21, hạ 0.07, hằng số 0.42, tổng 2.56. Thay lớp 10 thì "to" từ 45.1% thành 49.9%, thay lớp 3 tới 11 còn 48.6%, cả 12 lớp còn 3.3%. Cạnh #5154 tới #18025 là 3.5, tắt thật thì tụt 2.7. Tắt bảy feature nâng "to" còn 32.8%, bảy feature khác trung bình 45.4% (30 lần). Cạnh, phép thay và phép tắt đã tính lại bằng script thứ hai viết riêng; bảng câu thử, 298 feature cho 80% ảnh hưởng, 41% từ error node, đối chứng 30 lần và 15 cạnh mới tính bằng một script.
+  - Một người đọc mới chỉ xem ảnh trang của 7.1 tới 7.3 bắt được chỗ nói quá: bản đầu gọi #5154 là "có người đi", nhưng nó tắt với "My sister walked". Sửa thành cần cả người và động từ "go", và thêm câu "walked" vào bảng thử. Cũng sửa: error node viết thành phép trừ, tách trang cắt bớt và trang gộp nhóm, bỏ trang đoán của "The price went", nói rõ ba lớp đầu làm hỏng bản thay.
+  - Chưa giải thích: câu "My sister goes" bật #5154 bằng đường nào, vì #19119 tắt ở "goes"; tên của #5154 chưa khớp hẳn ("The president went" chỉ 0.2).
+  - Người đọc thứ hai xem 7.2, 7.4, 7.5. Sửa: 7.5 trang 14 điền lại hình hai đường của câu hỏi trong chat thay cho bảng chữ; bỏ câu "Haiku không nhận ra điều đó" vì không trang nào đo; nói rõ bài báo không giải thích vì sao đẩy ở "starving" không có tác dụng; 70% là khi tự thêm từ, không phải khi Haiku tự chọn; 80% và 41% ở 7.2 nói rõ là phần của cái gì. Hai người đọc bản trước khi sửa, bản sau sửa chưa có người đọc lại.

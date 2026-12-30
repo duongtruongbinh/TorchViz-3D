@@ -4,15 +4,19 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Transcoder',
   headings: [
-    'Hai đầu đọc được, ở giữa thì không',
-    'Ảnh hưởng đổi theo từng câu',
-    'Transcoder',
-    'Mỗi feature đọc một hướng, ghi một hướng',
-    'Hai feature nối bằng một con số',
-    'Đoán nghĩa mà không đọc câu',
-    'Có dễ đọc như SAE không',
-    'Một feature ghi vào nhiều lớp',
-    'Thay hết MLP thì sao',
+    'Chữ went làm MLP thêm điểm',
+    'Xem từng neuron thì rối',
+    'SAE chỉ đọc được vector',
+    'Transcoder làm thay MLP',
+    'Khác SAE ở thứ phải dựng',
+    'Thay thử vào GPT-2',
+    'Vẫn đoán gần như cũ',
+    'Danh sách ngắn hơn nhiều',
+    'Feature nâng to nhiều nhất',
+    'Chọn câu để thử',
+    'Nó cần có người và chữ go',
+    'Thay mọi lớp thì hỏng',
+    'Trước và sau feature này',
     'Nguồn',
   ],
   keywords: [
@@ -22,93 +26,129 @@ export const lessonMetadata = {
     'Feature',
   ],
   conceptIds: [
-    'mi-tc-middle',
-    'mi-tc-varies',
-    'mi-tc-name',
-    'mi-tc-read-write',
-    'mi-tc-fixed',
-    'mi-tc-blind',
-    'mi-tc-readable',
-    'mi-tc-cross',
-    'mi-tc-half',
+    'mi-tc-ask',
+    'mi-tc-neurons',
+    'mi-tc-sae',
+    'mi-tc-job',
+    'mi-tc-diff',
+    'mi-tc-swap-ask',
+    'mi-tc-swap',
+    'mi-tc-list',
+    'mi-tc-one',
+    'mi-tc-guess',
+    'mi-tc-test',
+    'mi-tc-all',
+    'mi-tc-next',
     'mi-tc-sources',
   ],
-  pageCount: 10,
+  pageCount: 14,
 };
 
 <MdxPage page={0}>
 
-## Hai đầu đọc được, ở giữa thì không
+## Chữ went làm MLP thêm điểm
 
-<MechInterpVisual slide="tc-middle" />
+<MechInterpVisual slide="tc-ask" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Ảnh hưởng đổi theo từng câu
+## Xem từng neuron thì rối
 
-<MechInterpVisual slide="tc-varies" />
+<MechInterpVisual slide="tc-neurons" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Transcoder
+## SAE chỉ đọc được vector
 
-<MechInterpVisual slide="tc-name" />
+<MechInterpVisual slide="tc-sae" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Mỗi feature đọc một hướng, ghi một hướng
+## Transcoder làm thay MLP
 
-<MechInterpVisual slide="tc-read-write" />
+<MechInterpVisual slide="tc-job" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Hai feature nối bằng một con số
+## Khác SAE ở thứ phải dựng
 
-<MechInterpVisual slide="tc-fixed" />
+<MechInterpVisual slide="tc-diff" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Đoán nghĩa mà không đọc câu
+## Thay thử vào GPT-2
 
-<MechInterpVisual slide="tc-blind" />
+<MechInterpVisual slide="tc-swap-ask" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Có dễ đọc như SAE không
+## Vẫn đoán gần như cũ
 
-<MechInterpVisual slide="tc-readable" />
+<MechInterpVisual slide="tc-swap" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Một feature ghi vào nhiều lớp
+## Danh sách ngắn hơn nhiều
 
-<MechInterpVisual slide="tc-cross" />
+<MechInterpVisual slide="tc-list" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Thay hết MLP thì sao
+## Feature nâng to nhiều nhất
 
-<MechInterpVisual slide="tc-half" />
+<MechInterpVisual slide="tc-one" />
 
 </MdxPage>
 
 <MdxPage page={9}>
+
+## Chọn câu để thử
+
+<MechInterpVisual slide="tc-guess" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Nó cần có người và chữ go
+
+<MechInterpVisual slide="tc-test" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Thay mọi lớp thì hỏng
+
+<MechInterpVisual slide="tc-all" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Trước và sau feature này
+
+<MechInterpVisual slide="tc-next" />
+
+</MdxPage>
+
+<MdxPage page={13}>
 
 ## Nguồn
 
