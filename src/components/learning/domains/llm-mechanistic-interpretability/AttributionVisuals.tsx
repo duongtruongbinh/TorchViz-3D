@@ -226,7 +226,7 @@ export const GRAPH_SLIDES = {
     </div>
   )),
   'ag-next': slide(<>Claude 3.5 Haiku đoán "Austin" cho prompt này. Đồ thị của nó có đi qua <B>bang Texas</B> không, hay nhảy thẳng từ Dallas tới Austin?</>, <DallasFig />),
-  'ag-sources': slide(<>Khóa học <B>tự đo</B> các số của GPT-2 small. Bài thứ nhất dùng transcoder ghi được vào nhiều lớp sau, gọi là cross-layer transcoder, còn ở đây mỗi lớp dùng một transcoder.</>, (
+  'ag-sources': slide(<>Khóa học <B>tự đo</B> các số trên GPT-2 small, mỗi lớp một transcoder. Bài thứ nhất dùng loại ghi được vào nhiều lớp sau, gọi là cross-layer transcoder.</>, (
     <Sources items={[
       ['Ameisen và cộng sự, 2025', 'Circuit Tracing, Revealing Computational Graphs in Language Models'],
       ['Dunefsky và cộng sự, 2024', 'Transcoders Find Interpretable LLM Feature Circuits'],

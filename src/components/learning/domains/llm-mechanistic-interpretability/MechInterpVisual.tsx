@@ -3,7 +3,10 @@ import type { SlideFn } from '../deep-learning/transformer/kit';
 import { AnchorContext } from '../deep-learning/transformer/shared';
 import { cx } from '../../theme';
 import { ABLATION_SLIDES } from './AblationVisuals';
-import { BASELINE_SLIDES, HIDDEN_SLIDES, OPEN_SLIDES } from './ApplicationVisuals';
+import { BASELINE_SLIDES } from './BaselineVisuals';
+import { HIDDEN_SLIDES } from './HiddenVisuals';
+import { OPEN_SLIDES } from './OpenVisuals';
+import { TRIAL_SLIDES } from './TrialVisuals';
 import { MLP_SLIDES } from './BlockVisuals';
 import { GRAPH_SLIDES } from './AttributionVisuals';
 import { TRANSCODER_SLIDES } from './TranscoderVisuals';
@@ -42,7 +45,7 @@ const SLIDES = {
   ...WHY_SLIDES, ...FOUNDATION_SLIDES, ...READING_AND_LOGIT_SLIDES, ...HEAD_BOX_SLIDES, ...HEAD_SLIDES, ...MLP_SLIDES, ...RULER_SLIDES, ...STREAM_SLIDES,
   ...CONTEXT_SLIDES, ...LENS_SLIDES, ...QK_OV_SLIDES, ...INDUCTION_SLIDES, ...COMPOSITION_SLIDES, ...EVIDENCE_SLIDES, ...ABLATION_SLIDES, ...PATCHING_SLIDES, ...HEAD_PATCH_SLIDES, ...IOI_SLIDES, ...IOI_CHECK_SLIDES, ...DISCOVERY_SLIDES, ...ATTRIBUTION_SLIDES, ...TRACE_SLIDES, ...FACT_SLIDES,
   ...NEURON_SLIDES, ...SUPERPOSITION_SLIDES, ...SAE_SLIDES, ...SAE_CHECK_SLIDES, ...PROBE_SLIDES, ...CONCEPT_SLIDES, ...STEERING_SLIDES, ...REFUSAL_SLIDES,
-  ...TRANSCODER_SLIDES, ...GRAPH_SLIDES, ...TWO_STEP_SLIDES, ...RHYME_SLIDES, ...SUM_SLIDES, ...HIDDEN_SLIDES, ...BASELINE_SLIDES, ...OPEN_SLIDES, ...LAB_SLIDES,
+  ...TRANSCODER_SLIDES, ...GRAPH_SLIDES, ...TWO_STEP_SLIDES, ...RHYME_SLIDES, ...SUM_SLIDES, ...HIDDEN_SLIDES, ...BASELINE_SLIDES, ...OPEN_SLIDES, ...TRIAL_SLIDES, ...LAB_SLIDES,
 };
 
 type MechInterpSlide = keyof typeof SLIDES;

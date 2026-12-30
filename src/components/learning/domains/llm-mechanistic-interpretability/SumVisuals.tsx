@@ -267,7 +267,7 @@ export const SUM_SLIDES = {
   'su-chat-guess': slide(<>Nhưng ta mới xem prompt "calc: 36+59=". Biết đâu lúc trò chuyện nó cộng kiểu khác. Vậy phải vẽ đồ thị cho <B>chính câu hỏi trong chat</B>.</>, <Paths known="none" chat answer="95" label="Đồ thị của câu hỏi What is 36+59 trong cuộc trò chuyện, mọi nhóm đều chưa biết, câu trả lời là 95" />),
   'su-story': slide(<>Vẫn là <B>các nhóm đó</B>, vẫn hai đường. Lúc trò chuyện, Haiku cũng ra 95 bằng ước lượng và bảng nhớ sẵn, chứ không phải bằng cách nhớ 1 như nó kể.</>, <Paths known="both" chat answer="95" note='Theo nhóm tác giả, đồ thị của câu hỏi này có cùng các nhóm với đồ thị của "calc: 36+59="' label="Đồ thị của câu hỏi What is 36+59 có cùng hai đường: tổng khoảng 92 và tổng tận cùng 5, gặp nhau ở 95" />),
   'su-why': slide(<>Nhóm tác giả giải thích rằng Haiku học <B>cách kể</B> từ những lời giải người ta viết, còn cách cộng thì tự hình thành khi train. Hai việc học riêng nên có thể không khớp.</>, <WhyFig />),
-  'su-answer': slide(<>Vậy ở phép cộng này, lời kể <B>không khớp</B> với việc Haiku thật sự làm bên trong. Nếu một mô hình được train để giấu lý do thật thì làm sao biết?</>, <InsideFig done />),
+  'su-answer': slide(<>Lời kể <B>không khớp</B> với việc Haiku làm bên trong. Nếu một mô hình được train để giấu lý do thật, phải tìm bằng cách khác. Bài sau kể bốn nhóm đã thử.</>, <InsideFig done />),
   'su-sources': slide(<>Các số trong bài do <B>nhóm tác giả đo</B> trên Claude 3.5 Haiku. Họ chỉ nói về những prompt đã xem, và có thể còn cơ chế khác chưa thấy.</>, (
     <Sources items={[
       ['Lindsey và cộng sự, 2025', 'On the Biology of a Large Language Model'],

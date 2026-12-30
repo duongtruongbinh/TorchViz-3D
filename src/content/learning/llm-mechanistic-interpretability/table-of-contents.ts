@@ -60,6 +60,7 @@ const PUBLISHED = new Set<string>([
   'mi-hidden-objectives',
   'mi-simple-baselines',
   'mi-open-problems',
+  'mi-first-experiment',
 ]);
 
 const lesson = (id: string, en: string, vi: string): LearningTocLessonSeed => ({
@@ -220,8 +221,9 @@ const chapters: LearningTocTrackSeed[] = [
     },
     lessonIds: [
       lesson('mi-hidden-objectives', 'Auditing Hidden Objectives', 'Kiểm tra mục tiêu ẩn'),
-      lesson('mi-simple-baselines', 'When Simple Methods Win', 'Khi cách đơn giản thắng'),
+      lesson('mi-simple-baselines', 'When to Use an SAE', 'Khi nào nên dùng SAE'),
       lesson('mi-open-problems', 'Open Problems', 'Những câu hỏi còn mở'),
+      lesson('mi-first-experiment', 'Your First Experiment', 'Tự làm một thí nghiệm'),
     ],
   },
 ];

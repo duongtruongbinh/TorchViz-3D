@@ -2,17 +2,25 @@ export const lessonMetadata = {
   domainId: 'llm-mechanistic-interpretability',
   id: 'mi-simple-baselines',
   locale: 'vi',
-  title: 'Khi cách đơn giản thắng',
+  title: 'Khi nào nên dùng SAE',
   headings: [
-    'Hai cách làm mô hình vui hơn',
-    'Đẩy 500 khái niệm',
-    'Nhận ra một khái niệm',
-    'Thêm SAE vào hộp đồ nghề',
-    'Khi dữ liệu khó',
-    'Latent im lặng ở tiếng Pháp',
-    'Thắng một đối thủ yếu',
-    'Biết trước hay chưa biết',
-    'Tiêu đề nào được bấm nhiều',
+    'SAE cho mọi việc',
+    'Hai khả năng',
+    'Hai cách nhận ra living room',
+    'Chấm điểm bằng 100 cặp câu',
+    'Đổi sang tiếng Pháp',
+    'Bên qua SAE rớt nhiều hơn',
+    'Latent im ở tiếng Pháp',
+    'Thử 500 khái niệm khác',
+    'Việc hai, làm giọng vui lên',
+    'Vui nhưng lạc đề',
+    'Dặn trong prompt hơn hẳn',
+    'Hai việc đều biết trước',
+    'Giấu điều cần tìm',
+    'Latent có sẵn tên',
+    'Chuyện chưa có sẵn đáp án',
+    'Có SAE thì nhiều gợi ý đúng hơn',
+    'Trả lời câu hỏi đầu bài',
     'Nguồn',
   ],
   keywords: [
@@ -22,96 +30,168 @@ export const lessonMetadata = {
     'Steering',
   ],
   conceptIds: [
-    'mi-sb-cheerful',
-    'mi-sb-steer',
-    'mi-sb-detect',
-    'mi-sb-toolbox',
-    'mi-sb-hard',
-    'mi-sb-french',
-    'mi-sb-weak-rival',
-    'mi-sb-unknown',
-    'mi-sb-headline',
-    'mi-sb-sources',
+    'mi-bl-ask',
+    'mi-bl-cases',
+    'mi-bl-readers',
+    'mi-bl-pairs',
+    'mi-bl-french',
+    'mi-bl-drop',
+    'mi-bl-silent',
+    'mi-bl-detect',
+    'mi-bl-cheer-ways',
+    'mi-bl-cheer-answers',
+    'mi-bl-steer',
+    'mi-bl-known',
+    'mi-bl-piles',
+    'mi-bl-named',
+    'mi-bl-headline',
+    'mi-bl-hints',
+    'mi-bl-answer',
+    'mi-bl-sources',
   ],
-  pageCount: 10,
+  pageCount: 18,
 };
 
 <MdxPage page={0}>
 
-## Hai cách làm mô hình vui hơn
+## SAE cho mọi việc
 
-<MechInterpVisual slide="sb-cheerful" />
+<MechInterpVisual slide="bl-ask" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Đẩy 500 khái niệm
+## Hai khả năng
 
-<MechInterpVisual slide="sb-steer" />
+<MechInterpVisual slide="bl-cases" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Nhận ra một khái niệm
+## Hai cách nhận ra living room
 
-<MechInterpVisual slide="sb-detect" />
+<MechInterpVisual slide="bl-readers" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Thêm SAE vào hộp đồ nghề
+## Chấm điểm bằng 100 cặp câu
 
-<MechInterpVisual slide="sb-toolbox" />
+<MechInterpVisual slide="bl-pairs" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Khi dữ liệu khó
+## Đổi sang tiếng Pháp
 
-<MechInterpVisual slide="sb-hard" />
+<MechInterpVisual slide="bl-french" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Latent im lặng ở tiếng Pháp
+## Bên qua SAE rớt nhiều hơn
 
-<MechInterpVisual slide="sb-french" />
+<MechInterpVisual slide="bl-drop" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Thắng một đối thủ yếu
+## Latent im ở tiếng Pháp
 
-<MechInterpVisual slide="sb-weak-rival" />
+<MechInterpVisual slide="bl-silent" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Biết trước hay chưa biết
+## Thử 500 khái niệm khác
 
-<MechInterpVisual slide="sb-unknown" />
+<MechInterpVisual slide="bl-detect" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Tiêu đề nào được bấm nhiều
+## Việc hai, làm giọng vui lên
 
-<MechInterpVisual slide="sb-headline" />
+<MechInterpVisual slide="bl-cheer-ways" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
+## Vui nhưng lạc đề
+
+<MechInterpVisual slide="bl-cheer-answers" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Dặn trong prompt hơn hẳn
+
+<MechInterpVisual slide="bl-steer" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Hai việc đều biết trước
+
+<MechInterpVisual slide="bl-known" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Giấu điều cần tìm
+
+<MechInterpVisual slide="bl-piles" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Latent có sẵn tên
+
+<MechInterpVisual slide="bl-named" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Chuyện chưa có sẵn đáp án
+
+<MechInterpVisual slide="bl-headline" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Có SAE thì nhiều gợi ý đúng hơn
+
+<MechInterpVisual slide="bl-hints" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Trả lời câu hỏi đầu bài
+
+<MechInterpVisual slide="bl-answer" />
+
+</MdxPage>
+
+<MdxPage page={17}>
+
 ## Nguồn
 
-<MechInterpVisual slide="sb-sources" />
+<MechInterpVisual slide="bl-sources" />
 
 </MdxPage>

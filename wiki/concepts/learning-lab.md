@@ -24,18 +24,18 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 128 tracks, and 1097 lesson nodes. Six hundred
-forty-five Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
+The catalog contains 19 domains, 128 tracks, and 1098 lesson nodes. Six hundred
+forty-six Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
 chapters), fifty-three in `research-papers`, fifteen in `evolutionary-algorithms`,
 eight in `ai-projects`, eighty-nine in `fundamentals`, sixty-six in
-`llm-unlearning`, fifty-eight in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
+`llm-unlearning`, fifty-nine in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
-The `llm-mechanistic-interpretability` domain has eight chapters and 58 lessons.
+The `llm-mechanistic-interpretability` domain has eight chapters and 59 lessons.
 All eight chapters are written. Its MDX uses one component, `MechInterpVisual slide="…"`.
 The course is being rewritten chapter by chapter for readers who only half remember the
 Transformer; chapters 1 to 4 are done. The writing rules and the fixed Vietnamese terms are in
@@ -49,7 +49,8 @@ stream with 12 layers of 12 heads (1.2, 1.3, 1.7), and `HeadBox.tsx`, the four m
 `PatchingVisuals.tsx` (4.3), `HeadPatchVisuals.tsx` (4.4), `IoiVisuals.tsx` (4.7, its `MapBody` is also the figure of 4.8), `IoiCheckVisuals.tsx` (4.8), `DiscoveryVisuals.tsx` (4.10), `GradientVisuals.tsx` (4.11), `TraceVisuals.tsx` (4.13, one map of 6 tokens × 12 layers on every page) and `FactVisuals.tsx` (4.14), chapter 5 over `SuperpositionVisuals.tsx`
 (5.1, 5.2), `SaeVisuals.tsx` (5.4) and `SaeCheckVisuals.tsx` (5.5), chapter 6 is `DirectionVisuals.tsx`, chapter 7 is split over
 `TranscoderVisuals.tsx` (7.1), `AttributionVisuals.tsx` (7.2), `TwoStepVisuals.tsx` (7.3), `RhymeVisuals.tsx` (7.4) and `SumVisuals.tsx` (7.5),
-chapter 8 is `ApplicationVisuals.tsx`, and lab pages are in `LabVisuals.tsx`.
+chapter 8 is split over
+`HiddenVisuals.tsx` (8.1), `BaselineVisuals.tsx` (8.2), `OpenVisuals.tsx` (8.3) and `TrialVisuals.tsx` (8.4), and lab pages are in `LabVisuals.tsx`.
 `GptMap` is the anchor figure, one row per token. `shared.tsx` holds the "Đã biết / Chưa biết" table (`Known`),
 named vectors (`NamedVec`), the plane with axes (`Plane`), the token row and attention arcs of
 any sentence (`sentenceParts`) and the per-layer and per-head plots; `causalData.ts` holds the measurements over all 144 heads and the patching grid. The drawing kit is imported from the Transformer

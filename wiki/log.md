@@ -3,6 +3,12 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-30 — Mechanistic Interpretability chapter 8 rebuilt as four lessons.** 8.1 looks for the reason behind
+  "chocolate in an omelette" in three places (answers, training data, latents). 8.2, now titled "Khi nào nên dùng SAE",
+  compares SAEs with simpler methods on two known jobs and one unknown one. 8.3 retells the "Oliver Window" answer and keeps
+  four numbered open questions; its second half became 8.4 `mi-first-experiment`, which tests whether the last 36 heads read
+  "Window" themselves. `ApplicationVisuals.tsx` is replaced by one file per lesson. The catalog now has 1098 lessons. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
 - **2026-12-30 — Mechanistic Interpretability chapter 7 rebuilt as five lessons.** 7.1 and 7.2 now trace one real
   answer, "to" after "My friend Oliver Window went", through public GPT-2 small transcoders, with every edge and
   switch-off measured for the course. 7.3 asks whether Claude 3.5 Haiku goes through Texas. Old 7.4 answered two
