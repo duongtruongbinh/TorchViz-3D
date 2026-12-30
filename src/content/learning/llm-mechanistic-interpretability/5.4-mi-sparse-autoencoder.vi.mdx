@@ -4,15 +4,22 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Sparse Autoencoder',
   headings: [
-    'Chỉ có vector, không có danh sách',
-    'Tách vector thành vài hướng',
-    'Decoder cộng các hướng lại',
-    'Encoder tìm độ mạnh',
-    'Sparse Autoencoder',
-    'Khi hai hướng che nhau',
-    'Train SAE',
-    'Chữ Window qua SAE',
-    'Dễ đọc hơn neuron',
+    'Chữ Window mang hai điều',
+    'Thế nào là tách được',
+    'SAE viết vector thành danh sách',
+    'Mỗi dòng có hai phần',
+    'Encoder đo độ mạnh',
+    'Decoder dựng lại vector',
+    'SAE thật của GPT-2',
+    'Hai danh sách cho một vector',
+    'Chọn danh sách ngắn',
+    'SAE tự tìm các hướng',
+    'Danh sách thật của Window',
+    'Đoán tên cho latent',
+    'Thử tên bằng câu khác',
+    'Hai latent bật tắt riêng nhau',
+    'Latent dễ đọc hơn neuron',
+    'Trả lời câu hỏi đầu bài',
     'Nguồn',
   ],
   keywords: [
@@ -23,93 +30,156 @@ export const lessonMetadata = {
     'Latent',
   ],
   conceptIds: [
-    'mi-sa-unknown',
-    'mi-sa-split',
-    'mi-sa-decoder',
+    'mi-sa-ask',
+    'mi-sa-two',
+    'mi-sa-job',
+    'mi-sa-row',
     'mi-sa-encoder',
+    'mi-sa-decoder',
     'mi-sa-name',
-    'mi-sa-error',
+    'mi-sa-lists',
+    'mi-sa-score',
     'mi-sa-train',
     'mi-sa-window',
+    'mi-sa-guess',
+    'mi-sa-test',
+    'mi-sa-result',
     'mi-sa-readable',
+    'mi-sa-answer',
     'mi-sa-sources',
   ],
-  pageCount: 10,
+  pageCount: 17,
 };
 
 <MdxPage page={0}>
 
-## Chỉ có vector, không có danh sách
+## Chữ Window mang hai điều
 
-<MechInterpVisual slide="sa-unknown" />
+<MechInterpVisual slide="sa-ask" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Tách vector thành vài hướng
+## Thế nào là tách được
 
-<MechInterpVisual slide="sa-split" />
+<MechInterpVisual slide="sa-two" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Decoder cộng các hướng lại
+## SAE viết vector thành danh sách
 
-<MechInterpVisual slide="sa-decoder" />
+<MechInterpVisual slide="sa-job" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Encoder tìm độ mạnh
+## Mỗi dòng có hai phần
 
-<MechInterpVisual slide="sa-encoder" />
+<MechInterpVisual slide="sa-row" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Sparse Autoencoder
+## Encoder đo độ mạnh
 
-<MechInterpVisual slide="sa-name" />
+<MechInterpVisual slide="sa-encoder" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Khi hai hướng che nhau
+## Decoder dựng lại vector
 
-<MechInterpVisual slide="sa-error" />
+<MechInterpVisual slide="sa-decoder" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Train SAE
+## SAE thật của GPT-2
 
-<MechInterpVisual slide="sa-train" />
+<MechInterpVisual slide="sa-name" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Chữ Window qua SAE
+## Hai danh sách cho một vector
 
-<MechInterpVisual slide="sa-window" />
+<MechInterpVisual slide="sa-lists" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Dễ đọc hơn neuron
+## Chọn danh sách ngắn
+
+<MechInterpVisual slide="sa-score" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## SAE tự tìm các hướng
+
+<MechInterpVisual slide="sa-train" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Danh sách thật của Window
+
+<MechInterpVisual slide="sa-window" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Đoán tên cho latent
+
+<MechInterpVisual slide="sa-guess" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Thử tên bằng câu khác
+
+<MechInterpVisual slide="sa-test" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Hai latent bật tắt riêng nhau
+
+<MechInterpVisual slide="sa-result" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Latent dễ đọc hơn neuron
 
 <MechInterpVisual slide="sa-readable" />
 
 </MdxPage>
 
-<MdxPage page={9}>
+<MdxPage page={15}>
+
+## Trả lời câu hỏi đầu bài
+
+<MechInterpVisual slide="sa-answer" />
+
+</MdxPage>
+
+<MdxPage page={16}>
 
 ## Nguồn
 

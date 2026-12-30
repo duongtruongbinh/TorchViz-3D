@@ -3,6 +3,11 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-30 — Mechanistic Interpretability lessons 5.4 and 5.5 rebuilt.** Lesson 5.4 (`mi-sparse-autoencoder`)
+  asks how much "window" and how much "surname" the vector of "Window" holds, and works through one small list by
+  hand. Lesson 5.5 (`mi-sae-evaluation`) asks whether the list holds everything and whether its names are right. It
+  shows that the SAE keeps only part of the note head 7.10 needs. Figures of 5.5 moved to `SaeCheckVisuals.tsx`. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
 - **2026-12-30 — Mechanistic Interpretability lessons 4.1 to 4.12 made question first.** Every theory lesson of
   chapter 4 now opens with the question the previous one left, keeps one figure in place, says what each
   possible answer would look like before showing the measurement, and ends on the next question. The second

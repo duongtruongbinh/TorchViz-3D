@@ -4,131 +4,190 @@ export const lessonMetadata = {
   locale: 'vi',
   title: 'Đánh giá Sparse Autoencoder',
   headings: [
-    'Qua SAE, GPT-2 quên cái tên',
-    'Error term chứa gì',
-    'Thưa đổi lấy đúng',
-    'Phạt làm mọi số nhỏ đi',
-    'Ba cách tránh',
-    'Sửa shrinkage chưa đủ',
-    'Tên nghe hợp lý mà sai',
-    'Latent im lặng',
-    'Latent chết',
-    'Điểm cao chưa chắc dùng tốt',
-    'SAE có tìm ra gì mới không',
+    'Dùng bản dựng lại thay vector thật',
+    'Danh sách đủ hay thiếu',
+    'Chỉ còn 0.4%',
+    'Phần SAE bỏ sót',
+    'So với lệch ngẫu nhiên',
+    'Hai phần trong chữ Window',
+    'SAE giữ được bao nhiêu',
+    'Head 7.10 khó tìm thấy Window',
+    'Trả lại ghi chú',
+    'Dòng nhỏ mất trước',
+    'Giữ ngắn mà không hạ độ mạnh',
+    'Ngắn đổi lấy đúng',
+    'Tên các vấn đề toàn cầu',
+    'Latent của chữ global',
+    'Latent bỏ sót',
+    'Đã biết và chưa biết',
+    'Nếu chỉ tắt một latent',
     'Nguồn',
   ],
   keywords: [
     'Sparse Autoencoder',
     'Shrinkage',
     'Feature absorption',
-    'SAEBench',
   ],
   conceptIds: [
-    'mi-se-forgets',
+    'mi-se-ask',
+    'mi-se-two',
+    'mi-se-result',
     'mi-se-error',
-    'mi-se-tradeoff',
+    'mi-se-control',
+    'mi-se-parts',
+    'mi-se-kept',
+    'mi-se-look',
+    'mi-se-back',
     'mi-se-shrink',
     'mi-se-rules',
-    'mi-se-rescale',
+    'mi-se-tradeoff',
     'mi-se-names',
+    'mi-se-global',
     'mi-se-absorb',
-    'mi-se-dead',
-    'mi-se-bench',
-    'mi-se-copies',
+    'mi-se-known',
+    'mi-se-next',
     'mi-se-sources',
   ],
-  pageCount: 12,
+  pageCount: 18,
 };
 
 <MdxPage page={0}>
 
-## Qua SAE, GPT-2 quên cái tên
+## Dùng bản dựng lại thay vector thật
 
-<MechInterpVisual slide="se-forgets" />
+<MechInterpVisual slide="se-ask" />
 
 </MdxPage>
 
 <MdxPage page={1}>
 
-## Error term chứa gì
+## Danh sách đủ hay thiếu
 
-<MechInterpVisual slide="se-error" />
+<MechInterpVisual slide="se-two" />
 
 </MdxPage>
 
 <MdxPage page={2}>
 
-## Thưa đổi lấy đúng
+## Chỉ còn 0.4%
 
-<MechInterpVisual slide="se-tradeoff" />
+<MechInterpVisual slide="se-result" />
 
 </MdxPage>
 
 <MdxPage page={3}>
 
-## Phạt làm mọi số nhỏ đi
+## Phần SAE bỏ sót
 
-<MechInterpVisual slide="se-shrink" />
+<MechInterpVisual slide="se-error" />
 
 </MdxPage>
 
 <MdxPage page={4}>
 
-## Ba cách tránh
+## So với lệch ngẫu nhiên
 
-<MechInterpVisual slide="se-rules" />
+<MechInterpVisual slide="se-control" />
 
 </MdxPage>
 
 <MdxPage page={5}>
 
-## Sửa shrinkage chưa đủ
+## Hai phần trong chữ Window
 
-<MechInterpVisual slide="se-rescale" />
+<MechInterpVisual slide="se-parts" />
 
 </MdxPage>
 
 <MdxPage page={6}>
 
-## Tên nghe hợp lý mà sai
+## SAE giữ được bao nhiêu
 
-<MechInterpVisual slide="se-names" />
+<MechInterpVisual slide="se-kept" />
 
 </MdxPage>
 
 <MdxPage page={7}>
 
-## Latent im lặng
+## Head 7.10 khó tìm thấy Window
 
-<MechInterpVisual slide="se-absorb" />
+<MechInterpVisual slide="se-look" />
 
 </MdxPage>
 
 <MdxPage page={8}>
 
-## Latent chết
+## Trả lại ghi chú
 
-<MechInterpVisual slide="se-dead" />
+<MechInterpVisual slide="se-back" />
 
 </MdxPage>
 
 <MdxPage page={9}>
 
-## Điểm cao chưa chắc dùng tốt
+## Dòng nhỏ mất trước
 
-<MechInterpVisual slide="se-bench" />
+<MechInterpVisual slide="se-shrink" />
 
 </MdxPage>
 
 <MdxPage page={10}>
 
-## SAE có tìm ra gì mới không
+## Giữ ngắn mà không hạ độ mạnh
 
-<MechInterpVisual slide="se-copies" />
+<MechInterpVisual slide="se-rules" />
 
 </MdxPage>
 
 <MdxPage page={11}>
+
+## Ngắn đổi lấy đúng
+
+<MechInterpVisual slide="se-tradeoff" />
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Tên các vấn đề toàn cầu
+
+<MechInterpVisual slide="se-names" />
+
+</MdxPage>
+
+<MdxPage page={13}>
+
+## Latent của chữ global
+
+<MechInterpVisual slide="se-global" />
+
+</MdxPage>
+
+<MdxPage page={14}>
+
+## Latent bỏ sót
+
+<MechInterpVisual slide="se-absorb" />
+
+</MdxPage>
+
+<MdxPage page={15}>
+
+## Đã biết và chưa biết
+
+<MechInterpVisual slide="se-known" />
+
+</MdxPage>
+
+<MdxPage page={16}>
+
+## Nếu chỉ tắt một latent
+
+<MechInterpVisual slide="se-next" />
+
+</MdxPage>
+
+<MdxPage page={17}>
 
 ## Nguồn
 

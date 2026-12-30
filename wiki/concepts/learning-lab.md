@@ -47,7 +47,7 @@ stream with 12 layers of 12 heads (1.2, 1.3, 1.7), and `HeadBox.tsx`, the four m
 `LensVisuals.tsx` (2.4) and `QkOvVisuals.tsx` (2.6, 2.7), chapter 3 over `InductionVisuals.tsx` (3.1),
 `ComposeVisuals.tsx` (3.2) and `EvidenceVisuals.tsx` (3.3), all on the prompt with notes of `NoteRow.tsx`. Chapter 4 is split over `AblationVisuals.tsx` (4.1),
 `PatchingVisuals.tsx` (4.3), `HeadPatchVisuals.tsx` (4.4), `IoiVisuals.tsx` (4.7, its `MapBody` is also the figure of 4.8), `IoiCheckVisuals.tsx` (4.8), `DiscoveryVisuals.tsx` (4.10), `GradientVisuals.tsx` (4.11), `TraceVisuals.tsx` (4.13, one map of 6 tokens × 12 layers on every page) and `FactVisuals.tsx` (4.14), chapter 5 over `SuperpositionVisuals.tsx`
-and `SaeVisuals.tsx`, chapter 6 is `DirectionVisuals.tsx`, chapter 7 is `CircuitTracingVisuals.tsx`,
+(5.1, 5.2), `SaeVisuals.tsx` (5.4) and `SaeCheckVisuals.tsx` (5.5), chapter 6 is `DirectionVisuals.tsx`, chapter 7 is `CircuitTracingVisuals.tsx`,
 chapter 8 is `ApplicationVisuals.tsx`, and lab pages are in `LabVisuals.tsx`.
 `GptMap` is the anchor figure, one row per token. `shared.tsx` holds the "Đã biết / Chưa biết" table (`Known`),
 named vectors (`NamedVec`), the plane with axes (`Plane`), the token row and attention arcs of
