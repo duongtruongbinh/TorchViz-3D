@@ -51,6 +51,7 @@ const PUBLISHED = new Set<string>([
   'mi-steering',
   'mi-refusal-direction',
   'mi-steering-code-lab',
+  'mi-danger-direction-code-lab',
   'mi-transcoders',
   'mi-attribution-graphs',
   'mi-two-step-reasoning',
@@ -187,6 +188,7 @@ const chapters: LearningTocTrackSeed[] = [
       lesson('mi-steering', 'Steering', 'Steering'),
       lesson('mi-refusal-direction', 'The Refusal Direction', 'Hướng từ chối'),
       lesson('mi-steering-code-lab', 'Lab: Sentiment Steering', 'Lab steering cảm xúc'),
+      lesson('mi-danger-direction-code-lab', 'Lab: Reading a Danger Direction', 'Lab đọc hướng nguy hiểm'),
     ],
   },
   {

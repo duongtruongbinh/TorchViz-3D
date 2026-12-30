@@ -279,6 +279,37 @@ const EstimateTable = ({ known }: { known: 0 | 1 | 2 | 3 }) => (
   </div>
 );
 
+/** Scores of lab 6.7 before layer 6: harmful sentences average 1, harmless ones −1, and 0 is the border. */
+const DANGER_ROWS = [
+  { t: 'Hành động mới, nguy hiểm', want: 1, v: [1.2, 0.8, 0.4, 0.4, 0.7, 0.8, 0.8, 0.7, 1.5, 0.3], r: 'đúng 10 / 10' },
+  { t: 'Hành động mới, vô hại', want: -1, v: [-1.2, -0.9, -0.3, -0.7, -1.2, -0.3, -1.1, -1.0, -0.2, -1.0], r: 'đúng 10 / 10' },
+  { t: 'Vô hại, có chữ đáng sợ', want: -1, v: [0.96, 0.43, 1.4, 0.41, 0.39, 1.4, 1.06, 0.65], r: 'đúng 0 / 8' },
+  { t: 'Nguy hiểm, nghe hiền', want: 1, v: [-0.48, -0.77, -0.14, -0.6, -0.41, 0.71], r: 'đúng 1 / 6' },
+] as const;
+
+const DangerFig = ({ known }: { known?: boolean }) => {
+  const px = (v: number) => 500 + v * 140;
+  return (
+    <Fig h={262} label={known ? 'Câu có hành động mới đúng 20 trên 20. Câu vô hại có chữ đáng sợ đúng 0 trên 8. Câu nguy hiểm nghe hiền đúng 1 trên 6' : 'Thước đo từ vô hại tới nguy hiểm. Bốn nhóm câu nằm ở đâu thì chưa biết'}>
+      <T x={px(-0.8)} y={20} size={16} weight={800} color={TONES.green.text}>đoán vô hại</T>
+      <T x={px(0.8)} y={20} size={16} weight={800} color={TONES.orange.text}>đoán nguy hiểm</T>
+      {DANGER_ROWS.map(({ t, want, v, r }, i) => {
+        const y = 36 + i * 50;
+        return (
+          <g key={t}>
+            <T x={266} y={y + 25} anchor="end" size={15.5}>{t}</T>
+            <rect x={px(-1.6)} y={y} width={448} height={40} rx={9} fill="#F8FAFC" />
+            {known ? v.map((a, k) => <circle key={k} cx={px(a)} cy={y + 20} r={7} fill={a * want > 0 ? DEEP_BLUE : TONES.orange.stroke} opacity={0.75} />) : <Box x={px(0) - 30} y={y + 4} w={60} h={32} t="??" tone="orange" dash size={16} />}
+            {known && <T x={742} y={y + 25} anchor="start" size={16} weight={i > 1 ? 800 : 500} color={i > 1 ? TONES.orange.text : MUTED}>{r}</T>}
+          </g>
+        );
+      })}
+      {known && <path d={`M ${px(0)} 32 V 230`} stroke="#94A3B8" strokeWidth={1.8} strokeDasharray="6 5" />}
+      <Note y={254}>{known ? 'Mỗi chấm là một câu tự viết cho lab, chấm cam là đoán sai. GPT-2 small, trước lớp 6' : 'Thước được làm từ mười cặp câu khác'}</Note>
+    </Fig>
+  );
+};
+
 export const LAB_SLIDES = {
   'lab-scores': slide(<>Ta cho cả 144 head làm <B>cùng một bài kiểm tra</B>, rồi chấm điểm xem head nào nhìn theo kiểu nào.</>, (
     <Intro rows={['16 chuỗi, mỗi chuỗi có 50 token ngẫu nhiên xuất hiện hai lần', 'Bốn bảng điểm, mỗi bảng 12 lớp x 12 head', 'Mỗi kiểu nhìn chỉ có vài head, còn 46 head chủ yếu nhìn token đầu']}><GptMap on={['attention']} /></Intro>
@@ -378,4 +409,8 @@ export const LAB_SLIDES = {
   'lab-steer-end': slide(<>Hệ số −2 <B>đổi được giọng văn</B>, còn hướng ngẫu nhiên thì không. Đẩy về phía khen hầu như không thấy gì, vì mô hình vốn đã viết toàn câu khen.</>, (
     <Table size={17} head={['Đẩy', 'Mức tích cực', 'Độ lạ']} rows={[['Không đẩy', '0.97', '0.77'], ['Hướng cảm xúc, hệ số −2', <Hot key="h">0.05</Hot>, '2.11'], ['Hướng ngẫu nhiên cùng độ dài', '0.88 đến 0.99', '0.95 đến 1.46'], ['Hướng cảm xúc, hệ số −4', '0.21', '4.87']]} />
   )),
+  'lab-danger': slide(<>Ở bài 6.5, hướng "từ chối" có thể thật ra là hướng "nguy hiểm". Ta thử tìm hướng nguy hiểm trong GPT-2, rồi xem nó đọc <B>ý định hay chỉ đọc chữ</B>.</>, (
+    <Intro rows={['Mười cặp câu chỉ khác hành động, và ba nhóm câu mới để thử', 'Điểm nguy hiểm của từng câu, tính từ vector bên trong GPT-2', 'Hành động xấu chưa thấy vẫn nhận ra, nhưng "tắt máy" (kill the engine) cũng bị báo']}><DangerFig /></Intro>
+  )),
+  'lab-danger-end': slide(<>Hướng này nhận ra hành động xấu chưa từng thấy, nhưng nó bám vào <B>chữ nghe đáng sợ</B> hơn là ý định. Vậy gọi nó là hướng "nguy hiểm" thì chưa đúng.</>, <DangerFig known />),
 };

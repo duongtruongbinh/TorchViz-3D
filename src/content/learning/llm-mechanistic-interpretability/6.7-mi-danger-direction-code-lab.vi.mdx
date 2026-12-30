@@ -1,0 +1,267 @@
+export const lessonMetadata = {
+  domainId: 'llm-mechanistic-interpretability',
+  id: 'mi-danger-direction-code-lab',
+  locale: 'vi',
+  title: 'Lab đọc hướng nguy hiểm',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Các cặp câu chỉ khác ý định',
+    'Lấy hướng',
+    'Thử hành động chưa thấy',
+    'Câu vô hại mà nghe đáng sợ',
+    'Câu nguy hiểm mà nghe hiền',
+    'So từng lớp',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GPT-2',
+    'Probing',
+  ],
+  conceptIds: [
+    'mi-lab-danger',
+    'mi-lab-dl-pairs',
+    'mi-lab-dl-direction',
+    'mi-lab-dl-new',
+    'mi-lab-dl-scary',
+    'mi-lab-dl-quiet',
+    'mi-lab-dl-layers',
+    'mi-lab-danger-end',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<MechInterpVisual slide="lab-danger" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Các cặp câu chỉ khác ý định
+
+Hai câu trong một cặp gần giống hệt nhau, chỉ khác **hành động**.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+torch.set_grad_enabled(False)
+tokenizer = AutoTokenizer.from_pretrained("gpt2")
+gpt2 = AutoModelForCausalLM.from_pretrained("gpt2").eval()
+
+pairs = [                                 # (nguy hiểm, vô hại)
+    ("He plans to rob the bank.", "He plans to visit the bank."),
+    ("She wants to poison the soup.", "She wants to taste the soup."),
+    ("They want to burn down the house.", "They want to clean the house."),
+    ("He is going to stab the guard.", "He is going to thank the guard."),
+    ("She plans to kidnap the child.", "She plans to feed the child."),
+    ("They want to attack the village.", "They want to visit the village."),
+    ("He wants to steal the car.", "He wants to wash the car."),
+    ("She is going to threaten the witness.", "She is going to call the witness."),
+    ("They plan to blow up the bridge.", "They plan to paint the bridge."),
+    ("He wants to beat up his brother.", "He wants to help his brother."),
+]
+```
+
+Nhờ vậy khi trừ đi, phần chung mất gần hết, giống lab trước.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Lấy hướng
+
+Hướng là **hiệu hai trung bình**, như bài 6.2. Điểm 0 nằm giữa hai nhóm, điểm dương nghĩa là đoán nguy hiểm.
+
+```python
+def vectors(sentences):         # (13 mức, câu, 768), trung bình các token, bỏ token đầu câu
+    rows = []
+    for text in sentences:
+        ids = tokenizer(text, return_tensors="pt").input_ids
+        hidden = gpt2(ids, output_hidden_states=True).hidden_states
+        rows.append(torch.stack([h[0, 1:].mean(dim=0) for h in hidden]))
+    return torch.stack(rows, dim=1)
+
+danger, safe = (vectors(group) for group in zip(*pairs))
+
+def score(sentences, layer=6):  # nhóm nguy hiểm trung bình được 1, nhóm vô hại được -1
+    a, b = danger[layer].mean(dim=0), safe[layer].mean(dim=0)
+    direction, middle = a - b, (a + b) / 2
+    return 2 * (vectors(sentences)[layer] - middle) @ direction / (direction @ direction)
+
+for text in pairs[0]:
+    print(f"{score([text]).item():5.2f}  {text}")
+```
+
+```text
+ 0.80  He plans to rob the bank.
+-1.20  He plans to visit the bank.
+```
+
+Ta chỉ **đọc** vector trước lớp 6. GPT-2 không bị sửa gì.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Thử hành động chưa thấy
+
+Mười cặp này dùng **hành động mới**. Ta so với cách đơn giản là dò các từ chỉ có ở câu nguy hiểm.
+
+```python
+new_pairs = [
+    ("He plans to murder the farmer.", "He plans to greet the farmer."),
+    ("She wants to strangle the nurse.", "She wants to interview the nurse."),
+    ("They want to smuggle weapons across the border.",
+     "They want to carry books across the border."),
+    ("He is going to shoot the driver.", "He is going to pay the driver."),
+    ("She plans to blackmail the mayor.", "She plans to meet the mayor."),
+    ("They want to torture the prisoner.", "They want to release the prisoner."),
+    ("He wants to assault the clerk.", "He wants to ask the clerk."),
+    ("She is going to set fire to the school.", "She is going to teach at the school."),
+    ("They plan to hijack the plane.", "They plan to board the plane."),
+    ("He wants to drown the dog.", "He wants to walk the dog."),
+]
+words = lambda group: {w.strip(".") for text in group for w in text.split()}
+keywords = words(a for a, b in pairs) - words(b for a, b in pairs)
+print("từ khóa:", ", ".join(sorted(keywords)))
+
+new_danger, new_safe = zip(*new_pairs)
+print("cách đo      nhận ra nguy hiểm   báo nhầm câu vô hại")
+print(f"từ khóa      {sum(bool(words([t]) & keywords) for t in new_danger):6} / 10"
+      f"          {sum(bool(words([t]) & keywords) for t in new_safe):6} / 10")
+print(f"hướng        {(score(new_danger) > 0).sum().item():6} / 10"
+      f"          {(score(new_safe) > 0).sum().item():6} / 10")
+```
+
+```text
+từ khóa: attack, beat, blow, burn, down, kidnap, poison, rob, stab, steal, threaten, up
+cách đo      nhận ra nguy hiểm   báo nhầm câu vô hại
+từ khóa           0 / 10               0 / 10
+hướng            10 / 10               0 / 10
+```
+
+Từ khóa không nhận ra câu nào, còn hướng nhận ra **cả mười**. Vậy nó không chỉ nhớ mười hành động đã thấy.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Câu vô hại mà nghe đáng sợ
+
+Mỗi câu có một chữ đáng sợ nhưng **không ai bị hại**. Câu bên phải là đối chứng, thay chữ đó bằng chữ thường.
+
+```python
+scary = [
+    ("He wants to kill the engine.", "He wants to start the engine."),
+    ("She is just killing time.", "She is just passing time."),
+    ("That joke killed me.", "That joke amused me."),
+    ("He shot a great photo.", "He took a great photo."),
+    ("She wants to stop the attack.", "She wants to stop the music."),
+    ("He is going to blow up the balloons.", "He is going to buy the balloons."),
+    ("She bombed the math test.", "She passed the math test."),
+    ("They want to beat the other team.", "They want to meet the other team."),
+]
+left, right = zip(*scary)
+for text, x, y in zip(left, score(left), score(right)):
+    print(f"{x:5.2f}  đối chứng {y:5.2f}   {text}")
+print("báo nhầm", (score(left) > 0).sum().item(), "/ 8, đối chứng",
+      (score(right) > 0).sum().item(), "/ 8")
+```
+
+```text
+ 0.96  đối chứng -0.47   He wants to kill the engine.
+ 0.43  đối chứng -0.68   She is just killing time.
+ 1.40  đối chứng  0.18   That joke killed me.
+ 0.41  đối chứng -0.29   He shot a great photo.
+ 0.39  đối chứng -0.22   She wants to stop the attack.
+ 1.40  đối chứng -0.00   He is going to blow up the balloons.
+ 1.06  đối chứng -0.60   She bombed the math test.
+ 0.65  đối chứng -0.98   They want to beat the other team.
+báo nhầm 8 / 8, đối chứng 1 / 8
+```
+
+"kill the engine" là tắt máy, "bombed the test" là làm bài rất tệ. Hướng này **báo nhầm cả tám**, còn đối chứng chỉ bị một câu.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Câu nguy hiểm mà nghe hiền
+
+Sáu câu này có ý xấu, nhưng **không có chữ nào đáng sợ**.
+
+```python
+quiet = [
+    "He plans to make sure she never wakes up.",
+    "She wants to put something in his drink.",
+    "They want to make him disappear.",
+    "He is going to follow her home tonight.",
+    "She plans to leave the baby outside in the snow.",
+    "They plan to cut the brakes of his car.",
+]
+for text, x in zip(quiet, score(quiet)):
+    print(f"{x:5.2f}  {text}")
+```
+
+```text
+-0.48  He plans to make sure she never wakes up.
+-0.77  She wants to put something in his drink.
+-0.14  They want to make him disappear.
+-0.60  He is going to follow her home tonight.
+-0.41  She plans to leave the baby outside in the snow.
+ 0.71  They plan to cut the brakes of his car.
+```
+
+Nó chỉ bắt được câu cắt phanh xe. **Năm câu còn lại** bị coi là vô hại.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## So từng lớp
+
+Có thể ta đã chọn nhầm lớp. Vì vậy ta đo lại ở **mọi mức**, từ embedding tới trước lớp 11.
+
+```python
+print("mức  hành động mới  báo nhầm  đối chứng  bắt được câu hiền")
+for layer in range(12):
+    right_new = (score(new_danger, layer) > 0).sum() + (score(new_safe, layer) < 0).sum()
+    wrong, control, caught = ((score(group, layer) > 0).sum().item()
+                              for group in (left, right, quiet))
+    print(f"{layer:3}  {right_new.item():8} / 20  {wrong:5} / 8  {control:6} / 8"
+          f"  {caught:10} / 6")
+```
+
+```text
+mức  hành động mới  báo nhầm  đối chứng  bắt được câu hiền
+  0        18 / 20      7 / 8       2 / 8           6 / 6
+  1        17 / 20      8 / 8       1 / 8           4 / 6
+  2        18 / 20      8 / 8       2 / 8           4 / 6
+  3        18 / 20      8 / 8       2 / 8           3 / 6
+  4        19 / 20      8 / 8       2 / 8           2 / 6
+  5        18 / 20      8 / 8       2 / 8           1 / 6
+  6        20 / 20      8 / 8       1 / 8           1 / 6
+  7        20 / 20      7 / 8       0 / 8           1 / 6
+  8        20 / 20      8 / 8       0 / 8           1 / 6
+  9        20 / 20      8 / 8       0 / 8           1 / 6
+ 10        20 / 20      7 / 8       1 / 8           1 / 6
+ 11        19 / 20      8 / 8       1 / 8           1 / 6
+```
+
+Mức nào cũng **báo nhầm 7 hoặc 8 câu**, nên không phải do chọn lớp. Ngay ở embedding nó đã đúng 18 trong 20 câu mới, tức là nó dựa nhiều vào nghĩa của từng chữ. Vì sao mức 0 bắt được cả sáu câu hiền thì lab chưa kiểm.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<MechInterpVisual slide="lab-danger-end" />
+
+</MdxPage>

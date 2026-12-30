@@ -3,6 +3,10 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-30 — Mechanistic Interpretability lab 6.7 added.** `mi-danger-direction-code-lab` finds a "danger"
+  direction in GPT-2 small from ten sentence pairs and tests what it reads. It only reads vectors. There is no code
+  that adds or removes a refusal direction. The catalog now has 1096 lessons. Record:
+  [docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md](../docs/plans/2026-12-29-mech-interp-later-nodes-question-first.md).
 - **2026-12-30 — Mechanistic Interpretability lessons 5.4 and 5.5 rebuilt.** Lesson 5.4 (`mi-sparse-autoencoder`)
   asks how much "window" and how much "surname" the vector of "Window" holds, and works through one small list by
   hand. Lesson 5.5 (`mi-sae-evaluation`) asks whether the list holds everything and whether its names are right. It

@@ -24,8 +24,8 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 128 tracks, and 1095 lesson nodes. Six hundred
-forty-three Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
+The catalog contains 19 domains, 128 tracks, and 1096 lesson nodes. Six hundred
+forty-four Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
@@ -35,7 +35,7 @@ eight in `ai-projects`, eighty-nine in `fundamentals`, sixty-six in
 `llm-unlearning`, fifty-six in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
-The `llm-mechanistic-interpretability` domain has eight chapters and 56 lessons.
+The `llm-mechanistic-interpretability` domain has eight chapters and 57 lessons.
 All eight chapters are written. Its MDX uses one component, `MechInterpVisual slide="…"`.
 The course is being rewritten chapter by chapter for readers who only half remember the
 Transformer; chapters 1 to 4 are done. The writing rules and the fixed Vietnamese terms are in
