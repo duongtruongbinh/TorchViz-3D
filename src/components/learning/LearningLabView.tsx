@@ -5,6 +5,7 @@ import learningHomeDomainData from 'virtual:learning-home-catalog';
 import {
   getGroupedLearningLessonsForDomain,
   getLearningDomain,
+  getMovedLearningPath,
   resolveLearningLessonRoute,
 } from '../../core/learning/selectors';
 import type { LearningCatalog, LearningDomainId, LearningHomeDomainSummary } from '../../core/learning/types';
@@ -107,8 +108,11 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
   const groupedDomainLessons = useMemo(() => (
     routeDomainId && learningCatalog ? getGroupedLearningLessonsForDomain(learningCatalog, routeDomainId) : []
   ), [learningCatalog, routeDomainId]);
+  const movedPath = routeDomainId && learningCatalog
+    ? getMovedLearningPath(learningCatalog, { domainId: routeDomainId, trackId, lessonId: routeLessonId })
+    : null;
   const resolvedRoute = useMemo(() => (
-    routeDomainId && learningCatalog
+    routeDomainId && learningCatalog && !movedPath
       ? resolveLearningLessonRoute(learningCatalog, {
         domainId: routeDomainId,
         trackId,
@@ -116,7 +120,7 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
         allowDomainFallback: !isHierarchicalDomain,
       })
       : null
-  ), [isHierarchicalDomain, learningCatalog, routeDomainId, routeLessonId, trackId]);
+  ), [isHierarchicalDomain, learningCatalog, movedPath, routeDomainId, routeLessonId, trackId]);
   const activeTrack = resolvedRoute?.track
     ?? groupedDomainLessons.find((group) => group.track.id === trackId)?.track
     ?? groupedDomainLessons[0]?.track
@@ -264,6 +268,10 @@ export default function LearningLabView({ onBackToLanding }: LearningLabViewProp
     desktopQuery.addEventListener('change', handleBreakpointChange);
     return () => desktopQuery.removeEventListener('change', handleBreakpointChange);
   }, [routeDomainId]);
+
+  useEffect(() => {
+    if (movedPath) navigate(movedPath, { replace: true });
+  }, [movedPath, navigate]);
 
   useEffect(() => {
     if (!routeDomainId || !resolvedRoute) return;

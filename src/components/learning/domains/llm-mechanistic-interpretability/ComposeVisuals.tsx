@@ -1,6 +1,6 @@
 // Lesson 3.2: the three ways one head can use what an earlier head wrote, then the same note inside GPT-2.
 // Every number was measured on GPT-2 small, or on the small models of lab 3.5.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { INDUCTION_HEADS } from './causalData';
 import { CHAIN, colX, LookArc, NoteRow, QueryLines, RoleName, ValueLine, WriteArrow } from './NoteRow';
 import { Mat, Note } from './shared';

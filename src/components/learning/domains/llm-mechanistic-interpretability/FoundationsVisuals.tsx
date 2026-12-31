@@ -1,6 +1,6 @@
 // Chapter 1: features and circuits (1.9), the first lab (1.10).
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (see the course plan) or is cited.
-import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Table, TONES, Vec } from '../llm-ai-engineering/transformer/kit';
 import { CreditFig } from './ReadingVisuals';
 import { Hot, ILLUSTRATIVE, Known, Note, num, SentenceRow, tokenX } from './shared';
 

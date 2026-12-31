@@ -1,6 +1,6 @@
 // The map of the course: GPT-2 small with three of the sixteen tokens ("Then Oliver Window … Today Oliver"), each on its own residual stream.
 // Lessons of chapter 1 show this map and light up only the part they are about.
-import { Arrow, Box, Fig, MUTED, T, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, Box, Fig, MUTED, T, TONES } from '../llm-ai-engineering/transformer/kit';
 
 type GptPart = 'embedding' | 'stream' | 'attention' | 'mlp' | 'unembedding';
 

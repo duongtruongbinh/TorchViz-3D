@@ -20,8 +20,6 @@ import { PerceptronBoundaryExplorer } from './PerceptronBoundaryExplorer';
 import { PerceptronGeometryDiagram } from './PerceptronGeometryDiagram';
 import { PoolingAndParamsExplorer } from './PoolingAndParamsExplorer';
 import { PyTorchComputationGraphDiagram } from './PyTorchComputationGraphDiagram';
-import { LabSetup } from './transformer/LabSetup';
-import { TransformerVisual } from './TransformerVisuals';
 
 type DeepLearningComponentName = (typeof DEEP_LEARNING_MDX_COMPONENT_NAMES)[number];
 
@@ -36,7 +34,6 @@ export const deepLearningMdxComponents = {
   InceptionBottleneckDiagram,
   IrisExperimentsDiagram,
   IrisScatterPlot,
-  LabSetup: LabSetup as LearningMdxComponent,
   LossFunctionDiagram: LossFunctionDiagram as LearningMdxComponent,
   OptimizationDiagram: OptimizationDiagram as LearningMdxComponent,
   PaddingStrideExplorer,
@@ -44,6 +41,5 @@ export const deepLearningMdxComponents = {
   PerceptronGeometryDiagram: PerceptronGeometryDiagram as LearningMdxComponent,
   PoolingAndParamsExplorer,
   PyTorchComputationGraphDiagram,
-  TransformerVisual: TransformerVisual as LearningMdxComponent,
   UnetSkipConnectionDiagram,
 } satisfies Record<DeepLearningComponentName, LearningMdxComponent>;

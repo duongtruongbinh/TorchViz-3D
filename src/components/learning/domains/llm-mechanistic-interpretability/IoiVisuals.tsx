@@ -1,6 +1,6 @@
 // Lesson 4.7: the three groups of heads in the IOI circuit, found from the answer backwards.
 // Numbers without a cited paper were measured on the 32 sentences of lab 4.9.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, heat, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, heat, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../llm-ai-engineering/transformer/kit';
 import { LOOK_END, LOOK_S2 } from './causalData';
 import { Note, sentenceParts } from './shared';
 

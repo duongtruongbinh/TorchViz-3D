@@ -1,0 +1,108 @@
+export const lessonMetadata = {
+  domainId: 'llm-ai-engineering',
+  id: 'benchmark-likelihood-quiz',
+  locale: 'vi',
+  title: 'Quiz',
+  headings: ['Token nào được chấm', 'Vì sao lấy căn', 'Đọc con số Perplexity', 'Perplexity và loss', 'Khác tokenizer', 'So sánh Perplexity', 'Thứ tự các từ', 'Perplexity và sự thật'],
+  keywords: ['Perplexity', 'Xác suất của token đúng', 'Loss trung bình', 'Tokenizer'],
+  pageCount: 8,
+}
+
+<MdxQuiz id="benchmark-likelihood-quiz" questions={[
+  {
+    id: 'correct-token', title: 'Token nào được chấm',
+    prompt: 'Khi chấm câu Thank you very much, tại vị trí thứ tư ta lấy xác suất của token nào?', mode: 'single',
+    options: [
+      { id: 'highest-token', label: 'Token mà mô hình cho xác suất cao nhất, dù nó có trong câu hay không.' },
+      { id: 'all-tokens', label: 'Tổng xác suất của mọi token trong từ vựng.' },
+      { id: 'previous-token', label: 'Token very, vì nó đứng ngay trước.' },
+      { id: 'correct-next-token', label: 'Token much, vì đó là token thật sự xuất hiện trong câu.', isCorrect: true },
+    ],
+    success: 'Đúng. Mô hình cho xác suất mọi token, nhưng ta chỉ lấy số của token có thật trong câu.',
+    error: 'Ta đang chấm mô hình bằng một câu có sẵn. Hãy tìm token đứng ở vị trí thứ tư của câu đó.',
+  },
+  {
+    id: 'length-normalization', title: 'Vì sao lấy căn',
+    prompt: 'Câu có sáu token được chấm. Vì sao ta lấy căn bậc 6 của tích xác suất?', mode: 'single',
+    options: [
+      { id: 'fair-length', label: 'Vì câu càng dài thì tích càng nhỏ. Lấy căn đưa về mức của một token, nên câu dài không bị thiệt.', isCorrect: true },
+      { id: 'normalize-vocabulary', label: 'Vì mỗi tokenizer có từ vựng lớn nhỏ khác nhau, lấy căn đưa chúng về cùng kích thước.' },
+      { id: 'remove-low-probability', label: 'Vì có token xác suất quá thấp, lấy căn giúp loại chúng khỏi phép tính.' },
+      { id: 'sum-to-one', label: 'Vì tổng xác suất của các token trong câu phải bằng 1.' },
+    ],
+    success: 'Đúng. Hai câu có độ dài khác nhau giờ so được với nhau.',
+    error: 'Thử với hai câu mà token nào cũng có xác suất 50%: tích của 2 token là 0.25, của 4 token là 0.0625.',
+  },
+  {
+    id: 'interpret-ppl-four', title: 'Đọc con số Perplexity',
+    prompt: 'Một mô hình có Perplexity bằng 4 trên một văn bản. Nên hiểu con số này thế nào?', mode: 'single',
+    options: [
+      { id: 'four-percent', label: 'Token đúng thường được khoảng 4%.' },
+      { id: 'four-equal-options', label: 'Mô hình phân vân như phải chọn giữa khoảng 4 token ngang nhau.', isCorrect: true },
+      { id: 'four-errors', label: 'Mô hình đoán sai trung bình 4 token trong mỗi câu.' },
+      { id: 'vocabulary-four', label: 'Từ vựng của mô hình chỉ có 4 token.' },
+    ],
+    success: 'Đúng. 1 chia cho 4 là 25%, tức là token đúng thường được khoảng 25%.',
+    error: 'Perplexity bằng 1 chia cho xác suất điển hình của một token. Hãy tính 1 chia cho 4.',
+  },
+  {
+    id: 'loss-to-ppl', title: 'Perplexity và loss',
+    prompt: 'Trong lúc train, loss trung bình trên mỗi token giảm từ 3 xuống 2. Perplexity thay đổi thế nào?', mode: 'single',
+    options: [
+      { id: 'exp-loss', label: 'Giảm từ khoảng 20 xuống khoảng 7.4, vì Perplexity là e mũ loss trung bình.', isCorrect: true },
+      { id: 'same-as-loss', label: 'Giảm từ 3 xuống 2, vì Perplexity chính là loss trung bình.' },
+      { id: 'goes-up', label: 'Tăng lên, vì loss giảm thì xác suất của token đúng cũng giảm.' },
+      { id: 'unknown', label: 'Không biết được, vì phải chấm lại từng token mới tính ra Perplexity.' },
+    ],
+    success: 'Đúng. e mũ 3 khoảng 20.1, e mũ 2 khoảng 7.4.',
+    error: 'Từ loss trung bình, ta tính e mũ là ra Perplexity.',
+  },
+  {
+    id: 'tokenizer-dependence', title: 'Khác tokenizer',
+    prompt: 'GPT-2 cắt đoạn thích học AI thành nhiều token hơn Qwen và có Perplexity thấp hơn. Kết luận nào đúng?', mode: 'single',
+    options: [
+      { id: 'gpt2-better', label: 'GPT-2 viết tiếng Việt tốt hơn Qwen.' },
+      { id: 'more-tokens-worse', label: 'Mô hình nào cắt ra nhiều token hơn thì luôn có Perplexity cao hơn.' },
+      { id: 'bigger-vocabulary', label: 'Qwen có Perplexity cao hơn vì từ vựng của nó nhỏ hơn.' },
+      { id: 'cannot-compare', label: 'Chưa kết luận được, vì hai con số chia trung bình trên số token khác nhau.', isCorrect: true },
+    ],
+    success: 'Đúng. Qwen cho cả đoạn xác suất cao hơn nhiều, nhưng nó chỉ có ba token để chia.',
+    error: 'Hãy xem mỗi mô hình chia trung bình trên bao nhiêu token.',
+  },
+  {
+    id: 'valid-ppl-comparison', title: 'So sánh Perplexity',
+    prompt: 'Cách so sánh nào đáng tin nhất?', mode: 'single',
+    options: [
+      { id: 'same-setup', label: 'Chấm các mô hình trên cùng một văn bản, cùng tokenizer và cùng cách tính.', isCorrect: true },
+      { id: 'same-parameters', label: 'Lấy số từ hai báo cáo khác nhau, miễn hai mô hình có cùng số tham số.' },
+      { id: 'fixed-threshold', label: 'Dùng một ngưỡng chung, ví dụ dưới 40 là tốt, cho mọi ngôn ngữ.' },
+      { id: 'same-vocab-size', label: 'Dùng hai tokenizer khác nhau, miễn từ vựng có cùng kích thước.' },
+    ],
+    success: 'Đúng. Đổi văn bản hoặc đổi tokenizer là con số đổi theo, dù mô hình vẫn thế.',
+    error: 'Con số phụ thuộc cả mô hình, văn bản lẫn tokenizer. Chỉ mô hình được phép khác nhau.',
+  },
+  {
+    id: 'word-order', title: 'Thứ tự các từ',
+    prompt: 'Giữ nguyên các từ của một câu nhưng đảo thứ tự, Perplexity của GPT-2 tăng từ 7 lên hơn 8 700. Điều này cho thấy gì?', mode: 'single',
+    options: [
+      { id: 'counts-words', label: 'GPT-2 chỉ nhìn các từ có mặt, không quan tâm thứ tự.' },
+      { id: 'uses-order', label: 'GPT-2 dựa vào thứ tự của các từ phía trước để đoán token tiếp theo.', isCorrect: true },
+      { id: 'longer-sentence', label: 'Câu bị đảo có nhiều token được chấm hơn câu gốc.' },
+      { id: 'new-words', label: 'Câu bị đảo có những từ GPT-2 chưa từng gặp.' },
+    ],
+    success: 'Đúng. Các từ vẫn y như cũ, chỉ thứ tự thay đổi mà GPT-2 không đoán nổi nữa.',
+    error: 'Hai câu có cùng các từ và cùng số token được chấm. Thứ duy nhất khác nhau là thứ tự.',
+  },
+  {
+    id: 'ppl-versus-truth', title: 'Perplexity và sự thật',
+    prompt: 'GPT-2 cho câu "The capital of Australia is Sydney" Perplexity thấp hơn câu có Canberra. Vì sao?', mode: 'single',
+    options: [
+      { id: 'sydney-correct', label: 'Vì Sydney mới là thủ đô của Úc.' },
+      { id: 'canberra-unknown', label: 'Vì Canberra không có trong từ vựng của GPT-2.' },
+      { id: 'natural-not-true', label: 'Vì Perplexity đo câu nào dễ đoán hơn, không đo câu nào đúng.', isCorrect: true },
+      { id: 'longer-token', label: 'Vì câu có Canberra được chia trung bình trên nhiều token hơn.' },
+    ],
+    success: 'Đúng. Sau những từ đó, GPT-2 thấy Sydney dễ xuất hiện hơn, dù câu ấy sai.',
+    error: 'Hai câu có cùng số token được chấm và chỉ khác từ cuối. Hãy nhớ Perplexity được tính từ xác suất của token.',
+  },
+]} />

@@ -1,6 +1,6 @@
 // Chapter 6: reading a concept with a probe, concepts as directions, steering, and the refusal direction.
 // Numbers about GPT-2 and Qwen2.5 were measured (labs 6.3 and 6.6 and the course design scripts) unless a paper is cited.
-import { Arrow, B, Bars, Box, Compare, DEEP_BLUE, Down, Fig, MUTED, percent, Plus, slide, Sources, T, Table, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, Compare, DEEP_BLUE, Down, Fig, MUTED, percent, Plus, slide, Sources, T, Table, type ToneName, TONES, Vec } from '../llm-ai-engineering/transformer/kit';
 import { Hot, Note, NotedTable } from './shared';
 
 const Dot = ({ x, y, tone, r = 8 }: { x: number; y: number; tone: ToneName; r?: number }) => <circle cx={x} cy={y} r={r} fill={TONES[tone].stroke} opacity={0.85} />;

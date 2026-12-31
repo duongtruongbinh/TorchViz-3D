@@ -1,6 +1,6 @@
 // Chapter 4, lesson 4.3: copying one vector from the "Window" sentence into the "Bridge" sentence.
 // Every number was measured on GPT-2 small, and lab 4.5 prints it again.
-import { Arrow, B, Box, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, TONES } from '../llm-ai-engineering/transformer/kit';
 import { PATCH_GRID } from './causalData';
 import { Hot, Note, SENTENCE, SentenceRow, NotedTable, tokenX } from './shared';
 

@@ -1,6 +1,6 @@
 // The inside of head 7.10, the anchor of lesson 1.3: four weight matrices in one box, two that choose a word and two that bring its information back.
 // Every number was measured on GPT-2 small at the last "Oliver" of the prompt drawn in `SentenceRow`. First three numbers of each vector.
-import { DEEP_BLUE, T, TONES } from '../deep-learning/transformer/kit';
+import { DEEP_BLUE, T, TONES } from '../llm-ai-engineering/transformer/kit';
 import { Mat } from './shared';
 
 export type MatKey = 'Q' | 'K' | 'V' | 'O';

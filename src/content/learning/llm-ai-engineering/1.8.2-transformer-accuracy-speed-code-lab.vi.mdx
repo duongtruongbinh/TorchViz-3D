@@ -1,0 +1,249 @@
+export const lessonMetadata = {
+  domainId: 'llm-ai-engineering',
+  id: 'transformer-accuracy-speed-code-lab',
+  locale: 'vi',
+  title: 'Lab chính xác hơn và nhanh hơn',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Một mô hình và một bộ đo thật',
+    'Bắt trả lời ngay',
+    'Cho viết từng bước',
+    'Chỉ giữ k token',
+    'Đo thời gian khi câu dài',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'GSM8K',
+    'Qwen',
+    'Chain of Thought',
+    'Sparse Attention',
+  ],
+  conceptIds: [
+    'tr-lab-accuracy-speed',
+    'tr-as-data',
+    'tr-as-direct',
+    'tr-as-steps',
+    'tr-as-keep',
+    'tr-as-time',
+    'tr-as-end',
+  ],
+  pageCount: 7,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-accuracy-speed" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Một mô hình và một bộ đo thật
+
+GSM8K là bộ toán có lời văn hay dùng để đo các LLM. Ta lấy **100 bài đầu** của tập test, và một mô hình Qwen đã train sẵn.
+
+```python
+import re
+import time
+import torch
+from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name, padding_side="left")
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).to(device).eval()
+
+problems = load_dataset("openai/gsm8k", "main", split="test").select(range(100))
+truth = [float(p["answer"].split("####")[1].replace(",", "")) for p in problems]
+
+print(problems[0]["question"])
+print("Đáp số:", truth[0])
+```
+
+```text
+Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?
+Đáp số: 18.0
+```
+
+Trọng số của GPT-3 không được công bố, nên ta dùng một mô hình nhỏ **chạy được trên máy mình**.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Bắt trả lời ngay
+
+Lần đầu, mô hình **chỉ được viết đáp số**.
+
+```python
+def last_number(text):
+    found = re.findall(r"-?\d[\d,]*\.?\d*", text)
+    return float(found[-1].replace(",", "")) if found else None
+
+@torch.no_grad()
+def solve(instruction, max_new, batch=20):
+    texts, tokens = [], 0
+    for i in range(0, len(problems), batch):
+        chats = [[{"role": "user", "content": q + "\n" + instruction}]
+                 for q in problems[i:i + batch]["question"]]
+        prompts = tokenizer.apply_chat_template(chats, tokenize=False,
+                                                add_generation_prompt=True)
+        inputs = tokenizer(prompts, return_tensors="pt", padding=True).to(device)
+        out = model.generate(**inputs, max_new_tokens=max_new, do_sample=False)
+        out = out[:, inputs.input_ids.shape[1]:]                 # bỏ phần prompt
+        tokens += (out != tokenizer.pad_token_id).sum().item()
+        texts += tokenizer.batch_decode(out, skip_special_tokens=True)
+    right = sum(last_number(t) == y for t, y in zip(texts, truth))
+    print(f"Đúng {right}/{len(texts)} bài, trung bình {tokens / len(texts):.0f} token mỗi bài")
+    return texts
+
+direct = solve("Reply with only the final number, nothing else.", max_new=12)
+print("Bài đầu tiên:", direct[0])
+```
+
+```text
+Đúng 2/100 bài, trung bình 4 token mỗi bài
+Bài đầu tiên: 30
+```
+
+Bài đầu đáp số là 18 mà mô hình viết 30. Phải nhảy thẳng tới đáp số, nó **gần như sai hết**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Cho viết từng bước
+
+Vẫn mô hình đó và 100 bài đó, ta chỉ **đổi câu yêu cầu**.
+
+<TransformerVisual slide="gr-think" anchor />
+
+```python
+steps = solve('Think step by step, then end with "Answer: <number>".', max_new=400)
+print("Đoạn cuối của bài đầu tiên:")
+print("\n".join(steps[0].splitlines()[-10:]))
+```
+
+```text
+Đúng 41/100 bài, trung bình 287 token mỗi bài
+Đoạn cuối của bài đầu tiên:
+4. **Calculate the revenue from selling the eggs at the farmers' market:**
+   - Each egg is sold for $2.
+   - The number of eggs sold is 9.
+
+   Therefore, the total revenue is:
+   \[
+   9 \times 2 = 18 \text{ dollars}
+   \]
+
+Thus, Janet makes \(\boxed{18}\) dollars every day at the farmers' market.
+```
+
+Viết ra từng bước thì đúng **hơn hẳn**, vì bước sau đọc lại được kết quả của bước trước. Cái giá là mỗi bài phải sinh 287 token thay vì 4.
+
+Lab này chỉ đổi prompt. DeepSeek-R1 đi xa hơn: nó được **train** để tự viết ra cách giải.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Chỉ giữ k token
+
+Giờ sang hướng nhanh hơn. Ta sửa attention để mỗi token chỉ giữ **k token có điểm cao nhất**, rồi xem mô hình đoán từ kế tiếp kém đi từ lúc nào.
+
+<TransformerVisual slide="gr-sparse" anchor />
+
+```python
+from transformers import AttentionInterface
+
+def keep_top(layer, query, key, value, mask, scaling, **_):
+    key, value = (x.repeat_interleave(layer.num_key_value_groups, dim=1) for x in (key, value))
+    score = query @ key.transpose(2, 3) * scaling
+    n = score.shape[-1]
+    future = torch.ones(n, n, dtype=torch.bool, device=score.device).triu(1)
+    score = score.masked_fill(future, float("-inf"))             # Causal Mask
+    if keep < n:
+        smallest = score.topk(keep, dim=-1).values[..., -1:]
+        score = score.masked_fill(score < smallest, float("-inf"))   # bỏ token ngoài top k
+    weight = score.softmax(dim=-1)
+    return (weight @ value).transpose(1, 2), weight
+
+AttentionInterface.register("keep_top", keep_top)
+model.set_attn_implementation("keep_top")
+
+wiki = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="test")
+wiki = "".join(wiki["text"][:400])
+ids = tokenizer(wiki, return_tensors="pt").input_ids[0, :4096].view(4, 1024).to(device)
+
+for keep in (1024, 64, 32, 16, 8, 4):
+    with torch.no_grad():                            # chỉ chấm nửa sau của mỗi đoạn
+        guess = torch.cat([model(row[None]).logits[0, 512:-1].argmax(dim=-1)
+                           for row in ids])
+    right = (guess == ids[:, 513:].flatten()).float().mean().item()
+    print(f"giữ {keep:4d} token: đoán đúng {100 * right:.1f}%")
+```
+
+```text
+giữ 1024 token: đoán đúng 47.8%
+giữ   64 token: đoán đúng 47.7%
+giữ   32 token: đoán đúng 47.3%
+giữ   16 token: đoán đúng 46.9%
+giữ    8 token: đoán đúng 45.5%
+giữ    4 token: đoán đúng 41.6%
+```
+
+Từ 1024 xuống 32 token, tỉ lệ đúng chỉ giảm nửa điểm. Giữ 4 token thì **mất hơn 6 điểm**.
+
+Đoạn code này vẫn tính đủ mọi điểm rồi mới bỏ, nên nó đo **chất lượng**, chưa nhanh hơn. DeepSeek train thêm một bộ chọn rẻ để khỏi phải tính hết.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đo thời gian khi câu dài
+
+Nếu đã có sẵn 2048 token được chọn thì tiết kiệm được bao nhiêu? Ta đo riêng **phép tính attention** của một token mới, trên số ngẫu nhiên vì chỉ cần thời gian.
+
+```python
+heads, d = 12, 64
+
+def milliseconds(n):
+    query, key, value = (torch.randn(heads, m, d) for m in (1, n, n))
+    times = []
+    for _ in range(40):
+        start = time.perf_counter()
+        torch.softmax(query @ key.transpose(1, 2) / d ** 0.5, dim=-1) @ value
+        times.append(time.perf_counter() - start)
+    return 1000 * sorted(times)[20]                  # lấy giá trị ở giữa
+
+for n in (2048, 8000, 32000, 128000):
+    print(f"nhìn {n:6d} token: {milliseconds(n):.1f} ms")
+```
+
+```text
+nhìn   2048 token: 0.3 ms
+nhìn   8000 token: 1.8 ms
+nhìn  32000 token: 8.1 ms
+nhìn 128000 token: 41.6 ms
+```
+
+Từ 2048 lên 128 000 token, phép tính này lâu hơn **hơn 100 lần** trên máy chạy thử. Số mili giây thay đổi theo máy.
+
+Phép đo này **chưa tính công chọn** 2048 token, và mới là một phần việc của mô hình.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-accuracy-speed-end" />
+
+Lab chưa thử cổng của Qwen và Attention Residuals của Kimi, vì hai thứ đó cần **train từ đầu**.
+
+</MdxPage>

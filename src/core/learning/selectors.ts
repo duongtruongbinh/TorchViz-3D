@@ -165,6 +165,16 @@ export type LearningRouteResolution = {
   isCanonical: boolean;
 };
 
+/** The path to open instead when the chapter in the link moved to another domain, or null. */
+export function getMovedLearningPath(
+  catalog: LearningCatalog,
+  { domainId, trackId, lessonId }: { domainId: LearningDomainId; trackId?: string | null; lessonId?: string | null },
+): string | null {
+  const alias = trackId ? findTrackAlias(catalog, domainId, trackId) : null;
+  if (!alias?.toDomainId) return null;
+  return `/learning/${alias.toDomainId}/${alias.toTrackId}${lessonId ? `?lesson=${encodeURIComponent(lessonId)}` : ''}`;
+}
+
 export function resolveLearningLessonRoute(
   catalog: LearningCatalog,
   {

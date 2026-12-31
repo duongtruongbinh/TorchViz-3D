@@ -1,7 +1,7 @@
 // Lesson 7.3: does Claude 3.5 Haiku go through Texas on its way from Dallas to Austin.
 // Anchor: the prompt with two groups of features above it and the answer on top. Every percentage is the probability of the next word,
 // printed in the intervention figures of Lindsey et al., 2025 (On the Biology of a Large Language Model). The course did not measure them again.
-import { Arrow, B, Bars, Box, Fig, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, Fig, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../llm-ai-engineering/transformer/kit';
 import { Note, sentenceParts, NotedTable } from './shared';
 
 const prompt = sentenceParts(['Fact', ':', 'the', 'capital', 'of', 'the', 'state', 'containing', 'Dallas', 'is']);

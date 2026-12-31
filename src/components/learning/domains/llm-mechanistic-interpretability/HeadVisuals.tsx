@@ -1,6 +1,6 @@
 // Lesson 1.4: which rule head 7.10 follows. The prompt is stacked in three lines so that repeated words share a column, and what the head looks at is written under each column.
 // Every page keeps those columns. The words change once to pull the three rules apart, then only the last word changes. Measured on GPT-2 small unless a page says otherwise.
-import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { ILLUSTRATIVE, Known, Note, SENTENCE, sentenceParts } from './shared';
 
 const COL_X = [250, 370, 490, 610, 704, 802] as const;

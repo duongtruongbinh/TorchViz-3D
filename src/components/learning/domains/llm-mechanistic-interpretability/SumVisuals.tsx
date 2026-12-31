@@ -2,7 +2,7 @@
 // Anchor: two paths that meet at 95, one for the size of the sum and one for its last digit.
 // From Lindsey et al. 2025 (the graph and the chat) and Ameisen et al. 2025 (the interventions). The strengths are printed on the
 // original figure. The strip of answers is redrawn from the colours of the original heat map, so it carries no numbers.
-import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, Grid, heat, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, Grid, heat, MUTED, slide, Sources, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { Note, sentenceParts } from './shared';
 
 const prompt = sentenceParts(['calc', ':', '36', '+', '59', '=']);

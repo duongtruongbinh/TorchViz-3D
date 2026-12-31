@@ -1,6 +1,6 @@
 // Lesson 4.8: switching off the groups of the IOI circuit, then keeping only the circuit.
 // Numbers without a cited paper were measured on the 32 sentences of lab 4.9.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, heat, MUTED, slide, Sources, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { MapBody } from './IoiVisuals';
 import { Hot, Known, Note, num, NotedTable } from './shared';
 

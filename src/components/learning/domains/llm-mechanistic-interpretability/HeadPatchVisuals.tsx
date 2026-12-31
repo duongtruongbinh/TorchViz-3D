@@ -1,6 +1,6 @@
 // Chapter 4, lesson 4.4: copying what one head writes, in both directions.
 // Measured on GPT-2 small. Lab 4.5 prints these numbers again, except the recovery of 0.83 and the "take away" column of the last two rows.
-import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { INDUCTION_HEADS } from './causalData';
 import { Note, SentenceRow } from './shared';
 

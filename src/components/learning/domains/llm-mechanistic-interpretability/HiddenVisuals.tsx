@@ -1,7 +1,7 @@
 // Chapter 8, lesson 8.1: a model was trained to hide why it adds chocolate to recipes. How can someone find the reason?
 // Anchor: three places that may hold a trace, the training data, the inside of the model, and its answers.
 // Every number is from Marks et al. 2025 (arXiv 2503.10965). The training passages on `ho-found` are copied from its Figure 19a.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../llm-ai-engineering/transformer/kit';
 import { Note, sentenceParts } from './shared';
 
 const Blue = ({ children }: { children: React.ReactNode }) => <tspan fill={DEEP_BLUE} fontWeight={800}>{children}</tspan>;

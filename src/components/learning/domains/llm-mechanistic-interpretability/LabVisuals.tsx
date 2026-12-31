@@ -1,5 +1,5 @@
 // Pages of the labs of chapters 2 to 6. Numbers are the printed outputs of those labs.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, percent, slide, T, Table, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Grid, MUTED, percent, slide, T, Table, type ToneName, TONES, Vec } from '../llm-ai-engineering/transformer/kit';
 import { BASE, HeadsMap } from './AblationVisuals';
 import { WholeFig } from './IoiCheckVisuals';
 import { KIND_TONE } from './ContextVisuals';

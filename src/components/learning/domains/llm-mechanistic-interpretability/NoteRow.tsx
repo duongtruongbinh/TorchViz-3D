@@ -1,6 +1,6 @@
 // Anchor figure of chapter 3: a prompt, and under each word two cells, what the word is and the word it comes after.
 // The second cell is the note an earlier head writes. Nothing in this figure moves from page to page.
-import { Arrow, Box, DARK_INK, DEEP_BLUE, MUTED, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, Box, DARK_INK, DEEP_BLUE, MUTED, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 
 /** Six words put together at random, then the third one again. Measured on GPT-2 small. */
 export const CHAIN = ['river', 'green', 'phone', 'table', 'seven', 'moon', 'phone'] as const;

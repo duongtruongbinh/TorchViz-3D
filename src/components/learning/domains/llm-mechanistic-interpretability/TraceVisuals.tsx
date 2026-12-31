@@ -1,7 +1,7 @@
 // Chapter 4, lesson 4.13: causal tracing on one prompt. Every page keeps the same map (six tokens, twelve layers) and one measure, the probability of "Apple".
 // Measured on GPT-2 small, averages over 64 samples of noise on "Steve" and "Jobs".
 // A block that is held writes its mean over eight other names (Bill Gates, Tim Cook, …), like the mean ablation of lesson 4.1.
-import { Arrow, B, Box, DEEP_BLUE, Fig, heat, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Fig, heat, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { Hot, Note } from './shared';
 
 const WORDS = ['Steve', 'Jobs', 'was', 'the', 'founder', 'of'] as const;

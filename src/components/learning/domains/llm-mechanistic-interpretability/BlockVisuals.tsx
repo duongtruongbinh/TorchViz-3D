@@ -1,6 +1,6 @@
 // Lesson 1.5: where "to" comes from when GPT-2 has read only "My friend Oliver Window went". The MLP is opened on one real neuron, number 2287 of layer 10:
 // one figure of its four numbers is filled in page by page, then the last word is changed to see when it switches on. Measured on GPT-2 small unless a page says otherwise.
-import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, Plus, slide, Sources, T, Table, TONES, type ToneName, Vec } from '../llm-ai-engineering/transformer/kit';
 import { GptMap } from './GptMap';
 import { Hot, ILLUSTRATIVE, Known, Note, num, SENTENCE, sentenceParts } from './shared';
 

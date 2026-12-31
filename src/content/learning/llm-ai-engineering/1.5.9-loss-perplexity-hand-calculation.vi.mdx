@@ -1,0 +1,137 @@
+export const lessonMetadata = {
+  domainId: 'llm-ai-engineering',
+  id: 'loss-perplexity-hand-calculation',
+  locale: 'vi',
+  title: 'Perplexity',
+  headings: [
+    'Mô hình đoán giỏi đến đâu',
+    'GPT-2 chấm từng token',
+    'Xác suất của cả câu',
+    'Câu dài bị thiệt',
+    'Chia đều cho số token',
+    'Perplexity',
+    'Tính Perplexity từ loss',
+    'Đảo thứ tự các từ',
+    'Perplexity của câu bị đảo',
+    'Câu sai vẫn có thể thấp hơn',
+    'Chỉ so khi chung tokenizer',
+    'Vì sao cắt nhỏ lại được lợi',
+  ],
+  keywords: [
+    'Perplexity',
+    'Xác suất của câu',
+    'Loss trung bình',
+    'Tokenizer',
+  ],
+  conceptIds: [
+    'tr-pp-question',
+    'tr-pp-tokens',
+    'tr-pp-product',
+    'tr-pp-length',
+    'tr-pp-typical',
+    'tr-pp-invert',
+    'tr-pp-loss',
+    'tr-pp-guess',
+    'tr-pp-shuffled',
+    'tr-pp-truth',
+    'tr-pp-tokenizer',
+    'tr-pp-why-tokenizer',
+  ],
+  pageCount: 12,
+}
+
+<MdxPage page={0}>
+
+## Mô hình đoán giỏi đến đâu
+
+<TransformerVisual slide="pp-question" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## GPT-2 chấm từng token
+
+<TransformerVisual slide="pp-tokens" />
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Xác suất của cả câu
+
+<TransformerVisual slide="pp-product" />
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Câu dài bị thiệt
+
+<TransformerVisual slide="pp-length" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Chia đều cho số token
+
+<TransformerVisual slide="pp-typical" />
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Perplexity
+
+<TransformerVisual slide="pp-invert" />
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Tính Perplexity từ loss
+
+<TransformerVisual slide="pp-loss" />
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Đảo thứ tự các từ
+
+<TransformerVisual slide="pp-guess" />
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Perplexity của câu bị đảo
+
+<TransformerVisual slide="pp-shuffled" />
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Câu sai vẫn có thể thấp hơn
+
+<TransformerVisual slide="pp-truth" />
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Chỉ so khi chung tokenizer
+
+<TransformerVisual slide="pp-tokenizer" />
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Vì sao cắt nhỏ lại được lợi
+
+<TransformerVisual slide="pp-why-tokenizer" />
+
+</MdxPage>

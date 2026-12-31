@@ -24,9 +24,9 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 128 tracks, and 1098 lesson nodes. Six hundred
-forty-six Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
-forty-nine in
+The catalog contains 19 domains, 129 tracks, and 1045 lesson nodes. Six hundred
+one Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
+fifty-five in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
@@ -92,7 +92,7 @@ original Figures 2–5 and the cross-model analysis map in Table 1. Appendix
 findings are included where cited as evidence; the lessons do not reproduce the
 full appendices, bibliography or acknowledgments. The paragraph coverage ledger
 is maintained in the existing Spurious Forgetting curriculum plan.
-The other 452 nodes are navigable placeholders and render one shared localized
+The other 444 nodes are navigable placeholders and render one shared localized
 "content in progress" message. They do not carry legacy theory or practice
 payloads. These headline counts are verified against the typed catalog by
 `npm run check:catalog-stats`; see
@@ -152,57 +152,11 @@ Scikit-Learn, mixed classification pipelines, model benchmarking, unlabeled
 clustering, and nested cross-validation), structured for standalone code package
 authoring in an upcoming release milestone.
 
-The authored LLM lessons are:
-
-1. `minimal-llm-project-skeleton`
-2. `llm-from-scratch-roadmap`
-3. `llm-component-checkpoint-quiz`
-4. `llm-system-components`
-5. `llm-system-components-quiz`
-6. `language-modeling-next-token`
-7. `language-modeling-next-token-quiz`
-8. `ar-language-model-inference-pipeline`
-9. `ar-language-model-inference-pipeline-quiz`
-10. `llm-output-head-and-loss`
-11. `llm-output-head-and-loss-quiz`
-12. `llm-next-token-loss`
-13. `llm-next-token-loss-quiz`
-14. `llm-scale-and-development`
-15. `llm-scale-and-development-quiz`
-16. `tokenization-why-it-matters`
-17. `tokenization-why-it-matters-quiz`
-18. `tokenizer-regex-from-scratch`
-19. `tokenizer-regex-from-scratch-quiz`
-20. `tokenization-bpe-tiktoken`
-21. `tokenization-bpe-tiktoken-quiz`
-22. `tokenization-token-ids-vocabulary`
-23. `tokenization-token-ids-vocabulary-quiz`
-24. `tokenization-raw-text-to-token-ids`
-25. `llm-data-pipeline-overview`
-26. `llm-data-pipeline-checkpoint-quiz`
-27. `loss-perplexity-hand-calculation`
-28. `benchmark-likelihood-quiz`
-29. `evaluation-beyond-perplexity`
-30. `llm-evaluation-foundations`
-31. `evaluation-dataset-design`
-32. `deterministic-and-reference-metrics`
-33. `human-evaluation-rubrics`
-34. `inter-rater-agreement`
-35. `pointwise-and-pairwise-evaluation`
-36. `llm-as-a-judge`
-37. `llm-judge-biases`
-38. `benchmark-selection-and-contamination`
-39. `hallucination-and-factuality-evaluation`
-40. `rag-evaluation`
-41. `llm-safety-foundations`
-42. `refusal-calibration`
-43. `toxicity-bias-and-privacy`
-44. `jailbreak-and-prompt-injection`
-45. `guardrails-for-llm-applications`
-46. `llm-red-teaming`
-47. `production-regression-evals`
-48. `evaluation-ab-testing`
-49. `evaluation-harness-code`
+The LLMs domain (`llm-ai-engineering`) opens with the Transformer lessons, 53 of them in chapters 1.1 to 1.8,
+plus `loss-perplexity-hand-calculation` and its quiz `benchmark-likelihood-quiz` at the end of 1.5. Everything
+from 2.1 on is a locked placeholder (`planned()` in the TOC) until it is written in the same style. The older
+LLM lessons they replaced are gone; `routeAliases` in the TOC send their links to the lesson that now teaches
+the topic, and the Deep Learning TOC has one alias with `toDomainId` for the moved Transformer chapter.
 
 Their authored prose, paging data, quizzes, references, and structured visual
 inputs live in locale-specific MDX. LLM-specific visual and stateful components
@@ -302,11 +256,11 @@ is bounded at 5000 passes. The worked convergence example fixes bias to zero
 and converges in two stochastic passes or three batch passes. Authored exercises
 do not need a TorchViz Workspace entry point.
 
-The Transformer chapter (`self-attention-and-transformer`, 34 lessons and 18
-Code Labs) lives in `domains/deep-learning/transformer/`. It treats the model as
+The Transformer lessons (LLMs, chapters 1.1 to 1.8) live in
+`domains/llm-ai-engineering/transformer/`. It treats the model as
 a black box first (vocabulary, tokenizers, text cleaning), then opens it block by
 block. `ArchitectureMap.tsx` redraws figure 1 of the 2017 paper; it is the anchor
-of the chapter, and lessons open with a `map-*` slide that lights up only their
+of these lessons, and many open with a `map-*` slide that lights up only their
 own blocks. Every visuals file exports a `*_SLIDES` record (slide id to
 figure, usually built with `slide(lead, figure)` from `kit.tsx`), and
 `TransformerVisuals.tsx` merges them. To add a slide, add an entry to one of
@@ -332,6 +286,9 @@ closes a cell the reader runs but need not read, such as a plot or scoring helpe
 Both can be copied while closed. On the code pages,
 `<TransformerVisual slide="..." anchor />` repeats the lesson figure, smaller and
 without its lead sentence, before the code that checks what the figure claims.
+The last lab, `transformer-accuracy-speed-code-lab`, is the exception: it trains nothing and
+measures a downloaded Qwen model on GSM8K and WikiText-2. New labs should do the same, use real data
+where the change makes a large difference, not synthetic sentences or MNIST.
 Code on a page is run verbatim before its output is pasted. Every cell has a sentence
 saying what it does and every output a remark saying what to look at. The last page,
 "Nhận xét", compares the results in a bar chart built by `end()` in `LabVisuals.tsx`.
@@ -486,8 +443,8 @@ page retain the readable paper identity.
 
 The optional hierarchical numeric prefix keeps authored files in typed-TOC
 order without becoming part of the canonical lesson ID. The LLM course uses
-chapter-local names such as `1.1.6-language-modeling-next-token.vi.mdx` and
-`1.5.1-llm-data-pipeline-overview.vi.mdx`. Routes and `lessonMetadata.id`
+chapter-local names such as `1.1.3-transformer-vocabulary.vi.mdx` and
+`1.5.1-transformer-training-and-inference.vi.mdx`. Routes and `lessonMetadata.id`
 always use the lesson ID without this organizational prefix.
 
 New or deeply audited authored lessons can opt into strict heading validation
@@ -667,7 +624,7 @@ currently unused `kandel2000principles` book record because the cited 2000
 edition has no stable open primary landing page in the survey metadata.
 
 Search indexes catalog metadata for all nodes and authored body text only for
-published MDX. The shared placeholder body is not indexed, preventing 452
+published MDX. The shared placeholder body is not indexed, preventing 444
 missing nodes from overwhelming authored results. Matching is case-insensitive
 and Vietnamese-diacritic-insensitive.
 
@@ -686,11 +643,6 @@ and Vietnamese-diacritic-insensitive.
 | `src/components/learning/learningMdxComponents.tsx` | Shared Markdown primitives, lesson context and frame, quiz adapter, and domain-neutral authored components (`CourseCards`, `EvidenceCards`, `ConceptFlow`, `MdxQuiz`). |
 | `src/components/learning/learningMdxRegistry.tsx` | Non-eager compiled lesson lookup, capability-gated page assembly, and lazy domain/reference loaders. |
 | `src/components/learning/domains/llm-ai-engineering/mdxComponents.tsx` | Stable LLM MDX adapter and public component map. |
-| `src/components/learning/domains/llm-ai-engineering/*Renderers.tsx` | LLM-only tokenizer, language-model, and concept renderer families behind the stable `renderers.tsx` barrel. |
-| `src/components/learning/domains/llm-ai-engineering/rendererTypes.ts` | Domain-local authored-content shapes shared by the LLM renderer families. |
-| `src/components/learning/domains/llm-ai-engineering/rendererTheme.ts` | `LLM_RENDERER_THEME`: light-only semantic tokens shared by repeated LLM visual roles. |
-| `src/components/learning/domains/llm-ai-engineering/rendererPrimitives.tsx` | Typed token, ID, callout, and playback primitives used by LLM renderers. |
-| `src/components/learning/domains/llm-ai-engineering/probabilityCharts.tsx` | Shared probability-curve, sign-comparison, and exponent-comparison charts for LLM diagrams. |
 | `src/components/learning/domains/cv/mdxComponents.tsx` | CV-only MDX adapter that lazy-loads shared exercise surfaces. |
 | `src/components/exercises/*` | Shared exercise engines, registry, and Workspace launcher. |
 | `src/content/learning/<domain-id>/table-of-contents.ts` | One typed React-free catalog manifest per domain. |
@@ -709,7 +661,7 @@ and Vietnamese-diacritic-insensitive.
 | `src/core/learning/selectors.ts` | Pure catalog lookup helpers. |
 | `src/store/usePreferencesStore.ts` | Global language preference without Workspace dependencies. |
 | `src/components/learning/theme.ts` | Static light-only `LEARNING_LAB_THEME` tokens (`surface`, `button`, `rail`, `semantic` status tones, `focusRing`). |
-| `src/components/learning/authoredTypes.ts` | Quiz and LLM renderer DTOs used by authored MDX adapters. |
+| `src/components/learning/authoredTypes.ts` | `AuthoredQuiz`, the shape `QuizBlock` renders. |
 | `src/components/learning/learningMdxReferences.tsx` | Lazy-loaded reference runtime (`Cite`, `PaperSummary`, `LessonReferences`, `@floating-ui/react`). |
 | `src/components/learning/domains/continual-learning-llm/mdxComponents.tsx` | Continual Learning domain adapter (`StageContinuityMap`). |
 | `src/components/learning/domains/linear-algebra/mdxComponents.tsx` | Linear Algebra domain adapter with feature-module lazy loading (`lazyNamed`). |
@@ -732,7 +684,7 @@ palette (#205089, #B8C8DA, #EFF3F8); do not author unreachable dark variants,
 `dark:` classes, or theme-toggle branches. Reuse `themeClasses.semantic` and
 `themeClasses.focusRing` for generic UI, keeping mathematical/visualization
 colors in domain palettes: `MATH_VISUAL_THEME` in Linear Algebra's `theme.ts`
-and `LLM_RENDERER_THEME` in LLM's `rendererTheme.ts`. Use these light constants
+and `TONES` in the Transformer `kit.tsx`. Use these light constants
 directly instead of theme factories, `isLight` mappings, or redundant theme
 props. CV passes `theme="light"` to shared exercise engines; Workspace theming
 remains independent. Render KaTeX through the shared `renderMathToString`,
@@ -831,7 +783,7 @@ approved concept-card presentation when requested.
 | --- | --- | --- |
 | Shared theme and shell | `src/components/learning/theme.ts`, `learningMdxComponents.tsx`, `LearningLabView.tsx`, `shell/InteractiveStepper.tsx`, `code/CodeLabStep.tsx` | Domain-neutral tokens and authored components: `CourseCards`, `EvidenceCards`, `ConceptFlow`, `LessonNote`, `LessonImage`, `MdxQuiz`, sequence controls, and code labs. |
 | Reference engine | `src/components/learning/learningMdxReferences.tsx` | `Cite`, `PaperSummary`, `LessonReferences`, and Floating UI load only when `needsReferenceRuntime` is true. |
-| Visual loading and SVG helpers | `src/components/learning/lazyLearningVisual.tsx`, `src/components/learning/primitives/diagramPrimitives.tsx` | Typed lazy wrapper/skeleton, arrow markers, and measured connectors; no domain renderer imports. |
+| Visual loading and SVG helpers | `src/components/learning/lazyLearningVisual.tsx`, `src/components/learning/primitives/diagramPrimitives.tsx` | Typed lazy wrapper/skeleton and arrow markers; no domain renderer imports. |
 | Domain adapters | `src/components/learning/domains/<domain>/mdxComponents.tsx` | Lazy mappings for `fundamentals`, `deep-learning`, `linear-algebra`, `continual-learning-llm`, `cv`, `llm-ai-engineering`, `evolutionary-algorithms`, `ai-projects`, and `research-papers`. |
 | Math primitives | `src/components/learning/domains/linear-algebra/primitives/` | Math canvases, cards, controls, and matrix displays remain domain-owned; generic surfaces use shared theme tokens. |
 
@@ -919,7 +871,7 @@ Research Papers excerpts expose authored accessible labels as named sections.
   there is no parallel review or practice content record.
 - Workspace exercise handoff resolves a React-free catalog entry point and opens
   the canonical lesson route without a practice query or duplicated fixture.
-- The forty-nine authored LLM lessons retain their routes, paging, quiz
+- The authored LLM lessons retain their routes, paging, quiz
   state/reset, locale fallback, authored search text, and light-only runtime
   behavior.
 - Learning Lab changes must not reset Workspace editor/canvas state.

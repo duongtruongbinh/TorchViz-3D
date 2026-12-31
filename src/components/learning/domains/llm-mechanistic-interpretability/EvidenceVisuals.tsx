@@ -1,6 +1,6 @@
 // Lesson 3.3: how much induction heads matter, first in small models, then in large ones.
 // Numbers come from Olsson et al. (2022), from lab 3.5, or were measured on GPT-2 small. Figures drawn by hand say so.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES } from '../llm-ai-engineering/transformer/kit';
 import { colX } from './NoteRow';
 import { Known, Note } from './shared';
 

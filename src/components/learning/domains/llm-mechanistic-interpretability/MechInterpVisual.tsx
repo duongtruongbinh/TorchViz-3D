@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import type { SlideFn } from '../deep-learning/transformer/kit';
-import { AnchorContext } from '../deep-learning/transformer/shared';
+import type { SlideFn } from '../llm-ai-engineering/transformer/kit';
+import { AnchorContext } from '../llm-ai-engineering/transformer/shared';
 import { cx } from '../../theme';
 import { ABLATION_SLIDES } from './AblationVisuals';
 import { BASELINE_SLIDES } from './BaselineVisuals';

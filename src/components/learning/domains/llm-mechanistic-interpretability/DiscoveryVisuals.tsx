@@ -1,6 +1,6 @@
 // Lesson 4.10: which head reads which, one connection at a time, then a program that does it for the whole model.
 // Numbers without a cited paper were measured on the 32 sentences of lab 4.9.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, Table, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, slide, Sources, T, Table, TONES } from '../llm-ai-engineering/transformer/kit';
 import { END, IOI, JOHN2 } from './IoiVisuals';
 import { Hot, Note } from './shared';
 

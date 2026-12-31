@@ -1,6 +1,6 @@
 // Lesson 3.1: how an induction head works, on one anchor figure (NoteRow).
 // Every number was measured on GPT-2 small, or on the small models of lab 3.5.
-import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { CHAIN, colX, Levels, LookArc, ModelsFig, NoteRow, OLIVER, QueryLines, RoleName, ValueLine, WriteArrow } from './NoteRow';
 import { Note } from './shared';
 

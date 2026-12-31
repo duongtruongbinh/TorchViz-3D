@@ -2,7 +2,7 @@
 // Anchor: one table with three fixed columns (the job, a simple way, the SAE way), shown with all three jobs or zoomed into one job.
 // "living room": Kantamneni et al. 2025. English scores are printed in their Table 9; the French scores and the latent strengths are read off Figures 7 and 8.
 // 500 concepts and the cheerful answer: Wu et al. 2025 (AxBench). 45 and 30 out of 60: Movva et al. 2025, Table 7. The English and French sentences are ours.
-import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { Note, tokenWidth } from './shared';
 
 const COLS = [

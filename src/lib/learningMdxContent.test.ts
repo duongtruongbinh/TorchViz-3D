@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, globSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { discoverLearningMdxFiles, inspectLearningMdx, validateLearningMdxFiles, validateLearningMdxSource } from '../../scripts/learningContentMdx.ts';
 import { learningCatalog } from '../content/learning/index.ts';
@@ -59,8 +59,8 @@ test('Machine Learning metric, algorithm and uncertainty pairs assess their own 
 
 test('Learning Lab MDX paths support optional chapter-and-node prefixes', () => {
   assert.deepEqual(
-    parseLearningMdxPath('src/content/learning/llm-ai-engineering/1.1.6-language-modeling-next-token.vi.mdx'),
-    { domainId: 'llm-ai-engineering', lessonId: 'language-modeling-next-token', locale: 'vi' },
+    parseLearningMdxPath('src/content/learning/llm-ai-engineering/1.1.3-transformer-vocabulary.vi.mdx'),
+    { domainId: 'llm-ai-engineering', lessonId: 'transformer-vocabulary', locale: 'vi' },
   );
   assert.deepEqual(
     parseLearningMdxPath('src/content/learning/cv/conv2d-shape-exercise.vi.mdx'),
@@ -116,8 +116,6 @@ test('every Learning Lab MDX file follows the generic catalog, locale, metadata,
   assert.deepEqual(lessonFiles.map((file) => parseLearningMdxPath(file)?.lessonId).sort(), publishedLessonIds.sort());
   const documents = await validateLearningMdxFiles(lessonFiles, learningCatalog);
   assert.equal(documents.length, lessonFiles.length);
-  const requirements = documents.find((document) => document.lessonId === 'minimal-llm-project-skeleton')?.text ?? '';
-  for (const requirement of ['Google Colab', 'Python', 'uv', 'VSCode']) assert.match(requirements, new RegExp(requirement));
 });
 
 test('AI Projects final quiz covers the Sales Forecasting workflow without answer-shape leakage', async () => {
@@ -867,14 +865,4 @@ test('shared lesson assembly and search contain no LLM-specific branch or import
   for (const source of [detail, rail, contract, tooling]) {
     assert.doesNotMatch(source, /llm-ai-engineering|renderLlm|virtual:llm/);
   }
-});
-
-test('migrated MDX lessons no longer have duplicate legacy extras or pilot renderer code', () => {
-  const renderer = [
-    'conceptRenderers.tsx',
-    'languageModelRenderers.tsx',
-    'tokenizerRenderers.tsx',
-  ].map((fileName) => readFileSync(`src/components/learning/domains/llm-ai-engineering/${fileName}`, 'utf8')).join('\n');
-  assert.equal(existsSync('src/content/learning/llm-ai-engineering/extras.ts'), false);
-  assert.doesNotMatch(renderer, /colab-coding-requirements/);
 });
