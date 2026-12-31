@@ -1,6 +1,6 @@
 // Chapter 2, last part: reading a head from its weights. QK (2.6) is where it looks, OV (2.7) is what it brings back.
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small (lab 2.8) or is cited. The toy head is in `ToyHead`.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, heat, MUTED, percent, slide, Sources, T, Table, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, heat, MUTED, percent, slide, Sources, T, Table, type ToneName, TONES, Vec } from '../llm-ai-engineering/transformer/kit';
 import { NAMES, TOY_SCORES, TOY_WRITES } from './ToyHead';
 import { Hot, ILLUSTRATIVE, Known, Look, Mat, NamedVec, Note, num, SentenceRow, NotedTable } from './shared';
 

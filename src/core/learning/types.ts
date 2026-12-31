@@ -122,6 +122,8 @@ export type LearningRouteAlias = {
   domainId: LearningDomainId;
   fromTrackId?: string;
   fromLessonId?: string;
+  /** Set when the chapter moved to another domain. The lesson id stays the same. */
+  toDomainId?: LearningDomainId;
   toTrackId?: string;
   toLessonId?: string;
 };

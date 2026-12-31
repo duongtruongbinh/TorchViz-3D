@@ -1,7 +1,7 @@
 // Chapter 7, lesson 7.4: is "rabbit" chosen at the end of the line, or before the line starts?
 // Anchor: the tokens around the line break, with the groups of features that sit above it. The right column is the only part that changes shape.
 // Numbers are for Claude 3.5 Haiku, printed in the figures of Lindsey et al. 2025, "On the Biology of a Large Language Model". 0.98 is read off a bar.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../llm-ai-engineering/transformer/kit';
 import { Note, sentenceParts } from './shared';
 
 const line = sentenceParts(['…', 'grab', 'it', ',', '  ↵ ', 'His', 'hunger', 'was', 'like', 'a', 'starving']);

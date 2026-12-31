@@ -20,7 +20,7 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { LearningLessonExtra } from '../authoredTypes';
+import type { AuthoredQuiz } from '../authoredTypes';
 import { getStrings, type Language } from '../../../lib/localization';
 import { getLearningLocalizedText as text } from '../learningText';
 import { cx, type LearningThemeClasses } from '../theme';
@@ -34,7 +34,7 @@ export default function QuizBlock({
   themeClasses,
   onQuizQuestionStateChange,
 }: {
-  extra: Extract<LearningLessonExtra, { kind: 'quiz' }>;
+  extra: AuthoredQuiz;
   language: Language;
   quizQuestionStates?: Record<string, QuizQuestionState>;
   themeClasses: LearningThemeClasses;
@@ -85,7 +85,7 @@ function QuizQuestion({
   themeClasses,
   onStateChange,
 }: {
-  question: Extract<LearningLessonExtra, { kind: 'quiz' }>['questions'][number];
+  question: AuthoredQuiz['questions'][number];
   language: Language;
   state: QuizQuestionState;
   themeClasses: LearningThemeClasses;
@@ -408,7 +408,7 @@ function CategorizeQuestion({
   assignments: Record<string, string>;
   feedback: QuizQuestionState['feedback'];
   language: Language;
-  question: Extract<LearningLessonExtra, { kind: 'quiz' }>['questions'][number];
+  question: AuthoredQuiz['questions'][number];
   quizPalette: QuizPalette;
   onAssign: (optionId: string, categoryId: string | null) => void;
 }) {

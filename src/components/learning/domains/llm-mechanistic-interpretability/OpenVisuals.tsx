@@ -1,7 +1,7 @@
 // Lesson 8.3: how far the course can explain why GPT-2 says "Window" after "Today Oliver", and what stays open.
 // Anchor: the route from the prompt to the answer, with a numbered ?? wherever something was measured but not explained.
 // All numbers are printed by labs 4.2, 4.5, 4.6 and 5.6 (GPT-2 small). The 10% for GPT-4 is from Gao et al., 2024, read through Sharkey et al., 2025.
-import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { Hot, Note, sentenceParts, NotedTable } from './shared';
 
 const prompt = sentenceParts(['My', 'friend', 'Oliver', 'Window', '…', 'Oliver', 'Window', '…', 'Today', 'Oliver']);

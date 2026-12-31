@@ -1,7 +1,7 @@
 // Lesson 7.1: what the MLP of layer 10 recognises in "went" when it adds 2.30 to "to" (continues lesson 1.5).
 // Anchor: the prompt, the block of layer 10 and its score for "to", on one line. Numbers were measured on GPT-2 small with the
 // public transcoders of Dunefsky et al., one per layer, 24 576 features each, and checked with a second script.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../llm-ai-engineering/transformer/kit';
 import { Note, num, sentenceParts } from './shared';
 
 const prompt = sentenceParts(['My', 'friend', 'Oliver', 'Window', 'went']);

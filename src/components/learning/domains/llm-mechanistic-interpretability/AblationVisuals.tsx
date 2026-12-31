@@ -1,6 +1,6 @@
 // Chapter 4, lesson 4.1: switching heads off. HeadsMap is the figure that stays; `ab-scatter` is only shown in lab 4.2.
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small with the sentence of chapter 1, and lab 4.2 prints it again.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, TONES, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, TONES, Vec } from '../llm-ai-engineering/transformer/kit';
 import { ABLATION, INDUCTION_HEADS } from './causalData';
 import { Dots, ILLUSTRATIVE, NamedVec, Note, SentenceRow, tokenX } from './shared';
 

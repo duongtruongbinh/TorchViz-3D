@@ -31,7 +31,7 @@ import {
   type ReactNode,
 } from 'react';
 import { InlineMath, BlockMath, MathInline, MathDisplay, EquationCallout, renderMathToString } from './math';
-import type { LearningLessonExtra } from './authoredTypes';
+import type { AuthoredQuiz } from './authoredTypes';
 import type { LearningLessonEntryPoint } from '../../core/learning/types';
 import { getStrings, type Language } from '../../lib/localization';
 import type { LearningCitationEvidence, LearningCitationLinkOnlyException } from '../../core/learning/citationEvidence';
@@ -2020,22 +2020,6 @@ export function ConceptSpectrum({ ariaLabel, items }: { ariaLabel: string; items
   );
 }
 
-export function ExtraFrame({ title, children, themeClasses, customTitle }: {
-  title: string;
-  children: ReactNode;
-  themeClasses: LearningThemeClasses;
-  customTitle?: ReactNode;
-}) {
-  return (
-    <div className="py-1">
-      <div className={cx('mb-3 flex items-center gap-2 text-sm font-black uppercase tracking-wide', themeClasses.eyebrowText)}>
-        {customTitle ?? <span>{title}</span>}
-      </div>
-      {children}
-    </div>
-  );
-}
-
 function MdxParagraph({ children }: { children?: ReactNode }) {
   const themeClasses = useLearningMdxTheme();
   return <p className={cx('text-base leading-[1.625rem] text-pretty break-words', themeClasses.bodyText)}>{children}</p>;
@@ -2050,7 +2034,7 @@ function MdxLink({ children, href }: { children?: ReactNode; href?: string }) {
   return <a href={href} target="_blank" rel="noreferrer" className={cx('inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-black leading-5 transition-colors', themeClasses.focusRing, 'border-[#205089]/14 bg-[#F8FAFC] text-[#123B68] hover:bg-[#EEF4FA]')}>{children}</a>;
 }
 
-type AuthoredQuizQuestion = Omit<Extract<LearningLessonExtra, { kind: 'quiz' }>['questions'][number], 'title' | 'prompt' | 'options' | 'categories' | 'success' | 'error' | 'completeLabel'> & {
+type AuthoredQuizQuestion = Omit<AuthoredQuiz['questions'][number], 'title' | 'prompt' | 'options' | 'categories' | 'success' | 'error' | 'completeLabel'> & {
   title: string;
   prompt: string;
   options: Array<{ id: string; label: string; isCorrect?: boolean; categoryId?: string }>;
@@ -2066,7 +2050,7 @@ export function MdxQuiz({ id, questions }: { id: string; questions: AuthoredQuiz
   const question = questions[lessonContext.pageIndex];
   if (!question) return null;
   const localized = (value: string) => ({ en: value, vi: value });
-  const extra: Extract<LearningLessonExtra, { kind: 'quiz' }> = {
+  const extra: AuthoredQuiz = {
     kind: 'quiz', id, sectionRefId: id, title: localized('Quiz kiểm tra nhanh'),
     questions: [{
       ...question,

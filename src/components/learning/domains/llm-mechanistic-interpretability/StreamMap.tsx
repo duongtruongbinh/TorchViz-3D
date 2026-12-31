@@ -1,6 +1,6 @@
 // The one picture of GPT-2 small that lessons 1.2, 1.3, 1.7 and 1.8 share: the residual stream of one word, the last "Oliver" unless told otherwise, from left to right,
 // 12 layers on it, 12 heads in each layer from top to bottom. Attention adds first, then the MLP reads and adds.
-import { Arrow, Box, DEEP_BLUE, Fig, MUTED, Plus, T, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, Box, DEEP_BLUE, Fig, MUTED, Plus, T, TONES } from '../llm-ai-engineering/transformer/kit';
 import { ABLATION } from './causalData';
 
 const LINE = '#94A3B8';

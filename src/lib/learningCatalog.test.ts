@@ -14,6 +14,7 @@ import {
   getReviewableLearningLessons,
   getLearningTrack,
   resolveLearningExerciseLessonTarget,
+  getMovedLearningPath,
   resolveLearningLessonRoute,
 } from '../core/learning/selectors.ts';
 import { getLearningLessonText, getStrings } from './localization.ts';
@@ -41,9 +42,9 @@ test('typed catalog materializes domain metadata and content lifecycle counts', 
   assert.ok(learningCatalog.domains.some((domain) => domain.id === 'nlp'));
   assert.equal(learningTableOfContents.length, 19);
   assert.equal(learningCatalog.domains.length, 19);
-  assert.equal(learningCatalog.tracks.length, 128);
-  assert.equal(learningCatalog.lessons.length, 1100);
-  assert.equal(learningCatalog.routeAliases?.length, 15);
+  assert.equal(learningCatalog.tracks.length, 129);
+  assert.equal(learningCatalog.lessons.length, 1045);
+  assert.equal(learningCatalog.routeAliases?.length, 61);
   const lifecycleCounts = Object.fromEntries(['available', 'next', 'locked'].map((status) => [
     status,
     learningCatalog.lessons.filter((lesson) => lesson.status === status).length,
@@ -299,6 +300,29 @@ test('reinforcement learning keeps canonical order and resolves legacy aliases',
   assert.equal(nlpRoute?.lesson.id, 'self-attention');
 });
 
+test('links to the Transformer chapter in Deep Learning open the same lesson in LLMs', () => {
+  const table = learningTableOfContents.find((item) => item.id === 'deep-learning');
+  assert.ok(table);
+  const trackId = 'self-attention-and-transformer';
+  for (const catalog of [learningCatalog, materializeLearningCatalog([table])]) {
+    assert.equal(
+      getMovedLearningPath(catalog, { domainId: 'deep-learning', trackId, lessonId: 'transformer-mlp' }),
+      '/learning/llm-ai-engineering/from-text-to-tokens?lesson=transformer-mlp',
+    );
+    assert.equal(getMovedLearningPath(catalog, { domainId: 'deep-learning', trackId }), '/learning/llm-ai-engineering/from-text-to-tokens');
+    assert.equal(getMovedLearningPath(catalog, { domainId: 'deep-learning', trackId: 'deep-learning-history' }), null);
+  }
+  const mlp = resolveLearningLessonRoute(learningCatalog, {
+    domainId: 'llm-ai-engineering', trackId: 'from-text-to-tokens', lessonId: 'transformer-mlp',
+  });
+  assert.equal(mlp?.track.id, 'inside-a-transformer-block');
+  assert.equal(mlp?.lesson.id, 'transformer-mlp');
+  const replaced = resolveLearningLessonRoute(learningCatalog, {
+    domainId: 'llm-ai-engineering', trackId: 'text-data-and-tokenization', lessonId: 'tokenization-bpe-tiktoken',
+  });
+  assert.equal(replaced?.lesson.id, 'tokenizers-in-practice');
+});
+
 test('retired tensor prerequisite bookmarks resolve without reintroducing tensor lessons', () => {
   const table = learningTableOfContents.find((item) => item.id === 'fundamentals');
   assert.ok(table);
@@ -466,14 +490,14 @@ test('learning catalog ids resolve and first-party lessons have display text', (
 
 test('only active authored domains and tagged CV exercise lessons carry authored content', () => {
   const missingLessons = learningCatalog.lessons.filter((lesson) => lesson.contentStatus === 'missing');
-  assert.equal(missingLessons.length, 452);
+  assert.equal(missingLessons.length, 444);
   for (const lesson of missingLessons) {
     assert.deepEqual(lesson.text?.theory, []);
     assert.deepEqual(getLearningLessonText(getStrings('vi').learningLab, lesson, 'vi').theory, ['Nội dung đang hoàn thiện.']);
   }
   const publishedLessons = learningCatalog.lessons.filter((lesson) => lesson.contentStatus === 'published');
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'fundamentals').length, 89);
-  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-ai-engineering').length, 49);
+  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-ai-engineering').length, 55);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'ai-projects').length, 8);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'cv').length, 14);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'aiops').length, 10);

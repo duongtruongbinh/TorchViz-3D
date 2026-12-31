@@ -1,6 +1,6 @@
 // Lesson 4.11: estimating a patch from a gradient, and where the estimate breaks.
 // Measured on the 32 sentences of lab 4.9; lab 4.12 repeats the comparison on 8 sentences.
-import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Formula, MUTED, slide, Sources, T, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DEEP_BLUE, Fig, Formula, MUTED, slide, Sources, T, TONES } from '../llm-ai-engineering/transformer/kit';
 import { ATTRIBUTION } from './causalData';
 import { IOI, JOHN2, SUBJECT } from './IoiVisuals';
 import { Dots, Hot, LayerLines, Note, NotedTable } from './shared';

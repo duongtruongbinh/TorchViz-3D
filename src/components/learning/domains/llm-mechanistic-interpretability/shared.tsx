@@ -1,6 +1,6 @@
 // Pieces used by the figures of every chapter: the running sentence, attention arcs above or below it, small notes.
 // The sentence every lesson of the course comes back to. "Oliver Window" is a made-up name.
-import { Arrow, Box, MUTED, T, Table, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, Box, MUTED, T, Table, TONES, type ToneName, Vec } from '../llm-ai-engineering/transformer/kit';
 
 export const SENTENCE = ['My', 'friend', 'Oliver', 'Window', 'went', 'to', 'school', '.', 'Then', 'Oliver', 'Window', 'went', 'home', '.', 'Today', 'Oliver'] as const;
 

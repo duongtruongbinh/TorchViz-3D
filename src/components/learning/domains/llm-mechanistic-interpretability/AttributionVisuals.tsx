@@ -3,7 +3,7 @@
 // Numbers were measured on GPT-2 small with the transcoders of lesson 7.1. An edge is what one feature adds to the reading of a
 // later one, with attention patterns and Layer Norm scales held at their values for this prompt. Edges, replacements and
 // switch-offs were computed twice, by two scripts that share no code.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, MUTED, slide, Sources, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { Hot, Note, sentenceParts, NotedTable } from './shared';
 
 type Step = { layer: string; id: string; t: string; edge?: string };

@@ -1,7 +1,7 @@
 // Chapter 5, lesson 5.4: a Sparse Autoencoder rewrites the vector of "Window" as a list of named amounts.
 // Anchor: the prompt, the vector of "Window" and its list. The hand calculation shrinks the vector to two numbers and the list
 // to three rows, whose directions are (1, 0), (0, 1) and (−1, −1). Numbers about GPT-2 are printed by lab 5.6.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../llm-ai-engineering/transformer/kit';
 import { Hot, ILLUSTRATIVE, Note, SentenceRow, NotedTable, tokenX } from './shared';
 
 const WINDOW = 3;

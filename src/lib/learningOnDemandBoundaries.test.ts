@@ -66,7 +66,7 @@ test('MDX runtime capabilities follow authored component use and canonical refer
     { needsDomainAdapter: false, needsReferenceRuntime: true },
   );
   assert.deepEqual(
-    getLearningMdxRuntimeCapabilities('<LlmTrainingComponents content={{}} />', 'llm-ai-engineering', 'training', references),
+    getLearningMdxRuntimeCapabilities('<TransformerVisual slide="tr-goal" />', 'llm-ai-engineering', 'training', references),
     { needsDomainAdapter: true, needsReferenceRuntime: false },
   );
 });

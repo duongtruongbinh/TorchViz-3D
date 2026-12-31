@@ -3,6 +3,13 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-31 — Transformer moved from Deep Learning to LLMs.** The 53 lessons keep their ids and order and now form LLMs
+  chapters 1.1 to 1.8; their figures live in `domains/llm-ai-engineering/transformer/`. Perplexity was rewritten with
+  probabilities measured on GPT-2 and Qwen2.5-0.5B. 31 older LLM lessons and 24 placeholders covering the same topics were
+  removed, 16 evaluation and safety lessons went back to placeholders, and the old LLM renderer files are gone. Old links
+  redirect (`toDomainId` on a route alias sends a moved chapter to another domain). Deep Learning chapters 1.6 to 1.9 are now
+  1.5 to 1.8. The catalog now has 1045 lessons. Record:
+  [docs/plans/2026-12-31-transformer-into-llm-domain.md](../docs/plans/2026-12-31-transformer-into-llm-domain.md).
 - **2026-12-31 — Two nodes on remaking GPT-3 today.** `gpt3-retrospective` (1.5.51) fills in a five-part recipe (frame,
   position, MLP, size and data, how a task is given), then two branches: more accurate (Qwen gated attention, Kimi Attention
   Residuals, reasoning) and faster (DeepSeek Sparse Attention, Kimi Linear, MoE). `transformer-accuracy-speed-code-lab` (1.5.52)

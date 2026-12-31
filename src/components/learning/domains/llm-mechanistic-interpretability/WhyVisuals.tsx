@@ -1,8 +1,8 @@
 // Lesson 1.1: why look inside a model. One model is one jar all through the lesson, closed or open.
 // GPT-2 small numbers were measured on the prompts drawn here. The Claude 3.5 Haiku and hidden-goal pages name their paper.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, MUTED, percent, slide, Sources, T, type ToneName, TONES, Vec } from '../deep-learning/transformer/kit';
-import { SA_ROLE } from '../deep-learning/transformer/shared';
-import { ENC_HEADS_W, ENC_WO, showWeights } from '../deep-learning/transformer/transformerNumbers';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, Grid, MUTED, percent, slide, Sources, T, type ToneName, TONES, Vec } from '../llm-ai-engineering/transformer/kit';
+import { SA_ROLE } from '../llm-ai-engineering/transformer/shared';
+import { ENC_HEADS_W, ENC_WO, showWeights } from '../llm-ai-engineering/transformer/transformerNumbers';
 import { Mat, Note, num, SentenceRow, tokenX } from './shared';
 
 const LINE = '#94A3B8';

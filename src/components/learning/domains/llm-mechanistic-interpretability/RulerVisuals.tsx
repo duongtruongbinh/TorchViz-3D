@@ -1,6 +1,6 @@
 // Chapter 1, what a vector holds (1.6): the vector a neuron reads with is drawn as a ruler, and words are laid on it.
 // Every number was measured on GPT-2 small, layer 10, with the prompt "My friend Oliver Window" plus one word.
-import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, Plus, slide, T, TONES, type ToneName } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, Plus, slide, T, TONES, type ToneName } from '../llm-ai-engineering/transformer/kit';
 import { Note, num, SENTENCE, SentenceRow, sentenceParts, tokenX } from './shared';
 
 const MEASURED = 'Đo trên GPT-2 small, lớp 10';

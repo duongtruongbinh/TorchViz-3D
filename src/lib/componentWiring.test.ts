@@ -6,14 +6,6 @@ function readSource(path: string): string {
   return readFileSync(path, 'utf8');
 }
 
-function readLlmRendererSources(): string {
-  return [
-    'conceptRenderers.tsx',
-    'languageModelRenderers.tsx',
-    'tokenizerRenderers.tsx',
-  ].map((fileName) => readSource(`src/components/learning/domains/llm-ai-engineering/${fileName}`)).join('\n');
-}
-
 test('workspace forwards selected node state into the canvas renderer', () => {
   const workspace = readSource('src/components/workspace/TorchVizWorkspace.tsx');
   const canvas = readSource('src/components/canvas/Canvas3D.tsx');
@@ -151,7 +143,6 @@ test('Learning Home stays outside Workspace and full-catalog dependency graphs',
   const learningCatalogLoader = readSource('src/components/learning/learningCatalogLoader.ts');
   const learningMdxComponents = readSource('src/components/learning/learningMdxComponents.tsx');
   const learningMdxRegistry = readSource('src/components/learning/learningMdxRegistry.tsx');
-  const llmConceptRenderers = readSource('src/components/learning/domains/llm-ai-engineering/conceptRenderers.tsx');
   const cvMdxComponents = readSource('src/components/learning/domains/cv/mdxComponents.tsx');
   const preferencesStore = readSource('src/store/usePreferencesStore.ts');
   const workspaceStore = readSource('src/store/useStore.ts');
@@ -187,15 +178,12 @@ test('Learning Home stays outside Workspace and full-catalog dependency graphs',
     'Learning Lab images should load exclusively from the configured CDN',
   );
   assert.match(learningMdxComponents, /Learning Lab image failed to load from CDN/);
-  assert.match(llmConceptRenderers, /import\s+\{[^}]*LessonImage[^}]*\}\s+from\s+['"]\.\.\/\.\.\/learningMdxComponents['"]/);
-  assert.doesNotMatch(llmConceptRenderers, /__ASSETS_CDN_URL__|getLlmLearningAssetUrl|<img\b/);
   assert.doesNotMatch(cvMdxComponents, /content\/learning\/index/);
   assert.match(learningLabView, /!routeDomainId \|\| !lessonSearchQuery\.trim\(\)/);
 });
 
 test('Learning Lab shared infrastructure avoids duplicated navigation and UI logic', () => {
   const quizBlock = readSource('src/components/learning/lesson/QuizBlock.tsx');
-  const domainRenderer = readLlmRendererSources();
   const domainCatalog = readSource('src/components/learning/shell/DomainCatalog.tsx');
   const learningLabView = readSource('src/components/learning/LearningLabView.tsx');
   const lessonRail = readSource('src/components/learning/lesson/LessonRail.tsx');
@@ -206,13 +194,8 @@ test('Learning Lab shared infrastructure avoids duplicated navigation and UI log
     /import\s+\{\s*scrollLearningLabElementIntoView\s*\}\s+from\s+['"]\.\/scrolling['"]/,
     'QuizBlock should import the shared Learning Lab scroll helper',
   );
-  assert.match(
-    domainRenderer,
-    /import\s+\{\s*scrollLearningLabElementIntoView\s*\}\s+from\s+['"]\.\.\/\.\.\/lesson\/scrolling['"]/,
-    'LLM domain renderer should import the shared Learning Lab scroll helper',
-  );
   assert.doesNotMatch(
-    `${quizBlock}\n${domainRenderer}`,
+    quizBlock,
     /function\s+scrollLearningLabElementIntoView/,
     'feedback scroll helper should not be duplicated across renderers',
   );

@@ -1,5 +1,5 @@
 // Chapter 5, lessons 5.1 and 5.2: neurons with many meanings, and packing more features than dimensions.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, percent, Plot, slide, Sources, T, Table, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, percent, Plot, slide, Sources, T, Table, type ToneName, TONES } from '../llm-ai-engineering/transformer/kit';
 import { Hot, ILLUSTRATIVE, Note, num, Ray, NotedTable } from './shared';
 
 const bell = (mid: number, sd: number) => (v: number) => Math.exp(-0.5 * ((v - mid) / sd) ** 2);

@@ -1,6 +1,6 @@
 // Lesson 1.3: what happens inside head 7.10, one step per page. The box of `HeadBox` stays in place and only the lit matrix changes.
 // Every number was measured on GPT-2 small at the last "Oliver" of the prompt drawn in `SentenceRow`.
-import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Grid, MUTED, Plus, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Down, Fig, Grid, MUTED, Plus, slide, Sources, T, TONES, type ToneName, Vec } from '../llm-ai-engineering/transformer/kit';
 import { BOX_H, FIVE_WORDS, HEAD_710, HeadBox, MAT_X, type MatKey } from './HeadBox';
 import { ILLUSTRATIVE, Mat, Note, num, SentenceRow, tokenX } from './shared';
 import { headY, layerX, MAP_H, OutputSum, STREAM_Y, StreamMap } from './StreamMap';

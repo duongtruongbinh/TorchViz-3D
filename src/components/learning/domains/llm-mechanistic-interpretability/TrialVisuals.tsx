@@ -1,7 +1,7 @@
 // Lesson 8.4: one small experiment from question to unknown. Do the 36 heads of layers 9 to 11 read "Window" themselves, or only pass on what earlier heads brought?
 // Anchor: the 16 tokens, one cell per token just before layer 9, the 36 heads, and a scale from the "Bridge" prompt (0) to the "Window" prompt (1).
 // Numbers: labs 4.2, 4.5 and 2.5 on GPT-2 small. The four pairs of names were measured for this lesson with the same hooks as lab 4.5.
-import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, Table, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Fig, MUTED, percent, slide, Sources, T, Table, type ToneName, TONES } from '../llm-ai-engineering/transformer/kit';
 import { Hot, Note, SENTENCE, SentenceRow, tokenX } from './shared';
 
 const [FIRST, SECOND, LAST] = [3, 10, 15];

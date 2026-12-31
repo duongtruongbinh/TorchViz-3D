@@ -1,6 +1,6 @@
 // Chapter 2, lesson 2.4: logit lens, tuned lens, and reading the part one head writes.
 // Every number without the note "chỉ để minh họa" was measured on GPT-2 small or Qwen2.5-0.5B (lab 2.5) or is cited.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, Vec } from '../llm-ai-engineering/transformer/kit';
 import { LogitDotFig, PUSH_ATTENTION } from './ReadingVisuals';
 import { Hot, ILLUSTRATIVE, Known, Note, num, NotedTable } from './shared';
 

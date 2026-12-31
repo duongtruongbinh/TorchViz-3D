@@ -1,6 +1,6 @@
 // Chapter 5, lesson 5.5: does the list of a Sparse Autoencoder hold everything, and are the names of its rows right.
 // Anchor: the vectors before layer 7 go on as they are, or through the SAE first. Measured on GPT-2 small unless a paper is cited.
-import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../deep-learning/transformer/kit';
+import { Arrow, B, Bars, Box, DARK_INK, DEEP_BLUE, Fig, Grid, MUTED, percent, slide, Sources, T, type ToneName, TONES } from '../llm-ai-engineering/transformer/kit';
 import { NoteRow, OLIVER } from './NoteRow';
 import { Hot, ILLUSTRATIVE, Known, Look, Note, SentenceRow, NotedTable } from './shared';
 

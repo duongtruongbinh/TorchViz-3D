@@ -84,11 +84,14 @@ function assertLearningCatalog(catalog: LearningCatalog): void {
     }
   }
   for (const alias of catalog.routeAliases ?? []) {
-    if (alias.toTrackId && !catalog.tracks.some((track) => track.domainId === alias.domainId && track.id === alias.toTrackId)) {
-      throw new Error(`Learning Lab route alias targets unknown track ${alias.domainId}/${alias.toTrackId}`);
+    const domainId = alias.toDomainId ?? alias.domainId;
+    // A catalog loaded for one domain does not contain the target domain; the full catalog does.
+    if (!catalog.domains.some((domain) => domain.id === domainId)) continue;
+    if (alias.toTrackId && !catalog.tracks.some((track) => track.domainId === domainId && track.id === alias.toTrackId)) {
+      throw new Error(`Learning Lab route alias targets unknown track ${domainId}/${alias.toTrackId}`);
     }
-    if (alias.toLessonId && !catalog.lessons.some((lesson) => lesson.domainId === alias.domainId && lesson.id === alias.toLessonId)) {
-      throw new Error(`Learning Lab route alias targets unknown lesson ${alias.domainId}/${alias.toLessonId}`);
+    if (alias.toLessonId && !catalog.lessons.some((lesson) => lesson.domainId === domainId && lesson.id === alias.toLessonId)) {
+      throw new Error(`Learning Lab route alias targets unknown lesson ${domainId}/${alias.toLessonId}`);
     }
   }
 }

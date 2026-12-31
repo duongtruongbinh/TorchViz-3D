@@ -1,6 +1,6 @@
 // Chapter 1, the way in and the way out: how a sentence becomes vectors (1.2) and which blocks made that answer (1.8).
 // Numbers without the note "chỉ để minh họa" were measured on GPT-2 small with the running sentence.
-import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DARK_INK, DEEP_BLUE, Down, Fig, MUTED, slide, Sources, T, TONES, type ToneName, Vec } from '../llm-ai-engineering/transformer/kit';
 import { GptMap, TOKENS as LANES } from './GptMap';
 import { HEAD_710, HEAD_WORDS } from './HeadBox';
 import { ShareFig } from './HeadBoxVisuals';

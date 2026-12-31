@@ -1,5 +1,5 @@
 // Chapter 1, the residual stream, where every block adds its part and later blocks read it (1.7).
-import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, TONES, type ToneName, Vec } from '../deep-learning/transformer/kit';
+import { Arrow, B, Box, DEEP_BLUE, Down, Fig, MUTED, Plus, slide, Sources, T, TONES, type ToneName, Vec } from '../llm-ai-engineering/transformer/kit';
 import { ILLUSTRATIVE, Known, Note, num, SENTENCE, SentenceRow, TableNote, tokenX } from './shared';
 import { addX, MAP_H, STREAM_Y, StreamMap } from './StreamMap';
 
