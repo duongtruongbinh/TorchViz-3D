@@ -92,7 +92,7 @@ original Figures 2–5 and the cross-model analysis map in Table 1. Appendix
 findings are included where cited as evidence; the lessons do not reproduce the
 full appendices, bibliography or acknowledgments. The paragraph coverage ledger
 is maintained in the existing Spurious Forgetting curriculum plan.
-The other 452 nodes are navigable placeholders and render one shared localized
+The other 444 nodes are navigable placeholders and render one shared localized
 "content in progress" message. They do not carry legacy theory or practice
 payloads. These headline counts are verified against the typed catalog by
 `npm run check:catalog-stats`; see
@@ -624,7 +624,7 @@ currently unused `kandel2000principles` book record because the cited 2000
 edition has no stable open primary landing page in the survey metadata.
 
 Search indexes catalog metadata for all nodes and authored body text only for
-published MDX. The shared placeholder body is not indexed, preventing 452
+published MDX. The shared placeholder body is not indexed, preventing 444
 missing nodes from overwhelming authored results. Matching is case-insensitive
 and Vietnamese-diacritic-insensitive.
 
