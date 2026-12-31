@@ -604,6 +604,18 @@ const chapters: LearningTocTrackSeed[] = [
         contentStatus: 'published',
       },
       {
+        id: 'gpt3-retrospective',
+        title: { en: 'What to Change When Training GPT-3 Today', vi: 'Train lại GPT-3 hôm nay thì đổi gì' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
+        id: 'transformer-accuracy-speed-code-lab',
+        title: { en: 'More Accurate and Faster Lab', vi: 'Lab chính xác hơn và nhanh hơn' },
+        status: 'available',
+        contentStatus: 'published',
+      },
+      {
         id: 'where-to-start-research',
         title: { en: 'Where to Start Doing Research', vi: 'Nên bắt đầu nghiên cứu từ đâu' },
         status: 'available',

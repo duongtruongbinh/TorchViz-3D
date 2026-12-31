@@ -10,7 +10,7 @@ const labs = readdirSync(lessons)
 const definitions = (code: string) => [...code.matchAll(/^(?:def|class) (\w+)|^([A-Z]\w*(?:, [A-Z]\w*)*) = /gm)].flatMap((m) => m[1] ?? m[2].split(', '));
 
 test('every Transformer Code Lab runs without files outside the page', () => {
-  assert.equal(labs.length, 18);
+  assert.equal(labs.length, 19);
   for (const { file, text } of labs) assert.doesNotMatch(text, /urlretrieve|^from (?:common|data|gloss|task) import/m, file);
 });
 

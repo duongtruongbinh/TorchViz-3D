@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { alibi, attentionOrder, DEEPSEEK_V2, groupAdvantage, kvGigabytes, kvPerToken, LLAMA3_8B, loraParams, patchTokens, quantize, weightGigabytes } from './researchNumbers.ts';
+import { ACTIVE_PARAMS, alibi, attentionOrder, chinchillaSplit, DEEPSEEK_V2, DSA_KEPT, GPT3, groupAdvantage, KIMI_LINEAR_MS, kvGigabytes, kvPerToken, LLAMA3_8B, loraParams, patchTokens, quantize, weightGigabytes } from './researchNumbers.ts';
 
 test('KV cache sizes', () => {
   assert.equal(kvPerToken(DEEPSEEK_V2.heads, DEEPSEEK_V2.headDim), 32768);
@@ -30,4 +30,17 @@ test('4-bit quantization stays close to the original numbers', () => {
 test('visual tokens and the order of multiplication', () => {
   assert.deepEqual([patchTokens(224, 16), patchTokens(336, 14)], [196, 576]);
   assert.deepEqual(attentionOrder(1000, 64), { quadratic: 128000000, linear: 8192000 });
+});
+
+test('GPT-3 remade with the same training budget', () => {
+  assert.ok(Math.abs((6 * GPT3.params * GPT3.tokens) / GPT3.operations - 1) < 0.01);
+  const { params, tokens } = chinchillaSplit(GPT3.operations);
+  assert.equal((params / 1e9).toFixed(0), '51');
+  assert.equal((tokens / 1e9).toFixed(0), '1023');
+});
+
+test('the shares and ratios quoted for the faster branch', () => {
+  assert.equal(((100 * DSA_KEPT) / 128000).toFixed(1), '1.6');
+  assert.equal((KIMI_LINEAR_MS.full / KIMI_LINEAR_MS.hybrid).toFixed(1), '6.2');
+  assert.deepEqual(ACTIVE_PARAMS.map(([, all, active]) => ((100 * active) / all).toFixed(1)), ['3.8', '3.1', '3.1']);
 });

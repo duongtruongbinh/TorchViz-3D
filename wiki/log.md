@@ -3,6 +3,12 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-31 — Two nodes on remaking GPT-3 today.** `gpt3-retrospective` (1.5.51) fills in a five-part recipe (frame,
+  position, MLP, size and data, how a task is given), then two branches: more accurate (Qwen gated attention, Kimi Attention
+  Residuals, reasoning) and faster (DeepSeek Sparse Attention, Kimi Linear, MoE). `transformer-accuracy-speed-code-lab` (1.5.52)
+  measures both directions on Qwen2.5-0.5B with GSM8K and WikiText-2. `where-to-start-research` is now 1.5.53, same id.
+  The catalog now has 1100 lessons. Record:
+  [docs/plans/2026-12-31-gpt3-retrospective-lesson.md](../docs/plans/2026-12-31-gpt3-retrospective-lesson.md).
 - **2026-12-30 — Mechanistic Interpretability code reduced, same output.** Repeated blocks moved to one place (`NotedTable`,
   `percent`, `tokenWidth`, `INDUCTION_HEADS`), unused props and the duplicate `PUBLISHED` list are gone, so a new lesson needs
   only its `lesson()` entry. Every slide renders the same markup except two fixes: lab 1.5.22 pointed to a removed slide, and

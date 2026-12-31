@@ -24,6 +24,7 @@ import { SERVING_SLIDES } from './transformer/ServingVisuals';
 import { VISION_SLIDES } from './transformer/VisionVisuals';
 import { INTERPRETABILITY_SLIDES } from './transformer/InterpretabilityVisuals';
 import { ALTERNATIVES_SLIDES } from './transformer/AlternativesVisuals';
+import { RETROSPECTIVE_SLIDES } from './transformer/RetrospectiveVisuals';
 import { DIRECTIONS_SLIDES } from './transformer/DirectionsVisuals';
 import { LAB_SLIDES } from './transformer/LabVisuals';
 import { MAP_SLIDES } from './transformer/ArchitectureMap';
@@ -59,6 +60,7 @@ const SLIDES = {
   ...VISION_SLIDES,
   ...INTERPRETABILITY_SLIDES,
   ...ALTERNATIVES_SLIDES,
+  ...RETROSPECTIVE_SLIDES,
   ...DIRECTIONS_SLIDES,
   ...LAB_SLIDES,
   ...MAP_SLIDES,

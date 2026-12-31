@@ -24,8 +24,8 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 128 tracks, and 1098 lesson nodes. Six hundred
-forty-six Vietnamese-first lessons have authored content: seventy-six in `deep-learning`,
+The catalog contains 19 domains, 128 tracks, and 1100 lesson nodes. Six hundred
+forty-eight Vietnamese-first lessons have authored content: seventy-eight in `deep-learning`,
 forty-nine in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
@@ -302,7 +302,7 @@ is bounded at 5000 passes. The worked convergence example fixes bias to zero
 and converges in two stochastic passes or three batch passes. Authored exercises
 do not need a TorchViz Workspace entry point.
 
-The Transformer chapter (`self-attention-and-transformer`, 34 lessons and 18
+The Transformer chapter (`self-attention-and-transformer`, 35 lessons and 19
 Code Labs) lives in `domains/deep-learning/transformer/`. It treats the model as
 a black box first (vocabulary, tokenizers, text cleaning), then opens it block by
 block. `ArchitectureMap.tsx` redraws figure 1 of the 2017 paper; it is the anchor
@@ -332,6 +332,9 @@ closes a cell the reader runs but need not read, such as a plot or scoring helpe
 Both can be copied while closed. On the code pages,
 `<TransformerVisual slide="..." anchor />` repeats the lesson figure, smaller and
 without its lead sentence, before the code that checks what the figure claims.
+The last lab, `transformer-accuracy-speed-code-lab`, is the exception: it trains nothing and
+measures a downloaded Qwen model on GSM8K and WikiText-2. New labs should do the same, use real data
+where the change makes a large difference, not synthetic sentences or MNIST.
 Code on a page is run verbatim before its output is pasted. Every cell has a sentence
 saying what it does and every output a remark saying what to look at. The last page,
 "Nhận xét", compares the results in a bar chart built by `end()` in `LabVisuals.tsx`.

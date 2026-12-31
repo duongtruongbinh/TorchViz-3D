@@ -43,3 +43,17 @@ export const attentionOrder = (n: number, d: number) => ({ quadratic: 2 * n * n 
 /** Accuracy by position of the answer, GPT-3.5-Turbo, 20 documents (arXiv 2307.03172, appendix). */
 export const LOST_IN_THE_MIDDLE = [[1, 75.8], [5, 57.2], [10, 53.8], [15, 55.4], [20, 63.2]] as const;
 export const CLOSED_BOOK = 56.1;
+
+/** GPT-3 (arXiv 2005.14165, tables 2.1 and D.1): parameters, training tokens, training operations. */
+export const GPT3 = { params: 175e9, tokens: 300e9, operations: 3.14e23 } as const;
+/** Same training budget split as Chinchilla advises: operations = 6 × params × tokens and about 20 tokens per parameter. */
+export function chinchillaSplit(operations: number, tokensPerParam = 20) {
+  const params = Math.sqrt(operations / (6 * tokensPerParam));
+  return { params, tokens: params * tokensPerParam };
+}
+/** Tokens each query of DeepSeek Sparse Attention keeps (arXiv 2512.02556). */
+export const DSA_KEPT = 2048;
+/** Kimi Linear at 1 million tokens, milliseconds per output token: full attention and the 3:1 hybrid (arXiv 2510.26692). */
+export const KIMI_LINEAR_MS = { full: 11.48, hybrid: 1.84 } as const;
+/** Parameters in billions: all of them, and the ones a token goes through. */
+export const ACTIVE_PARAMS = [['Qwen3-Next', 80, 3], ['Kimi K2', 1040, 32], ['DeepSeek-V4-Pro', 1600, 49]] as const;
