@@ -1,0 +1,234 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-whole-system-code-lab',
+  locale: 'vi',
+  title: 'Lab trợ lý từ đầu đến cuối',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Hàm chọn đã quen',
+    'Bảy chuyện có câu trả lời sẵn',
+    'Chọn chuyện cho 200 tin',
+    'Đặt ngưỡng',
+    'Cả trợ lý trong một hàm',
+    'LLM đỡ phải viết bao nhiêu',
+    'Nhận xét',
+  ],
+  keywords: ['Jev', 'LLM', 'Banking77', 'Ngưỡng', 'Code Lab'],
+  conceptIds: [
+    'jev-sys-lab',
+    'jev-sys-lab-choose',
+    'jev-sys-lab-data',
+    'jev-sys-lab-pick',
+    'jev-sys-lab-cut',
+    'jev-sys-lab-assistant',
+    'jev-sys-lab-tokens',
+    'jev-sys-lab-end',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<JevVisual slide="jev-sys-lab" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Hàm chọn đã quen
+
+Mô hình và hàm `choose` giữ nguyên như các lab trước. Đây là một LLM mở được dùng theo cách của Jev, **không phải Jev**.
+
+```python
+import torch
+from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def make_prompt(text, question, options):
+    lines = "\n".join(f"{letter}. {option}" for letter, option in zip(LETTERS, options))
+    content = f"{text}\n\n{question}\n{lines}\nAnswer with one letter."
+    return tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+
+@torch.no_grad()
+def choose(text, question, options):
+    inputs = tokenizer(make_prompt(text, question, options), return_tensors="pt")
+    scores = model(**inputs, logits_to_keep=1).logits[0, -1]
+    letters = [tokenizer.encode(letter)[0] for letter in LETTERS[:len(options)]]
+    return scores[letters].softmax(dim=-1)
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Bảy chuyện có câu trả lời sẵn
+
+Tin nhắn lấy từ **Banking77**, bộ câu khách hỏi ngân hàng. Ta soạn sẵn câu trả lời cho **bảy chuyện hay gặp**, còn lại gọi chung là chuyện khác.
+
+```python
+replies = {
+    "card_arrival": ("A new card that has not arrived", "Cách tra thẻ đang ở đâu"),
+    "lost_or_stolen_card": ("A lost or stolen card", "Cách khóa thẻ ngay"),
+    "exchange_rate": ("Exchange rates", "Bảng tỉ giá hôm nay"),
+    "change_pin": ("Changing the PIN", "Cách đổi PIN ở cây ATM"),
+    "terminate_account": ("Closing the account", "Các bước đóng tài khoản"),
+    "transaction_charged_twice": ("Being charged twice", "Cách báo bị trừ hai lần"),
+    "age_limit": ("Age limit for an account", "Tuổi được mở tài khoản"),
+}
+intents = [*replies, "other"]
+options = [topic for topic, _ in replies.values()] + ["Something else"]
+
+rows = load_dataset("mteb/banking77", split="test").shuffle(seed=0)
+known = [row for row in rows if row["label_text"] in replies][:140]
+other = [row for row in rows if row["label_text"] not in replies][:60]
+messages = known + other
+truth = [row["label_text"] if row in known else "other" for row in messages]
+print(len(messages), "tin nhắn, ví dụ:")
+print(known[0]["text"], "->", truth[0])
+print(other[0]["text"], "->", truth[-60])
+```
+
+```text
+200 tin nhắn, ví dụ:
+What are my remedies if I think I was charged twice for the same expense? -> transaction_charged_twice
+How long does the cash withdrawal take to pend? -> other
+```
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Chọn chuyện cho 200 tin
+
+Mỗi tin là **một lần chạy** mô hình. Trên CPU, trang này mất vài phút.
+
+```python
+question = "What is this customer message about?"
+picked = []
+for row in messages:
+    chance = choose(row["text"], question, options)
+    picked.append((intents[chance.argmax()], chance.max().item()))
+
+right = sum(intent == answer for (intent, _), answer in zip(picked, truth))
+print(f"Đúng {right}/{len(messages)} tin")
+```
+
+```text
+Đúng 155/200 tin
+```
+
+Phần lớn lỗi nằm ở 60 tin thuộc chuyện khác. Mô hình hay kéo chúng về **một trong bảy chuyện** có sẵn thay vì chọn "Something else".
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Đặt ngưỡng
+
+Tin nào thuộc bảy chuyện và **đủ chắc** thì gửi câu soạn sẵn. Các tin còn lại để cho LLM viết nháp.
+
+<JevVisual slide="jev-sys-lanes" anchor />
+
+```python
+for cut in [0, 0.5, 0.7, 0.9, 0.95, 0.99]:
+    sent = [intent == answer for (intent, p), answer in zip(picked, truth)
+            if intent != "other" and p >= cut]
+    print(f"ngưỡng {cut:4}: tự trả lời {len(sent):3} tin, đúng {sum(sent) / len(sent):.0%}")
+```
+
+```text
+ngưỡng    0: tự trả lời 163 tin, đúng 76%
+ngưỡng  0.5: tự trả lời 138 tin, đúng 83%
+ngưỡng  0.7: tự trả lời 109 tin, đúng 87%
+ngưỡng  0.9: tự trả lời  72 tin, đúng 86%
+ngưỡng 0.95: tự trả lời  61 tin, đúng 85%
+ngưỡng 0.99: tự trả lời  43 tin, đúng 86%
+```
+
+Nâng ngưỡng lên 0.7 thì tỉ lệ đúng tăng từ 76% lên 87%. Nâng cao hơn nữa chỉ làm **ít tin được trả lời hơn** mà không đúng hơn, nên ta lấy 0.7.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Cả trợ lý trong một hàm
+
+Ghép hai đường lại. Hàm này trả về câu trả lời và **số token LLM đã viết**.
+
+```python
+@torch.no_grad()
+def write(text):
+    chat = [{"role": "user", "content": f"You work at a bank. Reply in one sentence: {text}"}]
+    prompt = tokenizer.apply_chat_template(chat, tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer(prompt, return_tensors="pt")
+    out = model.generate(**inputs, max_new_tokens=60, do_sample=False)
+    new = out[0, inputs.input_ids.shape[1]:]
+    return tokenizer.decode(new, skip_special_tokens=True), len(new)
+
+def assistant(text, cut=0.7):
+    chance = choose(text, question, options)
+    intent, p = intents[chance.argmax()], chance.max().item()
+    if intent != "other" and p >= cut:
+        return f"[{p:.2f}] Gửi: {replies[intent][1]}", 0
+    draft, tokens = write(text)
+    return f"[{p:.2f}] Nháp: {draft}", tokens
+
+for i in [24, 154, 156]:
+    reply, tokens = assistant(messages[i]["text"])
+    print(messages[i]["text"], "\n ", reply, f"({tokens} token)")
+```
+
+```text
+Oh no!  I lost my card!  Help!
+  [1.00] Gửi: Cách khóa thẻ ngay (0 token)
+My card stopped working
+  [0.39] Nháp: I'm sorry to hear that your card is experiencing issues. I recommend reaching out to the issuing bank for assistance or contacting customer support directly. (29 token)
+How do I exchange my GBP to AUD?
+  [1.00] Gửi: Bảng tỉ giá hôm nay (0 token)
+```
+
+Tin cuối bị nhầm mà mô hình vẫn rất chắc: khách hỏi cách đổi tiền, trợ lý gửi bảng tỉ giá. Ngưỡng không chặn được lỗi này, nhưng **thêm một đáp án** về đổi tiền thì có thể.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## LLM đỡ phải viết bao nhiêu
+
+Đo độ dài trung bình trên 12 tin, rồi nhân với **số tin LLM phải viết** ở mỗi cách.
+
+```python
+sample = messages[::17]
+average = sum(write(row["text"])[1] for row in sample) / len(sample)
+drafts = sum(intent == "other" or p < 0.7 for intent, p in picked)
+
+print(f"Mỗi câu trả lời dài trung bình {average:.0f} token")
+print(f"LLM trả lời mọi tin:     {average * len(messages):.0f} token")
+print(f"Chọn trước, viết khi cần: {average * drafts:.0f} token, cho {drafts} tin")
+```
+
+```text
+Mỗi câu trả lời dài trung bình 32 token
+LLM trả lời mọi tin:     6367 token
+Chọn trước, viết khi cần: 2897 token, cho 91 tin
+```
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Nhận xét
+
+<JevVisual slide="jev-sys-lab-end" />
+
+Mô hình trong lab nhỏ và chưa được train thêm, nên 14 trong 109 tin tự trả lời bị nhầm chuyện. Trước khi dùng thật, cần đo lại trên **tin nhắn của chính mình** và đặt ngưỡng theo mức thiệt hại khi nhầm.
+
+</MdxPage>

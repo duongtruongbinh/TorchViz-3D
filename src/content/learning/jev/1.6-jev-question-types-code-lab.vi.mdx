@@ -1,0 +1,203 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-question-types-code-lab',
+  locale: 'vi',
+  title: 'Lab tự viết Choice, Noul, Score',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Hàm choose chính là Choice',
+    'Noul và Score từ một hàm',
+    'Một nhận xét, bốn câu hỏi',
+    'Noul trên 60 tin SMS',
+    'Từng tin rơi vào đâu',
+    'Score trên 100 nhận xét',
+    'Chữ càng khen, điểm càng cao',
+  ],
+  keywords: ['Jev', 'Choice', 'Noul', 'Score', 'Yelp', 'SMS Spam'],
+  conceptIds: [
+    'jev-qtlab-start',
+    'jev-qtlab-choose',
+    'jev-qtlab-funcs',
+    'jev-qtlab-one',
+    'jev-qtlab-sms',
+    'jev-qtlab-noul',
+    'jev-qtlab-yelp',
+    'jev-qtlab-score',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<JevVisual slide="jev-qtlab-start" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Hàm choose chính là Choice
+
+Hàm `choose` giữ nguyên như lab trước: nó trả về xác suất của từng đáp án, tức là **đã làm đúng việc của Choice**. Đây là một LLM mở được dùng theo cách của Jev, không phải Jev.
+
+```python
+import torch
+from datasets import load_dataset
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def make_prompt(text, question, options):
+    lines = "\n".join(f"{letter}. {option}" for letter, option in zip(LETTERS, options))
+    content = f"{text}\n\n{question}\n{lines}\nAnswer with one letter."
+    return tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+
+@torch.no_grad()
+def choose(text, question, options):
+    inputs = tokenizer(make_prompt(text, question, options), return_tensors="pt")
+    scores = model(**inputs, logits_to_keep=1).logits[0, -1]
+    letters = [tokenizer.encode(letter)[0] for letter in LETTERS[:len(options)]]
+    return scores[letters].softmax(dim=-1)
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Noul và Score từ một hàm
+
+<JevVisual slide="jev-qtlab-funcs" />
+
+```python
+def noul(text, question):
+    return choose(text, question, ["Yes", "No"])[0].item()  # xác suất của Yes
+
+def score(text, question, levels):
+    chances = choose(text, question, levels).tolist()
+    return sum(level * p for level, p in enumerate(chances, start=1))  # mức × xác suất
+```
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Một nhận xét, bốn câu hỏi
+
+Nhận xét này có thật trên Yelp: pizza ngon tuyệt nhưng phục vụ quá tệ. Hỏi **bốn câu** về nó.
+
+```python
+review = ("Closed :( Too bad too. The pizza was awesome "
+          "but the customer service was horrible.")
+topics = ["Food", "Service", "Price"]  # món ăn, phục vụ, giá
+# Năm mức, từ rất tệ (1) đến rất tốt (5)
+levels = ["Very bad", "Bad", "Average", "Good", "Very good"]
+
+chances = choose(review, "What does the customer complain about?", topics)
+print("Phàn nàn về:", {t: round(p, 2) for t, p in zip(topics, chances.tolist())})
+print("Thích món ăn?   %.2f" % noul(review, "Did the customer like the food?"))
+print("Thích phục vụ?  %.2f" % noul(review, "Did the customer like the service?"))
+print("Hài lòng tới đâu, 1 đến 5?  %.2f"
+      % score(review, "How satisfied is this customer?", levels))
+```
+
+```text
+Phàn nàn về: {'Food': 0.0, 'Service': 1.0, 'Price': 0.0}
+Thích món ăn?   0.16
+Thích phục vụ?  0.13
+Hài lòng tới đâu, 1 đến 5?  1.87
+```
+
+Choice tìm đúng chỗ bị chê, và Score cho 1.87, gần với 1 sao mà khách đã chấm. Nhưng Noul sai ở món ăn: khách khen pizza mà mô hình chỉ cho 0.16. Mô hình nhỏ này có vẻ nghe giọng chê của cả tin, không tách được từng điều.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Noul trên 60 tin SMS
+
+Lấy 30 tin rác và 30 tin thường trong một bộ SMS thật, đã có người gắn nhãn. Hỏi mỗi tin **hai câu có hay không** để xem câu nào tách hai nhóm tốt hơn.
+
+```python
+sms = load_dataset("ucirvine/sms_spam", split="train").shuffle(seed=0)
+spam = [row["sms"].strip() for row in sms if row["label"] == 1][:30]
+normal = [row["sms"].strip() for row in sms if row["label"] == 0][:30]
+
+results = {}
+for question in ["Is this message spam?",               # Có phải tin rác không?
+                 "Is this message an advertisement?"]:  # Có phải quảng cáo không?
+    a = [noul(text, question) for text in spam]
+    b = [noul(text, question) for text in normal]
+    results[question] = a, b
+    print(question)
+    print(f"  tin rác    trung bình {sum(a) / 30:.2f}, "
+          f"từ 0.5 trở lên {sum(p >= 0.5 for p in a)}/30")
+    print(f"  tin thường trung bình {sum(b) / 30:.2f}, "
+          f"từ 0.5 trở lên {sum(p >= 0.5 for p in b)}/30")
+```
+
+```text
+Is this message spam?
+  tin rác    trung bình 0.48, từ 0.5 trở lên 11/30
+  tin thường trung bình 0.37, từ 0.5 trở lên 7/30
+Is this message an advertisement?
+  tin rác    trung bình 0.70, từ 0.5 trở lên 27/30
+  tin thường trung bình 0.39, từ 0.5 trở lên 9/30
+```
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Từng tin rơi vào đâu
+
+<JevVisual slide="jev-qtlab-noul" />
+
+Câu hỏi thứ hai bắt được 27 trên 30 tin rác, nhưng 9 trên 30 tin thường cũng vượt 0.5, trong đó có mấy lời tỏ tình. Câu này được chọn sau khi thử trước trên 24 tin trong số 60 tin đó, nên trên tin mới kết quả có thể kém hơn. Vì vậy cần **đo lại trên dữ liệu của mình** trước khi đặt ngưỡng.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Score trên 100 nhận xét
+
+Lấy 20 nhận xét ngắn cho mỗi số sao trên Yelp. Mô hình chỉ đọc chữ, không thấy số sao. Chấm hai lần, **chỉ khác cách tả các mức**.
+
+```python
+yelp = load_dataset("Yelp/yelp_review_full", split="test").shuffle(seed=0)
+yelp = yelp.filter(lambda row: len(row["text"]) < 200)
+question = "How satisfied is this customer?"
+stars = ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"]  # mức chỉ có số
+
+in_words, in_stars = {}, {}
+for star in range(1, 6):
+    texts = [row["text"] for row in yelp if row["label"] == star - 1][:20]
+    in_words[star] = [score(text, question, levels) for text in texts]
+    in_stars[star] = [score(text, question, stars) for text in texts]
+    print(f"{star} sao: tả bằng lời {sum(in_words[star]) / 20:.2f}, "
+          f"chỉ có số {sum(in_stars[star]) / 20:.2f}")
+```
+
+```text
+1 sao: tả bằng lời 1.52, chỉ có số 2.10
+2 sao: tả bằng lời 1.78, chỉ có số 2.00
+3 sao: tả bằng lời 2.43, chỉ có số 2.12
+4 sao: tả bằng lời 3.59, chỉ có số 2.24
+5 sao: tả bằng lời 3.96, chỉ có số 2.43
+```
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Chữ càng khen, điểm càng cao
+
+<JevVisual slide="jev-qtlab-score" />
+
+TypeSafe cũng khuyên tả từng mức bằng lời. **Giới hạn:** đây là một LLM nhỏ, 20 nhận xét ngắn cho mỗi số sao, và chỉ thử một câu hỏi. Điểm 3.96 cho nhóm 5 sao cũng cho thấy nên dùng điểm để so các tin với nhau, không nên đọc nó như số sao.
+
+</MdxPage>

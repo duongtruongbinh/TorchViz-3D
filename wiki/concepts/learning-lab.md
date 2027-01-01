@@ -24,15 +24,15 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 129 tracks, and 1045 lesson nodes. Six hundred
-one Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
+The catalog contains 20 domains, 133 tracks, and 1063 lesson nodes. Six hundred
+nineteen Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
 fifty-five in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
 chapters), fifty-three in `research-papers`, fifteen in `evolutionary-algorithms`,
 eight in `ai-projects`, eighty-nine in `fundamentals`, sixty-six in
-`llm-unlearning`, fifty-nine in `llm-mechanistic-interpretability`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
+`llm-unlearning`, fifty-nine in `llm-mechanistic-interpretability`, eighteen in `jev`, fourteen in `cv` (eight focused Chapter 1 nodes, an Image
 Classification theory/quiz opening for Chapter 2, plus four tagged exercise
 lessons), and ten in `aiops`.
 The `llm-mechanistic-interpretability` domain has eight chapters and 59 lessons.
@@ -55,6 +55,18 @@ chapter 8 is split over
 named vectors (`NamedVec`), the plane with axes (`Plane`), the token row and attention arcs of
 any sentence (`sentenceParts`) and the per-layer and per-head plots; `causalData.ts` holds measurements that several lessons show (all 144 heads, the five induction heads, the patching grid), so import them instead of typing them again. The drawing kit is imported from the Transformer
 chapter, not copied.
+The `jev` domain is a course on models that pick an answer without writing text, and on which LLM calls of a program they can
+replace. It has four chapters and nine theory lessons, each followed by its Code Lab. Its MDX uses one
+component, `JevVisual slide="…"`, drawn with the kit of the Transformer lessons, one slides file per lesson and lab pair:
+`ChooseVisuals`, `InsideVisuals`, `QuestionTypeVisuals`, `ClassifyVisuals`, `AgentVisuals`, `CalibrationVisuals`, `EscalateVisuals`,
+`LimitsVisuals`, `SystemVisuals`. `Ticket.tsx` holds the anchor figure of the course: one customer message, one question, three
+departments with a probability each. `Demo.tsx` has the slider and buttons of the one interactive page each theory lesson has, and
+`Lab.tsx` the first and last figure of a lab. `jevNumbers.ts` holds the answers of Jev that a slide shows, copied from the TypeSafe
+docs; the `*Data.ts` files hold numbers recorded by running the page code of the labs, so rerun the lab before changing them.
+Lab 1.2 calls the real Jev API and needs `TYPESAFE_API_KEY`; its numbers live in `churnData.ts`. All other labs define the same
+`make_prompt` and `choose` (checked by `jevLabs.test.ts`) and use an open LLM.
+Pages say which claims come from the vendor, because the inside of Jev is not public.
+Plan: [docs/plans/2026-12-31-jev-course.md](../../docs/plans/2026-12-31-jev-course.md).
 The `research-papers` domain includes the eleven-node Quantifying Memorization
 track, with nine reading lessons and two quizzes. Its `PaperExcerpt` component
 is owned by the domain adapter and registered through the MDX allowlist.

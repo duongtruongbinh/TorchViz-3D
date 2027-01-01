@@ -1,0 +1,239 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-agent-code-lab',
+  locale: 'vi',
+  title: 'Lab chọn công cụ cho agent',
+  headings: [
+    'Lab này làm gì',
+    'Yêu cầu thật và sáu công cụ',
+    'Hàm chọn công cụ',
+    'Để LLM viết tên công cụ',
+    'Để nó chọn',
+    'Khi không công cụ nào hợp',
+    'Kết quả và giới hạn',
+  ],
+  keywords: ['Jev', 'Agent', 'Công cụ', 'BFCL', 'Python'],
+  conceptIds: [
+    'jev-agent-lab-start',
+    'jev-agent-lab-data',
+    'jev-agent-lab-choose',
+    'jev-agent-lab-write',
+    'jev-agent-lab-pick',
+    'jev-agent-lab-none',
+    'jev-agent-lab-result',
+  ],
+  pageCount: 7,
+};
+
+<MdxPage page={0}>
+
+## Lab này làm gì
+
+<JevVisual slide="jev-agent-lab-start" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Yêu cầu thật và sáu công cụ
+
+BFCL là bộ câu hỏi công khai để đo việc gọi công cụ. Mỗi yêu cầu có sẵn vài công cụ và **một đáp án đúng**. Ta thêm công cụ của yêu cầu khác cho đủ sáu, rồi xáo thứ tự.
+
+```python
+import json, random
+from huggingface_hub import hf_hub_download
+
+repo = "gorilla-llm/Berkeley-Function-Calling-Leaderboard"
+def load(file):
+    path = hf_hub_download(repo, file, repo_type="dataset")
+    return [json.loads(line) for line in open(path)]
+
+asks = load("BFCL_v3_multiple.json")
+answers = load("possible_answer/BFCL_v3_multiple.json")
+every = [tool for ask in asks for tool in ask["function"]]
+
+random.seed(0)
+tasks = []
+for ask, answer in zip(asks[:120], answers):
+    tools = {tool["name"]: tool["description"] for tool in ask["function"]}
+    while len(tools) < 6:                        # thêm công cụ của yêu cầu khác cho đủ 6
+        extra = random.choice(every)
+        tools.setdefault(extra["name"], extra["description"])
+    names = random.sample(list(tools), 6)        # xáo thứ tự
+    tasks.append({"text": ask["question"][0][0]["content"], "names": names,
+                  "tools": [f"{name}: {tools[name]}" for name in names],
+                  "right": list(answer["ground_truth"][0])[0]})
+
+task = tasks[77]
+print(task["text"], *task["names"], sep="\n")
+print("Đúng:", task["right"])
+```
+
+```text
+Search for famous contemporary sculptures in New York.
+recipe_info.get_calories
+tourist_attraction.find
+find_recipes
+artwork_search.find
+restaurant_search.find_closest
+park_search.find
+Đúng: artwork_search.find
+```
+
+Yêu cầu này nhờ tìm các tác phẩm điêu khắc đương đại nổi tiếng ở New York.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Hàm chọn công cụ
+
+Đây vẫn là hàm `choose` của các lab trước: chạy mô hình **một lần**, rồi so điểm của các chữ cái A, B, C. Đáp án lần này là tên và mô tả của từng công cụ.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def make_prompt(text, question, options):
+    lines = "\n".join(f"{letter}. {option}" for letter, option in zip(LETTERS, options))
+    content = f"{text}\n\n{question}\n{lines}\nAnswer with one letter."
+    return tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+
+@torch.no_grad()
+def choose(text, question, options):
+    inputs = tokenizer(make_prompt(text, question, options), return_tensors="pt")
+    scores = model(**inputs, logits_to_keep=1).logits[0, -1]
+    letters = [tokenizer.encode(letter)[0] for letter in LETTERS[:len(options)]]
+    return scores[letters].softmax(dim=-1)
+
+QUESTION = "Which function should be called next?"
+task = tasks[77]
+for tool, p in zip(task["names"], choose(task["text"], QUESTION, task["tools"])):
+    print(f"{p:.2f}  {tool}")
+```
+
+```text
+0.00  recipe_info.get_calories
+0.28  tourist_attraction.find
+0.01  find_recipes
+0.66  artwork_search.find
+0.01  restaurant_search.find_closest
+0.04  park_search.find
+```
+
+Nó chọn đúng `artwork_search.find` với 0.66. Phần còn lại dồn vào công cụ tìm điểm du lịch, cũng khá gần với yêu cầu.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Để LLM viết tên công cụ
+
+Cách thường dùng là bảo LLM **viết ra tên công cụ**. Chương trình phải so chữ nó viết với danh sách, nên một tên viết sai là không chạy được.
+
+```python
+@torch.no_grad()
+def write(text, tools):
+    content = f"{text}\n\n{QUESTION}\n" + "\n".join(tools)
+    content += "\nAnswer with the function name only."
+    prompt = tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                           tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer(prompt, return_tensors="pt")
+    out = model.generate(**inputs, max_new_tokens=30, do_sample=False,
+                         repetition_penalty=1.0)[0, inputs.input_ids.shape[1]:]
+    return tokenizer.decode(out, skip_special_tokens=True).strip(), len(out)
+
+wrote = [write(task["text"], task["tools"]) for task in tasks[:30]]
+right = sum(text == task["right"] for (text, _), task in zip(wrote, tasks))
+missing = [text for (text, _), task in zip(wrote, tasks) if text not in task["names"]]
+print(f"Viết đúng tên: {right}/30")
+print(f"Tên không có trong danh sách: {len(missing)}/30, ví dụ {missing[:2]}")
+print(f"Trung bình {sum(n for _, n in wrote) / 30:.1f} lần chạy mô hình cho một tên")
+```
+
+```text
+Viết đúng tên: 21/30
+Tên không có trong danh sách: 6/30, ví dụ ['weather.get_forecast_by_coordinates_date', 'math.roots.quadratic']
+Trung bình 5.6 lần chạy mô hình cho một tên
+```
+
+Sáu tên này đều gần đúng. Ví dụ tên thật là `math_roots.quadratic`, nó viết thành `math.roots.quadratic`, và chương trình sẽ báo lỗi không tìm thấy công cụ.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Để nó chọn
+
+Cùng mô hình, cùng danh sách, giờ chỉ **chạy một lần** cho mỗi yêu cầu. Công cụ được chọn luôn nằm trong danh sách, nên không còn chuyện viết sai tên.
+
+```python
+picked = []
+for task in tasks:
+    best = choose(task["text"], QUESTION, task["tools"]).argmax().item()
+    picked.append(task["names"][best] == task["right"])
+
+print(f"Chọn đúng, 30 yêu cầu đầu: {sum(picked[:30])}/30")
+print(f"Chọn đúng, cả 120 yêu cầu: {sum(picked)}/120 = {sum(picked) / 120:.0%}")
+print(f"Chọn bừa: {1 / 6:.0%}")
+```
+
+```text
+Chọn đúng, 30 yêu cầu đầu: 23/30
+Chọn đúng, cả 120 yêu cầu: 107/120 = 89%
+Chọn bừa: 17%
+```
+
+Trên cùng 30 yêu cầu, chọn đúng 23 còn viết đúng 21, chưa đủ để nói cách nào giỏi hơn. Khác biệt rõ là số lần chạy và không có tên sai.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Khi không công cụ nào hợp
+
+BFCL còn có những yêu cầu mà **không công cụ nào** làm được. Ta thêm đáp án thứ bảy cho trường hợp này, rồi xem mô hình có dùng đúng lúc không.
+
+```python
+NONE = "None of these functions can do this"
+def says_none(text, tools):
+    return choose(text, QUESTION, tools + [NONE]).argmax().item() == len(tools)
+
+random.seed(1)
+no_tool = []
+for ask in load("BFCL_v3_irrelevance.json")[::6]:
+    tools = [ask["function"][0]] + random.sample(every, 5)
+    tools = [f"{tool['name']}: {tool['description']}" for tool in tools]
+    no_tool.append(says_none(ask["question"][0][0]["content"], tools))
+has_tool = [says_none(task["text"], task["tools"]) for task in tasks[:40]]
+
+print(f"Không có công cụ hợp, nói không có: {sum(no_tool)}/40")
+print(f"Có công cụ hợp, vẫn nói không có:   {sum(has_tool)}/40")
+```
+
+```text
+Không có công cụ hợp, nói không có: 15/40
+Có công cụ hợp, vẫn nói không có:   3/40
+```
+
+Thêm đáp án thứ bảy là cần, nhưng chưa đủ. Mô hình nhỏ này chỉ nhận ra 15 trong 40 lần, 25 lần còn lại agent sẽ chạy một công cụ không hợp.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Kết quả và giới hạn
+
+<JevVisual slide="jev-agent-lab-result" />
+
+Đây là mô hình rất nhỏ, và vài công cụ thêm vào có thể cũng làm được việc nên một số câu bị tính sai hơi oan. Từ token thứ hai, mỗi lần chạy nhẹ hơn lần đầu, nên chọn không nhanh hơn đúng sáu lần.
+
+Một lần chọn như trong lab hợp khi **chưa biết trước** phải dùng công cụ nào. Nếu các bước đã biết trước thì để chương trình tự chạy theo thứ tự, không cần hỏi.
+
+</MdxPage>

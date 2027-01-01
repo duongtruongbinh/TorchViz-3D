@@ -1,0 +1,280 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-where-it-fails-code-lab',
+  locale: 'vi',
+  title: 'Lab làm cho nó chọn sai',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Câu hỏi phải tính hai bước',
+    'Bắt chọn ngay',
+    'Cho viết từng bước',
+    'Xoay vòng năm đáp án',
+    'Đếm số câu đổi đáp án',
+    'Lấy trung bình năm lần',
+    'Kết quả',
+  ],
+  keywords: ['Jev', 'Code Lab', 'Qwen', 'MultiArith', 'CommonsenseQA', 'thứ tự đáp án'],
+  conceptIds: [
+    'jev-fail-lab-start',
+    'jev-fail-lab-data',
+    'jev-fail-lab-direct',
+    'jev-fail-lab-write',
+    'jev-fail-lab-rotate',
+    'jev-fail-lab-count',
+    'jev-fail-lab-average',
+    'jev-fail-lab-result',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<JevVisual slide="jev-fail-lab-start" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Câu hỏi phải tính hai bước
+
+MultiArith là bộ toán có lời văn, mỗi câu cần hai phép tính. Ta biến nó thành trắc nghiệm: đáp số đúng và ba số có được khi **chọn sai phép tính**.
+
+```python
+import random
+import re
+from datasets import load_dataset
+
+random.seed(0)
+rows = []
+for row in load_dataset("ChilleD/MultiArith", split="test"):
+    right = int(row["final_ans"])
+    numbers = [int(n) for n in dict.fromkeys(re.findall(r"\d+", row["question"]))]
+    if len(numbers) == 3 and right not in numbers:
+        a, b, c = numbers
+        wrong = {a + b + c, abs(a + b - c), abs(a - b + c), abs(a - b - c),
+                 a * b + c, (a + b) * c} - {right}
+        options = random.sample(sorted(wrong), 3) + [right]
+        random.shuffle(options)
+        rows.append((row["question"].strip(), options, right))
+rows = rows[:20]
+
+question, options, right = rows[1]
+print(question)
+print("Đáp án:", options, "| Đúng:", right)
+```
+
+```text
+Faye had 34 coloring books. If she gave away 3 of them, but then bought 48 more, how many would she have total?
+Đáp án: [85, 150, 79, 17] | Đúng: 79
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Bắt chọn ngay
+
+Hàm `choose` giống các lab trước: chạy mô hình **một lần** rồi đọc xác suất của các chữ cái.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def make_prompt(text, question, options):
+    lines = "\n".join(f"{letter}. {option}" for letter, option in zip(LETTERS, options))
+    content = f"{text}\n\n{question}\n{lines}\nAnswer with one letter."
+    return tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+
+@torch.no_grad()
+def choose(text, question, options):
+    inputs = tokenizer(make_prompt(text, question, options), return_tensors="pt")
+    scores = model(**inputs, logits_to_keep=1).logits[0, -1]
+    letters = [tokenizer.encode(letter)[0] for letter in LETTERS[:len(options)]]
+    return scores[letters].softmax(dim=-1)
+
+picked = []
+for question, options, right in rows:
+    p = choose(question, "What is the correct answer?", options)
+    picked.append(options[p.argmax()])
+hits = sum(a == right for a, (_, _, right) in zip(picked, rows))
+print(f"Chọn ngay: đúng {hits}/{len(rows)} câu")
+```
+
+```text
+Chọn ngay: đúng 9/20 câu
+```
+
+Đoán bừa cũng được khoảng 5 câu, nên 9 câu **chỉ hơn đoán bừa** một chút. Với câu của Faye, mô hình chọn 85, tức là cộng cả ba số trong đề.
+
+Kết quả còn tùy đáp án sai trông hợp lý đến đâu. Khi thử lấy đáp án sai là những số chép từ đề, nó loại được nhiều hơn và đúng 13/20 câu.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Cho viết từng bước
+
+Vẫn mô hình đó và 20 câu đó, nhưng giờ nó **được viết ra** rồi mới trả lời. Nó không được xem bốn đáp án, nên đoán mò cũng khó hơn.
+
+```python
+def write(questions):
+    chats = [[{"role": "user", "content": question + "\nThink step by step."}]
+             for question in questions]
+    prompts = tokenizer.apply_chat_template(chats, tokenize=False,
+                                            add_generation_prompt=True)
+    inputs = tokenizer(prompts, return_tensors="pt", padding=True, padding_side="left")
+    output = model.generate(**inputs, max_new_tokens=200, do_sample=False)
+    new = output[:, inputs.input_ids.shape[1]:]                    # bỏ phần prompt
+    return tokenizer.batch_decode(new, skip_special_tokens=True)
+
+answers = write([question for question, _, _ in rows])
+last = [int(re.findall(r"\d+", text)[-1]) for text in answers]     # số cuối cùng
+hits = sum(a == right for a, (_, _, right) in zip(last, rows))
+print(answers[1])
+print(f"\nViết từng bước: đúng {hits}/{len(rows)} câu")
+```
+
+```text
+To determine the total number of coloring books Faye has after giving some away and buying more, we can follow these steps:
+
+1. **Initial Number of Coloring Books:**
+   Faye started with 34 coloring books.
+
+2. **Books Given Away:**
+   She gave away 3 coloring books.
+   \[
+   34 - 3 = 31
+   \]
+   So, after giving away 3 books, Faye has 31 coloring books left.
+
+3. **Books Bought:**
+   Faye then bought 48 more coloring books.
+   \[
+   31 + 48 = 79
+   \]
+   Therefore, after buying 48 more books, Faye has a total of 79 coloring books.
+
+Thus, the total number of coloring books Faye has is \(\boxed{79}\).
+
+Viết từng bước: đúng 19/20 câu
+```
+
+Mỗi câu trả lời dài khoảng **175 token**, tức khoảng 175 lần chạy thay vì một lần. Câu bị tính là sai thật ra mô hình tìm đúng số bàn là 8, nhưng số cuối cùng trong đoạn văn lại là 40.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Xoay vòng năm đáp án
+
+CommonsenseQA hỏi kiến thức thường ngày, mỗi câu năm đáp án. Ta hỏi mỗi câu năm lần, mỗi lần **đẩy đáp án đầu xuống cuối**.
+
+```python
+questions = load_dataset("tau/commonsense_qa", split="validation").select(range(100))
+
+def all_orders(row):
+    options, runs = row["choices"]["text"], []
+    for k in range(5):
+        p = choose("", row["question"], options[k:] + options[:k])
+        runs.append(p.roll(k))                  # trả xác suất về đúng đáp án gốc
+    return torch.stack(runs)                    # 5 thứ tự x 5 đáp án
+
+row = questions[37]
+print(row["question"], "| Đúng:", row["answerKey"])
+print(row["choices"]["text"])
+print(all_orders(row).numpy().round(2))
+```
+
+```text
+If you have leftover cake, where would you put it? | Đúng: B
+['quandry', 'refrigerator', 'oven', 'night stand', 'bakery']
+[[0.51 0.33 0.03 0.04 0.08]
+ [0.25 0.22 0.08 0.29 0.16]
+ [0.17 0.61 0.04 0.07 0.1 ]
+ [0.17 0.34 0.34 0.04 0.12]
+ [0.33 0.19 0.06 0.13 0.28]]
+```
+
+Mỗi hàng là một thứ tự, mỗi cột là một đáp án. Bánh thừa phải để trong **refrigerator** (cột 2), vậy mà hàng 1 mô hình chọn quandry, hàng 2 chọn tủ đầu giường.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đếm số câu đổi đáp án
+
+Làm vậy với cả 100 câu. `picks` là đáp án được chọn, còn `letters` là **chữ cái** nó mang lúc được chọn.
+
+```python
+runs = torch.stack([all_orders(row) for row in questions])         # 100 x 5 x 5
+truth = torch.tensor(["ABCDE".index(key) for key in questions["answerKey"]])
+
+picks = runs.argmax(dim=-1)                                        # 100 x 5
+changed = (picks != picks[:, :1]).any(dim=1).sum().item()
+print(f"Đổi đáp án ít nhất một lần: {changed}/100 câu")
+
+letters = (picks - torch.arange(5)) % 5
+for i, count in enumerate(torch.bincount(letters.flatten(), minlength=5).tolist()):
+    print("ABCDE"[i], f"{count:3d}", "█" * (count // 5))
+```
+
+```text
+Đổi đáp án ít nhất một lần: 70/100 câu
+A 100 ████████████████████
+B 135 ███████████████████████████
+C 107 █████████████████████
+D  76 ███████████████
+E  82 ████████████████
+```
+
+Có **70 câu** đổi đáp án. Đáp án đúng đứng ở mỗi chữ cái đúng 100 lần, nhưng mô hình chọn B tới 135 lần và D chỉ 76 lần. TypeSafe nói Jev cũng thiên vị, nhưng về đáp án đứng đầu.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Lấy trung bình năm lần
+
+Qua năm lần xoay, mỗi đáp án đứng ở **mọi vị trí đúng một lần**, nên phần thiên vị theo vị trí được chia đều.
+
+```python
+right = picks == truth[:, None]
+print("Đúng theo từng thứ tự:", right.sum(dim=0).tolist())
+
+average = runs.mean(dim=1).argmax(dim=-1)
+print("Đúng khi lấy trung bình:", (average == truth).sum().item())
+
+same = (picks == picks[:, :1]).all(dim=1)
+for label, group in [("Năm lần giống nhau", same), ("Có đổi đáp án", ~same)]:
+    ok = (average == truth)[group].sum().item()
+    print(f"{label}: {group.sum().item()} câu, trung bình đúng {ok}")
+```
+
+```text
+Đúng theo từng thứ tự: [46, 57, 53, 48, 46]
+Đúng khi lấy trung bình: 57
+Năm lần giống nhau: 30 câu, trung bình đúng 23
+Có đổi đáp án: 70 câu, trung bình đúng 34
+```
+
+Trung bình đúng 57 câu, bằng thứ tự may mắn nhất, trong khi một thứ tự bất kỳ đúng khoảng 50. Câu nào **đổi đáp án** thì cũng dễ sai hơn hẳn, nên đó là dấu hiệu để chuyển cho LLM.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Kết quả
+
+<JevVisual slide="jev-fail-lab-result" />
+
+Lab chỉ có 20 câu tính và 100 câu đời thường, trên một mô hình rất nhỏ, nên các số này **không phải của Jev**. Muốn biết Jev đổi ý bao nhiêu trên việc của mình thì phải xoay đáp án và đếm trên dữ liệu của mình.
+
+</MdxPage>
