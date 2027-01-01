@@ -4,7 +4,7 @@ status: implemented
 created: 2026-12-31
 updated: 2026-12-31
 author: Claude Code
-task: "Thêm một bài về những thứ đã cũ trong LLM, lấy GPT-3 (2020) làm hình neo. Người dùng góp ý bản đầu: chia bản làm lại thành một bên chính xác hơn, một bên nhanh hơn, tham khảo kỹ thuật tiên tiến của Qwen, DeepSeek, Kimi. Sau đó yêu cầu có lab, không dùng synthetic data hay MNIST."
+task: "Thêm một bài về những thứ đã cũ trong LLM, lấy GPT-3 (2020) làm hình neo. Người dùng góp ý bản đầu: chia bản làm lại thành một bên chính xác hơn, một bên nhanh hơn, tham khảo kỹ thuật tiên tiến của Qwen, DeepSeek, Kimi. Sau đó yêu cầu có lab, không dùng synthetic data hay MNIST, và tách thành hai lab."
 supersedes: [docs/plans/2026-12-24-transformer-chapter-review-expansion.md]
 ---
 
@@ -117,7 +117,7 @@ Khi năm dòng đã điền, tấm này thu lại thành "bản cơ bản" ở g
 
 21 trang nội dung và 1 trang nguồn. Trang 9 là chỗ nghỉ tự nhiên. Không tách hai bài vì nhánh hai cần đúng bản cơ bản vừa điền.
 
-# Lab 1.5.52: Chính xác hơn và nhanh hơn
+# Lab 1.5.52: Chính xác hơn và nhanh hơn (đã thay bằng Bản sửa 2)
 
 Id `transformer-accuracy-speed-code-lab`, đặt ngay sau bài 1.5.51.
 
@@ -199,12 +199,28 @@ Trang 1 cũng vẽ token kèm số thay cho chữ "mỗi vị trí một vector"
 
 Người dùng góp ý lab quá ngắn, chỉ đổi prompt và số token, không thấy các kỹ thuật của bài. Yêu cầu: một Transformer nhỏ đủ để thấy hiện tượng, không cần LLM, dùng dataset ảnh cũng được, và tách thành hai lab. Phần này thay cho mục "Lab 1.5.52" ở trên.
 
-- **Chung:** một Transformer khoảng 0.5 triệu tham số, tự viết, có công tắc cho từng kỹ thuật. Train từ đầu trên CIFAR-10 (ảnh màu thật, 64 mảnh mỗi ảnh). Mô hình nhỏ còn xa 100% nên chênh lệch nhìn thấy được.
-- **1.5.52 Lab chính xác hơn** (`transformer-accuracy-code-lab`): bản 2020, RoPE và SwiGLU, cổng cho mỗi head, tự chọn lớp trước. Cuối lab là phần viết ra cách giải với Qwen trên GSM8K, vì mô hình ảnh không thử được ý này.
-- **1.5.53 Lab nhanh hơn** (`transformer-speed-code-lab`): chỉ giữ k mảnh điểm cao, 3 lớp rẻ xen 1 lớp đầy đủ, MoE, và thời gian khi ảnh to dần.
-- "Nên bắt đầu nghiên cứu từ đâu" thành 1.5.54. Tổng 1101 bài, 20 lab.
+Sau khi chương Transformer chuyển sang LLMs, hai lab nằm ở 1.8.2 và 1.8.3, "Nên bắt đầu nghiên cứu từ đâu" thành 1.8.4. Tổng 1046 bài, 20 lab. Đường dẫn cũ của lab gộp chuyển sang lab chính xác hơn.
+
+- **Chung:** một Transformer khoảng 0.45 triệu tham số, 4 lớp, 96 chiều, tự viết trên trang. Train từ đầu trên CIFAR-10 (ảnh màu thật, 64 mảnh mỗi ảnh), 2000 bước. Mô hình nhỏ còn xa 100% nên chênh lệch nhìn thấy được.
+- **1.8.2 Lab chính xác hơn** (`transformer-accuracy-code-lab`, 13 trang): bản 2020, rồi mỗi trang thêm một thứ: SwiGLU, RoPE, cổng cho mỗi head, tự chọn lớp trước. Tách SwiGLU và RoPE vì lợi ích chỉ đến từ SwiGLU. Cuối lab là phần viết ra cách giải với Qwen trên GSM8K, vì mô hình ảnh không thử được ý này.
+- **1.8.3 Lab nhanh hơn** (`transformer-speed-code-lab`, 9 trang): đo thời gian khi ảnh to dần trước, rồi chỉ giữ 8 mảnh điểm cao, 3 lớp rẻ xen 1 lớp đầy đủ, và MoE.
 - Lớp rẻ trong lab là linear attention đơn giản, không phải Kimi Delta Attention. Trang ghi rõ.
-- Kỹ thuật nào không giúp ở mô hình nhỏ thì ghi đúng như đo được, kèm chênh lệch giữa các seed.
+- Kỹ thuật nào không giúp ở mô hình nhỏ thì ghi đúng như đo được, kèm kết quả của hai lần train.
+
+| Tỉ lệ đúng trên 10 000 ảnh test | seed 0 | seed 1 |
+|---|---|---|
+| Bản 2020 | 64.40 | 62.56 |
+| thêm SwiGLU | 69.39 | 68.46 |
+| thêm RoPE | 68.41 | 67.73 |
+| thêm cổng | 70.06 | 69.80 |
+| thêm tự chọn lớp trước | 70.55 | 69.22 |
+| chỉ giữ 8 mảnh (từ bản có RoPE) | 66.97 | 67.79 |
+| 3 lớp rẻ, 1 lớp đầy đủ | 67.65 | 66.63 |
+| MoE 4 expert, 1.35 triệu tham số | 65.62 | 66.36 |
+
+Thời gian một ảnh 4096 mảnh, laptop 4 nhân không GPU, ba lần đo: đầy đủ 242 tới 264 ms, giữ 8 mảnh 1355 tới 1490 ms, 3 rẻ 1 đủ 101 tới 119 ms, MoE 257 tới 315 ms. Trang in lần đo thứ ba.
+
+Thử riêng từng thứ trên bản 2020: chỉ RoPE 63.89 và 63.65, chỉ cổng 65.68 và 65.53, chỉ tự chọn lớp trước 67.12 và 66.56. Vậy tự chọn lớp trước có ích khi đứng một mình, và hết tác dụng khi đã có SwiGLU và cổng.
 
 # Nguồn
 

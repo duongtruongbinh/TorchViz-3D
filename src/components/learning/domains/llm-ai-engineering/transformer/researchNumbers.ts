@@ -57,3 +57,13 @@ export const DSA_KEPT = 2048;
 export const KIMI_LINEAR_MS = { full: 11.48, hybrid: 1.84 } as const;
 /** Parameters in billions: all of them, and the ones a token goes through. */
 export const ACTIVE_PARAMS = [['Qwen3-Next', 80, 3], ['Kimi K2', 1040, 32], ['DeepSeek-V4-Pro', 1600, 49]] as const;
+
+/** CIFAR-10 labs: percent of test images named correctly in two training runs (seed 0, seed 1). */
+export const CIFAR_LAB = {
+  accuracy: [['Bản 2020', 64.4, 62.56], ['thêm SwiGLU', 69.39, 68.46], ['thêm RoPE', 68.41, 67.73], ['thêm cổng', 70.06, 69.8], ['thêm chọn lớp trước', 70.55, 69.22]],
+  /** Name, both runs, milliseconds for one image of 4096 patches on a 4-core laptop CPU, no GPU. */
+  speed: [['Nhìn đầy đủ', [68.41, 67.73], 254.1], ['Chỉ giữ 8 mảnh', [66.97, 67.79], 1390.5], ['3 lớp rẻ, 1 đủ', [67.65, 66.63], 101.4], ['MoE, 4 expert', [65.62, 66.36], 256.6]],
+} as const;
+export const meanScore = (runs: ReadonlyArray<number>): number => runs.reduce((s, v) => s + v, 0) / runs.length;
+/** Qwen2.5-0.5B-Instruct on the first 100 GSM8K test problems. */
+export const GSM8K_LAB = [['Trả lời ngay', 2], ['Viết từng bước', 41]] as const;

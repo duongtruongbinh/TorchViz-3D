@@ -3,6 +3,12 @@
 A chronological record of changes to the OKF knowledge bundle. (Reserved file —
 no `type` frontmatter required.)
 
+- **2026-12-31 — Two CIFAR-10 labs replace the lab on accuracy and speed.** `transformer-accuracy-code-lab` (1.8.2) adds
+  SwiGLU, RoPE, a gate per head and Attention Residuals one at a time to a small Transformer trained from scratch, then asks
+  Qwen2.5-0.5B 100 GSM8K problems with and without written steps. `transformer-speed-code-lab` (1.8.3) tries top-8 attention,
+  three linear layers with one full layer, and MoE, and times them as the image grows. Techniques that did not help are
+  reported as measured. The old id redirects to the first lab. The catalog now has 1064 lessons. Record:
+  [docs/plans/2026-12-31-gpt3-retrospective-lesson.md](../docs/plans/2026-12-31-gpt3-retrospective-lesson.md), "Bản sửa 2".
 - **2026-12-31 — New domain: Jev.** A course on Jev, a model that returns a probability for each option instead of text, and on
   where such a choice can replace an LLM call: classification, agent decisions, a full assistant. Four chapters, nine theory
   lessons, each with one interactive page and its own Code Lab on real data. Lab 1.2 calls the real Jev API on a

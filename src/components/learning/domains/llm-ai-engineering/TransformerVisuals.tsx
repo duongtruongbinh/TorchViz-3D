@@ -28,6 +28,7 @@ import { ALTERNATIVES_SLIDES } from './transformer/AlternativesVisuals';
 import { RETROSPECTIVE_SLIDES } from './transformer/RetrospectiveVisuals';
 import { DIRECTIONS_SLIDES } from './transformer/DirectionsVisuals';
 import { LAB_SLIDES } from './transformer/LabVisuals';
+import { SMALL_MODEL_LAB_SLIDES } from './transformer/SmallModelLabVisuals';
 import { MAP_SLIDES } from './transformer/ArchitectureMap';
 import { EMBEDDING_LAB_SLIDES } from './transformer/EmbeddingLabVisuals';
 import { EMBEDDING_ZOOM_SLIDES } from './transformer/EmbeddingZoomVisuals';
@@ -65,6 +66,7 @@ const SLIDES = {
   ...RETROSPECTIVE_SLIDES,
   ...DIRECTIONS_SLIDES,
   ...LAB_SLIDES,
+  ...SMALL_MODEL_LAB_SLIDES,
   ...MAP_SLIDES,
   ...EMBEDDING_ZOOM_SLIDES,
   ...EMBEDDING_LAB_SLIDES,

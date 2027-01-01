@@ -148,13 +148,14 @@ const chapters: LearningTocTrackSeed[] = [
     text: {
       title: { en: '1.8 Looking Back and Next Steps', vi: '1.8 Nhìn lại và đi tiếp' },
       description: {
-        en: 'What to change when training GPT-3 today, a lab, and where to start doing research.',
-        vi: 'Train lại GPT-3 hôm nay thì đổi gì, lab đi kèm và nên bắt đầu nghiên cứu từ đâu.',
+        en: 'What to change when training GPT-3 today, two labs, and where to start doing research.',
+        vi: 'Train lại GPT-3 hôm nay thì đổi gì, hai lab đi kèm và nên bắt đầu nghiên cứu từ đâu.',
       },
     },
     lessonIds: [
       lesson('gpt3-retrospective', 'What to Change When Training GPT-3 Today', 'Train lại GPT-3 hôm nay thì đổi gì'),
-      lesson('transformer-accuracy-speed-code-lab', 'More Accurate and Faster Lab', 'Lab chính xác hơn và nhanh hơn'),
+      lesson('transformer-accuracy-code-lab', 'More Accurate Lab', 'Lab chính xác hơn'),
+      lesson('transformer-speed-code-lab', 'Faster Lab', 'Lab nhanh hơn'),
       lesson('where-to-start-research', 'Where to Start Doing Research', 'Nên bắt đầu nghiên cứu từ đâu'),
     ],
   },
@@ -342,6 +343,7 @@ export const learningTableOfContents = {
     { fromTrackId: 'gpt-model-from-scratch', toTrackId: 'decoder-only-and-modern-blocks' },
     { fromTrackId: 'pretraining-and-generation', toTrackId: 'training-and-generation' },
     { fromTrackId: 'llm-fundamentals', toTrackId: 'decoder-only-and-modern-blocks' },
+    { fromLessonId: 'transformer-accuracy-speed-code-lab', toTrackId: 'looking-back-and-next-steps', toLessonId: 'transformer-accuracy-code-lab' },
     { fromLessonId: 'kv-cache-inference', toTrackId: 'decoder-only-and-modern-blocks', toLessonId: 'decoder-only-and-bottlenecks' },
     { fromLessonId: 'llm-positional-encodings', toTrackId: 'decoder-only-and-modern-blocks', toLessonId: 'rope-and-alibi' },
     { fromLessonId: 'grouped-query-attention', toTrackId: 'decoder-only-and-modern-blocks', toLessonId: 'modern-transformer-variants' },
