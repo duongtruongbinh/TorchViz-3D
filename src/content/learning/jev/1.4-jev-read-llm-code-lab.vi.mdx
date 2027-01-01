@@ -1,0 +1,218 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-read-llm-code-lab',
+  locale: 'vi',
+  title: 'Lab đọc xác suất từ LLM mở',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Prompt kết thúc ở đâu',
+    'Token nào sắp được viết',
+    'Giữ ba chữ cái rồi chia lại',
+    'Phép chia đó bằng code',
+    'Đọc 200 tin báo thật',
+    'Đọc chữ và viết chữ có khớp không',
+    'Đúng ở đâu, sai ở đâu',
+  ],
+  keywords: ['Jev', 'Logit', 'Qwen', 'AG News', 'Code Lab'],
+  conceptIds: [
+    'jev-lab-read-start',
+    'jev-lab-read-prompt',
+    'jev-lab-read-top',
+    'jev-lab-read-mass',
+    'jev-lab-read-choose',
+    'jev-lab-read-news',
+    'jev-lab-read-agree',
+    'jev-lab-read-topics',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<JevVisual slide="jev-lab-read-start" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Prompt kết thúc ở đâu
+
+Prompt liệt kê ba phòng kèm chữ A, B, C, và dừng đúng chỗ LLM sắp viết. Token kế tiếp sẽ là câu trả lời.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def make_prompt(text, question, options):
+    lines = "\n".join(f"{letter}. {option}" for letter, option in zip(LETTERS, options))
+    content = f"{text}\n\n{question}\n{lines}\nAnswer with one letter."
+    return tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+
+ticket = ("Shoes arrived two weeks late and in the wrong size. Also I see two charges "
+          "of $120 on my card. What are you going to do about this?")
+question = "Which team should handle this message?"
+options = ["Returns", "Shipping", "Billing"]
+prompt = make_prompt(ticket, question, options)
+print(prompt[prompt.index("Which"):])
+```
+
+```text
+Which team should handle this message?
+A. Returns
+B. Shipping
+C. Billing
+Answer with one letter.<|im_end|>
+<|im_start|>assistant
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Token nào sắp được viết
+
+Trước khi viết, LLM cho mỗi token trong từ vựng một **điểm thô**. Softmax đổi các điểm đó thành xác suất có tổng bằng 1. Ta xem sáu token cao nhất.
+
+```python
+@torch.no_grad()
+def next_token(prompt):
+    inputs = tokenizer(prompt, return_tensors="pt")
+    return model(**inputs, logits_to_keep=1).logits[0, -1]    # một điểm cho mỗi token
+
+scores = next_token(prompt)
+p = scores.softmax(dim=-1)
+print(len(p), "token, mỗi token một xác suất")
+for value, token in zip(*p.topk(6)):
+    print(f"{value:.3f}  {tokenizer.decode(token)}")
+```
+
+```text
+151936 token, mỗi token một xác suất
+0.954  C
+0.018  A
+0.013  B
+0.004  The
+0.003  Billing
+0.001  Returns
+```
+
+Chữ **C**, tức là Billing, đứng đầu với 0.954. A và B đứng ngay sau, vì prompt đã dặn trả lời bằng một chữ cái. The và Billing là những cách khác để mở đầu câu trả lời.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Giữ ba chữ cái rồi chia lại
+
+<JevVisual slide="jev-lab-read-mass" />
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Phép chia đó bằng code
+
+Hàm `choose` dưới đây làm đúng hai việc: giữ điểm của các chữ cái, rồi dùng softmax trên riêng chúng. Kết quả bằng phép chia ở trang trước.
+
+```python
+letters = [tokenizer.encode(letter)[0] for letter in "ABC"]
+kept = p[letters]
+print("tổng của A, B, C:", round(kept.sum().item(), 3))
+print("chia cho tổng:   ", [round(v, 3) for v in (kept / kept.sum()).tolist()])
+
+def choose(text, question, options):
+    scores = next_token(make_prompt(text, question, options))
+    letters = [tokenizer.encode(letter)[0] for letter in LETTERS[:len(options)]]
+    return scores[letters].softmax(dim=-1)
+
+print("hàm choose:      ", [round(v, 3) for v in choose(ticket, question, options).tolist()])
+```
+
+```text
+tổng của A, B, C: 0.984
+chia cho tổng:    [0.018, 0.013, 0.969]
+hàm choose:       [0.018, 0.013, 0.969]
+```
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đọc 200 tin báo thật
+
+AG News là bộ tin tiếng Anh đã được xếp sẵn vào bốn mục. Ta dùng nguyên hàm `choose`, chỉ đổi câu hỏi và đáp án. Chạy khoảng vài phút.
+
+```python
+from datasets import load_dataset
+
+news = load_dataset("fancyzhx/ag_news", split="test").shuffle(seed=0).select(range(200))
+topics = ["World", "Sports", "Business", "Technology"]
+ask = "What is this news about?"                         # Tin này nói về chuyện gì?
+
+picks = [choose(item["text"], ask, topics).argmax().item() for item in news]
+right = [pick == item["label"] for pick, item in zip(picks, news)]
+print("đúng", sum(right), "trên", len(news), "tin")
+for k, topic in enumerate(topics):
+    of_topic = [r for r, item in zip(right, news) if item["label"] == k]
+    print(f"{topic:10}  đúng {sum(of_topic)} trên {len(of_topic)}")
+missed = [topics[pick] for pick, item in zip(picks, news) if item["label"] == 3 != pick]
+print("tin Technology bị chọn thành Business:", missed.count("Business"))
+```
+
+```text
+đúng 158 trên 200 tin
+World       đúng 47 trên 49
+Sports      đúng 47 trên 47
+Business    đúng 50 trên 50
+Technology  đúng 14 trên 54
+tin Technology bị chọn thành Business: 32
+```
+
+Đúng 158 trên 200 là 79%, còn đoán bừa giữa bốn mục thì được khoảng 25%. Ba mục đầu gần như đúng hết, riêng **Technology** chỉ đúng 14 trên 54.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Đọc chữ và viết chữ có khớp không
+
+Giờ để LLM viết thật trên 30 tin đầu, rồi so với chữ ta đã đọc.
+
+```python
+same = 0
+for pick, item in list(zip(picks, news))[:30]:
+    inputs = tokenizer(make_prompt(item["text"], ask, topics), return_tensors="pt")
+    output = model.generate(**inputs, max_new_tokens=6, do_sample=False)
+    written = tokenizer.decode(output[0, inputs.input_ids.shape[1]:],
+                               skip_special_tokens=True)
+    same += written.startswith(LETTERS[pick])
+print("tin cuối LLM viết:", written)
+print("chữ đọc được trùng với chữ LLM viết ra:", same, "trên 30 tin")
+```
+
+```text
+tin cuối LLM viết: A. World
+chữ đọc được trùng với chữ LLM viết ra: 30 trên 30 tin
+```
+
+Chữ mà ta đọc được chính là chữ LLM sẽ viết ra đầu tiên. Nó có sẵn sau **lần chạy thứ nhất**, nên không cần đợi LLM viết tiếp.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Đúng ở đâu, sai ở đâu
+
+<JevVisual slide="jev-lab-read-topics" />
+
+Đây là một LLM mở nhỏ, không phải Jev, và 200 tin của một bộ dữ liệu chưa nói được gì cho việc khác. Theo số đo ở bài 1.3, cùng cách đọc này trên LLM lớn hơn thì đúng hơn nhiều.
+
+</MdxPage>

@@ -1,0 +1,235 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-calibration-code-lab',
+  locale: 'vi',
+  title: 'Lab đo và chỉnh xác suất',
+  headings: [
+    'Đo gì và sẽ thấy gì',
+    'Lấy điểm thô của từng đáp án',
+    'Hỏi 300 tin có đáp án',
+    'So số nói với tỉ lệ đúng',
+    'Chọn temperature trên 150 tin đầu',
+    'Đo trên 150 tin sau',
+    'Kết quả và giới hạn',
+  ],
+  keywords: ['Jev', 'Code Lab', 'ECE', 'Temperature', 'AG News', 'Qwen'],
+  conceptIds: [
+    'jev-cal-lab-start',
+    'jev-cal-lab-scores',
+    'jev-cal-lab-run',
+    'jev-cal-lab-report',
+    'jev-cal-lab-fit',
+    'jev-cal-lab-test',
+    'jev-cal-lab-end',
+  ],
+  pageCount: 7,
+};
+
+<MdxPage page={0}>
+
+## Đo gì và sẽ thấy gì
+
+<JevVisual slide="jev-cal-lab-start" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Lấy điểm thô của từng đáp án
+
+Hàm này đọc điểm của các chữ A, B, C ngay sau prompt như các lab trước, nhưng trả về **điểm thô**, chưa đổi thành xác suất.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def make_prompt(text, question, options):
+    lines = "\n".join(f"{letter}. {option}" for letter, option in zip(LETTERS, options))
+    content = f"{text}\n\n{question}\n{lines}\nAnswer with one letter."
+    return tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+
+@torch.no_grad()
+def raw_scores(text, question, options):
+    inputs = tokenizer(make_prompt(text, question, options), return_tensors="pt")
+    scores = model(**inputs, logits_to_keep=1).logits[0, -1]
+    letters = [tokenizer.encode(letter)[0] for letter in LETTERS[:len(options)]]
+    return scores[letters]                      # chưa softmax
+
+ticket = ("Shoes arrived two weeks late and in the wrong size. Also I see two charges "
+          "of $120 on my card. What are you going to do about this?")
+teams = ["Returns", "Shipping", "Billing"]
+scores = raw_scores(ticket, "Which team should handle this message?", teams)
+for team, score, p in zip(teams, scores, scores.softmax(dim=-1)):
+    print(f"{team:9} điểm {score:.2f}   xác suất {p:.2f}")
+```
+
+```text
+Returns   điểm 20.43   xác suất 0.02
+Shipping  điểm 20.09   xác suất 0.01
+Billing   điểm 24.42   xác suất 0.97
+```
+
+Tin này nói cả ba chuyện, và Jev chỉ cho Thanh toán (Billing) 0.54. LLM mở nhỏ này **chắc hơn nhiều**.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Hỏi 300 tin có đáp án
+
+Mỗi tin của AG News thuộc một trong bốn mục và **đã có đáp án**. Với mỗi tin, ta giữ lại bốn điểm thô. Bước này mất khoảng 6 đến 10 phút trên CPU.
+
+```python
+from datasets import load_dataset
+
+news = load_dataset("fancyzhx/ag_news", split="test").shuffle(seed=0).select(range(300))
+question = "What is this news about?"
+topics = ["World", "Sports", "Business", "Technology"]
+
+scores = torch.stack([raw_scores(x["text"], question, topics) for x in news])
+labels = torch.tensor([x["label"] for x in news])
+
+said, picked = scores.softmax(dim=-1).max(dim=-1)   # số nó nói, đáp án nó chọn
+right = picked == labels
+print(f"Nó nói trung bình {said.mean():.2f}")
+print(f"Nó chọn đúng {right.sum()}/{len(news)} tin, tức {right.float().mean():.2f}")
+print(f"Nói từ 0.99 trở lên mà vẫn sai: {((said >= 0.99) & ~right).sum()} tin")
+```
+
+```text
+Nó nói trung bình 0.98
+Nó chọn đúng 239/300 tin, tức 0.80
+Nói từ 0.99 trở lên mà vẫn sai: 38 tin
+```
+
+Nó nói gần như chắc chắn ở mọi tin, nhưng **cứ năm tin thì sai một tin**.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## So số nói với tỉ lệ đúng
+
+Hàm `report` xếp các tin vào năm nhóm theo số mô hình nói. ECE cộng **độ lệch của từng nhóm**, nhân với phần tin của nhóm đó.
+
+```python
+edges = [0, 0.6, 0.7, 0.8, 0.9, 1.01]
+
+def report(scores, labels, temperature):
+    said, picked = (scores / temperature).softmax(dim=-1).max(dim=-1)
+    right = (picked == labels).float()
+    ece = 0
+    print("nhóm        số tin   nói   đúng   số sai")
+    for low, high in zip(edges, edges[1:]):
+        group = (said >= low) & (said < high)
+        if group.any():
+            a, b = said[group].mean(), right[group].mean()
+            ece += abs(a - b) * group.float().mean()
+            label = f"{low:.1f} - {min(high, 1):.1f}"
+            wrong = int((1 - right[group]).sum())
+            print(f"{label}   {group.sum():6}   {a:.2f}   {b:.2f}   {wrong:6}")
+    print(f"ECE {ece:.3f}, chọn đúng {right.mean():.1%}")
+
+report(scores, labels, temperature=1)       # chia cho 1 là giữ nguyên
+```
+
+```text
+nhóm        số tin   nói   đúng   số sai
+0.0 - 0.6        4   0.57   0.75        1
+0.6 - 0.7        3   0.65   0.33        2
+0.7 - 0.8        5   0.74   0.60        2
+0.8 - 0.9       13   0.85   0.54        6
+0.9 - 1.0      275   0.99   0.82       50
+ECE 0.183, chọn đúng 79.7%
+```
+
+Có 275 tin nằm ở nhóm cao nhất. Ở đó nó nói 0.99 nhưng chỉ đúng 0.82, nên **phần lớn ECE** đến từ nhóm này.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Chọn temperature trên 150 tin đầu
+
+Ta thử nhiều temperature trên **150 tin đầu**. Cross-entropy phạt nặng những lần nói rất chắc mà sai, nên chỗ nhỏ nhất là temperature hợp nhất.
+
+```python
+import torch.nn.functional as F
+
+fit_scores, fit_labels = scores[:150], labels[:150]
+temperatures = [t / 10 for t in range(10, 81)]          # 1.0, 1.1, ... 8.0
+losses = [F.cross_entropy(fit_scores / t, fit_labels).item() for t in temperatures]
+best = temperatures[losses.index(min(losses))]
+
+for t in [1.0, 2.0, best, 5.0, 8.0]:
+    print(f"temperature {t:.1f}   cross-entropy {losses[temperatures.index(t)]:.3f}")
+print("Chọn", best)
+```
+
+```text
+temperature 1.0   cross-entropy 1.021
+temperature 2.0   cross-entropy 0.592
+temperature 2.8   cross-entropy 0.540
+temperature 5.0   cross-entropy 0.660
+temperature 8.0   cross-entropy 0.843
+Chọn 2.8
+```
+
+Chia cho 2.8 là hợp nhất. Chia ít hơn thì nó vẫn nói quá chắc, chia nhiều hơn thì nó lại **nói quá dè dặt**. Ta không chọn theo ECE, vì với 150 tin thì ECE nhảy lên xuống, còn cross-entropy đổi đều hơn.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Đo trên 150 tin sau
+
+150 tin sau **chưa hề dùng** để chọn temperature, nên kết quả ở đây mới đáng tin.
+
+```python
+test_scores, test_labels = scores[150:], labels[150:]
+
+print("Trước")
+report(test_scores, test_labels, temperature=1)
+print("\nSau")
+report(test_scores, test_labels, temperature=best)
+```
+
+```text
+Trước
+nhóm        số tin   nói   đúng   số sai
+0.0 - 0.6        3   0.57   0.67        1
+0.6 - 0.7        1   0.67   0.00        1
+0.7 - 0.8        2   0.75   0.50        1
+0.8 - 0.9        7   0.85   0.57        3
+0.9 - 1.0      137   0.99   0.80       28
+ECE 0.204, chọn đúng 77.3%
+
+Sau
+nhóm        số tin   nói   đúng   số sai
+0.0 - 0.6       12   0.51   0.75        3
+0.6 - 0.7       11   0.65   0.45        6
+0.7 - 0.8       16   0.76   0.44        9
+0.8 - 0.9       41   0.86   0.71       12
+0.9 - 1.0       70   0.92   0.94        4
+ECE 0.122, chọn đúng 77.3%
+```
+
+Nhóm nói từ 0.9 nhỏ đi một nửa, nhưng chỉ còn **sai 4 tin thay vì 28**. Tỉ lệ chọn đúng vẫn y nguyên vì không đáp án nào bị đổi.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Kết quả và giới hạn
+
+<JevVisual slide="jev-cal-lab-end" />
+
+Một phép chia không sửa được hết: nhóm nói từ 0.8 đến 0.9 vẫn chỉ đúng 0.71. Temperature này cũng chỉ dành cho **mô hình này và câu hỏi này**, đổi một trong hai thì phải chọn lại.
+
+</MdxPage>

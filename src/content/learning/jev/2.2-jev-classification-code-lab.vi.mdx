@@ -1,0 +1,270 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-classification-code-lab',
+  locale: 'vi',
+  title: 'Lab ba cách phân loại',
+  headings: [
+    'Dữ liệu, mô hình và điều sẽ thấy',
+    'Tin tức thật, bốn mục',
+    'Hàm choose và một tin',
+    'Cách 1: LLM viết tên mục',
+    'Cách 2: LLM chỉ chọn',
+    'Cách 3: train một mô hình bé',
+    'Thêm mục mới bằng một dòng chữ',
+    'Kết quả và giới hạn',
+  ],
+  keywords: ['Jev', 'Code Lab', 'Phân loại văn bản', 'TF-IDF', 'AG News'],
+  conceptIds: [
+    'jev-cls-lab-start',
+    'jev-cls-lab-data',
+    'jev-cls-lab-choose',
+    'jev-cls-lab-write',
+    'jev-cls-lab-pick',
+    'jev-cls-lab-train',
+    'jev-cls-lab-new',
+    'jev-cls-lab-result',
+  ],
+  pageCount: 8,
+};
+
+<MdxPage page={0}>
+
+## Dữ liệu, mô hình và điều sẽ thấy
+
+<JevVisual slide="jev-cls-lab-start" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tin tức thật, bốn mục
+
+AG News là các đoạn tin tiếng Anh, mỗi tin đã được **xếp sẵn vào một mục**. Ta lấy 200 tin để chấm cả ba cách.
+
+```python
+from datasets import load_dataset
+
+OPTIONS = ["World", "Sports", "Business", "Technology"]
+news = load_dataset("fancyzhx/ag_news")
+test = news["test"].shuffle(seed=0).select(range(200))
+texts, answers = test["text"], test["label"]
+
+for text, k in zip(texts[:4], answers):
+    print(f"{OPTIONS[k]:10} | {text[:62]}")
+```
+
+```text
+Business   | McTeer: Lonesome Dove to be an Aggie NEW YORK (CNN/Money) - A
+World      | Peru Gov't: Police Killed in Self-Defense Peru's interior mini
+Technology | SpaceShipOne Rolls Toward Victory MOJAVE, California -- A Sout
+Sports     | Cards unfazed by Series deficit Monday #39;s workout at Busch
+```
+
+Bốn mục là thế giới, thể thao, kinh doanh và công nghệ.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Hàm choose và một tin
+
+Hàm `choose` chạy LLM một lần rồi đọc **xác suất của bốn chữ cái** A, B, C, D, như ở lab trước.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def make_prompt(text, question, options):
+    lines = "\n".join(f"{letter}. {option}" for letter, option in zip(LETTERS, options))
+    content = f"{text}\n\n{question}\n{lines}\nAnswer with one letter."
+    return tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+
+@torch.no_grad()
+def choose(text, question, options):
+    inputs = tokenizer(make_prompt(text, question, options), return_tensors="pt")
+    scores = model(**inputs, logits_to_keep=1).logits[0, -1]
+    letters = [tokenizer.encode(letter)[0] for letter in LETTERS[:len(options)]]
+    return scores[letters].softmax(dim=-1)
+
+QUESTION = "What is this news about?"
+for option, p in zip(OPTIONS, choose(texts[0], QUESTION, OPTIONS)):
+    print(f"{option:10} {p:.2f}")
+```
+
+```text
+World      0.00
+Sports     0.00
+Business   1.00
+Technology 0.00
+```
+
+Tin đầu tiên thuộc mục Business, và LLM dồn gần hết xác suất cho đúng mục đó.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Cách 1: LLM viết tên mục
+
+Cũng LLM đó, nay để nó viết. Ta thử hai prompt, prompt thứ hai **dặn thêm** là chỉ ghi tên mục.
+
+```python
+import time
+
+@torch.no_grad()
+def write(text, ending):
+    content = f"{text}\n\n{QUESTION} Choose one topic: {', '.join(OPTIONS)}.{ending}"
+    chat = tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer(chat, return_tensors="pt")
+    output = model.generate(**inputs, max_new_tokens=30, do_sample=False)
+    new_tokens = output[0, inputs["input_ids"].shape[1]:]
+    return tokenizer.decode(new_tokens, skip_special_tokens=True), len(new_tokens)
+
+for ending in ("", " Answer with the topic name only."):
+    start = time.time()
+    written = [write(text, ending) for text in texts[:40]]
+    seconds = (time.time() - start) / 40
+    exact = [answer for answer, _ in written if answer in OPTIONS]
+    right = [answer == OPTIONS[k] for (answer, _), k in zip(written, answers)]
+    print("Câu dặn thêm:", ending or "không có")
+    print(f"  Khớp một tên: {len(exact)}, xếp đúng: {sum(right)} trên 40")
+    print(f"  Mỗi tin chạy {sum(n for _, n in written) / 40:.1f} lần, {seconds:.1f} giây")
+    for answer in [a for a, _ in written if a not in OPTIONS][:3]:
+        print("  Không khớp:", repr(answer[:56]))
+```
+
+```text
+Câu dặn thêm: không có
+  Khớp một tên: 1, xếp đúng: 1 trên 40
+  Mỗi tin chạy 29.3 lần, 6.6 giây
+  Không khớp: 'This news appears to be about business. Specifically, it'
+  Không khớp: 'This news item appears to be related to the United State'
+  Không khớp: 'This news is primarily about Sports. Specifically, it in'
+Câu dặn thêm:  Answer with the topic name only.
+  Khớp một tên: 40, xếp đúng: 29 trên 40
+  Mỗi tin chạy 2.0 lần, 1.3 giây
+```
+
+Không dặn thì LLM kể cả câu, chương trình **không khớp được tên nào** ngoài một tin. Dặn kỹ thì cả 40 tin đều khớp, mỗi tin chạy hai lần: một cho tên mục, một cho token kết thúc.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Cách 2: LLM chỉ chọn
+
+Cách này không cần dặn thêm và không cần dò chữ, vì `choose` **luôn trả về một trong bốn mục**.
+
+```python
+start = time.time()
+picks = [int(choose(text, QUESTION, OPTIONS).argmax()) for text in texts]
+seconds = (time.time() - start) / len(texts)
+hits = [pick == k for pick, k in zip(picks, answers)]
+print("40 tin đầu, xếp đúng:", sum(hits[:40]), "trên 40")
+print(f"Cả 200 tin, xếp đúng: {sum(hits) / 2:.1f}%")
+print(f"Mỗi tin chạy 1 lần, {seconds:.1f} giây")
+```
+
+```text
+40 tin đầu, xếp đúng: 31 trên 40
+Cả 200 tin, xếp đúng: 79.0%
+Mỗi tin chạy 1 lần, 1.0 giây
+```
+
+Trên 40 tin đầu, chọn đúng 31 và viết đúng 29, tức là **gần như nhau**. Cái được thêm là xác suất đi kèm, và không phải lo câu trả lời lạ.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Cách 3: train một mô hình bé
+
+Mô hình bé này đếm từ trong tin (TF-IDF) rồi học mỗi từ nghiêng về mục nào. Nó **cần ví dụ đã xếp sẵn**, nên ta thử từ ít đến nhiều.
+
+```python
+import random
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+
+train = news["train"].shuffle(seed=0).select(range(8000))
+groups = [[t for t, k in zip(train["text"], train["label"]) if k == c] for c in range(4)]
+
+for n in (1, 3, 5, 10, 20, 50, 100, 200, 500):
+    scores = []
+    for seed in range(5):  # 5 lần bốc ví dụ khác nhau, rồi lấy trung bình
+        examples = [(t, c) for c in range(4) for t in random.Random(seed).sample(groups[c], n)]
+        small = make_pipeline(TfidfVectorizer(), LogisticRegression(max_iter=1000))
+        small.fit(*zip(*examples))
+        scores.append(small.score(texts, answers))
+    print(f"{n:3} ví dụ mỗi mục: xếp đúng {20 * sum(scores):.1f}%")
+
+start = time.time()
+small.predict(texts)
+print(f"Mỗi tin {1000 * (time.time() - start) / 200:.2f} mili giây")
+```
+
+```text
+  1 ví dụ mỗi mục: xếp đúng 32.5%
+  3 ví dụ mỗi mục: xếp đúng 38.5%
+  5 ví dụ mỗi mục: xếp đúng 45.9%
+ 10 ví dụ mỗi mục: xếp đúng 52.9%
+ 20 ví dụ mỗi mục: xếp đúng 59.2%
+ 50 ví dụ mỗi mục: xếp đúng 71.9%
+100 ví dụ mỗi mục: xếp đúng 78.4%
+200 ví dụ mỗi mục: xếp đúng 82.6%
+500 ví dụ mỗi mục: xếp đúng 86.2%
+Mỗi tin 0.10 mili giây
+```
+
+Có 100 ví dụ mỗi mục thì nó gần bằng LLM, có 200 thì nó hơn. Nó còn nhanh hơn LLM **hàng nghìn lần**.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Thêm mục mới bằng một dòng chữ
+
+Giả sử lúc đầu chỉ có ba mục, rồi trang tin mở thêm mục công nghệ. Ta thử trên 30 tin công nghệ và **chỉ sửa danh sách**.
+
+```python
+tech = [i for i, k in enumerate(answers) if k == 3][:30]
+renamed = OPTIONS[:3] + ["Science and technology"]
+
+three = [int(choose(texts[i], QUESTION, OPTIONS[:3]).argmax()) for i in tech]
+again = [int(choose(text, QUESTION, renamed).argmax()) for text in texts]
+
+for title, options, result in (("Ba mục", OPTIONS[:3], three),
+                               ("Thêm một mục", OPTIONS, [picks[i] for i in tech]),
+                               ("Đổi tên mục đó", renamed, [again[i] for i in tech])):
+    print(title, {name: result.count(k) for k, name in enumerate(options)})
+print(f"Cả 200 tin, sau khi đổi tên: {sum(a == k for a, k in zip(again, answers)) / 2:.1f}%")
+```
+
+```text
+Ba mục {'World': 10, 'Sports': 0, 'Business': 20}
+Thêm một mục {'World': 6, 'Sports': 0, 'Business': 16, 'Technology': 8}
+Đổi tên mục đó {'World': 0, 'Sports': 0, 'Business': 16, 'Science and technology': 14}
+Cả 200 tin, sau khi đổi tên: 80.5%
+```
+
+Có thêm mục thì 8 tin vào đúng chỗ. AG News gọi mục này là Sci/Tech, gồm cả khoa học, nên **đổi tên cho đủ ý** thì được 14. Mô hình nhỏ này vẫn bỏ sót hơn một nửa.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Kết quả và giới hạn
+
+<JevVisual slide="jev-cls-lab-result" />
+
+Đây là một mô hình nhỏ trên một bộ dữ liệu. Khi thử nhanh 40 tin nhắn của khách ngân hàng với 8 loại, chính nó chỉ chọn đúng 22 tin, nên **hãy đo trên dữ liệu của mình** trước khi chọn công cụ.
+
+</MdxPage>

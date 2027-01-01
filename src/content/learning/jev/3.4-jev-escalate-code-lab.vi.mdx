@@ -1,0 +1,191 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-escalate-code-lab',
+  locale: 'vi',
+  title: 'Lab chuyển câu khó',
+  headings: [
+    'Dữ liệu và cách đo',
+    'Hàm chọn đáp án',
+    'Cho mô hình chọn 300 bản tin',
+    'Tin kém chắc sai nhiều hơn',
+    'Chuyển tin kém chắc cho người',
+    'Lấy ngưỡng từ 100 tin của mình',
+    'Kết quả',
+  ],
+  keywords: ['Jev', 'chuyển câu khó', 'mức chắc', 'ngưỡng', 'AG News'],
+  conceptIds: [
+    'jev-esc-lab-start',
+    'jev-esc-lab-choose',
+    'jev-esc-lab-run',
+    'jev-esc-lab-groups',
+    'jev-esc-lab-share',
+    'jev-esc-lab-cut',
+    'jev-esc-lab-result',
+  ],
+  pageCount: 7,
+};
+
+<MdxPage page={0}>
+
+## Dữ liệu và cách đo
+
+<JevVisual slide="jev-esc-lab-start" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Hàm chọn đáp án
+
+Hàm `choose` giống các lab trước: hỏi một LLM mở theo kiểu của Jev, rồi đọc **xác suất của từng đáp án**. Đây là Qwen2.5-0.5B, không phải Jev.
+
+```python
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name)
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).eval()
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def make_prompt(text, question, options):
+    lines = "\n".join(f"{letter}. {option}" for letter, option in zip(LETTERS, options))
+    content = f"{text}\n\n{question}\n{lines}\nAnswer with one letter."
+    return tokenizer.apply_chat_template([{"role": "user", "content": content}],
+                                         tokenize=False, add_generation_prompt=True)
+
+@torch.no_grad()
+def choose(text, question, options):
+    inputs = tokenizer(make_prompt(text, question, options), return_tensors="pt")
+    scores = model(**inputs, logits_to_keep=1).logits[0, -1]
+    letters = [tokenizer.encode(letter)[0] for letter in LETTERS[:len(options)]]
+    return scores[letters].softmax(dim=-1)
+```
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Cho mô hình chọn 300 bản tin
+
+Mỗi bản tin thuộc một trong bốn mục. Với mỗi tin, ta giữ hai thứ: mô hình **chắc bao nhiêu**, và nó chọn có đúng không. Bước này chạy khoảng 5 phút trên CPU.
+
+```python
+from datasets import load_dataset
+
+OPTIONS = ["World", "Sports", "Business", "Technology"]
+data = load_dataset("fancyzhx/ag_news", split="test").shuffle(seed=0).select(range(300))
+
+probs = torch.stack([choose(x["text"], "What is this news about?", OPTIONS)
+                     for x in data])
+sure, picked = probs.max(dim=-1)                      # chắc bao nhiêu, chọn mục nào
+right = picked == torch.tensor(list(data["label"]))   # đúng hay sai
+
+print(f"Đúng {right.sum()}/{len(right)} tin ({right.float().mean():.1%})")
+```
+
+```text
+Đúng 239/300 tin (79.7%)
+```
+
+Cứ 5 tin thì khoảng 1 tin bị xếp sai mục. Câu hỏi là các tin sai đó có nằm ở chỗ mô hình kém chắc không.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Tin kém chắc sai nhiều hơn
+
+Xếp 300 tin từ kém chắc nhất đến chắc nhất rồi chia thành năm nhóm bằng nhau. **Hai nhóm kém chắc nhất** sai nhiều hơn hẳn ba nhóm còn lại.
+
+```python
+order = sure.argsort()                # tin kém chắc nhất đứng đầu
+for group in order.chunk(5):
+    low, high = sure[group[0]], sure[group[-1]]
+    print(f"chắc {low:.4f} đến {high:.4f}   đúng {right[group].sum():2d}/{len(group)}")
+```
+
+```text
+chắc 0.5507 đến 0.9907   đúng 35/60
+chắc 0.9911 đến 0.9992   đúng 38/60
+chắc 0.9992 đến 0.9997   đúng 51/60
+chắc 0.9997 đến 0.9998   đúng 59/60
+chắc 0.9998 đến 0.9999   đúng 56/60
+```
+
+Mô hình này nói quá chắc: nhóm thứ hai nói trên 0.99 mà chỉ đúng 38/60. Con số đó không đáng tin, nhưng **thứ tự** kém chắc hay chắc hơn thì vẫn dùng được.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Chuyển tin kém chắc cho người
+
+Giờ chuyển một phần số tin cho người xem, theo hai cách: chọn **tin kém chắc nhất**, hoặc chọn ngẫu nhiên cùng số lượng. Tin nào có người xem thì ta coi như đúng.
+
+```python
+def system(order, share):
+    final = right.clone()
+    final[order[:round(share * len(order))]] = True   # người xem lại, coi như đúng
+    return final.float().mean().item()
+
+torch.manual_seed(0)
+shuffles = [torch.randperm(len(right)) for _ in range(1000)]
+
+print("chuyển   tin kém chắc   ngẫu nhiên")
+for share in (0, 0.1, 0.2, 0.3, 0.5, 1):
+    chance = sum(system(s, share) for s in shuffles) / len(shuffles)
+    print(f"{share:6.0%} {system(order, share):14.1%} {chance:12.1%}")
+```
+
+```text
+chuyển   tin kém chắc   ngẫu nhiên
+    0%          79.7%        79.7%
+   10%          84.3%        81.7%
+   20%          88.0%        83.8%
+   30%          92.3%        85.8%
+   50%          97.0%        89.8%
+  100%         100.0%       100.0%
+```
+
+Cùng số tin người phải đọc, chọn theo mức chắc bắt được nhiều tin sai hơn hẳn.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Lấy ngưỡng từ 100 tin của mình
+
+Dùng 100 tin đầu để tìm **ngưỡng thấp nhất** mà cả hệ thống đúng ít nhất 95%, rồi thử trên 200 tin còn lại. So với ngưỡng 0.90 lấy từ một bài đo khác.
+
+```python
+def try_cut(cut, part):
+    passed = sure[part] < cut
+    return passed.float().mean(), (passed | right[part]).float().mean()
+
+mine, rest = slice(0, 100), slice(100, 300)
+cut = next(c for c in sure[mine].sort().values if try_cut(c, mine)[1] >= 0.95)
+
+for text, c in (("chép từ nơi khác", 0.90), ("từ 100 tin của mình", cut)):
+    passed, good = try_cut(c, rest)
+    print(f"ngưỡng {c:.4f} {text:20}  chuyển {passed:4.0%}  đúng {good:.1%}")
+```
+
+```text
+ngưỡng 0.9000 chép từ nơi khác      chuyển  10%  đúng 83.5%
+ngưỡng 0.9990 từ 100 tin của mình   chuyển  41%  đúng 95.0%
+```
+
+Ngưỡng 0.90 hợp với Jev trong bài đo kia, nhưng mô hình này nói quá chắc nên chỉ 10% số tin bị chuyển, và phần lớn tin sai vẫn lọt qua.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Kết quả
+
+<JevVisual slide="jev-esc-lab-result" />
+
+Lab này coi người xem luôn đúng, thực tế thì không hẳn. Vẫn còn những tin mô hình **chắc trên 0.999 mà sai**: muốn bắt hết chúng thì phải chuyển gần như mọi tin.
+
+</MdxPage>

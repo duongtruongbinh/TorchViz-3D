@@ -1,0 +1,385 @@
+export const lessonMetadata = {
+  domainId: 'jev',
+  id: 'jev-api-churn-code-lab',
+  locale: 'vi',
+  title: 'Lab gọi API Jev, đoán khách rời đi',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Tạo tài khoản và nạp tiền',
+    'Tạo API key',
+    'Khai báo câu hỏi',
+    'Gửi câu hỏi và đọc kết quả',
+    'Mở bảng khách hàng',
+    'Viết mỗi khách thành chữ',
+    'Hỏi Jev về một khách',
+    'Hỏi 500 khách cùng lúc',
+    'Xếp hạng có đúng không',
+    'Mô hình phải train cần bao nhiêu khách',
+    'Nhận xét',
+  ],
+  keywords: ['Jev', 'API', 'Churn', 'AUC', 'Logistic regression', 'Code Lab'],
+  conceptIds: [
+    'jev-api-start',
+    'jev-api-credit',
+    'jev-api-key',
+    'jev-api-declare',
+    'jev-api-answer',
+    'jev-api-table',
+    'jev-api-row',
+    'jev-api-one',
+    'jev-api-ask',
+    'jev-api-auc',
+    'jev-api-trained',
+    'jev-api-end',
+  ],
+  pageCount: 12,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<JevVisual slide="jev-api-start" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Tạo tài khoản và nạp tiền
+
+<JevVisual slide="jev-api-credit" />
+
+TypeSafe không có phần dùng thử miễn phí. Tiền đã nạp **không được hoàn lại** và hết hạn sau 12 tháng, nên chỉ nạp vừa đủ dùng.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Tạo API key
+
+<JevVisual slide="jev-api-key" />
+
+```bash
+# Cần Python 3.11 trở lên. Trên Colab, thêm dấu ! trước pip
+pip install typesafe-sdk pandas scikit-learn
+```
+
+```python
+import os
+from getpass import getpass
+
+if "TYPESAFE_API_KEY" not in os.environ:
+    os.environ["TYPESAFE_API_KEY"] = getpass("API key: ")   # dán key rồi Enter
+```
+
+Ai có key đều tiêu được tiền của bạn. `getpass` giấu key khi dán, nên key **không nằm trong notebook** khi bạn chia sẻ nó.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Khai báo câu hỏi
+
+<JevVisual slide="jev-api-declare" />
+
+```python
+from typesafe_sdk import Choice
+
+# Giày chạy bộ bị sai cỡ. Đổi sang cỡ 10 được không?
+message = "My running shoes arrived in the wrong size. Can I swap them for a size 10?"
+
+team_question = Choice(
+    instructions="Which team should handle this?",
+    criteria={
+        "returns": "Exchanges, wrong or damaged items",
+        "shipping": "Delivery status, delays, lost packages",
+        "billing": "Charges, invoices, payment problems",
+    },
+)
+```
+
+Ở bước này ta **mới viết câu hỏi**, chưa gọi Jev nên chưa tốn token nào.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Gửi câu hỏi và đọc kết quả
+
+<JevVisual slide="jev-api-answer" />
+
+```python
+from typesafe_sdk import TypeSafeClient
+
+client = TypeSafeClient(model="jev-1.16.0")      # tự đọc key từ TYPESAFE_API_KEY
+response = client.system_one(
+    state=message,                               # điều Jev đọc
+    questions={"team": team_question},           # "team" là tên ta tự đặt
+)
+```
+
+`system_one` là **lệnh gọi Jev**. Kết quả nằm trong `response`, và ta lấy ra bằng đúng cái tên đã đặt.
+
+```python
+team = response.choices["team"]
+print("Jev chọn:", team.choice)
+print("Xác suất:", team.probabilities)
+print("Input:", response.usage.input_tokens, "token")
+```
+
+```text
+Jev chọn: returns
+Xác suất: {'returns': 1.0, 'shipping': 0.0, 'billing': 0.0}
+Input: 357 token
+```
+
+Nếu gặp **lỗi 401** thì key bị sai hoặc thiếu, còn lỗi 402 thường là tài khoản đã hết tiền.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Mở bảng khách hàng
+
+Giờ tới bài toán chính. Dữ liệu lấy từ **một nhà mạng thật** ở Iran, mỗi dòng là một khách trong chín tháng đầu.
+
+```python
+import pandas as pd
+
+url = "https://archive.ics.uci.edu/static/public/563/iranian+churn+dataset.zip"
+table = pd.read_csv(url, compression="zip").drop_duplicates()
+table.columns = table.columns.str.replace("  ", " ")
+table = table.sample(frac=1, random_state=0)     # xáo trộn thứ tự
+```
+
+Cột `Churn` là nhãn, cho biết hết tháng 12 khách đã rời đi hay chưa. Ta **tách nhãn ra riêng** để Jev không nhìn thấy.
+
+```python
+left = table.pop("Churn").to_numpy()             # 1 là đã rời đi
+print(len(table), f"khách, {left.mean():.0%} đã rời đi")
+print(table[["Status", "Tariff Plan", "Complains"]].iloc[0].to_dict())
+```
+
+```text
+2850 khách, 16% đã rời đi
+{'Status': 1, 'Tariff Plan': 1, 'Complains': 0}
+```
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Viết mỗi khách thành chữ
+
+Khách đầu tiên có `Status` là 1. Jev không biết số 1 đó nghĩa là gì, nên ta đổi các con số như vậy thành **chữ có nghĩa**.
+
+```python
+def describe(row):
+    return {
+        "months subscribed": row["Subscription Length"],
+        "account status": "active" if row["Status"] == 1 else "non-active",
+        "made a complaint": "yes" if row["Complains"] else "no",
+        "failed calls": row["Call Failure"],
+        "number of calls": row["Frequency of use"],
+        "minutes of calls": round(row["Seconds of Use"] / 60),
+        "text messages sent": row["Frequency of SMS"],
+        "different numbers called": row["Distinct Called Numbers"],
+        "plan": "pay as you go" if row["Tariff Plan"] == 1 else "contract",
+        "age": row["Age"],
+    }
+```
+
+Làm vậy cho cả bảng, rồi xem lại khách đầu tiên.
+
+```python
+customers = [describe(row) for row in table.to_dict("records")]
+print(customers[0])
+```
+
+```text
+{'months subscribed': 11, 'account status': 'active', 'made a complaint': 'no', 'failed calls': 6, 'number of calls': 39, 'minutes of calls': 48, 'text messages sent': 23, 'different numbers called': 18, 'plan': 'pay as you go', 'age': 30}
+```
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Hỏi Jev về một khách
+
+`Choice` dùng khi có nhiều đáp án. Với câu hỏi có hay không, ta dùng `Noul`: chỉ cần viết câu hỏi, và Jev trả về **một xác suất** cho câu trả lời "có".
+
+```python
+from typesafe_sdk import Noul
+
+# Đây là hoạt động của khách trong 9 tháng. Ba tháng nữa khách có rời đi không?
+leave_question = Noul(instructions=(
+    "This is a phone customer's activity over 9 months. "
+    "Will the customer have left the company 3 months later?"))
+```
+
+Cách gọi vẫn như cũ, chỉ khác `state` giờ là một khách hàng.
+
+```python
+def ask(customer):
+    response = client.system_one(state=customer, questions={"leave": leave_question})
+    return response.nouls["leave"].noul, response.usage.input_tokens
+
+probability, tokens = ask(customers[0])
+print(f"Xác suất rời đi: {probability:.2f}, input {tokens} token")
+```
+
+```text
+Xác suất rời đi: 0.21, input 377 token
+```
+
+Khách này thật ra đã ở lại, nên số thấp là hợp lý. Nhưng đoán hợp lý một người thì **chưa nói được gì**, ta cần hỏi nhiều khách hơn.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Hỏi 500 khách cùng lúc
+
+Mỗi khách là một lần gọi. Nếu gọi lần lượt thì phải chờ từng người, nên ta **gửi 8 khách một lượt**.
+
+```python
+from concurrent.futures import ThreadPoolExecutor
+
+with ThreadPoolExecutor(8) as pool:
+    results = list(pool.map(ask, customers[:500]))
+
+jev = [p for p, _ in results]
+tokens = sum(n for _, n in results)
+print(f"{tokens} token input, hết {tokens * 0.042 / 1e6:.4f} đô")
+```
+
+```text
+188677 token input, hết 0.0079 đô
+```
+
+Xem thử ba khách đã rời đi và ba khách ở lại. Nếu Jev đoán tốt, ba số đầu phải **cao hơn** ba số sau.
+
+```python
+import numpy as np
+
+for i in [*np.flatnonzero(left)[:3], *np.flatnonzero(left == 0)[:3]]:
+    print(f"{jev[i]:.2f}", "đã rời đi" if left[i] else "ở lại")
+```
+
+```text
+0.28 đã rời đi
+0.24 đã rời đi
+0.71 đã rời đi
+0.23 ở lại
+0.13 ở lại
+0.17 ở lại
+```
+
+Cả ba người đã rời đi đều có điểm cao hơn ba người ở lại. Nhưng **0.24 và 0.23** chỉ cách nhau một chút, nên ta cần một con số chấm trên cả 500 khách.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Xếp hạng có đúng không
+
+Lấy bất kỳ một khách đã rời đi và một khách ở lại. **AUC** là tỉ lệ số lần Jev cho người rời đi điểm cao hơn. Đoán bừa thì được 0.5, xếp đúng hết thì được 1.
+
+```python
+from sklearn.metrics import roc_auc_score
+
+print(f"AUC của Jev: {roc_auc_score(left[:500], jev):.3f}")
+```
+
+```text
+AUC của Jev: 0.905
+```
+
+Nhà mạng thường chỉ đủ người gọi cho một số ít khách. Giả sử gọi được 50 người, ta lấy **50 khách Jev cho điểm cao nhất**.
+
+```python
+top = np.argsort(jev)[::-1][:50]
+print(f"50 khách điểm cao nhất: {left[top].sum()} người đã rời đi")
+print(f"Lấy bừa 50 khách: khoảng {left[:500].mean() * 50:.0f} người")
+```
+
+```text
+50 khách điểm cao nhất: 33 người đã rời đi
+Lấy bừa 50 khách: khoảng 7 người
+```
+
+Gọi theo thứ tự của Jev thì gặp **33 người sắp rời đi**, còn gọi bừa chỉ gặp khoảng 7.
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Mô hình phải train cần bao nhiêu khách
+
+Logistic regression là mô hình quen thuộc cho bài toán này, nhưng nó **phải học từ khách đã biết kết quả**. Hàm dưới đây train nó trên `n` khách, rồi chấm trên cùng 500 khách ở trên.
+
+```python
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X = table.to_numpy(float)
+
+def trained_auc(rows):
+    model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+    model.fit(X[rows], left[rows])
+    return roc_auc_score(left[:500], model.predict_proba(X[:500])[:, 1])
+```
+
+Kết quả phụ thuộc vào việc chọn trúng khách nào để train, nên mỗi cỡ ta thử 20 nhóm khách rồi **lấy trung bình**.
+
+```python
+for n in [20, 50, 100, 300, 1000, 2000]:
+    scores = []
+    for seed in range(20):
+        rows = 500 + np.random.default_rng(seed).permutation(len(X) - 500)[:n]
+        if left[rows].any():                     # cần ít nhất một khách rời đi
+            scores.append(trained_auc(rows))
+    print(f"train trên {n:4} khách: AUC {np.mean(scores):.3f}")
+```
+
+```text
+train trên   20 khách: AUC 0.844
+train trên   50 khách: AUC 0.891
+train trên  100 khách: AUC 0.905
+train trên  300 khách: AUC 0.915
+train trên 1000 khách: AUC 0.920
+train trên 2000 khách: AUC 0.923
+```
+
+Jev được 0.905, **ngang mức 100 khách**. Khi có nhiều khách hơn, ta dùng được cả mô hình mạnh hơn như random forest.
+
+```python
+from sklearn.ensemble import RandomForestClassifier
+
+forest = RandomForestClassifier(300, random_state=0).fit(X[500:2500], left[500:2500])
+forest_scores = forest.predict_proba(X[:500])[:, 1]
+top = np.argsort(forest_scores)[::-1][:50]
+print(f"AUC của random forest: {roc_auc_score(left[:500], forest_scores):.3f}")
+print(f"50 khách điểm cao nhất: {left[top].sum()} người đã rời đi")
+```
+
+```text
+AUC của random forest: 0.986
+50 khách điểm cao nhất: 46 người đã rời đi
+```
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Nhận xét
+
+<JevVisual slide="jev-api-end" />
+
+- **Chưa có nhãn**, Jev giúp bắt đầu được ngay. Hỏi 500 khách tốn 0.0079 đô và tìm ra 33 người trong 50 người gọi trước.
+- **Đã có nhiều nhãn** thì nên train mô hình riêng. Random forest tìm ra 46 người.
+- **Bảng này khá dễ.** Chỉ dựa vào hai cột khiếu nại và trạng thái đã được AUC 0.870. Trên bảng German Credit về rủi ro tín dụng, Jev chỉ được 0.581, còn CatBoost được 0.806 ([arXiv 2612.09765](https://arxiv.org/abs/2612.09765)).
+- **Dữ liệu được gửi tới TypeSafe**, nên hãy bỏ tên và số điện thoại của khách trước khi hỏi.
+
+</MdxPage>
