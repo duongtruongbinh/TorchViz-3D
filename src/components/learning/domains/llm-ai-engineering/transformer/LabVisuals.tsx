@@ -219,18 +219,6 @@ function RnnSummary() {
   );
 }
 
-/** Both halves of the accuracy and speed lab, as its code pages print them. */
-function AccuracySpeedSummary() {
-  return (
-    <Fig h={214} label="Trả lời ngay đúng 2 trên 100 bài, viết từng bước đúng 41 bài. Giữ mọi token đoán đúng 47.8%, giữ 32 token 47.3%, giữ 4 token 41.6%">
-      <T x={215} y={20} size={17} weight={800}>Số bài toán đúng trên 100 bài</T>
-      <Bars x={0} y={44} items={[['Trả lời ngay', 2], ['Viết từng bước', 41]]} labelW={130} w={240} h={40} gap={16} full={50} best={1} tone="red" bestTone="green" fmt={String} />
-      <T x={690} y={20} size={17} weight={800}>Tỉ lệ đoán đúng từ kế tiếp</T>
-      <Bars x={470} y={44} items={[['Giữ mọi token', 47.8], ['Giữ 32 token', 47.3], ['Giữ 4 token', 41.6]]} labelW={130} w={220} h={40} gap={16} full={50} best={[0, 1]} tone="red" bestTone="green" fmt={(v) => `${v}%`} />
-    </Fig>
-  );
-}
-
 type EndBars = {
   rows: ReadonlyArray<readonly [string, number]>;
   /** Indices of the rows drawn in green. The others are red. */
@@ -505,22 +493,6 @@ export const LAB_SLIDES = {
       'Dùng chung một cặp Key, Value thì cache nhỏ đi 8 lần, câu 1 mệnh đề vẫn đúng 100%',
     ],
   }),
-  'lab-accuracy-speed': lab(<>Lab này lấy một mô hình thật và thử cả hai hướng của bài trước, <B>chính xác hơn</B> rồi <B>nhanh hơn</B>. Không phải train lại gì.</>, {
-    input: { t: 'Input', shape: 'một bài toán GSM8K', items: ['Janet', '’s', 'ducks', 'lay', '16', 'eggs', 'per', 'day', '…'] },
-    blocks: ['Câu yêu cầu trong prompt', 'Attention của Qwen2.5-0.5B', 'Các phần còn lại của mô hình'],
-    changed: [0, 1],
-    output: { t: 'Output', shape: 'lời giải và đáp số', items: ['…', 'Answer', ':', '18'], mark: [3] },
-    problem: '100 bài đầu của tập test GSM8K, rồi văn bản Wikipedia trong WikiText-2',
-    keep: 'Trọng số của mô hình',
-    change: 'Phần đầu đổi câu yêu cầu, trả lời ngay hoặc viết từng bước. Phần sau cho mỗi token chỉ giữ k token có điểm cao nhất',
-    metric: 'Số bài đúng, số token phải sinh, và tỉ lệ đoán đúng từ kế tiếp',
-    see: [
-      'Bắt trả lời ngay thì đúng 2 trên 100 bài. Cho viết từng bước thì đúng 41, nhưng mỗi bài phải sinh khoảng 287 token thay vì 4',
-      'Trong 1\u00a0024 token, chỉ giữ 32 thì đoán đúng 47.3%, so với 47.8% khi giữ hết. Giữ 4 thì còn 41.6%',
-      'Nhìn 128\u00a0000 token lâu hơn nhìn 2\u00a0048 token hơn 100 lần, tính riêng phép attention',
-    ],
-  }),
-  'lab-accuracy-speed-end': slide(<>Viết từng bước thì đúng hơn nhiều nhưng tốn thêm token. Chỉ giữ vài chục token có điểm cao thì gần như <B>không mất gì</B>, cho tới khi giữ quá ít.</>, <AccuracySpeedSummary />),
   'lab-rnn-end': slide(<>Câu ngắn thì LSTM gần ngang. Câu dài ra thì Transformer <B>dịch tốt hơn hẳn</B>.</>, <RnnSummary />),
   'lab-vocabulary-end': end(<>Từ vựng càng nhỏ thì càng nhiều từ thành {'<UNK>'}, và bản dịch <B>càng sai</B>.</>, {
     rows: [['Giữ 40 từ', 100], ['Giữ 35 từ', 92], ['Giữ 30 từ', 65.2], ['Giữ 25 từ', 47.8], ['Giữ 20 từ', 34.8]], best: [0],

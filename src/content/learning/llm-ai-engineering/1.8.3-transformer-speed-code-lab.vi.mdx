@@ -1,0 +1,370 @@
+export const lessonMetadata = {
+  domainId: 'llm-ai-engineering',
+  id: 'transformer-speed-code-lab',
+  locale: 'vi',
+  title: 'Lab nhanh hơn',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Bắt đầu từ mô hình của lab trước',
+    'Ảnh to thì chậm từ lúc nào',
+    'Chỉ giữ 8 mảnh',
+    'Đổi thứ tự phép nhân',
+    'Ba lớp rẻ, một lớp đầy đủ',
+    'Mỗi token một expert',
+    'Đo lại với ảnh to dần',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'CIFAR-10',
+    'Sparse Attention',
+    'Linear Attention',
+    'Mixture of Experts',
+  ],
+  conceptIds: [
+    'tr-lab-speed',
+    'tr-spd-base',
+    'tr-spd-time',
+    'tr-spd-top',
+    'tr-spd-order',
+    'tr-spd-linear',
+    'tr-spd-moe',
+    'tr-spd-table',
+    'tr-spd-end',
+  ],
+  pageCount: 9,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-speed" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Bắt đầu từ mô hình của lab trước
+
+Ta dùng lại ảnh CIFAR-10 và bản có SwiGLU cùng RoPE. Chỗ mới duy nhất là hàm `look`, nơi token **nhìn các token khác**, được tách riêng để thay.
+
+<CodeToggle title="Tải ảnh, cắt thành 64 mảnh và RoPE, như lab trước">
+
+```python
+import numpy as np
+import torch
+import torch.nn.functional as F
+from datasets import load_dataset
+from torch import nn
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+cifar = load_dataset("uoft-cs/cifar10")
+
+def load(split):
+    images = torch.tensor(np.stack([np.asarray(image) for image in cifar[split]["img"]]))
+    return images.permute(0, 3, 1, 2).to(device), torch.tensor(cifar[split]["label"]).to(device)
+
+train_x, train_y = load("train")
+test_x, test_y = load("test")
+
+def to_tokens(images):                     # mỗi mảnh có 4 × 4 × 3 = 48 số
+    return F.pixel_unshuffle(images, 4).flatten(2).transpose(1, 2)
+
+D, HEADS, LAYERS = 96, 4, 4
+
+def rotate(x):                             # RoPE theo hàng và cột của mảnh
+    n, d = x.shape[-2], x.shape[-1] // 4
+    side = int(n ** 0.5)
+    place = torch.arange(n, device=x.device)
+    speed = 100.0 ** (-torch.arange(d, device=x.device) / d)
+    angle = torch.cat([(place // side)[:, None] * speed,
+                       (place % side)[:, None] * speed], dim=-1)
+    a, b = x.chunk(2, dim=-1)
+    return torch.cat([a * angle.cos() - b * angle.sin(),
+                      a * angle.sin() + b * angle.cos()], dim=-1)
+```
+
+</CodeToggle>
+
+```python
+class Attention(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.qkv = nn.Linear(D, 3 * D, bias=False)
+        self.out = nn.Linear(D, D, bias=False)
+
+    def look(self, query, key, value):     # phần sẽ thay ở các trang sau
+        return F.scaled_dot_product_attention(query, key, value)
+
+    def forward(self, x):
+        query, key, value = [part.unflatten(-1, (HEADS, -1)).transpose(1, 2)
+                             for part in self.qkv(x).chunk(3, dim=-1)]
+        heads = self.look(rotate(query), rotate(key), value)
+        return self.out(heads.transpose(1, 2).flatten(2))
+```
+
+<CodeToggle title="SwiGLU, Transformer và vòng train, như lab trước">
+
+```python
+class SwiGLU(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.up, self.down = nn.Linear(D, 8 * D // 3), nn.Linear(8 * D // 3, D)
+        self.gate = nn.Linear(D, 8 * D // 3)
+
+    def forward(self, x):
+        return self.down(F.silu(self.up(x)) * self.gate(x))
+
+class Transformer(nn.Module):
+    def __init__(self, attentions=(Attention,) * LAYERS, mlp=SwiGLU):
+        super().__init__()
+        self.embed = nn.Linear(48, D)
+        attentions = [attention() for attention in attentions]
+        mlps = [mlp() for _ in range(LAYERS)]
+        self.steps = nn.ModuleList(step for pair in zip(attentions, mlps) for step in pair)
+        self.norms = nn.ModuleList(nn.LayerNorm(D) for _ in self.steps)
+        self.norm, self.head = nn.LayerNorm(D), nn.Linear(D, 10)
+
+    def forward(self, images):
+        x = self.embed(to_tokens(images))
+        for step, norm in zip(self.steps, self.norms):
+            x = x + step(norm(x))
+        return self.head(self.norm(x).mean(dim=1))
+
+mean = torch.tensor([125.3, 123.0, 113.9], device=device).view(3, 1, 1)
+std = torch.tensor([63.0, 62.1, 66.7], device=device).view(3, 1, 1)
+
+def scale(images):
+    return (images.float() - mean) / std
+
+@torch.no_grad()
+def accuracy(model):
+    right = sum((model(scale(x)).argmax(dim=-1) == y).sum().item()
+                for x, y in zip(test_x.split(500), test_y.split(500)))
+    return 100 * right / len(test_y)
+
+def train(build, seed=0, steps=2000, lr=2e-3):
+    torch.manual_seed(seed)
+    dice = torch.Generator().manual_seed(seed)
+    model = build().to(device)
+    big = [p for p in model.parameters() if p.dim() > 1]
+    small = [p for p in model.parameters() if p.dim() < 2]
+    optimizer = torch.optim.AdamW([{"params": big, "weight_decay": 0.05},
+                                   {"params": small, "weight_decay": 0}], lr=lr)
+    schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, lr, steps, pct_start=0.1)
+    for _ in range(steps):
+        pick = torch.randint(0, len(train_y), (128,), generator=dice).to(device)
+        images = F.pad(train_x[pick].float(), (4, 4, 4, 4))
+        top, left = torch.randint(0, 9, (2,), generator=dice).tolist()      # cắt lệch vài pixel
+        images = images[:, :, top:top + 32, left:left + 32]
+        flip = (torch.rand(128, generator=dice) < 0.5).to(device)           # lật nửa số ảnh
+        images = torch.where(flip.view(-1, 1, 1, 1), images.flip(-1), images)
+        loss = F.cross_entropy(model(scale(images)), train_y[pick])
+        loss = loss + 0.01 * sum(getattr(m, "crowding", 0) for m in model.modules())   # chỉ MoE có
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        schedule.step()
+    size = sum(p.numel() for p in model.parameters())
+    print(f"đúng {accuracy(model):.1f}%, {size:,} tham số")
+    return model
+```
+
+</CodeToggle>
+
+```python
+full = train(Transformer)
+```
+
+```text
+đúng 68.4%, 452,202 tham số
+```
+
+Đây là **mốc để so** cho cả lab.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Ảnh to thì chậm từ lúc nào
+
+Giữ nguyên mô hình, ta phóng to một ảnh thật để nó có nhiều mảnh hơn, rồi đo **thời gian chạy một lượt**.
+
+```python
+import time
+
+@torch.no_grad()
+def milliseconds(model, side):
+    image = F.interpolate(scale(test_x[:1]), size=(side, side))    # phóng to một ảnh thật
+    times = []
+    for _ in range(9):
+        start = time.perf_counter()
+        model(image).sum().item()
+        times.append(time.perf_counter() - start)
+    return 1000 * sorted(times)[4]                                 # lấy giá trị ở giữa
+
+for side in (32, 64, 128, 256):
+    print(f"{(side // 4) ** 2:5d} mảnh: {milliseconds(full, side):6.1f} ms")
+```
+
+```text
+   64 mảnh:    2.5 ms
+  256 mảnh:    4.7 ms
+ 1024 mảnh:   28.6 ms
+ 4096 mảnh:  244.9 ms
+```
+
+RoPE tính vị trí từ hàng và cột, nên mô hình chạy được với ảnh to hơn lúc train. Từ 1024 lên 4096 mảnh, số mảnh gấp 4 mà thời gian **gấp hơn 8 lần**, vì số cặp mảnh phải chấm điểm gấp 16.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Chỉ giữ 8 mảnh
+
+<TransformerVisual slide="gr-sparse" anchor />
+
+DeepSeek chỉ cho mỗi token nhìn vài phần trăm số token. Ảnh của ta có 64 mảnh, nên mỗi mảnh chỉ giữ lại **8 mảnh có điểm cao nhất**.
+
+```python
+class TopAttention(Attention):
+    def look(self, query, key, value):
+        score = query @ key.transpose(-1, -2) / query.shape[-1] ** 0.5
+        smallest = score.topk(8, dim=-1).values[..., -1:]      # điểm cao thứ 8
+        score = score.masked_fill(score < smallest, float("-inf"))
+        return score.softmax(dim=-1) @ value
+
+top = train(lambda: Transformer([TopAttention] * LAYERS))
+print(f"4096 mảnh: {milliseconds(top, 256):.1f} ms")
+```
+
+```text
+đúng 67.0%, 452,202 tham số
+4096 mảnh: 1324.7 ms
+```
+
+Bỏ đi 56 trong 64 mảnh mà chỉ mất hơn 1 điểm. Nhưng nó lại **chậm hơn**, vì đoạn code này vẫn chấm điểm mọi cặp mảnh rồi còn phải tìm 8 điểm cao nhất.
+
+Vì vậy DeepSeek phải train thêm một bộ chọn rẻ, để khỏi chấm điểm hết mọi cặp.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Đổi thứ tự phép nhân
+
+<TransformerVisual slide="lab-speed-order" />
+
+Softmax cần đủ mọi điểm của một hàng thì mới tính được. Muốn đổi thứ tự nhân, ta phải **thay softmax** bằng một hàm tính riêng cho từng số.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Ba lớp rẻ, một lớp đầy đủ
+
+<TransformerVisual slide="gr-hybrid" anchor />
+
+`summary` luôn là bảng 24 × 24 cho mỗi head, dù ảnh có bao nhiêu mảnh. Ta dùng nó cho **3 lớp đầu**, lớp thứ 4 vẫn nhìn mọi mảnh.
+
+```python
+class LinearAttention(Attention):
+    def look(self, query, key, value):
+        query, key = F.elu(query) + 1, F.elu(key) + 1      # thay softmax
+        summary = key.transpose(-1, -2) @ value            # luôn là 24 × 24
+        total = key.sum(dim=-2, keepdim=True).transpose(-1, -2)
+        return query @ summary / (query @ total)
+
+mixed = train(lambda: Transformer([LinearAttention] * 3 + [Attention]))
+print(f"4096 mảnh: {milliseconds(mixed, 256):.1f} ms")
+```
+
+```text
+đúng 67.7%, 452,202 tham số
+4096 mảnh: 99.8 ms
+```
+
+Ở trang 3, bản đầy đủ mất 244.9 ms. Giờ còn 99.8 ms, tức **nhanh hơn khoảng 2.5 lần**, mà tỉ lệ đúng chỉ giảm chưa tới 1 điểm.
+
+Đây là linear attention đơn giản nhất. Lớp rẻ của Kimi Linear phức tạp hơn, nhưng cũng dựa trên **ý giữ một bảng cố định** này.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Mỗi token một expert
+
+<TransformerVisual slide="gr-active" anchor />
+
+Ta thay mỗi MLP bằng 4 MLP cùng cỡ. Một lớp Linear nhỏ gọi là router sẽ **chọn 1 trong 4** cho từng token.
+
+```python
+class MoE(nn.Module):
+    def __init__(self, experts=4):
+        super().__init__()
+        self.router = nn.Linear(D, experts, bias=False)
+        self.experts = nn.ModuleList(SwiGLU() for _ in range(experts))
+
+    def forward(self, x):
+        tokens = x.flatten(0, 1)
+        chance = self.router(tokens).softmax(dim=-1)
+        weight, chosen = chance.max(dim=-1)                    # mỗi token chọn một expert
+        out = torch.zeros_like(tokens)
+        for i, expert in enumerate(self.experts):
+            mine = (chosen == i).nonzero()[:, 0]
+            out = out.index_add(0, mine, expert(tokens[mine]) * weight[mine, None])
+        share = F.one_hot(chosen, len(self.experts)).float().mean(dim=0)
+        self.crowding = len(self.experts) * (chance.mean(dim=0) * share).sum()
+        return out.view_as(x)
+
+moe = train(lambda: Transformer(mlp=MoE))
+print(f"4096 mảnh: {milliseconds(moe, 256):.1f} ms")
+```
+
+```text
+đúng 65.6%, 1,345,770 tham số
+4096 mảnh: 255.2 ms
+```
+
+`crowding` lớn lên khi các token dồn vào một expert. Hàm `train` cộng nó vào loss để router **chia đều hơn**.
+
+Số tham số gấp 3, nhưng mỗi token vẫn chỉ qua một MLP nên thời gian **gần như không đổi**. Tỉ lệ đúng lại giảm gần 3 điểm, có thể vì mỗi expert chỉ được học từ một phần số token.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Đo lại với ảnh to dần
+
+Giờ đặt cả bốn mô hình cạnh nhau. Mỗi hàng là một cỡ ảnh, đơn vị là **mili giây**.
+
+```python
+print("số mảnh   đầy đủ   giữ 8   3 rẻ 1 đủ      MoE")
+for side in (32, 64, 128, 256):
+    row = [milliseconds(model, side) for model in (full, top, mixed, moe)]
+    print(f"{(side // 4) ** 2:7d}{row[0]:9.1f}{row[1]:8.1f}{row[2]:12.1f}{row[3]:9.1f}")
+```
+
+```text
+số mảnh   đầy đủ   giữ 8   3 rẻ 1 đủ      MoE
+     64      3.1     4.1         2.6      5.7
+    256      6.3    12.8         4.7      8.9
+   1024     26.1    85.5        15.8     31.6
+   4096    254.1  1390.5       101.4    256.6
+```
+
+Đo trên một laptop 4 nhân, không dùng GPU. Với 64 mảnh, các bản **chênh nhau vài mili giây**. Tới 4096 mảnh, bản 3 rẻ 1 đủ nhanh hơn 2.5 lần, còn bản giữ 8 mảnh chậm gấp hơn 5 lần.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-speed-end" />
+
+Tỉ lệ đúng đo trên ảnh 64 mảnh, còn thời gian đo trên ảnh phóng to. Lab **chưa đo** mô hình nhận đúng bao nhiêu ở ảnh to.
+
+</MdxPage>

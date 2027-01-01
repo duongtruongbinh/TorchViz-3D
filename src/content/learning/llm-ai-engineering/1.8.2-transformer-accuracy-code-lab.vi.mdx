@@ -1,0 +1,496 @@
+export const lessonMetadata = {
+  domainId: 'llm-ai-engineering',
+  id: 'transformer-accuracy-code-lab',
+  locale: 'vi',
+  title: 'Lab chính xác hơn',
+  headings: [
+    'Input, output và điều sẽ thấy',
+    'Ảnh thật thay cho câu chữ',
+    'Một Transformer kiểu 2020',
+    'Train bản 2020',
+    'Thêm một cổng trong MLP',
+    'Xoay thay cho bảng vị trí',
+    'Mỗi head một cổng',
+    'Mỗi lớp tự chọn lớp trước',
+    'Train lại lần hai',
+    'Một LLM và 100 bài toán',
+    'Bắt trả lời ngay',
+    'Cho viết từng bước',
+    'Nhận xét',
+  ],
+  keywords: [
+    'PyTorch',
+    'Code Lab',
+    'CIFAR-10',
+    'SwiGLU',
+    'RoPE',
+    'Gated Attention',
+    'Attention Residuals',
+    'GSM8K',
+  ],
+  conceptIds: [
+    'tr-lab-accuracy',
+    'tr-acc-data',
+    'tr-acc-model',
+    'tr-acc-train',
+    'tr-acc-swiglu',
+    'tr-acc-rope',
+    'tr-acc-gate',
+    'tr-acc-choose',
+    'tr-acc-runs',
+    'tr-acc-llm',
+    'tr-acc-direct',
+    'tr-acc-steps',
+    'tr-acc-end',
+  ],
+  pageCount: 13,
+};
+
+<MdxPage page={0}>
+
+## Input, output và điều sẽ thấy
+
+<TransformerVisual slide="lab-accuracy" />
+
+</MdxPage>
+
+<MdxPage page={1}>
+
+## Ảnh thật thay cho câu chữ
+
+CIFAR-10 có 60 000 ảnh màu thật, mỗi ảnh thuộc một trong 10 loại. Ta cắt ảnh thành 64 mảnh, **mỗi mảnh là một token**.
+
+```python
+import numpy as np
+import torch
+import torch.nn.functional as F
+from datasets import load_dataset
+from torch import nn
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+cifar = load_dataset("uoft-cs/cifar10")
+
+def load(split):
+    images = torch.tensor(np.stack([np.asarray(image) for image in cifar[split]["img"]]))
+    return images.permute(0, 3, 1, 2).to(device), torch.tensor(cifar[split]["label"]).to(device)
+
+train_x, train_y = load("train")
+test_x, test_y = load("test")
+names = cifar["train"].features["label"].names
+
+def to_tokens(images):                     # mỗi mảnh có 4 × 4 × 3 = 48 số
+    return F.pixel_unshuffle(images, 4).flatten(2).transpose(1, 2)
+
+print("Một ảnh:", tuple(test_x[13].shape), names[test_y[13]])
+print("Sau khi cắt:", tuple(to_tokens(test_x[13:14]).shape[1:]))
+```
+
+```text
+Một ảnh: (3, 32, 32) horse
+Sau khi cắt: (64, 48)
+```
+
+Từ đây mô hình chỉ còn thấy 64 token, giống như một câu dài 64 từ. Các kỹ thuật cho văn bản vì thế **dùng lại được** nguyên vẹn.
+
+</MdxPage>
+
+<MdxPage page={2}>
+
+## Một Transformer kiểu 2020
+
+Bản này có đủ những gì GPT-3 dùng: bảng vị trí tự học, MLP với GELU, và residual cộng đều mọi lớp. Attention và MLP được truyền vào từ ngoài để các trang sau **thay từng phần**.
+
+```python
+D, HEADS, LAYERS = 96, 4, 4
+
+class Attention(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.qkv = nn.Linear(D, 3 * D, bias=False)
+        self.out = nn.Linear(D, D, bias=False)
+
+    def split(self, x):                    # query, key, value của từng head
+        return [part.unflatten(-1, (HEADS, -1)).transpose(1, 2)
+                for part in self.qkv(x).chunk(3, dim=-1)]
+
+    def forward(self, x):
+        query, key, value = self.split(x)
+        heads = F.scaled_dot_product_attention(query, key, value)
+        return self.out(heads.transpose(1, 2).flatten(2))
+
+class GeluMLP(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.up, self.down = nn.Linear(D, 4 * D), nn.Linear(4 * D, D)
+
+    def forward(self, x):
+        return self.down(F.gelu(self.up(x)))
+
+class Transformer(nn.Module):
+    def __init__(self, attention=Attention, mlp=GeluMLP, table=True):
+        super().__init__()
+        self.embed = nn.Linear(48, D)
+        self.position = nn.Parameter(0.02 * torch.randn(64, D)) if table else 0
+        attentions = [attention() for _ in range(LAYERS)]
+        mlps = [mlp() for _ in range(LAYERS)]
+        self.steps = nn.ModuleList(step for pair in zip(attentions, mlps) for step in pair)
+        self.norms = nn.ModuleList(nn.LayerNorm(D) for _ in self.steps)
+        self.norm, self.head = nn.LayerNorm(D), nn.Linear(D, 10)
+
+    def layers(self, x):
+        for step, norm in zip(self.steps, self.norms):
+            x = x + step(norm(x))          # residual
+        return x
+
+    def forward(self, images):
+        x = self.embed(to_tokens(images)) + self.position
+        return self.head(self.norm(self.layers(x)).mean(dim=1))
+```
+
+Ở đây không có Causal Mask, vì cả ảnh có sẵn từ đầu nên mảnh nào cũng được nhìn mọi mảnh khác.
+
+</MdxPage>
+
+<MdxPage page={3}>
+
+## Train bản 2020
+
+Mọi phiên bản trong lab dùng chung hàm `train` này, nên khác biệt chỉ đến từ **phần được thay**.
+
+```python
+mean = torch.tensor([125.3, 123.0, 113.9], device=device).view(3, 1, 1)
+std = torch.tensor([63.0, 62.1, 66.7], device=device).view(3, 1, 1)
+
+def scale(images):
+    return (images.float() - mean) / std
+
+@torch.no_grad()
+def accuracy(model):
+    right = sum((model(scale(x)).argmax(dim=-1) == y).sum().item()
+                for x, y in zip(test_x.split(500), test_y.split(500)))
+    return 100 * right / len(test_y)
+
+def train(build, seed=0, steps=2000, lr=2e-3):
+    torch.manual_seed(seed)
+    dice = torch.Generator().manual_seed(seed)
+    model = build().to(device)
+    big = [p for p in model.parameters() if p.dim() > 1]
+    small = [p for p in model.parameters() if p.dim() < 2]
+    optimizer = torch.optim.AdamW([{"params": big, "weight_decay": 0.05},
+                                   {"params": small, "weight_decay": 0}], lr=lr)
+    schedule = torch.optim.lr_scheduler.OneCycleLR(optimizer, lr, steps, pct_start=0.1)
+    for _ in range(steps):
+        pick = torch.randint(0, len(train_y), (128,), generator=dice).to(device)
+        images = F.pad(train_x[pick].float(), (4, 4, 4, 4))
+        top, left = torch.randint(0, 9, (2,), generator=dice).tolist()      # cắt lệch vài pixel
+        images = images[:, :, top:top + 32, left:left + 32]
+        flip = (torch.rand(128, generator=dice) < 0.5).to(device)           # lật nửa số ảnh
+        images = torch.where(flip.view(-1, 1, 1, 1), images.flip(-1), images)
+        loss = F.cross_entropy(model(scale(images)), train_y[pick])
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        schedule.step()
+    size = sum(p.numel() for p in model.parameters())
+    print(f"đúng {accuracy(model):.1f}%, {size:,} tham số")
+    return model
+
+old = train(Transformer)
+```
+
+```text
+đúng 64.4%, 457,834 tham số
+```
+
+Mô hình còn sai hơn một phần ba số ảnh, nên các kỹ thuật sau **có chỗ để giúp**.
+
+Nên bật GPU trên Colab. Chỉ có CPU thì mỗi lần train mất khoảng 15 đến 45 phút.
+
+</MdxPage>
+
+<MdxPage page={4}>
+
+## Thêm một cổng trong MLP
+
+<TransformerVisual slide="gr-mlp" anchor />
+
+SwiGLU có ba lớp Linear thay vì hai. Ta thu nhỏ mỗi lớp còn hai phần ba để **số tham số không đổi**.
+
+```python
+class SwiGLU(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.up, self.down = nn.Linear(D, 8 * D // 3), nn.Linear(8 * D // 3, D)
+        self.gate = nn.Linear(D, 8 * D // 3)
+
+    def forward(self, x):
+        return self.down(F.silu(self.up(x)) * self.gate(x))
+
+swiglu = train(lambda: Transformer(mlp=SwiGLU))
+```
+
+```text
+đúng 69.4%, 458,346 tham số
+```
+
+Tăng 5 điểm mà không thêm tham số. Trong bài trước lợi ích của SwiGLU khá nhỏ, còn ở mô hình nhỏ này thì **rất rõ**.
+
+</MdxPage>
+
+<MdxPage page={5}>
+
+## Xoay thay cho bảng vị trí
+
+<TransformerVisual slide="gr-rope" anchor />
+
+Mảnh ảnh có cả hàng và cột, nên nửa số chiều **xoay theo hàng**, nửa còn lại xoay theo cột.
+
+```python
+def rotate(x):                             # x có 4 chiều: ảnh, head, token, số
+    n, d = x.shape[-2], x.shape[-1] // 4
+    side = int(n ** 0.5)
+    place = torch.arange(n, device=x.device)
+    speed = 100.0 ** (-torch.arange(d, device=x.device) / d)
+    angle = torch.cat([(place // side)[:, None] * speed,       # hàng
+                       (place % side)[:, None] * speed], dim=-1)   # cột
+    a, b = x.chunk(2, dim=-1)
+    return torch.cat([a * angle.cos() - b * angle.sin(),
+                      a * angle.sin() + b * angle.cos()], dim=-1)
+
+class RopeAttention(Attention):
+    def split(self, x):
+        query, key, value = super().split(x)
+        return rotate(query), rotate(key), value
+
+rope = train(lambda: Transformer(RopeAttention, SwiGLU, table=False))
+```
+
+```text
+đúng 68.4%, 452,202 tham số
+```
+
+RoPE **không giúp gì ở đây**, còn thấp hơn trang trước 1 điểm. Ảnh nào cũng có đúng 64 mảnh, nên bảng vị trí không bao giờ hết dòng.
+
+Ta vẫn giữ RoPE vì bản cơ bản của bài trước dùng nó. Lợi ích của nó hiện ra khi câu dài hơn lúc train, như đã thấy ở lab về vị trí.
+
+</MdxPage>
+
+<MdxPage page={6}>
+
+## Mỗi head một cổng
+
+<TransformerVisual slide="gr-gate" anchor />
+
+Cổng của Qwen chỉ là một lớp Linear nhỏ. Với mỗi token, nó cho ra 4 số từ 0 đến 1, **mỗi head một số**.
+
+```python
+class GatedAttention(RopeAttention):
+    def __init__(self):
+        super().__init__()
+        self.gate = nn.Linear(D, HEADS)
+
+    def forward(self, x):
+        query, key, value = self.split(x)
+        heads = F.scaled_dot_product_attention(query, key, value)
+        gate = torch.sigmoid(self.gate(x))                     # mỗi head một số từ 0 đến 1
+        heads = heads * gate.transpose(1, 2).unsqueeze(-1)
+        return self.out(heads.transpose(1, 2).flatten(2))
+
+gated = train(lambda: Transformer(GatedAttention, SwiGLU, table=False))
+```
+
+```text
+đúng 70.1%, 453,754 tham số
+```
+
+Thêm chưa tới 1 600 tham số mà tăng gần **2 điểm**.
+
+</MdxPage>
+
+<MdxPage page={7}>
+
+## Mỗi lớp tự chọn lớp trước
+
+<TransformerVisual slide="gr-choose" anchor />
+
+Thay vì cộng dồn, ta giữ lại output của mọi bước trước. Mỗi bước có một vector `ask` để **chấm điểm** chúng, giống Query trong attention.
+
+```python
+class ChoosingTransformer(Transformer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ask = nn.Parameter(torch.zeros(len(self.steps) + 1, D))   # mỗi bước một câu hỏi
+
+    def choose(self, seen, i):
+        seen = torch.stack(seen, dim=2)                        # ảnh, token, bước trước, chiều
+        weight = (F.rms_norm(seen, (D,)) @ self.ask[i]).softmax(dim=-1)
+        self.last = weight.mean(dim=(0, 1))                    # giữ lại để xem
+        return (weight.unsqueeze(-1) * seen).sum(dim=2)
+
+    def layers(self, x):
+        seen = [x]
+        for i, (step, norm) in enumerate(zip(self.steps, self.norms)):
+            seen.append(step(norm(self.choose(seen, i))))
+        return self.choose(seen, len(self.steps))
+
+choosing = train(lambda: ChoosingTransformer(GatedAttention, SwiGLU, table=False))
+print("Trọng số ở bước cuối:", [round(w, 2) for w in choosing.last.tolist()])
+```
+
+```text
+đúng 70.5%, 454,618 tham số
+Trọng số ở bước cuối: [0.07, 0.11, 0.07, 0.1, 0.09, 0.13, 0.12, 0.15, 0.15]
+```
+
+Tỉ lệ đúng gần như không đổi. Nếu lấy đều 9 bước thì mỗi bước được 0.11, và các trọng số học được nằm **từ 0.07 tới 0.15**, không bước nào áp đảo.
+
+Cái giá là phải giữ và trộn lại mọi bước. Trên máy chạy thử, lần train này lâu gần gấp đôi.
+
+</MdxPage>
+
+<MdxPage page={8}>
+
+## Train lại lần hai
+
+<TransformerVisual slide="lab-accuracy-runs" />
+
+```python
+versions = {
+    "Bản 2020": Transformer,
+    "SwiGLU": lambda: Transformer(mlp=SwiGLU),
+    "RoPE": lambda: Transformer(RopeAttention, SwiGLU, table=False),
+    "Cổng": lambda: Transformer(GatedAttention, SwiGLU, table=False),
+    "Chọn lớp trước": lambda: ChoosingTransformer(GatedAttention, SwiGLU, table=False),
+}
+for name, build in versions.items():
+    print(name, end=": ")
+    train(build, seed=1)
+```
+
+```text
+Bản 2020: đúng 62.6%, 457,834 tham số
+SwiGLU: đúng 68.5%, 458,346 tham số
+RoPE: đúng 67.7%, 452,202 tham số
+Cổng: đúng 69.8%, 453,754 tham số
+Chọn lớp trước: đúng 69.2%, 454,618 tham số
+```
+
+SwiGLU và cổng hơn bản đứng trước nó ở cả hai lần. Cách chọn lớp trước thì một lần hơn, một lần kém, nên hai lần train **chưa đủ để kết luận**.
+
+</MdxPage>
+
+<MdxPage page={9}>
+
+## Một LLM và 100 bài toán
+
+Kỹ thuật thứ ba của nhánh này là viết ra cách giải. Mô hình ảnh không viết được, nên ta dùng một LLM nhỏ đã train sẵn và **100 bài toán** của GSM8K.
+
+```python
+import re
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+name = "Qwen/Qwen2.5-0.5B-Instruct"
+tokenizer = AutoTokenizer.from_pretrained(name, padding_side="left")
+model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.float32).to(device).eval()
+
+problems = load_dataset("openai/gsm8k", "main", split="test").select(range(100))
+truth = [float(p["answer"].split("####")[1].replace(",", "")) for p in problems]
+
+print(problems[0]["question"])
+print("Đáp số:", truth[0])
+```
+
+```text
+Janet’s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sells the remainder at the farmers' market daily for $2 per fresh duck egg. How much in dollars does she make every day at the farmers' market?
+Đáp số: 18.0
+```
+
+</MdxPage>
+
+<MdxPage page={10}>
+
+## Bắt trả lời ngay
+
+Lần đầu, mô hình **chỉ được viết đáp số**.
+
+```python
+def last_number(text):
+    found = re.findall(r"-?\d[\d,]*\.?\d*", text)
+    return float(found[-1].replace(",", "")) if found else None
+
+@torch.no_grad()
+def solve(instruction, max_new, batch=20):
+    texts, tokens = [], 0
+    for i in range(0, len(problems), batch):
+        chats = [[{"role": "user", "content": q + "\n" + instruction}]
+                 for q in problems[i:i + batch]["question"]]
+        prompts = tokenizer.apply_chat_template(chats, tokenize=False,
+                                                add_generation_prompt=True)
+        inputs = tokenizer(prompts, return_tensors="pt", padding=True).to(device)
+        out = model.generate(**inputs, max_new_tokens=max_new, do_sample=False)
+        out = out[:, inputs.input_ids.shape[1]:]                 # bỏ phần prompt
+        tokens += (out != tokenizer.pad_token_id).sum().item()
+        texts += tokenizer.batch_decode(out, skip_special_tokens=True)
+    right = sum(last_number(t) == y for t, y in zip(texts, truth))
+    print(f"Đúng {right}/{len(texts)} bài, trung bình {tokens / len(texts):.0f} token mỗi bài")
+    return texts
+
+direct = solve("Reply with only the final number, nothing else.", max_new=12)
+print("Bài đầu tiên:", direct[0])
+```
+
+```text
+Đúng 2/100 bài, trung bình 4 token mỗi bài
+Bài đầu tiên: 30
+```
+
+Bài đầu đáp số là 18 mà mô hình viết 30. Phải nhảy thẳng tới đáp số, nó **gần như sai hết**.
+
+</MdxPage>
+
+<MdxPage page={11}>
+
+## Cho viết từng bước
+
+Vẫn mô hình đó và 100 bài đó, ta chỉ **đổi câu yêu cầu**.
+
+<TransformerVisual slide="gr-think" anchor />
+
+```python
+steps = solve('Think step by step, then end with "Answer: <number>".', max_new=400)
+print("Đoạn cuối của bài đầu tiên:")
+print("\n".join(steps[0].splitlines()[-10:]))
+```
+
+```text
+Đúng 41/100 bài, trung bình 287 token mỗi bài
+Đoạn cuối của bài đầu tiên:
+4. **Calculate the revenue from selling the eggs at the farmers' market:**
+   - Each egg is sold for $2.
+   - The number of eggs sold is 9.
+
+   Therefore, the total revenue is:
+   \[
+   9 \times 2 = 18 \text{ dollars}
+   \]
+
+Thus, Janet makes \(\boxed{18}\) dollars every day at the farmers' market.
+```
+
+Viết ra từng bước thì đúng **hơn hẳn**, vì bước sau đọc lại được kết quả của bước trước. Cái giá là mỗi bài phải sinh 287 token thay vì 4.
+
+Lab này chỉ đổi prompt. DeepSeek-R1 đi xa hơn: nó được **train** để tự viết ra cách giải.
+
+</MdxPage>
+
+<MdxPage page={12}>
+
+## Nhận xét
+
+<TransformerVisual slide="lab-accuracy-end" />
+
+Thứ tự thêm cũng ảnh hưởng. Khi lắp riêng vào bản 2020, `train(ChoosingTransformer)` đúng 67.1% và 66.6% qua hai lần, **hơn 3 điểm** so với bản 2020. Có SwiGLU và cổng rồi thì phần hơn đó không còn.
+
+Mô hình trong lab nhỏ hơn LLM thật hàng nghìn lần và mỗi bản chỉ train hai lần. Kết quả này **không nói được** RoPE hay Attention Residuals có ích ở mô hình lớn hay không.
+
+</MdxPage>

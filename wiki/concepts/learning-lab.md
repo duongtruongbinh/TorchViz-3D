@@ -24,9 +24,9 @@ The shell disables first-lesson route fallback for these hierarchical domains;
 explicit track/lesson links still resolve normally. Other domains retain their
 first-lesson default.
 
-The catalog contains 19 domains, 129 tracks, and 1045 lesson nodes. Six hundred
-one Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
-fifty-five in
+The catalog contains 19 domains, 129 tracks, and 1046 lesson nodes. Six hundred
+two Vietnamese-first lessons have authored content: twenty-five in `deep-learning`,
+fifty-six in
 `llm-ai-engineering`, eighty-five in `continual-learning-llm`, sixty-three in
 `mlops-llmops-production-systems`, fifty-nine in `linear-algebra` (one applied-AI
 overview followed by twenty-nine alternating theory/quiz pairs across 7 core
@@ -286,8 +286,10 @@ closes a cell the reader runs but need not read, such as a plot or scoring helpe
 Both can be copied while closed. On the code pages,
 `<TransformerVisual slide="..." anchor />` repeats the lesson figure, smaller and
 without its lead sentence, before the code that checks what the figure claims.
-The last lab, `transformer-accuracy-speed-code-lab`, is the exception: it trains nothing and
-measures a downloaded Qwen model on GSM8K and WikiText-2. New labs should do the same, use real data
+The last two labs are the exception. `transformer-accuracy-code-lab` and `transformer-speed-code-lab`
+build the techniques of `gpt3-retrospective` in a 0.45M-parameter Transformer and train it on CIFAR-10;
+the first ends with Qwen2.5-0.5B on GSM8K. Their figures are in `SmallModelLabVisuals.tsx` and their
+numbers in `CIFAR_LAB` of `researchNumbers.ts`, two seeds per version. New labs should also use real data
 where the change makes a large difference, not synthetic sentences or MNIST.
 Code on a page is run verbatim before its output is pasted. Every cell has a sentence
 saying what it does and every output a remark saying what to look at. The last page,

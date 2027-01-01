@@ -43,8 +43,8 @@ test('typed catalog materializes domain metadata and content lifecycle counts', 
   assert.equal(learningTableOfContents.length, 19);
   assert.equal(learningCatalog.domains.length, 19);
   assert.equal(learningCatalog.tracks.length, 129);
-  assert.equal(learningCatalog.lessons.length, 1045);
-  assert.equal(learningCatalog.routeAliases?.length, 61);
+  assert.equal(learningCatalog.lessons.length, 1046);
+  assert.equal(learningCatalog.routeAliases?.length, 62);
   const lifecycleCounts = Object.fromEntries(['available', 'next', 'locked'].map((status) => [
     status,
     learningCatalog.lessons.filter((lesson) => lesson.status === status).length,
@@ -497,7 +497,7 @@ test('only active authored domains and tagged CV exercise lessons carry authored
   }
   const publishedLessons = learningCatalog.lessons.filter((lesson) => lesson.contentStatus === 'published');
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'fundamentals').length, 89);
-  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-ai-engineering').length, 55);
+  assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'llm-ai-engineering').length, 56);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'ai-projects').length, 8);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'cv').length, 14);
   assert.equal(publishedLessons.filter((lesson) => lesson.domainId === 'aiops').length, 10);

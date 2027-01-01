@@ -584,7 +584,7 @@ export const RETROSPECTIVE_SLIDES = {
   'gr-hybrid': slide(<>Kimi Linear để ba lớp chỉ giữ một trạng thái cố định, rồi mới tới một lớp nhìn mọi token. Câu <B>rất dài</B> thì nhanh hơn khoảng 6 lần.</>, <CheapLayers />),
   'gr-active': slide(<>Mixture of Experts chia MLP thành nhiều phần và mỗi token chỉ đi qua vài phần. Mô hình rất lớn, nhưng mỗi token chỉ dùng <B>khoảng 3 đến 4%</B>.</>, <ActiveShare />),
   'gr-tradeoff': slide(<>Hai hướng đôi khi kéo ngược nhau, vì nghĩ lâu hơn thì chậm hơn. Cũng có kỹ thuật <B>được cả hai</B>, như Kimi Linear khi câu dài.</>, <Tradeoff />),
-  'gr-answer': slide(<>Bản làm lại giữ khung cũ, nhỏ đi và đọc nhiều hơn khoảng 3 lần, rồi thêm <B>hai nhóm kỹ thuật</B>. Lab tiếp theo sẽ tự đo hai hướng này trên một mô hình thật.</>, <Fork filled />),
+  'gr-answer': slide(<>Bản làm lại giữ khung cũ, nhỏ đi và đọc nhiều hơn khoảng 3 lần, rồi thêm <B>hai nhóm kỹ thuật</B>. Hai lab tiếp theo sẽ tự viết và đo từng hướng.</>, <Fork filled />),
   'gr-sources': slide(<>GPT-3 ghi là theo GPT-2, GPT-2 ghi là theo GPT-1, và chỉ GPT-1 nêu rõ GELU cùng vector vị trí học được.</>, <Sources items={[
     ['Radford 2018, 2019; Brown 2020', 'GPT-1, GPT-2 và GPT-3'], ['OpenAI, 2025', 'gpt-oss-120b và gpt-oss-20b'],
     ['Su 2021; Shazeer, 2020', 'RoPE và SwiGLU'], ['Hoffmann 2022; Ouyang 2022', 'Chinchilla và InstructGPT'],
