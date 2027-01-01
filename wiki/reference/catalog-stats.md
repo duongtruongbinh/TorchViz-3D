@@ -17,6 +17,7 @@ Single source of truth: the typed domain TOCs under `src/content/learning/`.
 | `continual-learning-llm` | active | 7 | 85 | 85 |
 | `llm-unlearning` | active | 6 | 70 | 66 |
 | `llm-mechanistic-interpretability` | active | 8 | 59 | 59 |
+| `jev` | active | 4 | 18 | 18 |
 | `mlops-llmops-production-systems` | partial | 8 | 63 | 63 |
 | `aiops` | partial | 5 | 23 | 10 |
 | `ai-system-design` | placeholder | 6 | 31 | 0 |
@@ -27,4 +28,4 @@ Single source of truth: the typed domain TOCs under `src/content/learning/`.
 | `research-papers` | active | 7 | 53 | 53 |
 | `ai-projects` | active | 4 | 11 | 8 |
 
-**Totals:** 19 domains · 129 tracks · 1046 lesson nodes · 602 published · 444 placeholders.
+**Totals:** 20 domains · 133 tracks · 1064 lesson nodes · 620 published · 444 placeholders.

@@ -80,6 +80,7 @@ const domainMdxComponentLoaders: Partial<Record<LearningDomainId, () => Promise<
   cv: () => import('./domains/cv/mdxComponents').then(({ cvMdxComponents }) => cvMdxComponents),
   'continual-learning-llm': () => import('./domains/continual-learning-llm/mdxComponents').then(({ continualLearningLlmMdxComponents }) => continualLearningLlmMdxComponents),
   'llm-mechanistic-interpretability': () => import('./domains/llm-mechanistic-interpretability/mdxComponents').then(({ mechInterpMdxComponents }) => mechInterpMdxComponents),
+  jev: () => import('./domains/jev/mdxComponents').then(({ jevMdxComponents }) => jevMdxComponents),
   'llm-ai-engineering': () => import('./domains/llm-ai-engineering/mdxComponents').then(({ llmMdxComponents }) => llmMdxComponents),
   'linear-algebra': () => import('./domains/linear-algebra/mdxComponents').then(({ linearAlgebraMdxComponents }) => linearAlgebraMdxComponents),
   'evolutionary-algorithms': () => import('./domains/evolutionary-algorithms/mdxComponents').then(({ eaMdxComponents }) => eaMdxComponents),

@@ -7,6 +7,7 @@ import {
   Cpu,
   Eye,
   GraduationCap,
+  ListChecks,
   MessageSquareText,
   Network,
   RefreshCw,
@@ -33,6 +34,7 @@ export const DOMAIN_ICONS: Record<LearningDomainId, LucideIcon> = {
   'continual-learning-llm': RefreshCw,
   'llm-unlearning': Eraser,
   'llm-mechanistic-interpretability': Microscope,
+  jev: ListChecks,
   'mlops-llmops-production-systems': ServerCog,
   aiops: ServerCog,
   'ai-system-design': Network,
@@ -109,6 +111,12 @@ export const DOMAIN_CARD_PALETTES: Record<LearningDomainId, {
     glow: 'bg-[#EFF8FD]/42',
     icon: 'bg-[#EEF7FC] text-[#2F5D78]',
     accent: 'bg-[#4F86A6]',
+  },
+  jev: {
+    visual: 'bg-[#E3CFAE]',
+    glow: 'bg-[#FFF8EA]/42',
+    icon: 'bg-[#FFF8EC] text-[#7A5520]',
+    accent: 'bg-[#B58640]',
   },
   'mlops-llmops-production-systems': {
     visual: 'bg-[#A7C8CF]',
